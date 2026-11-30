@@ -1,0 +1,84 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const PAGES = ["/", "/design"];
+
+async function noHorizontalOverflow(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow, "page scrolls sideways").toBeLessThanOrEqual(0);
+}
+
+test.describe("home", () => {
+  test("shows one headline and the Learn button", async ({ page }) => {
+    const response = await page.goto("/");
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+      "From counting to the frontier.",
+    );
+    await expect(page.getByRole("link", { name: "Learn" })).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  });
+
+  test("arrives fully formed with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const char = page.locator(".burn-char").first();
+    await expect(char).toHaveCSS("animation-name", "none");
+    await expect(char).toHaveCSS("opacity", "1");
+    await expect(page.locator(".follow-in").first()).toHaveCSS("animation-name", "none");
+  });
+});
+
+for (const path of PAGES) {
+  test.describe(`page ${path}`, () => {
+    test("fits the screen without sideways scrolling", async ({ page }) => {
+      await page.goto(path);
+      await noHorizontalOverflow(page);
+    });
+
+    test("uses only square corners and 2px controls", async ({ page }) => {
+      await page.goto(path);
+      const offenders = await page.evaluate(() => {
+        const bad: string[] = [];
+        for (const el of Array.from(document.querySelectorAll<HTMLElement>("body *"))) {
+          if (el.className && String(el.className).includes("rounded-full")) continue;
+          const style = getComputedStyle(el);
+          const radii = [
+            style.borderTopLeftRadius,
+            style.borderTopRightRadius,
+            style.borderBottomLeftRadius,
+            style.borderBottomRightRadius,
+          ].map((r) => parseFloat(r) || 0);
+          if (Math.max(...radii) > 2) bad.push(`${el.tagName.toLowerCase()}.${el.className}`);
+        }
+        return bad;
+      });
+      expect(offenders).toEqual([]);
+    });
+
+    for (const theme of ["dark", "light"] as const) {
+      test(`meets WCAG AA in the ${theme} theme`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto(path);
+        if (theme === "light") {
+          await page.evaluate(() => localStorage.setItem("axiom-theme", "light"));
+          await page.reload();
+          await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+        }
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      });
+    }
+  });
+}
+
+test("health check answers at request time", async ({ request }) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  const body = await response.json();
+  expect(body.status).toBe("ok");
+});
