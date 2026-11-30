@@ -40,17 +40,30 @@ async function noHorizontalOverflow(page: Page) {
       const doc = document.documentElement;
       const width = doc.clientWidth;
       const over = doc.scrollWidth - width;
-      const culprits =
-        over <= 0
-          ? []
-          : [...document.querySelectorAll("body *")]
-              .filter((el) => el.getBoundingClientRect().right > width + 0.5)
-              .slice(-6)
-              .map((el) => {
-                const r = el.getBoundingClientRect();
-                const cls = typeof el.className === "string" ? el.className.slice(0, 80) : "";
-                return `<${el.tagName.toLowerCase()} class="${cls}"> right ${Math.round(r.right)}`;
-              });
+      // Look inside shadow roots too: MathLive draws its field and keyboard there.
+      const all: Element[] = [];
+      const walk = (root: Document | ShadowRoot) => {
+        for (const el of root.querySelectorAll("*")) {
+          all.push(el);
+          if (el.shadowRoot) walk(el.shadowRoot);
+        }
+      };
+      if (over > 0) walk(document);
+      const culprits = all
+        .filter((el) => el.getBoundingClientRect().right > width + 0.5)
+        .slice(-6)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          const cls = typeof el.className === "string" ? el.className.slice(0, 80) : "";
+          const pos = getComputedStyle(el).position;
+          return `<${el.tagName.toLowerCase()} class="${cls}" ${pos}> right ${Math.round(r.right)}`;
+        });
+      if (over > 0) {
+        culprits.push(
+          `body scrollWidth ${document.body.scrollWidth}`,
+          `keyboard ${document.querySelector(".ML__keyboard, math-virtual-keyboard")?.outerHTML.slice(0, 120) ?? "absent"}`,
+        );
+      }
       return { over, width, culprits };
     });
   try {
