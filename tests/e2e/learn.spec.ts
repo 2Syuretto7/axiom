@@ -30,11 +30,17 @@ const SIZES = [
   { width: 375, height: 812 },
 ];
 
+/** Once the page has settled (the maths keyboard slides away, say), it must not scroll sideways. */
 async function noHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow, "page scrolls sideways").toBeLessThanOrEqual(0);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      { message: "page scrolls sideways" },
+    )
+    .toBeLessThanOrEqual(0);
 }
 
 /** Locally the grader is a stand-in that agrees with the anchors; a preview's is real. */
@@ -124,7 +130,8 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   test.setTimeout(REAL_GRADER ? 900_000 : 120_000);
 
   await page.goto("/");
-  await expect(page.getByTestId("learn-line")).toContainText("Counting");
+  // While the line streams in, its placeholder and the real line can both be in the page.
+  await expect(page.getByTestId("learn-line").filter({ visible: true })).toContainText("Counting");
   await page.getByRole("button", { name: "Learn" }).click();
 
   await page.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
