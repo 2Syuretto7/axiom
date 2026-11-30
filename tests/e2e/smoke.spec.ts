@@ -1,7 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/settings", "/design", "/sign-in", "/setup?token=example"];
+const PAGES = [
+  "/",
+  "/settings",
+  "/design",
+  "/sign-in",
+  "/setup?token=example",
+  "/lessons/f1.counting",
+  "/no-such-page",
+];
 
 async function noHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(

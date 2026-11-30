@@ -1,19 +1,13 @@
 import type { CSSProperties } from "react";
 import { Suspense } from "react";
+import { SessionCheck } from "@/components/auth/session-check";
 import { Frame } from "@/components/layout/frame";
 import { Button } from "@/components/ui/button";
 import { BurnHeadline } from "@/components/ui/burn-headline";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
-import { requireLearnerId } from "@/lib/auth/session";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
-
-/** Sends anyone without a valid session to sign in. Renders nothing. */
-async function SessionCheck() {
-  await requireLearnerId();
-  return null;
-}
 
 export default function Home() {
   return (
