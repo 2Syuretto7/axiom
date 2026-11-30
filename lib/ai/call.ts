@@ -17,7 +17,7 @@ import type {
 import type { z } from "zod";
 import type { AppDb } from "@/lib/db/types";
 import { mayCall, type SpendState } from "./budget";
-import { ROUTES, type Purpose } from "./models";
+import { ROUTES, type Effort, type Purpose } from "./models";
 import { costOfUsage } from "./pricing";
 import { currentSpend, recordUsage } from "./usage";
 
@@ -47,6 +47,8 @@ export type CallRequest<T> = {
   learnerId?: string | null;
   /** Overrides the route: a second-opinion grading is background work, say. */
   background?: boolean;
+  /** Overrides the route's effort, such as a fresh grading on appeal. */
+  effort?: Effort;
   /** Fixed instructions for the job. Cached, so they must not change between calls. */
   instructions: string;
   /** Material that repeats across a few calls, such as a lesson's text. Cached too. */
@@ -88,7 +90,7 @@ export async function callClaude<T = never>(
       system,
       messages: req.messages,
       output_config: {
-        effort: route.effort,
+        effort: req.effort ?? route.effort,
         ...(req.format ? { format: betaZodOutputFormat(req.format) } : {}),
       },
       ...(route.fallback ? { betas: [FALLBACK_BETA], fallbacks: "default" as const } : {}),

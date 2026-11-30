@@ -3,7 +3,13 @@
 import "katex/dist/katex.min.css";
 import { useDeferredValue, useLayoutEffect, useMemo, useRef } from "react";
 import { cn } from "@/lib/cn";
-import { MATH_SHORTCUTS, applyMathShortcut, renderMarkdown } from "@/lib/math/markdown";
+import { numberLines } from "@/lib/assess/rubric";
+import {
+  MATH_SHORTCUTS,
+  applyMathShortcut,
+  renderInline as inline,
+  renderMarkdown,
+} from "@/lib/math/markdown";
 
 /**
  * Written answers: Markdown with formulas between dollar signs, and a live
@@ -17,6 +23,8 @@ export function MathEditor({
   onChange,
   rows = 6,
   describedBy,
+  readOnly = false,
+  numbered = false,
 }: {
   id: string;
   label: string;
@@ -24,11 +32,18 @@ export function MathEditor({
   onChange: (value: string) => void;
   rows?: number;
   describedBy?: string;
+  readOnly?: boolean;
+  /** Preview line by line, numbered as a grader will see them. */
+  numbered?: boolean;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<number | null>(null);
   const deferred = useDeferredValue(value);
-  const html = useMemo(() => renderMarkdown(deferred), [deferred]);
+  const html = useMemo(() => (numbered ? "" : renderMarkdown(deferred)), [deferred, numbered]);
+  const lines = useMemo(
+    () => (numbered ? numberLines(deferred).map(inline) : []),
+    [deferred, numbered],
+  );
 
   useLayoutEffect(() => {
     if (caret.current !== null && ref.current) {
@@ -47,6 +62,7 @@ export function MathEditor({
         aria-describedby={[hintId, describedBy].filter(Boolean).join(" ")}
         rows={rows}
         value={value}
+        readOnly={readOnly}
         spellCheck
         onChange={(e) => {
           const t = e.currentTarget;
@@ -75,11 +91,26 @@ export function MathEditor({
       </p>
       <section aria-label="Preview" className="border-t border-line pt-3">
         <p className="font-mono text-mono-label uppercase text-fg-faint">Preview</p>
-        <div
-          className="math-preview mt-2 min-h-6 text-body text-fg [&_p]:my-2"
-          // renderMarkdown escapes raw HTML and runs KaTeX without trust.
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        {numbered ? (
+          <ol className="math-preview mt-2 min-h-6 space-y-1">
+            {lines.map((line, i) => (
+              <li
+                key={i}
+                className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-2 text-body text-fg"
+              >
+                <span className="pt-0.5 font-mono text-small text-fg-faint">{i + 1}</span>
+                {/* renderMarkdown escapes raw HTML and runs KaTeX without trust. */}
+                <span className="min-w-0 break-words" dangerouslySetInnerHTML={{ __html: line }} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div
+            className="math-preview mt-2 min-h-6 text-body text-fg [&_p]:my-2"
+            // renderMarkdown escapes raw HTML and runs KaTeX without trust.
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        )}
       </section>
     </div>
   );

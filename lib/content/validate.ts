@@ -3,8 +3,10 @@
  * them, which is what lets the Learn button promise that each lesson builds
  * strictly on what has been learnt, and on the lesson before it.
  */
+import type { WrittenSpec } from "@/lib/assess/answers";
+import { CRITERIA, numberLines, rubricVerdict } from "@/lib/assess/rubric";
 import { tryParseFormula } from "@/lib/assess/logic/formula";
-import type { Content } from "./load";
+import type { Content, ItemInfo } from "./load";
 
 /** Items a published batch needs for each concept, across both modes. */
 export const MIN_ITEMS_PER_CONCEPT = 12;
@@ -216,6 +218,9 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
       }
       case "expression":
         break;
+      case "written":
+        problems.push(...validateWritten(at, item, spec, before));
+        break;
     }
   }
 
@@ -235,5 +240,69 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
     }
   }
 
+  return problems;
+}
+
+/**
+ * A written item's rubric uses its genre's shared criteria, once each; its
+ * anchors mark every criterion and run from right to wrong; and the
+ * concepts a criterion names are ones the item can fairly test.
+ */
+function validateWritten(
+  at: string,
+  item: ItemInfo,
+  spec: WrittenSpec,
+  ancestors: Set<string>,
+): string[] {
+  const problems: string[] = [];
+  if (item.mode !== "reasoning") problems.push(`${at} is written, so it must be a reasoning item`);
+
+  const shared = CRITERIA[spec.genre];
+  const ids = spec.rubric.map((r) => r.criterion);
+  for (const id of ids) {
+    if (!(id in shared))
+      problems.push(
+        `${at} uses criterion ${id}, which is not one of the ${spec.genre} criteria (${Object.keys(shared).join(", ")})`,
+      );
+  }
+  if (new Set(ids).size !== ids.length) problems.push(`${at} uses a rubric criterion twice`);
+
+  const fair = new Set([item.concept, ...item.also, ...ancestors]);
+  for (const r of spec.rubric) {
+    for (const c of r.concepts) {
+      if (!fair.has(c))
+        problems.push(
+          `${at} maps criterion ${r.criterion} to ${c}, which this item does not build on`,
+        );
+    }
+  }
+
+  let passes = 0;
+  let fails = 0;
+  for (const a of spec.anchors) {
+    const where = `${at} anchor "${a.label}"`;
+    const marked = Object.keys(a.scores);
+    const missing = ids.filter((id) => !(id in a.scores));
+    const extra = marked.filter((id) => !ids.includes(id));
+    if (missing.length) problems.push(`${where} has no mark for ${missing.join(", ")}`);
+    if (extra.length) problems.push(`${where} marks ${extra.join(", ")}, not in the rubric`);
+    const lines = numberLines(a.answer).length;
+    if (a.failsAt !== null && a.failsAt > lines)
+      problems.push(`${where} fails at line ${a.failsAt}, but has only ${lines} lines`);
+    if (a.failure && a.failsAt === null)
+      problems.push(`${where} names a kind of failure but no line where it fails`);
+    if (
+      rubricVerdict(
+        ids.map((id) => a.scores[id] ?? 0),
+        a.failsAt,
+      )
+    )
+      passes++;
+    else fails++;
+  }
+  if (passes === 0) problems.push(`${at} needs an anchor that is right`);
+  if (fails === 0) problems.push(`${at} needs an anchor that is not yet right`);
+  if (new Set(spec.anchors.map((a) => a.answer.trim())).size !== spec.anchors.length)
+    problems.push(`${at} repeats an anchor answer`);
   return problems;
 }

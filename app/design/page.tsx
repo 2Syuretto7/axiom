@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AnswerBox } from "@/components/practice/answer-box";
-import { WrittenAnswerDemo } from "@/components/practice/written-answer-demo";
+import { WrittenSample } from "@/components/practice/written-sample";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -11,8 +11,12 @@ import { TextLink } from "@/components/ui/text-link";
 import { toPublicItem } from "@/lib/assess/public-item";
 import { SAMPLE_ITEMS } from "@/lib/assess/samples";
 import { checkSampleAnswer } from "./actions";
+import { writtenSample } from "./written-sample";
 
 export const metadata: Metadata = { title: "Design system" };
+
+/** Grading a written answer can take a minute or two. */
+export const maxDuration = 300;
 
 const swatches = [
   ["canvas", "bg-canvas"],
@@ -66,6 +70,11 @@ function Section({ label, children, id }: { label: string; children: ReactNode; 
       <div className="mt-6">{children}</div>
     </section>
   );
+}
+
+function WrittenSampleBox() {
+  const item = writtenSample();
+  return <WrittenSample item={toPublicItem(item.id, item.prompt, item.answer)} />;
 }
 
 export default function DesignPage() {
@@ -181,11 +190,11 @@ export default function DesignPage() {
               />
             </div>
           ))}
-          <div className="min-w-0">
+          <div className="min-w-0 lg:col-span-2" data-testid="sample-written">
             <p className="mb-4 font-mono text-mono-label uppercase text-fg-faint">
-              Written answer · live preview
+              Written proof · graded against a rubric
             </p>
-            <WrittenAnswerDemo />
+            <WrittenSampleBox />
           </div>
         </div>
       </Section>

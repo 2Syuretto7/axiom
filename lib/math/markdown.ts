@@ -25,6 +25,11 @@ export function renderMarkdown(source: string): string {
   });
 }
 
+/** Inline Markdown: a single paragraph's contents, without the paragraph. */
+export function renderInline(source: string): string {
+  return renderMarkdown(source).replace(/^<p>([\s\S]*)<\/p>\s*$/, "$1");
+}
+
 /**
  * Whether the caret sits inside a $...$ formula: an odd number of unescaped
  * dollar signs before it.

@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { parse } from "yaml";
 
 /** Focuses a maths field, waits until MathLive has the focus, and hides its keyboard. */
 async function focusMath(page: Page, box: Locator) {
@@ -114,12 +116,13 @@ test.describe("answer boxes", () => {
   });
 
   test("preview written answers, with shortcuts inside formulas", async ({ page }) => {
-    const editor = page.getByLabel("Your written answer");
+    const box = page.getByTestId("sample-written");
+    const editor = box.getByRole("textbox", { name: "Your answer" });
     await editor.fill("");
     await editor.pressSequentially("If $P ->");
     await expect(editor).toHaveValue("If $P \\to ");
     await editor.pressSequentially("Q$ then **so** it is.");
-    const preview = page.getByRole("region", { name: "Preview" });
+    const preview = box.getByRole("region", { name: "Preview" });
     await expect(preview.locator(".katex")).toHaveCount(1);
     await expect(preview.locator("strong")).toHaveText("so");
   });
@@ -152,4 +155,69 @@ test.describe("maths keyboard on a phone", () => {
     );
     expect(Math.max(0, ...radii.filter(Number.isFinite))).toBeLessThanOrEqual(2);
   });
+});
+
+type WrittenItem = {
+  id: string;
+  answer: {
+    kind: "written";
+    anchors: Array<{ label: string; answer: string; failsAt?: number | null }>;
+  };
+};
+
+/** The specimen page's written question and its anchored example answers. */
+function writtenSample() {
+  const file = parse(readFileSync("content/items/foundations-1/counting.yaml", "utf8")) as {
+    items: WrittenItem[];
+  };
+  const item = file.items.find((i) => i.id === "f1.counting.prove-through-fingers")!;
+  const right = item.answer.anchors.find((a) => !a.failsAt)!;
+  const wrong = item.answer.anchors.find((a) => a.failsAt)!;
+  const lines = (s: string) => s.split("\n").filter((l) => l.trim() !== "");
+  return {
+    right: right.answer,
+    wrong: wrong.answer,
+    wrongLine: lines(wrong.answer)[wrong.failsAt! - 1],
+  };
+}
+
+test("grade a written proof line by line, and keep the mark on a fresh grading", async ({
+  page,
+}, info) => {
+  // Against a preview this calls the real grader: once, at one size, without the costlier appeal.
+  const real = Boolean(process.env.BASE_URL);
+  test.skip(real && info.project.name !== "laptop", "The real grader runs once per preview.");
+  test.setTimeout(real ? 240_000 : 60_000);
+  await page.goto("/design#answers");
+
+  const box = page.getByTestId("sample-written");
+  const field = box.getByRole("textbox", { name: "Your answer" });
+  const { right, wrong, wrongLine } = writtenSample();
+  await expect(box.getByText(/^Marked on: Strategy/)).toBeVisible();
+
+  if (!real) {
+    await field.fill(wrong);
+    await box.getByRole("button", { name: "Check" }).click();
+    await expect(box.getByTestId("result")).toContainText("Not yet");
+    await expect(box.getByTestId("failing-line")).toContainText(wrongLine);
+    await expect(box.getByTestId("failing-line")).toContainText("Missing case");
+    await expect(box.getByTestId("criteria").getByRole("definition")).not.toHaveCount(0);
+
+    await box.getByRole("button", { name: "I think this is right" }).click();
+    await box.getByLabel("What did the grader miss?").fill("Line 3 covers the blue beads too.");
+    await box.getByRole("button", { name: "Ask for a fresh grading" }).click();
+    await expect(box.getByTestId("appeal-upheld")).toBeVisible();
+    await expect(box.getByRole("button", { name: "I think this is right" })).toHaveCount(0);
+  }
+
+  await field.fill(right);
+  await box.getByRole("button", { name: "Check" }).click();
+  const result = box.getByTestId("result");
+  await expect(result.getByText(/^(Correct|Not yet)$|not available/)).toBeVisible({
+    timeout: real ? 200_000 : 10_000,
+  });
+  if (real && (await result.textContent())?.includes("not available"))
+    test.skip(true, "This preview has no AI key.");
+  await expect(result).toContainText("Correct");
+  await expect(box.getByTestId("failing-line")).toHaveCount(0);
 });

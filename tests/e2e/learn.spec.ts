@@ -14,7 +14,8 @@ import { parse } from "yaml";
 
 type Key =
   | { kind: "expression"; expected: string }
-  | { kind: "choice"; correct: number[]; options: string[] };
+  | { kind: "choice"; correct: number[]; options: string[] }
+  | { kind: "written"; anchors: Array<{ answer: string; failsAt?: number | null }> };
 type ItemFile = { items: Array<{ id: string; answer: Key }> };
 
 const keys = new Map(
@@ -36,7 +37,24 @@ async function noHorizontalOverflow(page: Page) {
   expect(overflow, "page scrolls sideways").toBeLessThanOrEqual(0);
 }
 
+/** Locally the grader is a stand-in that agrees with the anchors; a preview's is real. */
+const REAL_GRADER = Boolean(process.env.BASE_URL);
+
 async function answer(page: Page, question: Locator, key: Key, right: boolean) {
+  if (key.kind === "written") {
+    const anchor = key.anchors.find((a) => (right ? !a.failsAt : a.failsAt))!;
+    await question.getByRole("textbox", { name: "Your answer" }).fill(anchor.answer);
+    await question.getByRole("button", { name: "Check" }).click();
+    const result = question.getByTestId("result");
+    await expect(result.getByText(/^(Correct|Not yet)$/)).toBeVisible({
+      timeout: REAL_GRADER ? 200_000 : 10_000,
+    });
+    if (!REAL_GRADER) await expect(result).toContainText(right ? "Correct" : "Not yet");
+    // A real grader may differ from an anchor; the solution is the way on either way.
+    if ((await result.textContent())?.includes("Not yet") && right)
+      await question.getByRole("button", { name: "Show solution" }).click();
+    return;
+  }
   if (key.kind === "expression") {
     const field = question.locator("math-field");
     await field.waitFor();
@@ -61,9 +79,49 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean) {
   await expect(question.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");
 }
 
+/**
+ * Answers every question of the open practice set, changing the window size
+ * as it goes. In the first set: a hint on the first question, and a wrong
+ * answer then the worked solution on the second. Returns the questions seen.
+ */
+async function answerSet(page: Page, { firstSet }: { firstSet: boolean }): Promise<string[]> {
+  const seen: string[] = [];
+  for (let n = 0; ; n++) {
+    // The page before stays mounted, hidden, so look only at what is on show.
+    const question = page.locator("section[data-template]").filter({ visible: true });
+    const summary = page.getByRole("heading", { name: "Practice done" }).filter({ visible: true });
+    await expect(question.or(summary)).toBeVisible();
+    if (await summary.isVisible()) break;
+
+    await page.setViewportSize(SIZES[Math.min(2, Math.floor(n / 3))]);
+    const id = await question.getAttribute("data-template");
+    seen.push(id ?? "");
+    const key = keys.get(id ?? "");
+    expect(key, `answer key for ${id}`).toBeTruthy();
+
+    if (firstSet && n === 0) {
+      await question.getByRole("button", { name: "Hint" }).click();
+      await expect(question.getByRole("list", { name: "Hints" })).toBeVisible();
+    }
+    if (firstSet && n === 1) {
+      await answer(page, question, key!, false);
+      await question.getByRole("button", { name: "Show solution" }).click();
+    } else {
+      await answer(page, question, key!, true);
+    }
+    await expect(question.getByTestId("solution")).toBeVisible();
+    await expect(question.getByRole("button", { name: "Check" })).toHaveCount(0);
+    await noHorizontalOverflow(page);
+    await question.getByRole("button", { name: /^(Next question|Finish)$/ }).click();
+    await expect(page.locator(`section[data-template="${id}"]`)).toHaveCount(0);
+  }
+
+  return seen;
+}
+
 test("Learn teaches Counting and practises it", async ({ page }, info) => {
   test.skip(info.project.name !== "laptop", "One learner: the loop runs once, at every size.");
-  test.setTimeout(120_000);
+  test.setTimeout(REAL_GRADER ? 900_000 : 120_000);
 
   await page.goto("/");
   await expect(page.getByTestId("learn-line")).toContainText("Counting");
@@ -77,34 +135,7 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
     await page.waitForURL(/\/practice\//);
   }
 
-  for (let n = 0; ; n++) {
-    const question = page.locator("section[data-template]");
-    const summary = page.getByRole("heading", { name: "Practice done" });
-    await expect(question.or(summary)).toBeVisible();
-    if (await summary.isVisible()) break;
-
-    await page.setViewportSize(SIZES[Math.min(2, Math.floor(n / 3))]);
-    const id = await question.getAttribute("data-template");
-    const key = keys.get(id ?? "");
-    expect(key, `answer key for ${id}`).toBeTruthy();
-
-    if (n === 0) {
-      await question.getByRole("button", { name: "Hint" }).click();
-      await expect(question.getByRole("list", { name: "Hints" })).toBeVisible();
-    }
-    if (n === 1) {
-      await answer(page, question, key!, false);
-      await question.getByRole("button", { name: "Show solution" }).click();
-    } else {
-      await answer(page, question, key!, true);
-    }
-    await expect(question.getByTestId("solution")).toBeVisible();
-    await expect(question.getByRole("button", { name: "Check" })).toHaveCount(0);
-    await noHorizontalOverflow(page);
-    await question.getByRole("button", { name: /^(Next question|Finish)$/ }).click();
-    await expect(page.locator(`section[data-template="${id}"]`)).toHaveCount(0);
-  }
-
+  const seen = await answerSet(page, { firstSet: true });
   await expect(page.getByText(/\d of \d+ right first time\./)).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Counting" })).toBeVisible();
   await noHorizontalOverflow(page);
@@ -114,6 +145,13 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   await page.getByRole("button", { name: "Learn" }).click();
   await page.waitForURL(/\/practice\//);
   await expect(page.getByText("Review · Counting")).toBeVisible();
+
+  // Its four slow questions come from the five not yet served, so a written proof is among them.
+  seen.push(...(await answerSet(page, { firstSet: false })));
+  expect(seen.some((id) => keys.get(id)?.kind === "written")).toBe(true);
+  await expect(
+    page.getByText(/\d of \d+ right first time\./).filter({ visible: true }),
+  ).toBeVisible();
 });
 
 test("an unknown practice set is not found", async ({ page }) => {

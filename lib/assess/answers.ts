@@ -6,6 +6,27 @@
 import { z } from "zod";
 import { FORMS } from "./expression-forms";
 import { RULES } from "./logic/fitch";
+import { FAILURE_KINDS, GENRES, type RubricFeedback } from "./rubric";
+
+const CONCEPT_ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
+const criterionScore = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+
+/**
+ * An example answer with the marks it should get. Each rubric has three to
+ * five, from excellent to wrong, and the grader must agree with them all.
+ */
+export const anchorSchema = z
+  .object({
+    /** A few words on what this answer shows, such as "excellent" or "one direction only". */
+    label: z.string().min(3),
+    answer: z.string().min(10),
+    /** The mark for each criterion of the rubric, by criterion id. */
+    scores: z.record(z.string(), criterionScore),
+    /** The first line (numbered as the grader sees them) where the reasoning fails. */
+    failsAt: z.number().int().min(1).nullable().default(null),
+    failure: z.enum(FAILURE_KINDS).optional(),
+  })
+  .strict();
 
 export const answerSpecSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -36,6 +57,29 @@ export const answerSpecSchema = z.discriminatedUnion("kind", [
     goal: z.string().min(1),
     rules: z.array(z.enum(RULES)).optional(),
   }),
+  z.object({
+    /** A written proof or argument, graded against a rubric by the AI grader. */
+    kind: z.literal("written"),
+    genre: z.enum(GENRES),
+    rubric: z
+      .array(
+        z
+          .object({
+            /** One of the shared criteria for the genre (lib/assess/rubric.ts). */
+            criterion: z.string().min(1),
+            /** What full marks look like on this item. Seen by the grader, not the learner. */
+            guide: z.string().min(10),
+            /** Concepts this criterion exercises: a zero here sends them back into review. */
+            concepts: z.array(z.string().regex(CONCEPT_ID)).default([]),
+          })
+          .strict(),
+      )
+      .min(2)
+      .max(6),
+    /** Other approaches known to work, besides the item's solution. */
+    alternatives: z.array(z.string().min(10)).default([]),
+    anchors: z.array(anchorSchema).min(3).max(5),
+  }),
 ]);
 
 export type AnswerSpec = z.infer<typeof answerSpecSchema>;
@@ -57,6 +101,7 @@ export const answerSchema = z.discriminatedUnion("kind", [
     counterexample: z.record(z.string(), z.boolean()).optional(),
   }),
   z.object({ kind: z.literal("fitch"), lines: z.array(proofLineSchema).max(200) }),
+  z.object({ kind: z.literal("written"), text: z.string().max(20_000) }),
 ]);
 
 export type Answer = z.infer<typeof answerSchema>;
@@ -71,4 +116,9 @@ export type CheckResult = {
   lineIssues?: Array<{ line: number; message: string }>;
   /** For truth tables: the rows (from 0) that are wrong. */
   wrongRows?: number[];
+  /** For written answers: the rubric's marks and where the reasoning fails. */
+  rubric?: RubricFeedback;
 };
+
+export type WrittenSpec = Extract<AnswerSpec, { kind: "written" }>;
+export type Anchor = z.infer<typeof anchorSchema>;

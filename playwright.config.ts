@@ -8,7 +8,11 @@ import { STORAGE_STATE } from "./tests/e2e/paths";
  * (DATABASE_URL), starting with the real first-time setup (SETUP_TOKEN).
  * To test a Vercel preview, set BASE_URL to the preview URL and
  * VERCEL_AUTOMATION_BYPASS_SECRET so the requests pass deployment protection.
+ *
+ * Locally the AI is a stand-in (tests/support/mock-anthropic.mjs) that marks
+ * written answers as their anchors are marked; a preview uses the real API.
  */
+const MOCK_AI_PORT = 4010;
 const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 const channel = process.env.PW_CHANNEL;
@@ -70,10 +74,23 @@ export default defineConfig({
   ],
   webServer: process.env.BASE_URL
     ? undefined
-    : {
-        command: "npm run start",
-        url: "http://localhost:3000/api/health",
-        reuseExistingServer: !process.env.CI,
-        timeout: 60_000,
-      },
+    : [
+        {
+          command: "node tests/support/mock-anthropic.mjs",
+          url: `http://127.0.0.1:${MOCK_AI_PORT}/health`,
+          env: { MOCK_ANTHROPIC_PORT: String(MOCK_AI_PORT) },
+          reuseExistingServer: !process.env.CI,
+          timeout: 10_000,
+        },
+        {
+          command: "npm run start",
+          url: "http://localhost:3000/api/health",
+          env: {
+            ANTHROPIC_BASE_URL: `http://127.0.0.1:${MOCK_AI_PORT}`,
+            ANTHROPIC_API_KEY: "mock-key-for-browser-tests",
+          },
+          reuseExistingServer: !process.env.CI,
+          timeout: 60_000,
+        },
+      ],
 });
