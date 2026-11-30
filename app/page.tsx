@@ -10,6 +10,8 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { getCurrentLearnerId } from "@/lib/auth/session";
 import { batchTitle, findLesson } from "@/lib/content/lessons";
+import { SPEND } from "@/lib/ai/budget";
+import { currentSpend } from "@/lib/ai/usage";
 import { db } from "@/lib/db/client";
 import { learning } from "@/lib/learn/app";
 import { decide } from "@/lib/learn/engine";
@@ -52,11 +54,20 @@ async function LearnPanel() {
 
 async function Mastered({ total }: { total: number }) {
   const learnerId = await getCurrentLearnerId();
-  const n = learnerId ? await masteredCount(db(), learnerId) : 0;
+  if (!learnerId) return <Eyebrow as="span">{total} concepts</Eyebrow>;
+  const [n, spend] = await Promise.all([masteredCount(db(), learnerId), currentSpend(db())]);
   return (
-    <Eyebrow as="span">
-      {total} concepts · {n} mastered
-    </Eyebrow>
+    <span className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <Eyebrow as="span">
+        {total} concepts · {n} mastered
+      </Eyebrow>
+      {/* The quiet notice: from 80 per cent of the monthly AI cap. */}
+      {spend.state === "ok" ? null : (
+        <TextLink href="/settings" className="text-small">
+          AI spending: USD {spend.spentUsd.toFixed(2)} of USD {SPEND.softCapUsd} this month
+        </TextLink>
+      )}
+    </span>
   );
 }
 

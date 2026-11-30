@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { signOut, signOutEverywhere } from "@/app/actions/auth";
 import { Frame } from "@/components/layout/frame";
+import { Spending } from "@/components/settings/spending";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { requireLearnerId } from "@/lib/auth/session";
 import { liveSessionCount } from "@/lib/auth/store";
+import { hasAi } from "@/lib/ai/client";
+import { currentSpend, spendByPurpose } from "@/lib/ai/usage";
 import { db } from "@/lib/db/client";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -45,6 +48,16 @@ async function Devices() {
   );
 }
 
+async function AiSpending() {
+  await requireLearnerId();
+  const now = new Date();
+  const [spend, byPurpose] = await Promise.all([
+    currentSpend(db(), now),
+    spendByPurpose(db(), now),
+  ]);
+  return <Spending {...spend} configured={hasAi()} byPurpose={byPurpose} />;
+}
+
 export default function SettingsPage() {
   return (
     <Frame
@@ -60,6 +73,11 @@ export default function SettingsPage() {
         <div className="mt-10 max-w-measure">
           <Section label="Appearance">
             <ThemeSwitch />
+          </Section>
+          <Section label="AI spending">
+            <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>
+              <AiSpending />
+            </Suspense>
           </Section>
           <Section label="Devices">
             <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
