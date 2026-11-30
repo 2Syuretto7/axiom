@@ -30,17 +30,37 @@ const SIZES = [
   { width: 375, height: 812 },
 ];
 
-/** Once the page has settled (the maths keyboard slides away, say), it must not scroll sideways. */
+/**
+ * Once the page has settled (the maths keyboard slides away, say), it must
+ * not scroll sideways. On failure, names the elements that stick out.
+ */
 async function noHorizontalOverflow(page: Page) {
-  await expect
-    .poll(
-      () =>
-        page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        ),
-      { message: "page scrolls sideways" },
-    )
-    .toBeLessThanOrEqual(0);
+  const measure = () =>
+    page.evaluate(() => {
+      const doc = document.documentElement;
+      const width = doc.clientWidth;
+      const over = doc.scrollWidth - width;
+      const culprits =
+        over <= 0
+          ? []
+          : [...document.querySelectorAll("body *")]
+              .filter((el) => el.getBoundingClientRect().right > width + 0.5)
+              .slice(-6)
+              .map((el) => {
+                const r = el.getBoundingClientRect();
+                const cls = typeof el.className === "string" ? el.className.slice(0, 80) : "";
+                return `<${el.tagName.toLowerCase()} class="${cls}"> right ${Math.round(r.right)}`;
+              });
+      return { over, width, culprits };
+    });
+  try {
+    await expect.poll(async () => (await measure()).over).toBeLessThanOrEqual(0);
+  } catch {
+    const m = await measure();
+    throw new Error(
+      `The page scrolls sideways by ${m.over}px at ${m.width}px wide. Sticking out: ${m.culprits.join("; ") || "nothing measurable"}`,
+    );
+  }
 }
 
 /** Locally the grader is a stand-in that agrees with the anchors; a preview's is real. */
