@@ -10,6 +10,7 @@ import {
   type PracticeOutcome,
 } from "@/app/actions/learn";
 import { Button } from "@/components/ui/button";
+import { TutorDock } from "@/components/tutor/tutor-dock";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
 import type { PublicItem } from "@/lib/assess/public-item";
@@ -35,7 +36,8 @@ export function PracticeItem({
   seconds,
   hintsHtml: initialHints,
   hintsTotal,
-  attempted: initiallyAttempted,
+  attempts: initialAttempts,
+  tutor,
 }: {
   instanceId: string;
   /** Which question this is: shown to tests, never the answer. */
@@ -47,13 +49,18 @@ export function PracticeItem({
   seconds: number | null;
   hintsHtml: string[];
   hintsTotal: number;
-  attempted: boolean;
+  /** Answers recorded so far. */
+  attempts: number;
+  /** The tutor is set up and spending allows it. */
+  tutor: boolean;
 }) {
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
   const started = useRef<number | null>(null);
   const [hints, setHints] = useState(initialHints);
-  const [attempted, setAttempted] = useState(initiallyAttempted);
+  const [attempts, setAttempts] = useState(initialAttempts);
+  // Also true when an answer could not be graded, so the solution can still be shown.
+  const [attempted, setAttempted] = useState(initialAttempts > 0);
   const [solution, setSolution] = useState<string | null>(null);
   const [solved, setSolved] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -65,13 +72,15 @@ export function PracticeItem({
     if (position > 0) heading.current?.focus();
   }, [position]);
 
-  const settle = (r: PracticeOutcome): CheckResult => {
+  /** An appeal regrades the last answer, so it is not a new attempt. */
+  const settle = (r: PracticeOutcome, newAttempt = true): CheckResult => {
     if (!r.ok) {
       if (r.canReveal) setAttempted(true);
       else router.refresh();
       throw new CheckRefused(r.message);
     }
     setAttempted(true);
+    if (newAttempt) setAttempts((n) => n + 1);
     if (r.solved) {
       setSolved(true);
       setSolution(r.solutionHtml ?? "");
@@ -85,7 +94,7 @@ export function PracticeItem({
   };
 
   const appeal = async (_id: string, _answer: Answer, note: string): Promise<CheckResult> =>
-    settle(await appealPracticeItem(instanceId, note));
+    settle(await appealPracticeItem(instanceId, note), false);
 
   const hint = () =>
     startTransition(async () => {
@@ -181,6 +190,10 @@ export function PracticeItem({
             {last ? "Finish" : "Next question"}
           </Button>
         </div>
+      ) : null}
+
+      {tutor ? (
+        <TutorDock scope={{ kind: "question", instanceId }} finished={done} attempts={attempts} />
       ) : null}
     </section>
   );

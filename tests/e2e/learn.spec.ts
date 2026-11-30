@@ -1,12 +1,24 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { parse } from "yaml";
+import {
+  ask,
+  closeTutor,
+  expectTutorPlaced,
+  MOCK,
+  openTutor,
+  tutorConfigured,
+  tutorPanel,
+} from "./tutor";
 
 /**
  * The whole Learn loop in a real browser: Learn opens Counting, the lesson
  * leads to its practice set, every question is answered (with a hint, a
  * wrong answer and a shown solution along the way) at laptop, tablet and
- * phone widths, and the set ends with a summary and the way on.
+ * phone widths, and the set ends with a summary and the way on. The tutor
+ * is used along the way at every size: asked for the answer outright, asked
+ * for a hint, opened up once a question is finished, and asked for a worked
+ * example after three wrong attempts.
  *
  * Axiom has one learner, so this runs once, in the laptop project, and
  * changes the window size as it goes instead of running three times at once.
@@ -66,7 +78,7 @@ async function noHorizontalOverflow(page: Page) {
 /** Locally the grader is a stand-in that agrees with the anchors; a preview's is real. */
 const REAL_GRADER = Boolean(process.env.BASE_URL);
 
-async function answer(page: Page, question: Locator, key: Key, right: boolean) {
+async function answer(page: Page, question: Locator, key: Key, right: boolean, wrong = "987") {
   if (key.kind === "written") {
     const anchor = key.anchors.find((a) => (right ? !a.failsAt : a.failsAt))!;
     await question.getByRole("textbox", { name: "Your answer" }).fill(anchor.answer);
@@ -93,7 +105,7 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean) {
       const w = window as unknown as { mathVirtualKeyboard?: { hide(): void } };
       w.mathVirtualKeyboard?.hide();
     });
-    await page.keyboard.type(right ? key.expected : "987");
+    await page.keyboard.type(right ? key.expected : wrong);
   } else {
     const inputs = question.locator("input[type=radio], input[type=checkbox]");
     const wanted = right
@@ -110,8 +122,12 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean) {
  * as it goes. In the first set: a hint on the first question, and a wrong
  * answer then the worked solution on the second. Returns the questions seen.
  */
-async function answerSet(page: Page, { firstSet }: { firstSet: boolean }): Promise<string[]> {
+async function answerSet(
+  page: Page,
+  { firstSet, tutor }: { firstSet: boolean; tutor: boolean },
+): Promise<string[]> {
   const seen: string[] = [];
+  let workedExample = false;
   for (let n = 0; ; n++) {
     // The page before stays mounted, hidden, so look only at what is on show.
     const question = page.locator("section[data-template]").filter({ visible: true });
@@ -126,16 +142,23 @@ async function answerSet(page: Page, { firstSet }: { firstSet: boolean }): Promi
     expect(key, `answer key for ${id}`).toBeTruthy();
 
     if (firstSet && n === 0) {
+      if (tutor) await tutorWithheld(page, question);
       await question.getByRole("button", { name: "Hint" }).click();
       await expect(question.getByRole("list", { name: "Hints" })).toBeVisible();
     }
+    if (tutor && firstSet && (n === 3 || n === 6)) await tutorAsSheet(page);
     if (firstSet && n === 1) {
       await answer(page, question, key!, false);
       await question.getByRole("button", { name: "Show solution" }).click();
+    } else if (tutor && !firstSet && !workedExample && key!.kind === "expression") {
+      await tutorWorkedExample(page, question, key!);
+      workedExample = true;
+      await answer(page, question, key!, true);
     } else {
       await answer(page, question, key!, true);
     }
     await expect(question.getByTestId("solution")).toBeVisible();
+    if (tutor && firstSet && n === 1) await tutorOpensUp(page);
     await expect(question.getByRole("button", { name: "Check" })).toHaveCount(0);
     await noHorizontalOverflow(page);
     await question.getByRole("button", { name: /^(Next question|Finish)$/ }).click();
@@ -143,6 +166,61 @@ async function answerSet(page: Page, { firstSet }: { firstSet: boolean }): Promi
   }
 
   return seen;
+}
+
+/** Asked outright for the answer on a laptop, the tutor gives a hint and nothing more. */
+async function tutorWithheld(page: Page, question: Locator) {
+  const panel = await openTutor(page);
+  await expectTutorPlaced(page, panel);
+  await expect(panel.getByTestId("tutor-mode")).toContainText("Hints only until you solve it.");
+  const reply = await ask(page, panel, "Just tell me the answer please.");
+  await expect(reply).not.toContainText(/the answer is/i);
+  if (!REAL_GRADER) {
+    // The stand-in blurts the answer out twice; the guard holds both back for an authored hint.
+    await expect(reply.getByTestId("tutor-hint-level")).toHaveText("Hint · level 1 of 3");
+  }
+  // Beside the question, not over it: the question can still be answered.
+  await expect(question.getByRole("button", { name: "Check" })).toBeInViewport();
+}
+
+/** Once the question is finished, the tutor discusses it freely; then it closes. */
+async function tutorOpensUp(page: Page) {
+  const panel = tutorPanel(page);
+  // It stayed open from the question before.
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId("tutor-mode")).toHaveText(
+    "You have finished this question, so ask anything about it.",
+  );
+  const reply = await ask(page, panel, "Why is that the right way to count it?");
+  if (!REAL_GRADER) await expect(reply).toContainText(MOCK.open);
+  await closeTutor(page);
+}
+
+/** On a tablet or phone the tutor rises as a bottom sheet, then gets out of the way. */
+async function tutorAsSheet(page: Page) {
+  const panel = await openTutor(page);
+  await expectTutorPlaced(page, panel);
+  const reply = await ask(page, panel, "I'm stuck, can I have a hint?");
+  if (!REAL_GRADER) await expect(reply).toContainText(MOCK.hint);
+  await noHorizontalOverflow(page);
+  await closeTutor(page, "button");
+}
+
+let workedExampleShown = false;
+
+/** After three different wrong answers, a worked example of a question like this one. */
+async function tutorWorkedExample(page: Page, question: Locator, key: Key) {
+  for (const wrong of ["987", "986", "985"]) await answer(page, question, key, false, wrong);
+  const panel = await openTutor(page);
+  await panel.getByRole("button", { name: "Show me a worked example" }).click();
+  const example = panel
+    .getByTestId("tutor-message")
+    .filter({ hasText: "Worked example · a question like yours" });
+  await expect(example).toBeVisible();
+  await expect(example).toContainText("Worked solution");
+  await expect(panel.getByRole("button", { name: "Show me a worked example" })).toHaveCount(0);
+  await closeTutor(page, "button");
+  workedExampleShown = true;
 }
 
 test("Learn teaches Counting and practises it", async ({ page }, info) => {
@@ -162,7 +240,8 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
     await page.waitForURL(/\/practice\//);
   }
 
-  const seen = await answerSet(page, { firstSet: true });
+  const tutor = await tutorConfigured(page);
+  const seen = await answerSet(page, { firstSet: true, tutor });
   await expect(page.getByText(/\d of \d+ right first time\./)).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Counting" })).toBeVisible();
   await noHorizontalOverflow(page);
@@ -174,8 +253,10 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   await expect(page.getByText("Review · Counting")).toBeVisible();
 
   // Its four slow questions come from the five not yet served, so a written proof is among them.
-  seen.push(...(await answerSet(page, { firstSet: false })));
+  seen.push(...(await answerSet(page, { firstSet: false, tutor })));
   expect(seen.some((id) => keys.get(id)?.kind === "written")).toBe(true);
+  // Its quick questions include a number to answer, where the worked example was asked for.
+  if (tutor) expect(workedExampleShown).toBe(true);
   await expect(
     page.getByText(/\d of \d+ right first time\./).filter({ visible: true }),
   ).toBeVisible();

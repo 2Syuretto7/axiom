@@ -57,6 +57,8 @@ export type CallRequest<T> = {
   /** A Zod schema the answer must match, as structured output. */
   format?: z.ZodType<T>;
   maxTokens?: number;
+  /** Called with each piece of text as it streams in. */
+  onText?: (delta: string) => void;
 };
 
 export type CallResult<T> = {
@@ -95,6 +97,7 @@ export async function callClaude<T = never>(
       },
       ...(route.fallback ? { betas: [FALLBACK_BETA], fallbacks: "default" as const } : {}),
     });
+    if (req.onText) stream.on("text", req.onText);
     message = await stream.finalMessage();
   } catch (e) {
     throw new AiUnavailable("The AI request failed", { cause: e });

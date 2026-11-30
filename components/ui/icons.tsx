@@ -76,3 +76,12 @@ export function Pause(props: IconProps) {
     </Icon>
   );
 }
+
+/** A speech mark: the tutor. */
+export function Speech(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 3h11v7.5h-6L4.5 13v-2.5h-2z" />
+    </Icon>
+  );
+}

@@ -15,6 +15,7 @@ import { requireLearnerId } from "@/lib/auth/session";
 import { findLesson } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { conceptTitles } from "@/lib/learn/app";
+import { tutorAvailable } from "@/lib/tutor/app";
 import { loadProgress, readSet, type SetState } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
 import { cn } from "@/lib/cn";
@@ -105,6 +106,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
   );
 
   const current = set.items.find((i) => !i.solved && !i.revealed);
+  const tutor = current ? await tutorAvailable() : false;
   if (set.completedAt || !current) {
     return (
       <div className="space-y-10">
@@ -131,7 +133,8 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
         seconds={current.key.seconds}
         hintsHtml={current.key.hints.slice(0, current.hintsShown).map((h) => renderMarkdown(h))}
         hintsTotal={current.key.hints.length}
-        attempted={current.attempts > 0}
+        attempts={current.attempts}
+        tutor={tutor}
       />
     </div>
   );
