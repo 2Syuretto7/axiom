@@ -57,6 +57,10 @@ export function MathField({
       // Options that need a mounted field are set once it is in the page.
       host.current.replaceChildren(mf);
       mf.menuItems = [];
+      // Its name came from a hover bubble the stylesheet hides.
+      mf.shadowRoot
+        ?.querySelector("[part=virtual-keyboard-toggle]")
+        ?.setAttribute("aria-label", "Show or hide the maths keyboard");
       host.current.dataset.ready = "true";
       field.current = mf;
     });
