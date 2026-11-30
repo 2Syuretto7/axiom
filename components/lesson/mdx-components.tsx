@@ -12,6 +12,7 @@ import {
   Proof,
   Theorem,
 } from "./blocks";
+import { MatchingExplorer } from "@/components/viz/matching-explorer";
 
 /** Plain markdown elements, styled for long-form reading. */
 export const lessonComponents: MDXComponents = {
@@ -62,4 +63,5 @@ export const lessonComponents: MDXComponents = {
   Check,
   Answer,
   Next,
+  MatchingExplorer,
 };

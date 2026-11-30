@@ -79,9 +79,14 @@ export default function Home() {
   return (
     <Frame
       headerRight={
-        <TextLink href="/settings" className="text-small">
-          Settings
-        </TextLink>
+        <nav aria-label="Pages" className="flex items-center gap-6">
+          <TextLink href="/map" className="text-small">
+            Concept map
+          </TextLink>
+          <TextLink href="/settings" className="text-small">
+            Settings
+          </TextLink>
+        </nav>
       }
       footer={
         <Suspense fallback={<Eyebrow as="span">{total} concepts</Eyebrow>}>

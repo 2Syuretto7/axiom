@@ -4,6 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGES = [
   "/",
   "/settings",
+  "/map",
+  "/map/f1.counting",
   "/design",
   "/sign-in",
   "/setup?token=example",

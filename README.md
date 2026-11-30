@@ -160,6 +160,31 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - "Report a problem" sets a question aside: its answer is taken back from the ability estimate and
   no longer counts, an AI-written variant is retired for good, and the report is kept.
 
+## Concept map and visualisations
+
+- The concept map (`/map`) draws each open batch as steps: an idea's step is one more than the
+  latest idea it needs, so every arrow points onward (`lib/map/layout.ts`, property-tested on random
+  graphs). The steps run down the page on narrow screens and across it once the map is 1,000px
+  wide. Arrows that skip steps run round the outside in lanes of their own, and every idea is also
+  listed as a table, or as stacked blocks below 1,024px, with what it needs.
+- Each idea shows where the learner stands, by the same rules as the Learn button
+  (`lib/map/status.ts`), and has its own page (`/map/<concept>`) with its memory, what it builds
+  on, what it opens and its other connections.
+- Long titles get soft hyphens at syllable breaks (`lib/text/hyphenate.ts`, British patterns), so a
+  narrow box breaks "Multipli-cation" rather than mid-letter on every browser.
+- Map, concept and settings pages use the app shell (`components/layout/`): a sidebar that
+  collapses and remembers it, a drawer below 1,024px, breadcrumbs, and Ctrl K (or ⌘K) search over
+  pages, lessons and concepts (`lib/search.ts`).
+- Visualisations are our own React and SVG components in `components/viz/`, inside a `Figure` that
+  gives each a text description. Each works by tap, by drag (`use-drag-link.ts`) and from the
+  keyboard, and says what it shows in a live region. The first is the matching explorer in the
+  Counting lesson (`<MatchingExplorer cups={4} saucers={5} />`), whose rules are in
+  `lib/viz/matching.ts`.
+- The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
+  idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
+  except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
+  screenshot to the test report.
+
 ## AI
 
 - Every call goes through `lib/ai/call.ts`: it checks the monthly caps, picks the model and effort

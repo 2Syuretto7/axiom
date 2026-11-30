@@ -8,4 +8,7 @@ export const THEME_STORAGE_KEY = "axiom-theme";
 
 export type Theme = "dark" | "light";
 
-export const themeScript = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"){document.documentElement.classList.remove("dark")}}catch(e){}})()`;
+/** The app shell's sidebar, collapsed to its icons on a laptop, is remembered the same way. */
+export const SIDEBAR_STORAGE_KEY = "axiom-sidebar";
+
+export const themeScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"){d.classList.remove("dark")}if(localStorage.getItem("${SIDEBAR_STORAGE_KEY}")==="collapsed"){d.dataset.sidebar="collapsed"}}catch(e){}})()`;
