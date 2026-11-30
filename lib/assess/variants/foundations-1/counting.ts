@@ -13,6 +13,17 @@ const integer = (n: number): AnswerSpec => ({
   form: "integer",
 });
 const list = (xs: Array<number | string>) => xs.join(", ");
+const math = (x: number | string) => `$${x}$`;
+
+/** Each as its own formula, so a line can break between them on a narrow screen. */
+const each = (xs: Array<number | string>) =>
+  `${xs.slice(0, -1).map(math).join(", ")} and ${math(xs.at(-1)!)}`;
+
+/** A run of numbers: in full when short, otherwise its start and its end. */
+const run = (xs: number[]) =>
+  xs.length > 6
+    ? `${xs.slice(0, 3).map(math).join(", ")} and so on, up to ${math(xs.at(-1)!)}`
+    : each(xs);
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 const PRINCIPLES = [
@@ -48,7 +59,8 @@ export const COUNTING: Record<string, Generator> = {
   "f1.counting.size": {
     version: "1",
     make(rng) {
-      const k = rng.int(3, 12);
+      // Up to eight letters keeps the set on one line of a phone.
+      const k = rng.int(3, 8);
       const letters = rng.shuffle("abcdefghijklmnopqrstuvwxyz".split("")).slice(0, k).sort();
       const set = `\\set{${letters.join(", ")}}`;
       return {
@@ -58,7 +70,7 @@ export const COUNTING: Record<string, Generator> = {
           "$\\card{A}$ is the number of members of $A$.",
           'Pair each letter with a number word, starting from "one".',
         ],
-        solution: `Pair $${list(letters)}$ with ${list(range(1, k).map(numberWord))}. The last word used is ${numberWord(k)}, so $\\card{${set}} = ${k}$.`,
+        solution: `Pair ${each(letters)} with ${list(range(1, k).map(numberWord))}. The last word used is ${numberWord(k)}, so $\\card{${set}} = ${k}$.`,
         params: { k, letters: letters.join("") },
       };
     },
@@ -100,7 +112,7 @@ export const COUNTING: Record<string, Generator> = {
           "Remember that $0$ is a whole number.",
           "Write them out, starting from $0$, and count them.",
         ],
-        solution: `The whole numbers smaller than $${n}$ are $${list(range(0, n - 1))}$. Pairing them with one to ${numberWord(n)} uses ${numberWord(n)} words, so there are $${n}$.`,
+        solution: `The whole numbers smaller than $${n}$ are ${run(range(0, n - 1))}. Pairing them with one to ${numberWord(n)} uses ${numberWord(n)} words, so there are $${n}$.`,
         params: { n },
       };
     },
@@ -119,7 +131,7 @@ export const COUNTING: Record<string, Generator> = {
           `Pair $${a}$ with "one", $${a + 1}$ with "two", and carry on.`,
           `Which word does $${b}$ get?`,
         ],
-        solution: `Pair $${list(range(a, b))}$ with one to ${numberWord(n)}. The last word used is ${numberWord(n)}, so there are $${n}$.`,
+        solution: `Pair ${run(range(a, b))} with one to ${numberWord(n)}. The last word used is ${numberWord(n)}, so there are $${n}$.`,
         params: { a, b },
       };
     },
@@ -192,7 +204,7 @@ export const COUNTING: Record<string, Generator> = {
           "List where the posts stand, in metres from one end.",
           `The posts stand at $0, ${gap}, ${2 * gap}, \\dots, ${length}$. Pair each of these with a number word.`,
         ],
-        solution: `The posts stand at $${list(at)}$ metres. Pairing these with number words ends on ${numberWord(posts)}, so there are $${posts}$ posts. Thinking "${length} metres, one post every ${gap} metres, so ${gaps} posts" forgets the post at the start.`,
+        solution: `The posts stand at ${run(at)} metres. Pairing these with number words ends on ${numberWord(posts)}, so there are $${posts}$ posts. Thinking "${length} metres, one post every ${gap} metres, so ${gaps} posts" forgets the post at the start.`,
         params: { gap, gaps },
       };
     },

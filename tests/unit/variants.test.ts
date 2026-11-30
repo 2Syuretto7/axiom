@@ -116,6 +116,22 @@ describe("code generators", () => {
       }
     });
 
+    it("keeps every formula short enough for one line of a phone", () => {
+      // A formula does not break across lines, so a long one pushes past a 375px screen.
+      const longest = (text: string) =>
+        Math.max(
+          0,
+          ...[...text.matchAll(/\$([^$]+)\$/g)].map(
+            (m) => m[1].replace(/\\[a-zA-Z]+/g, "x").replace(/[{}]/g, "").length,
+          ),
+        );
+      for (const v of variants) {
+        for (const text of [v.prompt, v.solution, ...v.hints]) {
+          expect(longest(text), text).toBeLessThanOrEqual(30);
+        }
+      }
+    });
+
     it("typesets every part without a formula error", () => {
       for (const v of variants.slice(0, 100)) {
         for (const text of [v.prompt, v.solution, ...v.hints]) {

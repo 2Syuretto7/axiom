@@ -33,7 +33,6 @@ import {
   creditedScore,
   dueAt,
   freshProgress,
-  predictSuccess,
   withdrawAttempt,
   type ConceptProgress,
   type TypicalDifficulty,
