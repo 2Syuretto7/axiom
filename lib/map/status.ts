@@ -3,12 +3,7 @@
  * Pure: the same rules the Learn button uses, read for one concept.
  */
 import { prerequisitesOf, type EngineGraph, type LessonState } from "@/lib/learn/engine";
-import {
-  isSolid,
-  MASTERY,
-  memoryNow,
-  type ConceptProgress,
-} from "@/lib/learn/mastery";
+import { isSolid, MASTERY, memoryNow, type ConceptProgress } from "@/lib/learn/mastery";
 
 export type ConceptStatus = "mastered" | "review" | "learning" | "ready" | "locked" | "unwritten";
 
@@ -47,6 +42,8 @@ export function conceptStatus(
   if (s.lessons.has(lesson.id) || (p && p.fluencyAttempts + p.reasoningAttempts > 0)) {
     return "learning";
   }
-  const ready = prerequisitesOf(s.graph, lesson).every((pre) => isSolid(s.progress.get(pre), s.now));
+  const ready = prerequisitesOf(s.graph, lesson).every((pre) =>
+    isSolid(s.progress.get(pre), s.now),
+  );
   return ready ? "ready" : "locked";
 }

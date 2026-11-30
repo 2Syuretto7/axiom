@@ -36,9 +36,7 @@ function Palette({ entries, close }: { entries: SearchEntry[]; close: () => void
   }, []);
 
   useEffect(() => {
-    list.current
-      ?.querySelector(`[data-index="${current}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+    list.current?.querySelector(`[data-index="${current}"]`)?.scrollIntoView({ block: "nearest" });
   }, [current]);
 
   const open = (e: SearchEntry | undefined) => {

@@ -16,22 +16,14 @@ export type SearchEntry = {
   keywords?: string;
 };
 
-const fold = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "");
+const fold = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
 
 /**
  * The entries that contain every word of the query, best first within each
  * group: a title that starts with the query, then one with a word that does,
  * then the rest. With no query, the pages and the first lessons.
  */
-export function searchEntries(
-  entries: SearchEntry[],
-  query: string,
-  perGroup = 6,
-): SearchEntry[] {
+export function searchEntries(entries: SearchEntry[], query: string, perGroup = 6): SearchEntry[] {
   const q = fold(query.trim());
   const words = q.split(/\s+/).filter(Boolean);
   const scored = entries.flatMap((e) => {
@@ -50,9 +42,7 @@ export function searchEntries(
     scored
       .filter((s) => s.e.group === g)
       // With no query, the order given: pages as in the menu, lessons in teaching order.
-      .sort(
-        (a, b) => a.score - b.score || (words.length ? a.e.label.localeCompare(b.e.label) : 0),
-      )
+      .sort((a, b) => a.score - b.score || (words.length ? a.e.label.localeCompare(b.e.label) : 0))
       .slice(0, perGroup)
       .map((s) => s.e),
   );

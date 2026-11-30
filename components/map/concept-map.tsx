@@ -79,8 +79,8 @@ export function ConceptMap({ batch }: { batch: MapBatch }) {
       </div>
       <figcaption id={`${gridId}-caption`} className="mt-5 text-small text-fg-secondary">
         {batch.title}: {batch.concepts.length} ideas in {batch.steps} steps, starting from{" "}
-        {first.join(" and ")}. Each arrow runs from an idea to one that needs it, and every idea
-        is listed below with what it needs.
+        {first.join(" and ")}. Each arrow runs from an idea to one that needs it, and every idea is
+        listed below with what it needs.
       </figcaption>
     </figure>
   );

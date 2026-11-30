@@ -1,6 +1,13 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/cn";
 import { Cup, Minus, Plus, Saucer } from "@/components/ui/icons";
 import {
@@ -180,7 +187,10 @@ export function MatchingExplorer({ cups = 4, saucers = 5 }: { cups?: number; sau
               key={side}
               role="group"
               aria-label={side === "top" ? "Cups" : "Saucers"}
-              className={cn("relative flex justify-center gap-1 sm:gap-3", side === "bottom" && "mt-14")}
+              className={cn(
+                "relative flex justify-center gap-1 sm:gap-3",
+                side === "bottom" && "mt-14",
+              )}
             >
               {Array.from({ length: count }, (_, i) => {
                 const paired = partnerOf(m, side, i) !== null;
@@ -253,10 +263,7 @@ export function MatchingExplorer({ cups = 4, saucers = 5 }: { cups?: number; sau
             </Control>,
           ];
         })}
-        <Control
-          disabled={finished}
-          onClick={() => change(pairRest(m), "The rest are paired.")}
-        >
+        <Control disabled={finished} onClick={() => change(pairRest(m), "The rest are paired.")}>
           Pair the rest
         </Control>
         <Control
