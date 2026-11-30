@@ -9,6 +9,8 @@
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Answer, AnswerSpec, CheckResult } from "@/lib/assess/answers";
 import type { Grade, StoredGrading } from "@/lib/assess/grade";
+import { fingerprint } from "@/lib/assess/variants/fingerprint";
+import { asWritten, freshFor } from "@/lib/assess/variants/fresh";
 import type { ItemInfo } from "@/lib/content/load";
 import {
   attempt,
@@ -18,6 +20,8 @@ import {
   learner,
   lessonProgress,
   practiceSet,
+  problemReport,
+  variant,
   type LearnerSettings,
 } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
@@ -29,6 +33,8 @@ import {
   creditedScore,
   dueAt,
   freshProgress,
+  predictSuccess,
+  withdrawAttempt,
   type ConceptProgress,
   type TypicalDifficulty,
 } from "./mastery";
@@ -162,7 +168,7 @@ export async function loadSnapshot(
   const settings = await learnerSettings(db, learnerId);
   const today = startOfDay(now, settings.timeZone ?? DEFAULT_TIME_ZONE);
 
-  const [progress, lessonRows, open, setCounts, todayRows] = await Promise.all([
+  const [progress, lessonRows, open, setCounts, todayRows, warmUp] = await Promise.all([
     loadProgress(db, learnerId),
     db.select().from(lessonProgress).where(eq(lessonProgress.learnerId, learnerId)),
     db
@@ -179,6 +185,19 @@ export async function loadSnapshot(
       .select({ n: count() })
       .from(lessonProgress)
       .where(and(eq(lessonProgress.learnerId, learnerId), gte(lessonProgress.startedAt, today))),
+    // Time on recall today; an answer with no recorded time counts as a minute.
+    db
+      .select({ ms: sql<string>`coalesce(sum(coalesce(${attempt.durationMs}, 60000)), 0)` })
+      .from(attempt)
+      .innerJoin(itemInstance, eq(attempt.itemInstanceId, itemInstance.id))
+      .innerJoin(practiceSet, eq(itemInstance.practiceSetId, practiceSet.id))
+      .where(
+        and(
+          eq(attempt.learnerId, learnerId),
+          gte(attempt.submittedAt, today),
+          eq(practiceSet.purpose, "recall"),
+        ),
+      ),
   ]);
 
   const lessons = new Map<string, LessonState>(
@@ -203,6 +222,7 @@ export async function loadSnapshot(
     setsByConcept: countSets(setCounts.map((r) => r.conceptIds)),
     newLessonsToday: todayRows[0]?.n ?? 0,
     dailyNewLessons: settings.dailyNewLessons ?? DEFAULT_DAILY_NEW_LESSONS,
+    warmUpMinutesToday: Number(warmUp[0]?.ms ?? 0) / 60_000,
   };
 }
 
@@ -294,13 +314,21 @@ export async function createPracticeSet(
   },
   now = new Date(),
 ): Promise<string | null> {
-  const [served, progress] = await Promise.all([
+  const [served, progress, seen] = await Promise.all([
     db
       .select({ templateId: itemInstance.templateId, n: count() })
       .from(itemInstance)
       .where(eq(itemInstance.learnerId, learnerId))
       .groupBy(itemInstance.templateId),
     loadProgress(db, learnerId),
+    db
+      .select({
+        fingerprint: itemInstance.fingerprint,
+        prompt: itemInstance.prompt,
+        key: itemInstance.key,
+      })
+      .from(itemInstance)
+      .where(eq(itemInstance.learnerId, learnerId)),
   ]);
   const items = chooseItems({
     purpose: request.purpose,
@@ -313,6 +341,44 @@ export async function createPracticeSet(
   });
   if (items.length === 0) return null;
 
+  // Every question served so far, by fingerprint; older rows are fingerprinted here.
+  const servedPrints = new Set(
+    seen.map(
+      (r) => r.fingerprint ?? fingerprint((r.prompt as ItemPrompt).text, (r.key as ItemKey).answer),
+    ),
+  );
+  // Practice after a lesson serves the questions as written; reviews serve fresh variants.
+  const fresh = request.context === "review";
+  const pool = fresh
+    ? await db
+        .select()
+        .from(variant)
+        .where(
+          and(
+            inArray(
+              variant.templateId,
+              items.map((i) => i.id),
+            ),
+            eq(variant.status, "ready"),
+          ),
+        )
+        .orderBy(asc(variant.createdAt))
+    : [];
+  const random = deps.random ?? Math.random;
+  const chosen = items.map((item) => {
+    const c = fresh
+      ? freshFor(item, {
+          served: servedPrints,
+          pool: pool
+            .filter((v) => v.templateId === item.id)
+            .map((v) => ({ ...v, answer: v.answer as AnswerSpec })),
+          random,
+        })
+      : asWritten(item);
+    servedPrints.add(c.fingerprint);
+    return c;
+  });
+
   return db.transaction(async (tx) => {
     await tx
       .update(practiceSet)
@@ -323,30 +389,35 @@ export async function createPracticeSet(
       .values({
         learnerId,
         context: request.context,
+        purpose: request.purpose,
         lessonId: request.lessonId,
         conceptIds: request.conceptIds,
         createdAt: now,
       })
       .returning({ id: practiceSet.id });
     await tx.insert(itemInstance).values(
-      items.map((item, position) => {
+      chosen.map((c, position) => {
+        const item = c.item;
         const key: ItemKey = {
-          answer: item.answer,
-          hints: item.hints,
-          solution: item.solution,
+          answer: c.answer,
+          hints: c.hints,
+          solution: c.solution,
           difficulty: item.difficulty,
           seconds: item.seconds ?? null,
           concept: item.concept,
         };
-        const prompt: ItemPrompt = { text: item.prompt };
+        const prompt: ItemPrompt = { text: c.prompt };
         return {
           learnerId,
           templateId: item.id,
           conceptIds: [item.concept, ...item.also],
           mode: item.mode,
-          kind: item.answer.kind,
-          source: "template" as const,
-          generatorVersion: "1",
+          kind: c.answer.kind,
+          source: c.source,
+          generatorVersion: c.generatorVersion,
+          variantSeed: c.variantSeed,
+          variantId: c.variantId,
+          fingerprint: c.fingerprint,
           prompt,
           key,
           context: request.context,
@@ -357,6 +428,13 @@ export async function createPracticeSet(
         };
       }),
     );
+    const used = chosen.flatMap((c) => (c.variantId ? [c.variantId] : []));
+    if (used.length) {
+      await tx
+        .update(variant)
+        .set({ status: "served", servedAt: now })
+        .where(inArray(variant.id, used));
+    }
     return set.id;
   });
 }
@@ -374,6 +452,8 @@ export type SetItemState = {
   firstScore: number | null;
   solved: boolean;
   revealed: boolean;
+  /** Reported as a problem and set aside. */
+  voided: boolean;
 };
 
 export type SetState = {
@@ -438,12 +518,17 @@ export async function readSet(
         firstScore: mine[0]?.score ?? null,
         solved: i.solvedAt !== null,
         revealed: i.revealedAt !== null,
+        voided: i.voidedAt !== null,
       };
     }),
   };
 }
 
 type Tx = Parameters<Parameters<AppDb["transaction"]>[0]>[0];
+
+/** Solved, shown, or set aside as faulty: nothing more to do on it. */
+const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedAt: Date | null }) =>
+  i.solvedAt !== null || i.revealedAt !== null || i.voidedAt !== null;
 
 /** Locks an item of an open set for this learner, or refuses. */
 async function lockOpenItem(tx: Tx, learnerId: string, instanceId: string) {
@@ -486,7 +571,7 @@ export async function peekItem(
   if (!row) throw new NotFound("No such item");
   if (row.setCompletedAt) throw new NotAllowed("This practice set is finished");
   const i = row.instance;
-  if (i.solvedAt || i.revealedAt) throw new NotAllowed("This item is finished");
+  if (isFinished(i)) throw new NotAllowed("This item is finished");
   const attempts = await db
     .select({
       id: attempt.id,
@@ -521,7 +606,7 @@ export async function revealHint(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
-    if (instance.solvedAt || instance.revealedAt) return key.hints.slice(0, instance.hintsShown);
+    if (isFinished(instance)) return key.hints.slice(0, instance.hintsShown);
     const shown = Math.min(key.hints.length, instance.hintsShown + 1);
     if (shown !== instance.hintsShown) {
       await tx
@@ -559,7 +644,7 @@ export async function submitAnswer(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
-    if (instance.solvedAt || instance.revealedAt) throw new NotAllowed("This item is finished");
+    if (isFinished(instance)) throw new NotAllowed("This item is finished");
 
     const marked = deps.mark(key, answer);
     const result = marked.result;
@@ -629,6 +714,74 @@ export async function submitAnswer(
   });
 }
 
+export type ProblemOutcome = { setFinished: boolean };
+
+/**
+ * "Report a problem": the question is set aside and its answers stop
+ * counting. The first answer's effect on ability is taken back and it no
+ * longer counts as an attempt; a review that ends with it leaves it out. An AI-written variant is retired for good, and the report
+ * is kept so a faulty generator or variant can be fixed.
+ */
+export async function reportProblem(
+  db: AppDb,
+  learnerId: string,
+  instanceId: string,
+  note: string | null,
+  now = new Date(),
+): Promise<ProblemOutcome> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, learnerId, instanceId);
+    if (instance.voidedAt) return { setFinished: false };
+    const key = instance.key as ItemKey;
+
+    await tx.update(itemInstance).set({ voidedAt: now }).where(eq(itemInstance.id, instanceId));
+    await tx.insert(problemReport).values({
+      learnerId,
+      itemInstanceId: instanceId,
+      templateId: instance.templateId,
+      source: instance.source,
+      generatorVersion: instance.generatorVersion,
+      variantSeed: instance.variantSeed,
+      variantId: instance.variantId,
+      note: note?.trim().slice(0, 2000) || null,
+      createdAt: now,
+    });
+    if (instance.variantId) {
+      await tx
+        .update(variant)
+        .set({ status: "retired", reason: "Reported as a problem by the learner." })
+        .where(eq(variant.id, instance.variantId));
+    }
+
+    const [first] = await tx
+      .select({ score: attempt.score })
+      .from(attempt)
+      .where(eq(attempt.itemInstanceId, instanceId))
+      .orderBy(asc(attempt.submittedAt))
+      .limit(1);
+    if (first) {
+      const [row] = await tx
+        .select()
+        .from(conceptState)
+        .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, key.concept)))
+        .for("update");
+      if (row) {
+        const next = withdrawAttempt(toProgress(row), {
+          mode: instance.mode,
+          difficulty: key.difficulty,
+          score: first.score,
+        });
+        await saveProgress(tx, learnerId, key.concept, next, now);
+      }
+    }
+
+    const setFinished = instance.practiceSetId
+      ? await finishIfDone(tx, learnerId, instance.practiceSetId, now)
+      : false;
+    return { setFinished };
+  });
+}
+
 /** After at least one answer, the worked solution can be shown, and the item is closed. */
 export async function revealSolution(
   db: AppDb,
@@ -641,8 +794,7 @@ export async function revealSolution(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
-    if (instance.solvedAt || instance.revealedAt)
-      return { solution: key.solution, setFinished: false };
+    if (isFinished(instance)) return { solution: key.solution, setFinished: false };
     const [{ n }] = await tx
       .select({ n: count() })
       .from(attempt)
@@ -710,7 +862,7 @@ export async function recordAppeal(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
-    if (instance.solvedAt || instance.revealedAt) throw new NotAllowed("This item is finished");
+    if (isFinished(instance)) throw new NotAllowed("This item is finished");
 
     const attempts = await tx
       .select()
@@ -824,10 +976,11 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
       key: itemInstance.key,
       solvedAt: itemInstance.solvedAt,
       revealedAt: itemInstance.revealedAt,
+      voidedAt: itemInstance.voidedAt,
     })
     .from(itemInstance)
     .where(eq(itemInstance.practiceSetId, setId));
-  if (instances.some((i) => !i.solvedAt && !i.revealedAt)) return false;
+  if (instances.some((i) => !isFinished(i))) return false;
 
   const [set] = await tx
     .update(practiceSet)
@@ -858,8 +1011,11 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
       .for("update");
     if (!row?.masteredAt || row.masteredAt >= set.createdAt) continue;
     // Items shown without an answer, because they could not be marked, say nothing about memory.
+    // Nor do questions reported as faulty.
     const scores = instances
-      .filter((i) => (i.key as ItemKey).concept === conceptId && firstScore.has(i.id))
+      .filter(
+        (i) => (i.key as ItemKey).concept === conceptId && firstScore.has(i.id) && !i.voidedAt,
+      )
       .map((i) => firstScore.get(i.id)!);
     if (scores.length === 0) continue;
     const mean = scores.reduce((a, b) => a + b, 0) / scores.length;

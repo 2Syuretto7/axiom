@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { parse } from "yaml";
+import { hasSolver, solve } from "../support/variant-solvers";
 import {
   ask,
   closeTutor,
@@ -28,13 +29,43 @@ type Key =
   | { kind: "expression"; expected: string }
   | { kind: "choice"; correct: number[]; options: string[] }
   | { kind: "written"; anchors: Array<{ answer: string; failsAt?: number | null }> };
-type ItemFile = { items: Array<{ id: string; answer: Key }> };
+type ItemFile = { items: Array<{ id: string; prompt: string; answer: Key }> };
 
-const keys = new Map(
-  (parse(readFileSync("content/items/foundations-1/counting.yaml", "utf8")) as ItemFile).items.map(
-    (i) => [i.id, i.answer],
-  ),
-);
+const written = (
+  parse(readFileSync("content/items/foundations-1/counting.yaml", "utf8")) as ItemFile
+).items;
+const keys = new Map(written.map((i) => [i.id, i.answer]));
+const prompts = new Map(written.map((i) => [i.id, i.prompt.trim()]));
+
+/** The question on show, in its source form: each formula back to its TeX between dollars. */
+function promptSource(question: Locator): Promise<string> {
+  return question.getByTestId("prompt").evaluate((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    for (const k of copy.querySelectorAll(".katex")) {
+      const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? "";
+      k.replaceWith(`$${tex}$`);
+    }
+    return (copy.textContent ?? "").trim();
+  });
+}
+
+/**
+ * The answer key for the question on show. In a review, a question with a
+ * code generator is a fresh variant, so its answer is worked out from the
+ * question itself by the independent solver the unit tests use. The rest
+ * are served as written, and their keys are in the content.
+ */
+async function keyFor(question: Locator, id: string): Promise<Key> {
+  if (!hasSolver(id)) return keys.get(id)!;
+  const solution = solve(id, await promptSource(question));
+  if (solution.kind === "expression") return { kind: "expression", expected: solution.latex };
+  const options = (await question.locator("label:has(input)").allTextContents()).map((t) =>
+    t.trim(),
+  );
+  const correct = solution.options.map((o) => options.indexOf(o));
+  expect(correct, `options ${options.join(" | ")}`).not.toContain(-1);
+  return { kind: "choice", options, correct };
+}
 
 const SIZES = [
   { width: 1440, height: 900 },
@@ -128,6 +159,7 @@ async function answerSet(
 ): Promise<string[]> {
   const seen: string[] = [];
   let workedExample = false;
+  let fresh = 0;
   for (let n = 0; ; n++) {
     // The page before stays mounted, hidden, so look only at what is on show.
     const question = page.locator("section[data-template]").filter({ visible: true });
@@ -138,8 +170,22 @@ async function answerSet(
     await page.setViewportSize(SIZES[Math.min(2, Math.floor(n / 3))]);
     const id = await question.getAttribute("data-template");
     seen.push(id ?? "");
-    const key = keys.get(id ?? "");
+    const key = await keyFor(question, id ?? "");
     expect(key, `answer key for ${id}`).toBeTruthy();
+    if (
+      !firstSet &&
+      hasSolver(id ?? "") &&
+      (await promptSource(question)) !== prompts.get(id ?? "")
+    )
+      fresh++;
+
+    // In a review, the first question is reported as a problem and set aside.
+    if (!firstSet && n === 0) {
+      await reportProblem(page, question);
+      await question.getByRole("button", { name: /^(Next question|Finish)$/ }).click();
+      await expect(page.locator(`section[data-template="${id}"]`)).toHaveCount(0);
+      continue;
+    }
 
     if (firstSet && n === 0) {
       if (tutor) await tutorWithheld(page, question);
@@ -165,7 +211,23 @@ async function answerSet(
     await expect(page.locator(`section[data-template="${id}"]`)).toHaveCount(0);
   }
 
+  // A review serves fresh variants of the questions that have generators.
+  if (!firstSet) expect(fresh).toBeGreaterThan(0);
   return seen;
+}
+
+/** "Report a problem" sets the question aside, with a note, and the set goes on. */
+async function reportProblem(page: Page, question: Locator) {
+  await question.getByRole("button", { name: "Report a problem" }).click();
+  await question
+    .getByRole("textbox", { name: "What is wrong with this question? (optional)" })
+    .fill("The numbers in this one look wrong to me.");
+  await question.getByRole("button", { name: "Report and set it aside" }).click();
+  await expect(question.getByTestId("reported")).toContainText(
+    "Thank you. This question is set aside, and your answers to it no longer count.",
+  );
+  await expect(question.getByRole("button", { name: "Check" })).toHaveCount(0);
+  await noHorizontalOverflow(page);
 }
 
 /** Asked outright for the answer on a laptop, the tutor gives a hint and nothing more. */

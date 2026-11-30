@@ -76,7 +76,7 @@ export async function questionForTutor(
     prompt: (i.prompt as ItemPrompt).text,
     key,
     mode: i.mode,
-    finished: i.solvedAt !== null || i.revealedAt !== null,
+    finished: i.solvedAt !== null || i.revealedAt !== null || i.voidedAt !== null,
     attempts: tries.map(
       (t) =>
         `${describeAnswer(key.answer, t.answer as Answer)} (scored ${Math.round(t.score * 100)}%)`,
@@ -184,7 +184,7 @@ export async function saveTurn(
         .from(itemInstance)
         .where(eq(itemInstance.id, scope.instanceId))
         .for("update");
-      if (i && !i.solvedAt && !i.revealedAt && tutor.hintLevel > i.tutorHintLevel) {
+      if (i && !i.solvedAt && !i.revealedAt && !i.voidedAt && tutor.hintLevel > i.tutorHintLevel) {
         await tx
           .update(itemInstance)
           .set({ tutorHintLevel: tutor.hintLevel })
@@ -214,7 +214,7 @@ export async function workedExample(
     .from(itemInstance)
     .where(and(eq(itemInstance.id, instanceId), eq(itemInstance.learnerId, learnerId)));
   if (!i) throw new NotFound("No such question");
-  if (i.solvedAt || i.revealedAt) throw new NotAllowed("This question is finished");
+  if (i.solvedAt || i.revealedAt || i.voidedAt) throw new NotAllowed("This question is finished");
 
   const [shown] = await db
     .select()
@@ -240,6 +240,7 @@ export async function workedExample(
       templateId: itemInstance.templateId,
       solvedAt: itemInstance.solvedAt,
       revealedAt: itemInstance.revealedAt,
+      voidedAt: itemInstance.voidedAt,
     })
     .from(itemInstance)
     .where(eq(itemInstance.learnerId, learnerId));
@@ -247,7 +248,7 @@ export async function workedExample(
   const open = new Set<string>();
   for (const m of mine) {
     served.set(m.templateId, (served.get(m.templateId) ?? 0) + 1);
-    if (!m.solvedAt && !m.revealedAt) open.add(m.templateId);
+    if (!m.solvedAt && !m.revealedAt && !m.voidedAt) open.add(m.templateId);
   }
   const sibling = pickSibling(deps.itemsByConcept.get(key.concept) ?? [], {
     templateId: i.templateId,

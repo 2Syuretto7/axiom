@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { STORAGE_STATE } from "./tests/e2e/paths";
+import { STORAGE_STATE, TEST_CRON_SECRET } from "./tests/e2e/paths";
 
 /**
  * Smoke tests at the three sizes Axiom must work beautifully on.
@@ -88,6 +88,7 @@ export default defineConfig({
           env: {
             ANTHROPIC_BASE_URL: `http://127.0.0.1:${MOCK_AI_PORT}`,
             ANTHROPIC_API_KEY: "mock-key-for-browser-tests",
+            CRON_SECRET: TEST_CRON_SECRET,
           },
           reuseExistingServer: !process.env.CI,
           timeout: 60_000,

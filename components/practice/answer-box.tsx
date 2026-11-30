@@ -180,6 +180,7 @@ export function AnswerBox({
       {/* Rendered on the server by renderMarkdown, which escapes raw HTML. */}
       <div
         className="text-body text-fg [&_p]:my-2"
+        data-testid="prompt"
         dangerouslySetInnerHTML={{ __html: item.promptHtml }}
       />
 

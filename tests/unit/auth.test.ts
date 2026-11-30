@@ -116,6 +116,8 @@ describe("redirect targets after sign-in", () => {
     expect(isPublicPath("/sign-in")).toBe(true);
     expect(isPublicPath("/setup")).toBe(true);
     expect(isPublicPath("/api/health")).toBe(true);
+    expect(isPublicPath("/api/cron/variants")).toBe(true);
+    expect(isPublicPath("/api/tutor")).toBe(false);
     expect(isPublicPath("/")).toBe(false);
     expect(isPublicPath("/settings")).toBe(false);
     expect(isPublicPath("/sign-in-elsewhere")).toBe(false);
