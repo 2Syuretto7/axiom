@@ -45,7 +45,7 @@ const PASSAGES: Passage[] = [
     name: "The sum",
     cards: [
       {
-        text: "Every even number is two times a whole number.",
+        text: "Any number that is two times a whole number is even.",
         answer: "premise",
         why: "A general fact the argument relies on.",
       },

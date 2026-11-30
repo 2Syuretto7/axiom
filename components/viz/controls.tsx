@@ -12,7 +12,7 @@ import { Minus, Plus } from "@/components/ui/icons";
  */
 
 const buttonLook =
-  "inline-flex h-10 items-center justify-center gap-1.5 rounded-control border border-line bg-canvas px-3 text-small text-fg-secondary hover:border-fg-faint hover:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:border-line";
+  "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-control border border-line bg-canvas px-3 text-small text-fg-secondary hover:border-fg-faint hover:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:border-line";
 
 export function Control({
   icon,
