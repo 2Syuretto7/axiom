@@ -52,6 +52,20 @@ To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview U
 - Formulas are typeset at build time. A LaTeX error fails `check:content`, never the page. Shared
   macros (`\N`, `\set{...}`, `\card{A}`) live in `lib/content/katex-macros.ts`.
 
+## Answers and checking
+
+- `lib/assess/answers.ts` defines what an item asks for and what a learner sends back. Every kind
+  that can be marked exactly is marked by code on the server (`lib/assess/check.ts`); the browser
+  never receives an expected answer.
+- Algebra: `lib/assess/expression.ts`, on the CortexJS Compute Engine. Equality is exact where
+  possible and otherwise checked at many points; forms (`integer`, `fraction`, `decimal`,
+  `expanded`, `number`) are checked on the answer as written.
+- Logic: `lib/assess/logic/` holds the sentence parser, truth tables, and a Fitch-style proof
+  checker that names the first failing line without saying what it should be.
+- Input: MathLive fields with an on-screen keyboard on touch screens, a Markdown-and-LaTeX editor
+  with live preview, truth-table, validity and choice inputs, and the proof editor. `/design#answers`
+  shows one of each.
+
 ## Merging
 
 Every pull request merges only when GitHub Actions pass, the Vercel preview reaches Ready, the
