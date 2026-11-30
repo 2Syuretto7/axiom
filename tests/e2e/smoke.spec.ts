@@ -81,4 +81,5 @@ test("health check answers at request time", async ({ request }) => {
   expect(response.status()).toBe(200);
   const body = await response.json();
   expect(body.status).toBe("ok");
+  expect(["ok", "unconfigured"]).toContain(body.database);
 });

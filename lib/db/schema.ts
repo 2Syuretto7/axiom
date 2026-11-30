@@ -1,0 +1,278 @@
+/**
+ * Axiom's database schema.
+ *
+ * Content (concepts, lessons, items, rubrics) lives in the repository and is
+ * versioned there; the database holds only what happens to the learner:
+ * sessions, progress, attempts, tutor conversations and AI spending. Content
+ * is referenced by its stable text id, such as "f1.counting".
+ */
+import { sql } from "drizzle-orm";
+import {
+  bigserial,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  real,
+  smallint,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const at = (name: string) => timestamp(name, { withTimezone: true });
+
+/** The learner. Axiom has one, but nothing here assumes it. */
+export const learner = pgTable("learner", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Argon2id hash in PHC string format. The passphrase itself is never stored. */
+  passphraseHash: text("passphrase_hash").notNull(),
+  passphraseSetAt: at("passphrase_set_at").notNull().defaultNow(),
+  settings: jsonb("settings").$type<LearnerSettings>().notNull().default({}),
+  createdAt: createdAt(),
+});
+
+export type LearnerSettings = {
+  theme?: "dark" | "light";
+  /** Lifts the hard spending stop for the current month when set. */
+  spendStopLiftedFor?: string;
+};
+
+/** Signed-in devices. Only a SHA-256 hash of each session token is stored. */
+export const session = pgTable(
+  "session",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    deviceLabel: text("device_label"),
+    createdAt: createdAt(),
+    lastSeenAt: at("last_seen_at").notNull().defaultNow(),
+    expiresAt: at("expires_at").notNull(),
+    revokedAt: at("revoked_at"),
+  },
+  (t) => [
+    uniqueIndex("session_token_hash_idx").on(t.tokenHash),
+    index("session_learner_idx").on(t.learnerId),
+  ],
+);
+
+/** Sign-in and setup attempts, for rate limiting. IPs are stored hashed. */
+export const authAttempt = pgTable(
+  "auth_attempt",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    kind: text("kind", { enum: ["sign_in", "setup", "reset"] }).notNull(),
+    ipHash: text("ip_hash").notNull(),
+    succeeded: boolean("succeeded").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("auth_attempt_ip_time_idx").on(t.ipHash, t.createdAt)],
+);
+
+/**
+ * What the learner knows about one concept: an Elo-style ability for fast
+ * recall (fluency) and for deliberate reasoning, plus FSRS memory state.
+ */
+export const conceptState = pgTable(
+  "concept_state",
+  {
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    conceptId: text("concept_id").notNull(),
+    fluencyTheta: real("fluency_theta").notNull().default(0),
+    reasoningTheta: real("reasoning_theta").notNull().default(0),
+    fluencyAttempts: integer("fluency_attempts").notNull().default(0),
+    reasoningAttempts: integer("reasoning_attempts").notNull().default(0),
+    /** FSRS stability in days: the interval at which recall falls to 90%. */
+    stability: real("stability"),
+    /** FSRS difficulty, 1 to 10. */
+    difficulty: real("difficulty"),
+    lastReviewedAt: at("last_reviewed_at"),
+    dueAt: at("due_at"),
+    masteredAt: at("mastered_at"),
+    updatedAt: at("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.learnerId, t.conceptId] }),
+    index("concept_state_due_idx").on(t.learnerId, t.dueAt),
+    check(
+      "concept_state_difficulty_range",
+      sql`${t.difficulty} is null or (${t.difficulty} between 1 and 10)`,
+    ),
+  ],
+);
+
+/** Progress through each lesson, pinned to the content version read. */
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").notNull(),
+    contentVersion: text("content_version").notNull(),
+    status: text("status", { enum: ["started", "completed"] }).notNull(),
+    lastSection: text("last_section"),
+    startedAt: at("started_at").notNull().defaultNow(),
+    completedAt: at("completed_at"),
+  },
+  (t) => [primaryKey({ columns: [t.learnerId, t.lessonId] })],
+);
+
+/**
+ * One concrete practice question as served: a template filled with fresh
+ * parameters, or an AI-written variant. Keeps the answer key server-side.
+ */
+export const itemInstance = pgTable(
+  "item_instance",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    templateId: text("template_id").notNull(),
+    conceptIds: text("concept_ids").array().notNull(),
+    mode: text("mode", { enum: ["fluency", "reasoning"] }).notNull(),
+    kind: text("kind").notNull(),
+    source: text("source", { enum: ["template", "ai_variant"] }).notNull(),
+    generatorVersion: text("generator_version").notNull(),
+    /** The question as shown, with its parameters. */
+    prompt: jsonb("prompt").notNull(),
+    /** Answer key, rubric reference and grading data. Never sent to the browser. */
+    key: jsonb("key").notNull(),
+    context: text("context", { enum: ["lesson", "review", "milestone", "capstone"] }).notNull(),
+    lessonId: text("lesson_id"),
+    createdAt: createdAt(),
+    servedAt: at("served_at"),
+    solvedAt: at("solved_at"),
+  },
+  (t) => [index("item_instance_learner_idx").on(t.learnerId, t.createdAt)],
+);
+
+/** Every answer submitted, with how it was graded and how much help it had. */
+export const attempt = pgTable(
+  "attempt",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    itemInstanceId: uuid("item_instance_id")
+      .notNull()
+      .references(() => itemInstance.id, { onDelete: "cascade" }),
+    answer: jsonb("answer").notNull(),
+    /** 0 to 1, after the hint penalty. */
+    score: real("score").notNull(),
+    outcome: text("outcome", { enum: ["correct", "partial", "incorrect"] }).notNull(),
+    hintLevel: smallint("hint_level").notNull().default(0),
+    grader: text("grader", { enum: ["exact", "rubric"] }).notNull(),
+    graderModel: text("grader_model"),
+    /** Where the reasoning failed, criterion by criterion. */
+    feedback: jsonb("feedback"),
+    durationMs: integer("duration_ms"),
+    submittedAt: at("submitted_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("attempt_learner_time_idx").on(t.learnerId, t.submittedAt),
+    index("attempt_item_idx").on(t.itemInstanceId),
+    check("attempt_score_range", sql`${t.score} between 0 and 1`),
+    check("attempt_hint_range", sql`${t.hintLevel} between 0 and 3`),
+  ],
+);
+
+/** The tutor conversation, tied to the lesson and question it was about. */
+export const tutorMessage = pgTable(
+  "tutor_message",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id"),
+    itemInstanceId: uuid("item_instance_id").references(() => itemInstance.id, {
+      onDelete: "set null",
+    }),
+    role: text("role", { enum: ["learner", "tutor"] }).notNull(),
+    intent: text("intent", {
+      enum: ["current_question", "lesson_theory", "future_concept", "other"],
+    }),
+    hintLevel: smallint("hint_level"),
+    content: text("content").notNull(),
+    /** Result of the answer-leak guard on tutor messages. */
+    leakCheck: text("leak_check", { enum: ["passed", "rewritten", "blocked"] }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tutor_message_learner_time_idx").on(t.learnerId, t.createdAt)],
+);
+
+/** Mini-capstone and capstone work, kept as numbered drafts. */
+export const capstoneSubmission = pgTable(
+  "capstone_submission",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    capstoneId: text("capstone_id").notNull(),
+    draft: integer("draft").notNull(),
+    body: text("body").notNull(),
+    status: text("status", { enum: ["draft", "submitted", "graded"] }).notNull(),
+    score: real("score"),
+    feedback: jsonb("feedback"),
+    createdAt: createdAt(),
+    submittedAt: at("submitted_at"),
+    gradedAt: at("graded_at"),
+  },
+  (t) => [uniqueIndex("capstone_draft_idx").on(t.learnerId, t.capstoneId, t.draft)],
+);
+
+/** Every Anthropic API call, so spending can be shown and capped. */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    learnerId: uuid("learner_id").references(() => learner.id, { onDelete: "set null" }),
+    purpose: text("purpose", {
+      enum: ["grading", "capstone_grading", "tutor", "variants", "intent", "leak_check", "bridge"],
+    }).notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    cacheReadTokens: integer("cache_read_tokens").notNull().default(0),
+    cacheWriteTokens: integer("cache_write_tokens").notNull().default(0),
+    batch: boolean("batch").notNull().default(false),
+    costUsd: numeric("cost_usd", { precision: 12, scale: 6 }).notNull(),
+    requestId: text("request_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_usage_time_idx").on(t.createdAt)],
+);
+
+/** Why the Learn button chose what it chose, for the "why this next" line and audits. */
+export const learnDecision = pgTable(
+  "learn_decision",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    action: text("action", { enum: ["resume", "review", "milestone", "lesson", "rest"] }).notNull(),
+    lessonId: text("lesson_id"),
+    previousLessonId: text("previous_lesson_id"),
+    reason: text("reason").notNull(),
+    /** Candidate scores, so a decision can be explained and replayed. */
+    scores: jsonb("scores"),
+    decidedAt: at("decided_at").notNull().defaultNow(),
+  },
+  (t) => [index("learn_decision_learner_time_idx").on(t.learnerId, t.decidedAt)],
+);
