@@ -67,14 +67,14 @@ export function ArrayBuilder({ rows = 3, columns = 4 }: { rows?: number; columns
       </div>
       <VizStatus verdict={turned ? "turned" : "plain"}>
         {shownRows} {shownRows === 1 ? "row" : "rows"} of {shownColumns}:{" "}
-        <span className="font-mono">
+        <span className="whitespace-nowrap font-mono">
           {shownRows} × {shownColumns} = {r * c}
         </span>
         .{" "}
         {turned ? (
           <>
             Turned from {r} {r === 1 ? "row" : "rows"} of {c}, with the same dots, so{" "}
-            <span className="font-mono">
+            <span className="whitespace-nowrap font-mono">
               {r} × {c} = {c} × {r}
             </span>
             .

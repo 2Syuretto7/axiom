@@ -70,7 +70,7 @@ export function SharingTool({ things = 17, groups = 5 }: { things?: number; grou
           <>
             {s.things} shared among {s.groups}: each group gets {s.rounds}, and {rest}{" "}
             {rest === 1 ? "is" : "are"} left over. So{" "}
-            <span className="font-mono">
+            <span className="whitespace-nowrap font-mono">
               {s.things} = {s.groups} × {s.rounds} + {rest}
             </span>
             , and {rest} is less than {s.groups}.

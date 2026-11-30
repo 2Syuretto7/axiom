@@ -57,7 +57,7 @@ export function NumberLineReverse({ start = 7, back = 3 }: { start?: number; bac
           <>
             After {a} {a === 1 ? "hop" : "hops"} you reach 0, and {short} more{" "}
             {short === 1 ? "has" : "have"} nowhere to land. So{" "}
-            <span className="font-mono">
+            <span className="whitespace-nowrap font-mono">
               {a} − {b}
             </span>{" "}
             is not a whole number.
@@ -65,11 +65,11 @@ export function NumberLineReverse({ start = 7, back = 3 }: { start?: number; bac
         ) : (
           <>
             Start at {a}, hop back {b} {b === 1 ? "time" : "times"}, and you land on {a - b}. So{" "}
-            <span className="font-mono">
+            <span className="whitespace-nowrap font-mono">
               {a} − {b} = {a - b}
             </span>
             , and{" "}
-            <span className="font-mono">
+            <span className="whitespace-nowrap font-mono">
               {a - b} + {b} = {a}
             </span>{" "}
             takes you back.

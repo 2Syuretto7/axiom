@@ -55,7 +55,7 @@ export function NumberLineJumps({ start = 3, jumps = 4 }: { start?: number; jump
       </div>
       <VizStatus verdict={swapped ? "swapped" : "plain"}>
         Start at {first} and hop {second} {second === 1 ? "time" : "times"}: you land on {sum}. So{" "}
-        <span className="font-mono">
+        <span className="whitespace-nowrap font-mono">
           {first} + {second} = {sum}
         </span>
         .

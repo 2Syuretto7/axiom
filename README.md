@@ -55,6 +55,17 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   comes first, and each lesson sharing an edge with the one before it (or carrying a `bridge`).
 - Formulas are typeset at build time. A LaTeX error fails `check:content`, never the page. Shared
   macros (`\N`, `\set{...}`, `\card{A}`) live in `lib/content/katex-macros.ts`.
+- `content/items/<batch>/<concept>.yaml` holds a concept's practice. A published batch needs at
+  least 12 items for every concept, in both modes: fluency (short, timed) and reasoning (slow).
+  An item's `also` may name only concepts it builds on. No inline formula in an item may run past
+  30 visible characters, so each fits one line of a phone; split a long chain into several
+  formulas joined by words. A display formula in a lesson that is too wide for a phone goes over
+  several lines with `aligned`; the accessibility check fails a page that scrolls sideways.
+- A batch's `status` is `draft` until every lesson and item is written and reviewed. Draft batches
+  show in development and previews only.
+- Foundations 1 is published: 13 lessons, from Counting to Definitions, with 195 practice items and
+  a written proof (the sum of two odd numbers is even) and a written argument in standard form,
+  both graded by the rubric grader.
 
 ## Answers and checking
 
@@ -149,7 +160,9 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - Generators compute the answer and worked solution from the numbers they choose, and the seed is
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
-  end-to-end test also uses to answer review questions it has never seen.
+  end-to-end test also uses to answer review questions it has never seen. Foundations 1 has
+  generators for its number facts: counting, addition, place value, subtraction, multiplication,
+  division, and even and odd (`lib/assess/variants/foundations-1/`).
 - Proofs, concepts and philosophy get variants written each night (`lib/variants/nightly.ts`,
   `GET /api/cron/variants`, 03:00 India time). Claude Sonnet 5.5 writes them through the Message
   Batches API at half price, for templates whose concepts fall due in the next three days, two per
@@ -176,14 +189,22 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   collapses and remembers it, a drawer below 1,024px, breadcrumbs, and Ctrl K (or ⌘K) search over
   pages, lessons and concepts (`lib/search.ts`).
 - Visualisations are our own React and SVG components in `components/viz/`, inside a `Figure` that
-  gives each a text description. Each works by tap, by drag (`use-drag-link.ts`) and from the
-  keyboard, and says what it shows in a live region. The first is the matching explorer in the
-  Counting lesson (`<MatchingExplorer cups={4} saucers={5} />`), whose rules are in
-  `lib/viz/matching.ts`.
+  gives each a text description. Each works by tap and from the keyboard (the matching explorer by
+  drag too, with `use-drag-link.ts`), and says what it shows in a live region. Shared buttons,
+  steppers and toggles are in `controls.tsx`, all at least 40px each way.
+- Foundations 1 has one per lesson: the matching explorer (Counting), sorting tray (Statements),
+  number-line jumps (Addition), switchboard (Connectives), base explorer (Place value), number line
+  in reverse (Subtraction), argument mapper (Arguments), array builder (Multiplication), world grid
+  (Validity), sharing tool (Division), pairing tiles (Even and odd), counterexample hunter
+  (Counterexamples) and definition tester (Definitions). The rules under them live in `lib/viz/`
+  and are property-tested (`tests/unit/viz-rules.test.ts`): bundling never changes how many,
+  dealing always leaves less than a round, and each claim fails exactly where the lesson says.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report.
+  screenshot to the test report. `tests/e2e/foundations.spec.ts` uses every Foundations 1
+  visualisation at each size and checks that it fits, describes itself and shows what its lesson
+  says; every lesson page is in the smoke test's accessibility check.
 
 ## AI
 

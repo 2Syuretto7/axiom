@@ -92,7 +92,7 @@ export function BaseExplorer({ start = 23 }: { start?: number }) {
               )}
             >
               <p
-                className="truncate font-mono text-mono-label uppercase text-fg-faint"
+                className="truncate font-mono text-mono-label text-fg-faint"
                 title={placeName(base, i)}
               >
                 {base ** i}s
@@ -113,7 +113,7 @@ export function BaseExplorer({ start = 23 }: { start?: number }) {
           <>
             In base {base}, {total(places)} {total(places) === 1 ? "thing is" : "things are"}{" "}
             {named.length ? list(named) : "nothing at all"}. Written in base {BASE_WORD[base]}:{" "}
-            <span className="font-mono">{digits(places)}</span>.
+            <span className="whitespace-nowrap font-mono">{digits(places)}</span>.
           </>
         ) : (
           <>
