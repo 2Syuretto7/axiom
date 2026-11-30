@@ -6,7 +6,7 @@
  */
 import { numberWord } from "../random";
 import type { Generator } from "../types";
-import { count, each, integer, math, NAMES, nextTen, range, split } from "./shared";
+import { count, each, integer, NAMES, nextTen, range, split } from "./shared";
 
 export const ADDITION: Record<string, Generator> = {
   "f1.addition.small": {
