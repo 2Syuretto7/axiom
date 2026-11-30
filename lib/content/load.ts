@@ -7,22 +7,26 @@ import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
 import {
   batchFileSchema,
+  itemFileSchema,
   lessonFrontMatterSchema,
   type BatchFile,
   type Concept,
   type Edge,
+  type Item,
   type LessonFrontMatter,
 } from "./schema";
 
 export type BatchInfo = BatchFile["batch"];
 export type ConceptInfo = Concept & { batch: string };
 export type LessonInfo = LessonFrontMatter & { file: string };
+export type ItemInfo = Item & { file: string };
 
 export type Content = {
   batches: BatchInfo[];
   concepts: Map<string, ConceptInfo>;
   edges: Edge[];
   lessons: LessonInfo[];
+  items: ItemInfo[];
   /** Problems found while reading: parse and schema errors. */
   problems: string[];
 };
@@ -59,6 +63,7 @@ export function loadContent(root = process.cwd()): Content {
   const concepts = new Map<string, ConceptInfo>();
   const edges: Edge[] = [];
   const lessons: LessonInfo[] = [];
+  const items: ItemInfo[] = [];
 
   for (const file of filesUnder(join(root, "content/graph"), ".yaml")) {
     const where = relative(root, file);
@@ -97,6 +102,25 @@ export function loadContent(root = process.cwd()): Content {
     lessons.push({ ...parsed.data, file: where });
   }
 
+  for (const file of filesUnder(join(root, "content/items"), ".yaml")) {
+    const where = relative(root, file);
+    let raw: unknown;
+    try {
+      raw = parseYaml(readFileSync(file, "utf8"));
+    } catch (e) {
+      problems.push(`${where}: not valid YAML (${(e as Error).message})`);
+      continue;
+    }
+    const parsed = itemFileSchema.safeParse(raw);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        problems.push(`${where}: ${issue.path.join(".")}: ${issue.message}`);
+      }
+      continue;
+    }
+    items.push(...parsed.data.items.map((item) => ({ ...item, file: where })));
+  }
+
   batches.sort((a, b) => a.order - b.order);
-  return { batches, concepts, edges, lessons, problems };
+  return { batches, concepts, edges, lessons, items, problems };
 }

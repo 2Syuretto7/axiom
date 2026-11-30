@@ -6,16 +6,52 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadContent, splitFrontMatter, type Content, type LessonInfo } from "@/lib/content/load";
-import type { Edge } from "@/lib/content/schema";
-import { validateContent } from "@/lib/content/validate";
+import {
+  loadContent,
+  splitFrontMatter,
+  type Content,
+  type ItemInfo,
+  type LessonInfo,
+} from "@/lib/content/load";
+import { itemSchema, type Edge } from "@/lib/content/schema";
+import { MIN_ITEMS_PER_CONCEPT, validateContent } from "@/lib/content/validate";
 
 type Overrides = {
   concepts?: Array<{ id: string; batch?: string; root?: boolean }>;
   edges?: Edge[];
   lessons?: Array<Partial<LessonInfo> & { id: string; teaches: string[]; order: number }>;
   batches?: Content["batches"];
+  items?: ItemInfo[];
 };
+
+/** A valid item: a fluency sum by default. */
+function item(o: Partial<ItemInfo> & { id: string; concept: string }): ItemInfo {
+  return {
+    also: [],
+    mode: "fluency",
+    difficulty: 0,
+    seconds: 20,
+    prompt: "What is $2 + 3$?",
+    answer: { kind: "expression", expected: "5", form: "integer" },
+    hints: [],
+    solution: "Count on three from two.",
+    file: "items.yaml",
+    ...o,
+  };
+}
+
+/** Enough items, in both modes, for every concept of the published batch b1. */
+const defaultItems = (concepts: string[]) =>
+  concepts.flatMap((c) =>
+    Array.from({ length: MIN_ITEMS_PER_CONCEPT }, (_, i) =>
+      item({
+        id: `${c}.i${i}`,
+        concept: c,
+        mode: i % 2 === 0 ? "fluency" : "reasoning",
+        seconds: i % 2 === 0 ? 20 : undefined,
+      }),
+    ),
+  );
 
 function build(o: Overrides = {}): Content {
   const batches = o.batches ?? [
@@ -62,7 +98,10 @@ function build(o: Overrides = {}): Content {
     file: `${l.id}.mdx`,
     ...l,
   }));
-  return { batches, concepts, edges, lessons, problems: [] };
+  const items =
+    o.items ??
+    defaultItems([...concepts.values()].filter((c) => c.batch === "b1").map((c) => c.id));
+  return { batches, concepts, edges, lessons, items, problems: [] };
 }
 
 const problems = (o: Overrides) => validateContent(build(o));
@@ -168,6 +207,92 @@ describe("graph rules", () => {
     const bridged = build({ concepts, edges });
     bridged.lessons[2].bridge = "Both build directly on a.";
     expect(validateContent(bridged)).toEqual([]);
+  });
+});
+
+describe("item rules", () => {
+  const base = defaultItems(["a", "b", "c"]);
+  const withItem = (extra: ItemInfo) => problems({ items: [...base, extra] });
+
+  it("reject an item defined twice", () => {
+    expect(withItem(item({ id: "a.i0", concept: "a" }))).toContainEqual(
+      "item a.i0 is defined twice",
+    );
+  });
+
+  it("reject an item for an unknown concept", () => {
+    expect(withItem(item({ id: "x", concept: "zz" }))).toContainEqual(
+      "item x (items.yaml) practises unknown concept zz",
+    );
+  });
+
+  it("only bring back concepts that came before", () => {
+    expect(withItem(item({ id: "x", concept: "c", also: ["a"] }))).toEqual([]);
+    expect(withItem(item({ id: "x", concept: "b", also: ["c"] }))).toContainEqual(
+      "item x (items.yaml) brings back c, which is not a prerequisite of b",
+    );
+  });
+
+  it("never ask the learner to explain or teach a lesson back", () => {
+    for (const prompt of [
+      "Explain the idea back to me in a paragraph.",
+      "Teach this back to a friend.",
+      "Say, in your own words, what a matching is.",
+    ]) {
+      expect(withItem(item({ id: "x", concept: "a", prompt }))).toContainEqual(
+        "item x (items.yaml) asks the learner to explain or teach something back",
+      );
+    }
+    expect(
+      withItem(
+        item({ id: "x", concept: "a", prompt: "Explain why the count comes out the same." }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("reject a correct option that does not exist", () => {
+    const answer = { kind: "choice" as const, options: ["Yes", "No"], correct: [2] };
+    expect(withItem(item({ id: "x", concept: "a", answer }))).toContainEqual(
+      "item x (items.yaml) marks an option that does not exist as correct",
+    );
+  });
+
+  it("reject formulas that do not parse", () => {
+    const answer = { kind: "validity" as const, premises: ["P ->"], conclusion: "Q" };
+    expect(withItem(item({ id: "x", concept: "a", answer }))).toContainEqual(
+      "item x (items.yaml) has a formula that does not parse: P ->",
+    );
+  });
+
+  it("require enough items, in both modes, for a published batch", () => {
+    const few = base.filter((i) => i.concept !== "b" || i.id === "b.i0");
+    expect(problems({ items: few })).toEqual(
+      expect.arrayContaining([
+        `concept b has 1 items; a published batch needs ${MIN_ITEMS_PER_CONCEPT}`,
+        "concept b has no reasoning items",
+      ]),
+    );
+    // A draft batch can be written a lesson at a time.
+    expect(problems({ items: few.filter((i) => i.concept !== "d") })).not.toContainEqual(
+      expect.stringContaining("concept d"),
+    );
+  });
+
+  it("need a target time on fluency items, and refuse unknown fields", () => {
+    const fluency = {
+      id: "x",
+      concept: "a",
+      mode: "fluency",
+      difficulty: 0,
+      prompt: "What is two and three?",
+      answer: { kind: "expression", expected: "5" },
+      solution: "Count on three from two.",
+    };
+    expect(itemSchema.safeParse(fluency).success).toBe(false);
+    expect(itemSchema.safeParse({ ...fluency, seconds: 15 }).success).toBe(true);
+    expect(itemSchema.safeParse({ ...fluency, seconds: 15, explainBack: true }).success).toBe(
+      false,
+    );
   });
 });
 

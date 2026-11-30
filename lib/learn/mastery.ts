@@ -1,0 +1,254 @@
+/**
+ * The mastery model: three numbers per concept.
+ *
+ * Fluency (System One) and reasoning (System Two) are ability estimates θ,
+ * updated after every graded attempt by an Elo-style rule:
+ *
+ *   p = 1 / (1 + e^-(θ - b)),   θ ← θ + K (s - p)
+ *
+ * where s is the score from 0 to 1, b the item's difficulty, and K shrinks
+ * from 1 to 0.1 as attempts build up. A concept's ability starts where a
+ * typical item would be answered correctly three times in four, the fair
+ * expectation for someone who has met every prerequisite and read the lesson.
+ * With these values one clean practice set (five quick and four slow items)
+ * reaches mastery, and after a slip about six right answers in a row restore
+ * it, which is what 85 per cent means. The plan's first guess, K from 0.4,
+ * needed twenty or more perfect answers.
+ *
+ * Memory follows the FSRS forgetting curve, R(t) = (1 + 19/81 · t/S)^-0.5,
+ * with S the stability in days: recall falls to 90% after S days, which is
+ * when a review falls due. Stability and difficulty are updated with the
+ * FSRS-5 default weights.
+ */
+
+export const MASTERY = {
+  /** Predicted success on a typical item, in both modes. */
+  threshold: 0.85,
+  minAttempts: 6,
+  minReasoningAttempts: 2,
+  /** The last three attempts needed at most this hint level. */
+  maxRecentHint: 1,
+  /** A mastered concept below this recall is shaky, and gates what builds on it. */
+  memoryFloor: 0.85,
+  /** A review falls due when predicted recall drops to this. */
+  reviewAt: 0.9,
+  hintPenalty: 0.15,
+} as const;
+
+export type Mode = "fluency" | "reasoning";
+
+export const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
+
+/** Predicted chance of success on an item of difficulty b. */
+export const predictSuccess = (theta: number, b: number) => sigmoid(theta - b);
+
+/** The step size: 1 at first, shrinking to 0.1 as attempts build up. */
+export const stepSize = (attemptsSoFar: number) => Math.max(0.1, 1 / (1 + attemptsSoFar / 8));
+
+/** Where ability starts before any attempt: three in four typical items right. */
+export const STARTING_MARGIN = Math.log(3);
+
+export function updateTheta(
+  theta: number,
+  b: number,
+  score: number,
+  attemptsSoFar: number,
+): number {
+  return theta + stepSize(attemptsSoFar) * (score - predictSuccess(theta, b));
+}
+
+/**
+ * The score that counts: each hint level used takes off 15 per cent, and in
+ * fluency mode a correct answer slower than the target earns only part credit,
+ * never less than half.
+ */
+export function creditedScore({
+  score,
+  hintLevel,
+  mode,
+  durationMs,
+  targetSeconds,
+}: {
+  score: number;
+  hintLevel: number;
+  mode: Mode;
+  durationMs?: number | null;
+  targetSeconds?: number | null;
+}): number {
+  let s = score * (1 - MASTERY.hintPenalty * Math.max(0, Math.min(3, hintLevel)));
+  if (mode === "fluency" && targetSeconds && durationMs && durationMs > targetSeconds * 1000) {
+    s *= Math.max(0.5, (targetSeconds * 1000) / durationMs);
+  }
+  return Math.max(0, Math.min(1, s));
+}
+
+// ---------------------------------------------------------------------------
+// Memory (FSRS-5)
+
+const W = [
+  0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
+  1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621,
+] as const;
+const DECAY = -0.5;
+const FACTOR = 19 / 81;
+const DAY = 86_400_000;
+
+/** 1 Again, 2 Hard, 3 Good, 4 Easy. */
+export type Rating = 1 | 2 | 3 | 4;
+
+/** A session's mean score, as an FSRS rating. */
+export const ratingFor = (meanScore: number): Rating =>
+  meanScore < 0.5 ? 1 : meanScore < 0.7 ? 2 : meanScore < 0.9 ? 3 : 4;
+
+export const retrievability = (elapsedDays: number, stability: number) =>
+  Math.pow(1 + (FACTOR * Math.max(0, elapsedDays)) / stability, DECAY);
+
+const clampD = (d: number) => Math.min(10, Math.max(1, d));
+
+export type Memory = { stability: number; difficulty: number; lastReviewedAt: Date };
+
+export function firstMemory(rating: Rating, now: Date): Memory {
+  return {
+    stability: Math.max(0.1, W[rating - 1]),
+    difficulty: clampD(W[4] - Math.exp(W[5] * (rating - 1)) + 1),
+    lastReviewedAt: now,
+  };
+}
+
+export function reviewMemory(memory: Memory, rating: Rating, now: Date): Memory {
+  const t = (now.getTime() - memory.lastReviewedAt.getTime()) / DAY;
+  const { stability: S, difficulty: D } = memory;
+  const R = retrievability(t, S);
+
+  // Difficulty moves towards the easy end with good ratings, with mean reversion.
+  const d0Easy = W[4] - Math.exp(W[5] * 3) + 1;
+  const delta = -W[6] * (rating - 3);
+  const damped = D + (delta * (10 - D)) / 9;
+  const difficulty = clampD(W[7] * d0Easy + (1 - W[7]) * damped);
+
+  let stability: number;
+  if (t < 1) {
+    // A second session on the same day: FSRS-5's short-term formula.
+    stability = S * Math.exp(W[17] * (rating - 3 + W[18]));
+  } else if (rating === 1) {
+    stability = Math.min(
+      S,
+      W[11] * Math.pow(D, -W[12]) * (Math.pow(S + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)),
+    );
+  } else {
+    const hard = rating === 2 ? W[15] : 1;
+    const easy = rating === 4 ? W[16] : 1;
+    stability =
+      S *
+      (1 +
+        Math.exp(W[8]) *
+          (11 - D) *
+          Math.pow(S, -W[9]) *
+          (Math.exp(W[10] * (1 - R)) - 1) *
+          hard *
+          easy);
+  }
+  return { stability: Math.max(0.1, stability), difficulty, lastReviewedAt: now };
+}
+
+/** Predicted recall now, from 0 to 1; 0 if the concept was never reviewed. */
+export function memoryNow(memory: Memory | null, now: Date): number {
+  if (!memory) return 0;
+  return retrievability((now.getTime() - memory.lastReviewedAt.getTime()) / DAY, memory.stability);
+}
+
+/** When predicted recall falls to 90 per cent: S days after the last review. */
+export const dueAt = (memory: Memory) =>
+  new Date(memory.lastReviewedAt.getTime() + memory.stability * DAY);
+
+// ---------------------------------------------------------------------------
+// Mastery
+
+export type ConceptProgress = {
+  fluencyTheta: number;
+  reasoningTheta: number;
+  fluencyAttempts: number;
+  reasoningAttempts: number;
+  /** Hint levels of the most recent graded attempts, newest last. */
+  recentHints: number[];
+  memory: Memory | null;
+  masteredAt: Date | null;
+};
+
+export const freshProgress = (): ConceptProgress => ({
+  fluencyTheta: 0,
+  reasoningTheta: 0,
+  fluencyAttempts: 0,
+  reasoningAttempts: 0,
+  recentHints: [],
+  memory: null,
+  masteredAt: null,
+});
+
+/** Typical item difficulty for a concept in each mode: the median of its items. */
+export type TypicalDifficulty = { fluency: number; reasoning: number };
+
+export function meetsMastery(p: ConceptProgress, typical: TypicalDifficulty): boolean {
+  const attempts = p.fluencyAttempts + p.reasoningAttempts;
+  const recent = p.recentHints.slice(-3);
+  return (
+    predictSuccess(p.fluencyTheta, typical.fluency) >= MASTERY.threshold &&
+    predictSuccess(p.reasoningTheta, typical.reasoning) >= MASTERY.threshold &&
+    attempts >= MASTERY.minAttempts &&
+    p.reasoningAttempts >= MASTERY.minReasoningAttempts &&
+    recent.length >= 3 &&
+    recent.every((h) => h <= MASTERY.maxRecentHint)
+  );
+}
+
+/** Mastered, and still remembered well enough to build on. */
+export function isSolid(p: ConceptProgress | undefined, now: Date): boolean {
+  return !!p?.masteredAt && memoryNow(p.memory, now) >= MASTERY.memoryFloor;
+}
+
+/** Mastered, but recall has slipped below the floor: a review comes first. */
+export function isShaky(p: ConceptProgress | undefined, now: Date): boolean {
+  return !!p?.masteredAt && memoryNow(p.memory, now) < MASTERY.memoryFloor;
+}
+
+/**
+ * Applies one graded attempt. Mastery, once reached, starts the concept's
+ * memory; afterwards each new day's practice counts as a review.
+ */
+export function applyAttempt(
+  p: ConceptProgress,
+  attempt: { mode: Mode; difficulty: number; score: number; hintLevel: number },
+  typical: TypicalDifficulty,
+  now: Date,
+): ConceptProgress {
+  const next: ConceptProgress = {
+    ...p,
+    recentHints: [...p.recentHints, attempt.hintLevel].slice(-10),
+  };
+  if (attempt.mode === "fluency") {
+    const start = p.fluencyAttempts === 0 ? typical.fluency + STARTING_MARGIN : p.fluencyTheta;
+    next.fluencyTheta = updateTheta(start, attempt.difficulty, attempt.score, p.fluencyAttempts);
+    next.fluencyAttempts = p.fluencyAttempts + 1;
+  } else {
+    const start =
+      p.reasoningAttempts === 0 ? typical.reasoning + STARTING_MARGIN : p.reasoningTheta;
+    next.reasoningTheta = updateTheta(
+      start,
+      attempt.difficulty,
+      attempt.score,
+      p.reasoningAttempts,
+    );
+    next.reasoningAttempts = p.reasoningAttempts + 1;
+  }
+  if (!next.masteredAt && meetsMastery(next, typical)) {
+    next.masteredAt = now;
+    next.memory = firstMemory(3, now);
+  }
+  return next;
+}
+
+/** A review session's effect on memory: once per session, from its mean score. */
+export function applyReview(p: ConceptProgress, meanScore: number, now: Date): ConceptProgress {
+  if (!p.memory) return p;
+  return { ...p, memory: reviewMemory(p.memory, ratingFor(meanScore), now) };
+}

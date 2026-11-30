@@ -10,6 +10,9 @@ import { lessonComponents } from "@/components/lesson/mdx-components";
 import { loadContent, splitFrontMatter } from "@/lib/content/load";
 import { compileLesson } from "@/lib/content/mdx";
 import { validateContent } from "@/lib/content/validate";
+import { checkAnswer } from "@/lib/assess/check";
+import type { Answer, AnswerSpec } from "@/lib/assess/answers";
+import { toPublicItem } from "@/lib/assess/public-item";
 
 const content = loadContent();
 
@@ -57,4 +60,33 @@ describe("content", () => {
       }
     });
   });
+
+  describe.each(content.items.map((i) => [i.id, i] as const))("item %s", (_id, item) => {
+    it("accepts its own answer", () => {
+      const answer = keyAnswer(item.answer);
+      if (answer) expect(checkAnswer(item.answer, answer).correct).toBe(true);
+    });
+
+    it("typesets cleanly and never sends the answer to the browser", () => {
+      const pub = toPublicItem(item.id, item.prompt, item.answer);
+      expect(pub.promptHtml).not.toContain("katex-error");
+      expect(JSON.stringify(pub)).not.toContain('"correct"');
+      expect(JSON.stringify(pub)).not.toContain('"expected"');
+      for (const text of [...item.hints, item.solution]) {
+        expect(text).not.toMatch(/\$\$|<[a-z]/);
+      }
+    });
+  });
 });
+
+/** The answer an item's own key gives, for the kinds that have one. */
+function keyAnswer(spec: AnswerSpec): Answer | null {
+  switch (spec.kind) {
+    case "expression":
+      return { kind: "expression", latex: spec.expected };
+    case "choice":
+      return { kind: "choice", selected: spec.correct };
+    default:
+      return null;
+  }
+}

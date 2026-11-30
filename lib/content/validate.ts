@@ -3,7 +3,15 @@
  * them, which is what lets the Learn button promise that each lesson builds
  * strictly on what has been learnt, and on the lesson before it.
  */
+import { tryParseFormula } from "@/lib/assess/logic/formula";
 import type { Content } from "./load";
+
+/** Items a published batch needs for each concept, across both modes. */
+export const MIN_ITEMS_PER_CONCEPT = 12;
+
+/** Practice never asks the learner to explain or teach a lesson back. */
+const BACK_PROMPT =
+  /\b(?:explain|teach|summari[sz]e|retell)\b[^.?!]*\bback\b|\bin your own words\b/i;
 
 export function validateContent(content: Content): string[] {
   const problems = [...content.problems];
@@ -137,6 +145,93 @@ export function validateContent(content: Content): string[] {
       problems.push(
         `lesson ${l.id} shares no edge with the lesson before it (${prev.id}) and has no bridge`,
       );
+    }
+  }
+
+  problems.push(...validateItems(content, requires));
+  return problems;
+}
+
+function validateItems(content: Content, requires: Map<string, string[]>): string[] {
+  const problems: string[] = [];
+  const { batches, concepts, items } = content;
+
+  const ancestors = (id: string): Set<string> => {
+    const out = new Set<string>();
+    const stack = [...(requires.get(id) ?? [])];
+    while (stack.length > 0) {
+      const next = stack.pop()!;
+      if (out.has(next)) continue;
+      out.add(next);
+      stack.push(...(requires.get(next) ?? []));
+    }
+    return out;
+  };
+
+  const ids = new Set<string>();
+  for (const item of items) {
+    const at = `item ${item.id} (${item.file})`;
+    if (ids.has(item.id)) problems.push(`item ${item.id} is defined twice`);
+    ids.add(item.id);
+    if (!concepts.has(item.concept)) {
+      problems.push(`${at} practises unknown concept ${item.concept}`);
+      continue;
+    }
+    const before = ancestors(item.concept);
+    for (const a of item.also) {
+      if (!before.has(a))
+        problems.push(`${at} brings back ${a}, which is not a prerequisite of ${item.concept}`);
+    }
+    if (BACK_PROMPT.test(item.prompt))
+      problems.push(`${at} asks the learner to explain or teach something back`);
+    if (item.hints.length > 0 && new Set(item.hints).size !== item.hints.length)
+      problems.push(`${at} repeats a hint`);
+
+    const spec = item.answer;
+    switch (spec.kind) {
+      case "choice": {
+        const n = spec.options.length;
+        if (spec.correct.some((i) => i >= n))
+          problems.push(`${at} marks an option that does not exist as correct`);
+        if (new Set(spec.correct).size !== spec.correct.length)
+          problems.push(`${at} lists a correct option twice`);
+        if (new Set(spec.options).size !== n) problems.push(`${at} repeats an option`);
+        break;
+      }
+      case "truth-table":
+        if (!tryParseFormula(spec.formula).ok)
+          problems.push(`${at} has a formula that does not parse: ${spec.formula}`);
+        break;
+      case "validity":
+      case "fitch": {
+        const formulas =
+          spec.kind === "validity"
+            ? [...spec.premises, spec.conclusion]
+            : [...spec.premises, spec.goal];
+        for (const f of formulas) {
+          if (!tryParseFormula(f).ok)
+            problems.push(`${at} has a formula that does not parse: ${f}`);
+        }
+        break;
+      }
+      case "expression":
+        break;
+    }
+  }
+
+  // A published batch has enough practice for every concept, in both modes.
+  for (const b of batches) {
+    if (b.status !== "published") continue;
+    for (const [id, c] of concepts) {
+      if (c.batch !== b.id) continue;
+      const mine = items.filter((i) => i.concept === id);
+      if (mine.length < MIN_ITEMS_PER_CONCEPT)
+        problems.push(
+          `concept ${id} has ${mine.length} items; a published batch needs ${MIN_ITEMS_PER_CONCEPT}`,
+        );
+      for (const mode of ["fluency", "reasoning"] as const) {
+        if (!mine.some((i) => i.mode === mode)) problems.push(`concept ${id} has no ${mode} items`);
+      }
     }
   }
 

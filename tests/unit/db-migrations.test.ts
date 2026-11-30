@@ -64,6 +64,7 @@ describe("migrations", () => {
       "learn_decision",
       "learner",
       "lesson_progress",
+      "practice_set",
       "session",
       "tutor_message",
     ]);

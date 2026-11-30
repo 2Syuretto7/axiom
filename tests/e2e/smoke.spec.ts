@@ -8,6 +8,7 @@ const PAGES = [
   "/sign-in",
   "/setup?token=example",
   "/lessons/f1.counting",
+  "/practice/00000000-0000-4000-8000-000000000000",
   "/no-such-page",
 ];
 
@@ -25,7 +26,10 @@ test.describe("home", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
       "From counting to the frontier.",
     );
-    await expect(page.getByRole("link", { name: "Learn" })).toBeVisible();
+    // A button once there is something to learn; a disabled link before.
+    await expect(
+      page.getByRole("button", { name: "Learn" }).or(page.getByRole("link", { name: "Learn" })),
+    ).toBeVisible();
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   });
 
