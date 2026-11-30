@@ -52,17 +52,63 @@ async function noHorizontalOverflow(page: Page) {
       const doc = document.documentElement;
       const width = doc.clientWidth;
       const over = doc.scrollWidth - width;
-      const culprits =
-        over <= 0
-          ? []
-          : [...document.querySelectorAll("body *")]
-              .filter((el) => el.getBoundingClientRect().right > width + 0.5)
-              .slice(-6)
-              .map((el) => {
-                const r = el.getBoundingClientRect();
-                const cls = typeof el.className === "string" ? el.className.slice(0, 80) : "";
-                return `<${el.tagName.toLowerCase()} class="${cls}"> right ${Math.round(r.right)}`;
-              });
+      // Look inside shadow roots too: MathLive draws its field and keyboard there.
+      const all: Element[] = [];
+      const walk = (root: Document | ShadowRoot) => {
+        for (const el of root.querySelectorAll("*")) {
+          all.push(el);
+          if (el.shadowRoot) walk(el.shadowRoot);
+        }
+      };
+      if (over > 0) walk(document);
+      const culprits = all
+        .filter((el) => el.getBoundingClientRect().right > width + 0.5)
+        .slice(-6)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          const cls = typeof el.className === "string" ? el.className.slice(0, 80) : "";
+          const pos = getComputedStyle(el).position;
+          return `<${el.tagName.toLowerCase()} class="${cls}" ${pos}> right ${Math.round(r.right)}`;
+        });
+      if (over > 0) {
+        // Text can run past its box without the box growing: measure the lines themselves.
+        const range = document.createRange();
+        const texts: string[] = [];
+        const walkText = (root: Node) => {
+          const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          for (let n = it.nextNode(); n; n = it.nextNode()) {
+            range.selectNodeContents(n);
+            const right = Math.max(0, ...[...range.getClientRects()].map((r) => r.right));
+            if (right > width + 0.5) {
+              const parent = n.parentElement;
+              const cls =
+                parent && typeof parent.className === "string" ? parent.className.slice(0, 60) : "";
+              texts.push(
+                `text "${(n.textContent ?? "").trim().slice(0, 40)}" in <${parent?.tagName.toLowerCase()} class="${cls}"> right ${Math.round(right)}`,
+              );
+            }
+          }
+        };
+        walkText(document.body);
+        // The deepest boxes whose content is wider than they are, and which let it show.
+        const spilling = all
+          .filter((el) => el.scrollWidth > el.clientWidth + 0.5 && el.clientWidth > 0)
+          .filter((el) => getComputedStyle(el).overflowX === "visible")
+          .slice(-4)
+          .map((el) => {
+            const cls = typeof el.className === "string" ? el.className.slice(0, 60) : "";
+            return `<${el.tagName.toLowerCase()} class="${cls}"> content ${el.scrollWidth} in ${el.clientWidth}`;
+          });
+        const fonts = [...document.fonts].map((f) => `${f.family} ${f.status}`).slice(0, 6);
+        culprits.push(
+          ...texts.slice(-4),
+          ...spilling,
+          `body scrollWidth ${document.body.scrollWidth}`,
+          `question ${document.querySelector("section[data-template]")?.getAttribute("data-template") ?? "none"}`,
+          `fonts ${fonts.join(", ") || "none"}`,
+          `keyboard ${document.querySelector(".ML__keyboard, math-virtual-keyboard")?.outerHTML.slice(0, 120) ?? "absent"}`,
+        );
+      }
       return { over, width, culprits };
     });
   try {
