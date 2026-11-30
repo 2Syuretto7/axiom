@@ -20,7 +20,9 @@ const MAX = 40;
 const BASE_WORD: Record<number, string> = { 10: "ten", 5: "five", 2: "two" };
 
 function list(parts: string[]) {
-  return parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return parts.length <= 1
+    ? parts.join("")
+    : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
 }
 
 /**
@@ -44,7 +46,9 @@ export function BaseExplorer({ start = 23 }: { start?: number }) {
     .map((c, i) => ({ c, i }))
     .filter(({ c }) => c > 0)
     .reverse()
-    .map(({ c, i }) => `${c} ${c === 1 ? placeName(base, i).replace(/s$/, "") : placeName(base, i)}`);
+    .map(
+      ({ c, i }) => `${c} ${c === 1 ? placeName(base, i).replace(/s$/, "") : placeName(base, i)}`,
+    );
 
   return (
     <Figure
@@ -55,8 +59,8 @@ export function BaseExplorer({ start = 23 }: { start?: number }) {
           Columns for the places of a base, the largest on the left. Each square is one block of its
           place. Bundling takes as many blocks as the base from one column and puts one block in the
           next column to the left; unbundling does the reverse. The number of things never changes.
-          When no column holds as many blocks as the base, the counts read from left to right are the
-          numeral in that base.
+          When no column holds as many blocks as the base, the counts read from left to right are
+          the numeral in that base.
         </>
       }
     >
@@ -87,7 +91,10 @@ export function BaseExplorer({ start = 23 }: { start?: number }) {
                 c >= base ? "border-warning" : "border-line",
               )}
             >
-              <p className="truncate font-mono text-mono-label uppercase text-fg-faint" title={placeName(base, i)}>
+              <p
+                className="truncate font-mono text-mono-label uppercase text-fg-faint"
+                title={placeName(base, i)}
+              >
                 {base ** i}s
               </p>
               <p className="font-mono text-h5 text-fg tabular-nums">{c}</p>

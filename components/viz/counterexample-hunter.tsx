@@ -40,14 +40,19 @@ export function CounterexampleHunter() {
       title="Counterexample hunter"
       description={
         <>
-          A claim about every whole number, and a grid of the numbers 1 to 100. Testing a number marks
-          it as holding or failing. The hunt stops at the first number that fails, because one
+          A claim about every whole number, and a grid of the numbers 1 to 100. Testing a number
+          marks it as holding or failing. The hunt stops at the first number that fails, because one
           counterexample refutes the claim. If all hundred hold, the claim has been tested on a
           hundred cases, which is evidence but not proof.
         </>
       }
     >
-      <Choice label="Claim" value={which} options={CLAIMS.map((c, i) => ({ value: i, label: String.fromCharCode(65 + i) }))} onChange={choose} />
+      <Choice
+        label="Claim"
+        value={which}
+        options={CLAIMS.map((c, i) => ({ value: i, label: String.fromCharCode(65 + i) }))}
+        onChange={choose}
+      />
       <p className="mt-3 text-body text-fg" data-testid="claim">
         Claim {String.fromCharCode(65 + which)}: {claim.text}
       </p>

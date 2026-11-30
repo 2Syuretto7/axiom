@@ -91,7 +91,12 @@ export function WorldGrid() {
         </>
       }
     >
-      <Choice label="Argument" value={which} options={FORMS.map((f, i) => ({ value: i, label: f.name }))} onChange={choose} />
+      <Choice
+        label="Argument"
+        value={which}
+        options={FORMS.map((f, i) => ({ value: i, label: f.name }))}
+        onChange={choose}
+      />
       <div className="mt-4 border border-line p-3 font-mono text-small" data-testid="argument">
         <ol className="list-decimal space-y-1 pl-6">
           {form.premises.map((p) => (
@@ -113,7 +118,11 @@ export function WorldGrid() {
                 onClick={() => setOpen((o) => o.map((v, j) => (j === i ? true : v)))}
                 className={cn(
                   "flex min-h-24 w-full flex-col items-start gap-1 rounded-control border p-2.5 text-left font-mono text-small",
-                  counter ? "border-warning" : open[i] ? "border-fg-faint" : "border-line hover:border-fg-faint",
+                  counter
+                    ? "border-warning"
+                    : open[i]
+                      ? "border-fg-faint"
+                      : "border-line hover:border-fg-faint",
                 )}
               >
                 <span className="text-fg">

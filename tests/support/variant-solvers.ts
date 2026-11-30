@@ -31,11 +31,31 @@ function operands(prompt: string, op: string): [number, number] {
   return [Number(m[1]), Number(m[2])];
 }
 
-const parity = (n: number): Solution => ({ kind: "choice", options: [n % 2 === 0 ? "Even" : "Odd"] });
+const parity = (n: number): Solution => ({
+  kind: "choice",
+  options: [n % 2 === 0 ? "Even" : "Odd"],
+});
 
 const UNITS = [
-  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
   "nineteen",
 ];
 const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
@@ -136,8 +156,7 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   "f1.multiplication.basic": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
   "f1.multiplication.ten": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
   "f1.multiplication.split": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
-  "f1.multiplication.two-digit": (p) =>
-    integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f1.multiplication.two-digit": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
   "f1.multiplication.area": (p) => {
     const [long, wide] = plain(p);
     return integer(long * wide);

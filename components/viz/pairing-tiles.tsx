@@ -30,8 +30,8 @@ export function PairingTiles({ first = 5, second = 3 }: { first?: number; second
         <>
           Two collections of tiles, one solid and one outlined, laid out together in columns of two.
           Each full column is a pair. A number is even when its tiles pair off with none left over,
-          and odd when exactly one is left over. When both collections are odd, the odd tile from each
-          meets the other and they make a pair, so the total is even.
+          and odd when exactly one is left over. When both collections are odd, the odd tile from
+          each meets the other and they make a pair, so the total is even.
         </>
       }
     >
@@ -63,7 +63,8 @@ export function PairingTiles({ first = 5, second = 3 }: { first?: number; second
       <VizStatus verdict={parity(n)}>
         {a} is {parity(a)} and {b} is {parity(b)}. Together they make {n}: {pairs}{" "}
         {pairs === 1 ? "pair" : "pairs"}
-        {n % 2 === 1 ? " with one tile left over" : " and nothing left over"}, so {n} is {parity(n)}.
+        {n % 2 === 1 ? " with one tile left over" : " and nothing left over"}, so {n} is {parity(n)}
+        .
       </VizStatus>
     </Figure>
   );

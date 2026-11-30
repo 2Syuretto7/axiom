@@ -67,11 +67,15 @@ export function ConceptList({ batch }: { batch: MapBatch }) {
               {c.title}
             </Link>
             <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-small">
-              <dt className="font-mono text-mono-label uppercase leading-5 text-fg-faint">Subject</dt>
+              <dt className="font-mono text-mono-label uppercase leading-5 text-fg-faint">
+                Subject
+              </dt>
               <dd className="text-right text-fg-secondary">
                 {subject(c.subject)} · <span className="font-mono">{c.course}</span>
               </dd>
-              <dt className="font-mono text-mono-label uppercase leading-5 text-fg-faint">Status</dt>
+              <dt className="font-mono text-mono-label uppercase leading-5 text-fg-faint">
+                Status
+              </dt>
               <dd className="text-right">
                 <StatusLabel status={c.status} />
               </dd>

@@ -17,7 +17,12 @@ function searchIndex(): SearchEntry[] {
     content.batches.filter((b) => drafts || b.status === "published").map((b) => b.id),
   );
   const pages: SearchEntry[] = NAV_GROUPS.flatMap((g) =>
-    g.items.map((i) => ({ group: "Pages" as const, label: i.label, detail: g.group, href: i.href })),
+    g.items.map((i) => ({
+      group: "Pages" as const,
+      label: i.label,
+      detail: g.group,
+      href: i.href,
+    })),
   );
   const lessons: SearchEntry[] = learning().graph.lessons.map((l) => {
     const info = content.lessons.find((x) => x.id === l.id);

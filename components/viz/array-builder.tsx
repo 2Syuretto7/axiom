@@ -23,15 +23,33 @@ export function ArrayBuilder({ rows = 3, columns = 4 }: { rows?: number; columns
       title="Array builder"
       description={
         <>
-          A rectangle of dots in rows and columns. With 3 rows of 4 dots there are 3 × 4 dots. Turning
-          the rectangle on its side makes 4 rows of 3 dots, with exactly the same dots, so 3 × 4 and
-          4 × 3 must be equal.
+          A rectangle of dots in rows and columns. With 3 rows of 4 dots there are 3 × 4 dots.
+          Turning the rectangle on its side makes 4 rows of 3 dots, with exactly the same dots, so 3
+          × 4 and 4 × 3 must be equal.
         </>
       }
     >
       <ControlRow>
-        <Stepper label="Rows" value={r} min={1} max={MAX} onChange={(v) => { setR(v); setTurned(false); }} />
-        <Stepper label="Columns" value={c} min={1} max={MAX} onChange={(v) => { setC(v); setTurned(false); }} />
+        <Stepper
+          label="Rows"
+          value={r}
+          min={1}
+          max={MAX}
+          onChange={(v) => {
+            setR(v);
+            setTurned(false);
+          }}
+        />
+        <Stepper
+          label="Columns"
+          value={c}
+          min={1}
+          max={MAX}
+          onChange={(v) => {
+            setC(v);
+            setTurned(false);
+          }}
+        />
       </ControlRow>
       <div className="mt-5 flex justify-center">
         <div
@@ -64,7 +82,9 @@ export function ArrayBuilder({ rows = 3, columns = 4 }: { rows?: number; columns
         ) : null}
       </VizStatus>
       <ControlRow>
-        <Control onClick={() => setTurned((t) => !t)}>{turned ? "Turn it back" : "Turn it on its side"}</Control>
+        <Control onClick={() => setTurned((t) => !t)}>
+          {turned ? "Turn it back" : "Turn it on its side"}
+        </Control>
       </ControlRow>
     </Figure>
   );

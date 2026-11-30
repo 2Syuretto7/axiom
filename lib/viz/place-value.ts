@@ -73,7 +73,16 @@ export function digits(p: Places): string {
 const PLACE_NAMES: Record<number, string[]> = {
   10: ["ones", "tens", "hundreds", "thousands"],
   5: ["ones", "fives", "twenty-fives", "one hundred and twenty-fives"],
-  2: ["ones", "twos", "fours", "eights", "sixteens", "thirty-twos", "sixty-fours", "one hundred and twenty-eights"],
+  2: [
+    "ones",
+    "twos",
+    "fours",
+    "eights",
+    "sixteens",
+    "thirty-twos",
+    "sixty-fours",
+    "one hundred and twenty-eights",
+  ],
 };
 
 export function placeName(base: number, i: number): string {

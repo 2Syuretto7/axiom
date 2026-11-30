@@ -124,7 +124,10 @@ async function Concept({ params }: { params: Promise<{ conceptId: string }> }) {
           </h2>
           <ul className="border-t border-line">
             {c.related.map((x) => (
-              <li key={`${x.type}-${x.direction}-${x.concept.id}`} className="border-b border-line py-3">
+              <li
+                key={`${x.type}-${x.direction}-${x.concept.id}`}
+                className="border-b border-line py-3"
+              >
                 <p className="text-small text-fg-secondary">
                   {LINK_WORDS[x.type]?.[x.direction] ?? x.type}{" "}
                   <Link

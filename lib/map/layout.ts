@@ -96,7 +96,9 @@ export function layoutMap(nodes: MapNode[], edges: MapEdge[]): MapLayout {
     for (let s = 1; s < steps; s++) {
       const bary = (id: string) => {
         const ps = before.get(id)!;
-        return ps.length === 0 ? (centre.get(id) ?? width) : ps.reduce((t, p) => t + centre.get(p)!, 0) / ps.length;
+        return ps.length === 0
+          ? (centre.get(id) ?? width)
+          : ps.reduce((t, p) => t + centre.get(p)!, 0) / ps.length;
       };
       rows[s].sort(byKey(bary));
       place(rows[s]);

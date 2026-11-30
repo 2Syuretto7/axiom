@@ -29,7 +29,13 @@ export function Control({
   children: ReactNode;
 }) {
   return (
-    <button type="button" disabled={disabled} onClick={onClick} aria-label={label} className={buttonLook}>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={label}
+      className={buttonLook}
+    >
       {icon}
       {children}
     </button>
@@ -62,7 +68,10 @@ export function Stepper({
       >
         <Minus />
       </button>
-      <output aria-live="polite" className="min-w-8 text-center font-mono text-body text-fg tabular-nums">
+      <output
+        aria-live="polite"
+        className="min-w-8 text-center font-mono text-body text-fg tabular-nums"
+      >
         {value}
       </output>
       <button
@@ -125,7 +134,12 @@ export function VizStatus({
   testId?: string;
 }) {
   return (
-    <p role="status" className="mt-5 min-h-12 text-body text-fg" data-testid={testId} data-verdict={verdict}>
+    <p
+      role="status"
+      className="mt-5 min-h-12 text-body text-fg"
+      data-testid={testId}
+      data-verdict={verdict}
+    >
       {children}
     </p>
   );

@@ -36,8 +36,8 @@ export function NumberLineJumps({ start = 3, jumps = 4 }: { start?: number; jump
         <>
           A number line from 0 to 20. A dot marks where you start, and each arc is one hop forwards.
           Start at the first number and make as many hops as the second: you land on their sum. Swap
-          them, and you start somewhere else and make a different number of hops, but you land on the
-          same place.
+          them, and you start somewhere else and make a different number of hops, but you land on
+          the same place.
         </>
       }
     >

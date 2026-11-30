@@ -20,16 +20,28 @@ export function SharingTool({ things = 17, groups = 5 }: { things?: number; grou
       title="Sharing tool"
       description={
         <>
-          A pile of things and some groups. Each round deals one thing to every group, and a round can
-          only be dealt while there are enough left to go round. When no more rounds can be dealt,
-          each group&apos;s share is the quotient and the pile that is left is the remainder, which is
-          smaller than the number of groups.
+          A pile of things and some groups. Each round deals one thing to every group, and a round
+          can only be dealt while there are enough left to go round. When no more rounds can be
+          dealt, each group&apos;s share is the quotient and the pile that is left is the remainder,
+          which is smaller than the number of groups.
         </>
       }
     >
       <ControlRow>
-        <Stepper label="Things" value={s.things} min={0} max={40} onChange={(v) => setS(start(v, s.groups))} />
-        <Stepper label="Groups" value={s.groups} min={1} max={6} onChange={(v) => setS(start(s.things, v))} />
+        <Stepper
+          label="Things"
+          value={s.things}
+          min={0}
+          max={40}
+          onChange={(v) => setS(start(v, s.groups))}
+        />
+        <Stepper
+          label="Groups"
+          value={s.groups}
+          min={1}
+          max={6}
+          onChange={(v) => setS(start(s.things, v))}
+        />
       </ControlRow>
 
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="groups">
@@ -65,8 +77,10 @@ export function SharingTool({ things = 17, groups = 5 }: { things?: number; grou
           </>
         ) : (
           <>
-            {s.rounds === 0 ? "Nothing dealt yet" : `${s.rounds} ${s.rounds === 1 ? "round" : "rounds"} dealt`}, and{" "}
-            {rest} left: enough for another round.
+            {s.rounds === 0
+              ? "Nothing dealt yet"
+              : `${s.rounds} ${s.rounds === 1 ? "round" : "rounds"} dealt`}
+            , and {rest} left: enough for another round.
           </>
         )}
       </VizStatus>

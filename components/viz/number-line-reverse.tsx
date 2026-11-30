@@ -27,11 +27,11 @@ export function NumberLineReverse({ start = 7, back = 3 }: { start?: number; bac
       title="The number line in reverse"
       description={
         <>
-          A number line from 0 to 12. A dot marks where you start, and each arc is one hop backwards.
-          Hop back as many times as the second number: where you land is the difference. If you are
-          asked to hop back more times than the first number, you reach 0 with hops still to make,
-          and those are drawn dashed, falling off the end, because no whole number is there to land
-          on.
+          A number line from 0 to 12. A dot marks where you start, and each arc is one hop
+          backwards. Hop back as many times as the second number: where you land is the difference.
+          If you are asked to hop back more times than the first number, you reach 0 with hops still
+          to make, and those are drawn dashed, falling off the end, because no whole number is there
+          to land on.
         </>
       }
     >

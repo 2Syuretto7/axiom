@@ -44,8 +44,8 @@ export function DefinitionTester() {
       description={
         <>
           Five draft definitions of even, and six cases to test each on, one of them borderline: the
-          number seven written in base five. Testing a case shows what the draft says and whether that
-          matches what even really means. A draft that lets in a number that is not even is too
+          number seven written in base five. Testing a case shows what the draft says and whether
+          that matches what even really means. A draft that lets in a number that is not even is too
           broad, and one that leaves out an even number is too narrow.
         </>
       }
@@ -67,14 +67,22 @@ export function DefinitionTester() {
           const says = draft.says(c);
           const agree = says === isEven(c);
           return (
-            <li key={c.id} data-case={c.id} data-agree={tested[i] ? String(agree) : undefined} className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line py-2">
+            <li
+              key={c.id}
+              data-case={c.id}
+              data-agree={tested[i] ? String(agree) : undefined}
+              className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-line py-2"
+            >
               <span className="text-body text-fg">{c.label}</span>
               {tested[i] ? (
                 <span className={cn("text-small", agree ? "text-fg-secondary" : "text-warning")}>
                   The draft says {yes(says)}; it is {yes(isEven(c))}.
                 </span>
               ) : (
-                <Control label={`Test ${c.label}`} onClick={() => setTested((t) => t.map((v, j) => (j === i ? true : v)))}>
+                <Control
+                  label={`Test ${c.label}`}
+                  onClick={() => setTested((t) => t.map((v, j) => (j === i ? true : v)))}
+                >
                   Test
                 </Control>
               )}
@@ -90,8 +98,12 @@ export function DefinitionTester() {
             : verdict === "so-far"
               ? "It agrees on every case tested so far."
               : [
-                  tooBroad.length ? `Too broad: it lets in ${names(tooBroad)}, which ${tooBroad.length === 1 ? "is" : "are"} not even.` : "",
-                  tooNarrow.length ? `Too narrow: it leaves out ${names(tooNarrow)}, which ${tooNarrow.length === 1 ? "is" : "are"} even.` : "",
+                  tooBroad.length
+                    ? `Too broad: it lets in ${names(tooBroad)}, which ${tooBroad.length === 1 ? "is" : "are"} not even.`
+                    : "",
+                  tooNarrow.length
+                    ? `Too narrow: it leaves out ${names(tooNarrow)}, which ${tooNarrow.length === 1 ? "is" : "are"} even.`
+                    : "",
                 ]
                   .filter(Boolean)
                   .join(" ")}

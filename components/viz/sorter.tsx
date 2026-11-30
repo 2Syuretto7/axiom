@@ -41,9 +41,18 @@ export function Sorter<K extends string>({
         {cards.map((card, i) => {
           const mark = checked && placed[i] !== null ? placed[i] === card.answer : null;
           return (
-            <li key={i} className="border-t border-line pt-3" data-card={i} data-right={mark === null ? undefined : String(mark)}>
+            <li
+              key={i}
+              className="border-t border-line pt-3"
+              data-card={i}
+              data-right={mark === null ? undefined : String(mark)}
+            >
               <p className="text-body text-fg">{card.text}</p>
-              <div role="group" aria-label={`Sort: ${card.text}`} className="mt-2 flex flex-wrap gap-2">
+              <div
+                role="group"
+                aria-label={`Sort: ${card.text}`}
+                className="mt-2 flex flex-wrap gap-2"
+              >
                 {bins.map((b) => {
                   const on = placed[i] === b.key;
                   return (
@@ -65,8 +74,17 @@ export function Sorter<K extends string>({
                 })}
               </div>
               {mark !== null ? (
-                <p className={cn("mt-2 flex gap-2 text-small", mark ? "text-success" : "text-warning")}>
-                  {mark ? <Check className="mt-0.5 shrink-0" /> : <Cross className="mt-0.5 shrink-0" />}
+                <p
+                  className={cn(
+                    "mt-2 flex gap-2 text-small",
+                    mark ? "text-success" : "text-warning",
+                  )}
+                >
+                  {mark ? (
+                    <Check className="mt-0.5 shrink-0" />
+                  ) : (
+                    <Cross className="mt-0.5 shrink-0" />
+                  )}
                   <span>
                     {mark ? "Right. " : "Not quite. "}
                     {mark ? card.why : retry}
@@ -77,7 +95,9 @@ export function Sorter<K extends string>({
           );
         })}
       </ol>
-      <VizStatus verdict={checked ? (right === cards.length ? "all-right" : "some-wrong") : "sorting"}>
+      <VizStatus
+        verdict={checked ? (right === cards.length ? "all-right" : "some-wrong") : "sorting"}
+      >
         {checked
           ? right === cards.length
             ? `All ${cards.length} are right.`

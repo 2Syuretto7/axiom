@@ -9,8 +9,16 @@ function explorer(page: Page) {
   const figure = page.locator('figure[data-viz="matching"]');
   return {
     figure,
-    cup: (n: number) => figure.getByRole("group", { name: "Cups" }).getByRole("button").nth(n - 1),
-    saucer: (n: number) => figure.getByRole("group", { name: "Saucers" }).getByRole("button").nth(n - 1),
+    cup: (n: number) =>
+      figure
+        .getByRole("group", { name: "Cups" })
+        .getByRole("button")
+        .nth(n - 1),
+    saucer: (n: number) =>
+      figure
+        .getByRole("group", { name: "Saucers" })
+        .getByRole("button")
+        .nth(n - 1),
     lines: figure.locator("[data-pair]"),
     verdict: figure.getByTestId("matching-verdict"),
     control: (name: string) => figure.getByRole("button", { name, exact: true }),
@@ -37,7 +45,9 @@ test.describe("matching explorer", () => {
     const x = await open(page);
     await expect(x.figure.locator("figcaption")).toContainText("Nobody counts anything.");
     await expect(x.figure.getByRole("group", { name: "Cups" }).getByRole("button")).toHaveCount(4);
-    await expect(x.figure.getByRole("group", { name: "Saucers" }).getByRole("button")).toHaveCount(5);
+    await expect(x.figure.getByRole("group", { name: "Saucers" }).getByRole("button")).toHaveCount(
+      5,
+    );
     for (const b of await x.figure.getByRole("button").all()) {
       const box = (await b.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(40);
@@ -86,7 +96,9 @@ test.describe("matching explorer", () => {
     await expect(x.cup(3)).toHaveAttribute("aria-pressed", "false");
   });
 
-  test("works from the keyboard, and says which row has more once one runs out", async ({ page }) => {
+  test("works from the keyboard, and says which row has more once one runs out", async ({
+    page,
+  }) => {
     const x = await open(page);
     await x.cup(2).focus();
     await page.keyboard.press("Enter");

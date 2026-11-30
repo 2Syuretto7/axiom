@@ -14,9 +14,7 @@ export const math = (x: number | string) => `$${x}$`;
 
 /** Each as its own formula, so a line can break between them on a narrow screen. */
 export const each = (xs: Array<number | string>) =>
-  xs.length === 1
-    ? math(xs[0])
-    : `${xs.slice(0, -1).map(math).join(", ")} and ${math(xs.at(-1)!)}`;
+  xs.length === 1 ? math(xs[0]) : `${xs.slice(0, -1).map(math).join(", ")} and ${math(xs.at(-1)!)}`;
 
 /** "1 hop", "3 hops". */
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

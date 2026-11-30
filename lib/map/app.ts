@@ -147,7 +147,9 @@ export async function loadConcept(
   };
   const connection = (other: string, type: string, note?: string): Connection | null => {
     const o = visible(other);
-    return o ? { concept: { id: o.id, title: o.title, status: status(o.id) }, type, note: note ?? null } : null;
+    return o
+      ? { concept: { id: o.id, title: o.title, status: status(o.id) }, type, note: note ?? null }
+      : null;
   };
 
   const requires = content.edges

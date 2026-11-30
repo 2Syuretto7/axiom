@@ -82,35 +82,44 @@ export function Switchboard() {
         })}
       </ul>
       <div className="mt-5 overflow-x-auto">
-      <table className="w-full border-collapse font-mono text-small">
-        <caption className="sr-only">Every case for P and Q</caption>
-        <thead>
-          <tr>
-            {["P", "Q", ...LAMPS.map((l) => l.label)].map((h) => (
-              <th key={h} scope="col" className="border-b border-line px-1.5 py-1.5 text-left font-normal text-fg-faint">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {cases.map(([cp, cq]) => {
-            const here = cp === p && cq === q;
-            return (
-              <tr key={`${cp}${cq}`} aria-current={here ? "true" : undefined} className={here ? "bg-active-fill text-fg" : "text-fg-secondary"}>
-                {[cp, cq, ...LAMPS.map((l) => l.value(cp, cq))].map((v, i) => (
-                  <td key={i} className="border-b border-line px-1.5 py-1.5">
-                    {v ? "T" : "F"}
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+        <table className="w-full border-collapse font-mono text-small">
+          <caption className="sr-only">Every case for P and Q</caption>
+          <thead>
+            <tr>
+              {["P", "Q", ...LAMPS.map((l) => l.label)].map((h) => (
+                <th
+                  key={h}
+                  scope="col"
+                  className="border-b border-line px-1.5 py-1.5 text-left font-normal text-fg-faint"
+                >
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {cases.map(([cp, cq]) => {
+              const here = cp === p && cq === q;
+              return (
+                <tr
+                  key={`${cp}${cq}`}
+                  aria-current={here ? "true" : undefined}
+                  className={here ? "bg-active-fill text-fg" : "text-fg-secondary"}
+                >
+                  {[cp, cq, ...LAMPS.map((l) => l.value(cp, cq))].map((v, i) => (
+                    <td key={i} className="border-b border-line px-1.5 py-1.5">
+                      {v ? "T" : "F"}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
       <VizStatus verdict={`${word(p)}-${word(q)}`}>
-        P is {word(p)} and Q is {word(q)}: {LAMPS.map((l) => `${l.label} is ${word(l.value(p, q))}`).join(", ")}.
+        P is {word(p)} and Q is {word(q)}:{" "}
+        {LAMPS.map((l) => `${l.label} is ${word(l.value(p, q))}`).join(", ")}.
       </VizStatus>
     </Figure>
   );

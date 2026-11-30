@@ -37,14 +37,17 @@ export function sumOfThreeSquares(n: number): boolean {
 }
 
 const primeShow = (value: number) =>
-  isPrime(value) ? `${value} is prime` : `${value} = ${smallestFactor(value)} × ${value / smallestFactor(value)}`;
+  isPrime(value)
+    ? `${value} is prime`
+    : `${value} = ${smallestFactor(value)} × ${value / smallestFactor(value)}`;
 
 export const CLAIMS: Claim[] = [
   {
     id: "odd-prime",
     text: "Every odd number greater than 1 is prime.",
     holds: (n) => n <= 1 || n % 2 === 0 || isPrime(n),
-    show: (n) => (n <= 1 || n % 2 === 0 ? "not odd and greater than 1, so not tested" : primeShow(n)),
+    show: (n) =>
+      n <= 1 || n % 2 === 0 ? "not odd and greater than 1, so not tested" : primeShow(n),
   },
   {
     id: "euler",
@@ -56,7 +59,8 @@ export const CLAIMS: Claim[] = [
     id: "three-squares",
     text: "Every number is a sum of at most three square numbers.",
     holds: sumOfThreeSquares,
-    show: (n) => (sumOfThreeSquares(n) ? "a sum of at most three squares" : "not a sum of three squares"),
+    show: (n) =>
+      sumOfThreeSquares(n) ? "a sum of at most three squares" : "not a sum of three squares",
   },
   {
     id: "n-squared-plus-n",

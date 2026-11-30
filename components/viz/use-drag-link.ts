@@ -41,7 +41,14 @@ export function useDragLink<Source>({
       onPointerDown(e: PointerEvent<HTMLElement>) {
         if (e.button !== 0) return;
         dragged.current = false;
-        drag.current = { source, el: e.currentTarget, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+        drag.current = {
+          source,
+          el: e.currentTarget,
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          moved: false,
+        };
         e.currentTarget.setPointerCapture?.(e.pointerId);
       },
       onPointerMove(e: PointerEvent<HTMLElement>) {

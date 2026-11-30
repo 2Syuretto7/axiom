@@ -40,13 +40,21 @@ test.describe("concept map", () => {
     const boxes = await page.locator(".map-node[data-concept]").evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect();
-        return { id: el.getAttribute("data-concept")!, x: r.left, y: r.top + scrollY, w: r.width, h: r.height };
+        return {
+          id: el.getAttribute("data-concept")!,
+          x: r.left,
+          y: r.top + scrollY,
+          w: r.width,
+          h: r.height,
+        };
       }),
     );
     expect(new Set(boxes.map((b) => b.id))).toEqual(new Set(title.keys()));
     for (const b of boxes) {
       expect(b.x, `${b.id} starts inside the map`).toBeGreaterThanOrEqual(frame.x - 0.5);
-      expect(b.x + b.w, `${b.id} ends inside the map`).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+      expect(b.x + b.w, `${b.id} ends inside the map`).toBeLessThanOrEqual(
+        frame.x + frame.width + 0.5,
+      );
       // Big enough to tap.
       expect(b.h).toBeGreaterThanOrEqual(44);
       expect(b.w).toBeGreaterThanOrEqual(44);
@@ -55,7 +63,10 @@ test.describe("concept map", () => {
       for (let j = i + 1; j < boxes.length; j++) {
         const [a, b] = [boxes[i], boxes[j]];
         const apart =
-          a.x + a.w <= b.x + 0.5 || b.x + b.w <= a.x + 0.5 || a.y + a.h <= b.y + 0.5 || b.y + b.h <= a.y + 0.5;
+          a.x + a.w <= b.x + 0.5 ||
+          b.x + b.w <= a.x + 0.5 ||
+          a.y + a.h <= b.y + 0.5 ||
+          b.y + b.h <= a.y + 0.5;
         expect(apart, `${a.id} overlaps ${b.id}`).toBe(true);
       }
     }
@@ -76,7 +87,13 @@ test.describe("concept map", () => {
       const box = svg.getBoundingClientRect();
       return Array.from(svg.querySelectorAll("path[data-edge]"))
         .map((p) => ({ id: p.getAttribute("data-edge"), r: p.getBoundingClientRect() }))
-        .filter(({ r }) => r.left < box.left - 1 || r.right > box.right + 1 || r.top < box.top - 1 || r.bottom > box.bottom + 1)
+        .filter(
+          ({ r }) =>
+            r.left < box.left - 1 ||
+            r.right > box.right + 1 ||
+            r.top < box.top - 1 ||
+            r.bottom > box.bottom + 1,
+        )
         .map(({ id }) => id);
     });
     expect(outside).toEqual([]);
@@ -121,7 +138,9 @@ test.describe("concept map", () => {
     await expect(page.getByRole("figure").first()).toContainText(`${graph.concepts.length} ideas`);
     const list = page.getByTestId("concept-list").first();
     for (const t of title.values()) await expect(list).toContainText(t);
-    await expect(page.getByTestId("map-totals")).toContainText(`of ${graph.concepts.length} mastered`);
+    await expect(page.getByTestId("map-totals")).toContainText(
+      `of ${graph.concepts.length} mastered`,
+    );
   });
 
   test("opens an idea's own page, with what it needs and what it opens", async ({ page }, info) => {
@@ -142,7 +161,10 @@ test.describe("concept map", () => {
       body: await page.screenshot({ fullPage: true }),
       contentType: "image/png",
     });
-    await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Concept map" }).click();
+    await page
+      .getByRole("navigation", { name: "Breadcrumb" })
+      .getByRole("link", { name: "Concept map" })
+      .click();
     await expect(page).toHaveURL(/\/map$/);
   });
 
@@ -154,12 +176,21 @@ test.describe("concept map", () => {
 });
 
 test.describe("app shell", () => {
-  test("shows the sidebar on a laptop and keeps it collapsed across visits", async ({ page, isMobile }) => {
+  test("shows the sidebar on a laptop and keeps it collapsed across visits", async ({
+    page,
+    isMobile,
+  }) => {
     const width = page.viewportSize()!.width;
-    test.skip(isMobile || width < 1024, "The sidebar is for wide screens; narrower ones use the menu");
+    test.skip(
+      isMobile || width < 1024,
+      "The sidebar is for wide screens; narrower ones use the menu",
+    );
     await page.goto("/map");
     const main = page.getByRole("navigation", { name: "Main" });
-    await expect(main.getByRole("link", { name: "Concept map" })).toHaveAttribute("aria-current", "page");
+    await expect(main.getByRole("link", { name: "Concept map" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(page.getByRole("button", { name: "Open the menu" })).toBeHidden();
 
     const sidebar = page.locator("aside").first();
@@ -184,7 +215,10 @@ test.describe("app shell", () => {
     await open.click();
     const drawer = page.getByRole("dialog", { name: "Menu" });
     await expect(drawer).toBeVisible();
-    await expect(drawer.getByRole("link", { name: "Concept map" })).toHaveAttribute("aria-current", "page");
+    await expect(drawer.getByRole("link", { name: "Concept map" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(open).toBeFocused();

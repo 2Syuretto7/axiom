@@ -52,9 +52,7 @@ async function Maps() {
           <div className="mt-6">
             <StatusKey />
           </div>
-          <h3 className="mt-12 font-mono text-mono-section uppercase text-fg-faint">
-            As a list
-          </h3>
+          <h3 className="mt-12 font-mono text-mono-section uppercase text-fg-faint">As a list</h3>
           <div className="mt-3">
             <ConceptList batch={b} />
           </div>

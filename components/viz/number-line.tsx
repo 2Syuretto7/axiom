@@ -66,16 +66,38 @@ export function NumberLine({
         className="block text-fg-secondary"
       >
         <defs>
-          <marker id={arrow} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker
+            id={arrow}
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
             <path d="M0 0 8 4 0 8z" fill="currentColor" />
           </marker>
         </defs>
-        <line x1={x(Math.max(0, min))} y1={BASE} x2={x(max)} y2={BASE} stroke="currentColor" strokeWidth="1.5" />
+        <line
+          x1={x(Math.max(0, min))}
+          y1={BASE}
+          x2={x(max)}
+          y2={BASE}
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
         {ticks.map((n) => {
           const labelled = everyOne || n % 5 === 0 || points.includes(n);
           return (
             <g key={n}>
-              <line x1={x(n)} y1={BASE - 5} x2={x(n)} y2={BASE + 5} stroke="currentColor" strokeWidth="1" />
+              <line
+                x1={x(n)}
+                y1={BASE - 5}
+                x2={x(n)}
+                y2={BASE + 5}
+                stroke="currentColor"
+                strokeWidth="1"
+              />
               {labelled ? (
                 <text
                   x={x(n)}

@@ -6,12 +6,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
 import type { EngineGraph, LessonState } from "@/lib/learn/engine";
-import {
-  MASTERY,
-  freshProgress,
-  memoryNow,
-  type ConceptProgress,
-} from "@/lib/learn/mastery";
+import { MASTERY, freshProgress, memoryNow, type ConceptProgress } from "@/lib/learn/mastery";
 import { layoutMap, stepsOf, type MapEdge, type MapNode } from "@/lib/map/layout";
 import { STATUS_LABEL, STATUS_ORDER, conceptStatus } from "@/lib/map/status";
 import { SEARCH_GROUPS, searchEntries, type SearchEntry } from "@/lib/search";
@@ -247,12 +242,22 @@ describe("search", () => {
   const hrefs = (q: string) => searchEntries(entries, q).map((e) => e.href);
 
   it("shows the pages and lessons in their own order before anything is typed", () => {
-    expect(hrefs("")).toEqual(["/", "/map", "/settings", "/lessons/f1.counting", "/lessons/f1.addition"]);
+    expect(hrefs("")).toEqual([
+      "/",
+      "/map",
+      "/settings",
+      "/lessons/f1.counting",
+      "/lessons/f1.addition",
+    ]);
   });
 
   it("needs every word typed, in any case, and groups pages, lessons, then concepts", () => {
     // Equally good matches in alphabetical order.
-    expect(hrefs("COUNT")).toEqual(["/lessons/f1.counting", "/map/f1.counterexamples", "/map/f1.counting"]);
+    expect(hrefs("COUNT")).toEqual([
+      "/lessons/f1.counting",
+      "/map/f1.counterexamples",
+      "/map/f1.counting",
+    ]);
     expect(hrefs("division remainder")).toEqual(["/map/f1.division"]);
     expect(hrefs("division zebra")).toEqual([]);
   });

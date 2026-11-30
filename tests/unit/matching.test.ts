@@ -123,7 +123,8 @@ describe("matching explorer rules", () => {
     fc.assert(
       fc.property(played, (m) => {
         const done = pairRest(m);
-        const expected = done.top === done.bottom ? "same" : done.top > done.bottom ? "more-top" : "more-bottom";
+        const expected =
+          done.top === done.bottom ? "same" : done.top > done.bottom ? "more-top" : "more-bottom";
         expect(verdict(done)).toBe(expected);
         expect(tally(done).pairs).toBe(Math.min(done.top, done.bottom));
       }),
@@ -144,7 +145,9 @@ describe("matching explorer rules", () => {
       fc.property(played, (m) => {
         const sentence = describeVerdict(pairRest(m), CUP, SAUCER);
         expect(sentence).not.toMatch(/\d/);
-        expect(sentence).toMatch(/as many cups as saucers|more cups than saucers|more saucers than cups/);
+        expect(sentence).toMatch(
+          /as many cups as saucers|more cups than saucers|more saucers than cups/,
+        );
       }),
     );
     expect(describeVerdict(pairRest(emptyMatching(4, 5)), CUP, SAUCER)).toBe(
