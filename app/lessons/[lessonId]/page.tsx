@@ -8,7 +8,7 @@ import { SessionCheck } from "@/components/auth/session-check";
 import { Frame } from "@/components/layout/frame";
 import { TutorDock } from "@/components/tutor/tutor-dock";
 import { lessonComponents } from "@/components/lesson/mdx-components";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { batchTitle, compileLessonById, findLesson, lessonSequence } from "@/lib/content/lessons";
@@ -89,7 +89,7 @@ function StartPractice({ lessonId, concepts }: { lessonId: string; concepts: num
       </p>
       <form action={startPractice} className="mt-6">
         <input type="hidden" name="lessonId" value={lessonId} />
-        <Button type="submit">Start practice</Button>
+        <SubmitButton busy="Starting">Start practice</SubmitButton>
       </form>
     </section>
   );
