@@ -80,6 +80,18 @@ To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview U
 - Draft batches are open in previews, development and CI (`AXIOM_CONTENT=all`); production opens
   published batches only. Set `AXIOM_CONTENT=published` to see what production sees.
 
+## AI
+
+- Every call goes through `lib/ai/call.ts`: it checks the monthly caps, picks the model and effort
+  for the job (`lib/ai/models.ts`), caches the fixed instructions, asks the API to fall back on a
+  policy decline, and records tokens and cost in `ai_usage`, whatever the outcome.
+- Caps (`lib/ai/budget.ts`): a quiet notice from USD 24, background work pauses at USD 30, and
+  everything stops at USD 45 until the month ends or the stop is lifted in Settings.
+- Tests replay recorded API responses through the real SDK (`tests/fixtures/anthropic`). With a key
+  set, `node scripts/record-ai-fixtures.mjs` re-records them for well under one US cent.
+- The key lives only in Vercel (`ANTHROPIC_API_KEY`); `lib/ai/client.ts` is server-only, and the
+  secret check scans the built browser bundle for it.
+
 ## Merging
 
 Every pull request merges only when GitHub Actions pass, the Vercel preview reaches Ready, the
