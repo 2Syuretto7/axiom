@@ -11,8 +11,9 @@ import { cn } from "@/lib/cn";
  * On a phone or tablet its on-screen maths keyboard opens when the field is
  * tapped. The field reports its value as LaTeX.
  *
- * MathLive is loaded in the browser only. Until it arrives, the box keeps its
- * final size so nothing jumps. It uses the KaTeX fonts already on the page.
+ * MathLive is loaded in the browser only, once the field comes near the
+ * screen. Until it arrives, the box keeps its final size so nothing jumps. It
+ * uses the KaTeX fonts already on the page.
  */
 export function MathField({
   id,
@@ -43,29 +44,46 @@ export function MathField({
   useEffect(() => {
     let cancelled = false;
     let mf: MathfieldElement | null = null;
-    void import("mathlive").then(({ MathfieldElement }) => {
-      if (cancelled || !host.current) return;
-      MathfieldElement.fontsDirectory = null;
-      MathfieldElement.soundsDirectory = null;
-      mf = new MathfieldElement();
-      mf.id = id;
-      mf.setAttribute("aria-label", label);
-      mf.setAttribute("smart-fence", "on");
-      mf.setAttribute("math-virtual-keyboard-policy", "auto");
-      mf.textContent = initial.current;
-      mf.addEventListener("input", () => onChangeRef.current(mf!.value));
-      // Options that need a mounted field are set once it is in the page.
-      host.current.replaceChildren(mf);
-      mf.menuItems = [];
-      // Its name came from a hover bubble the stylesheet hides.
-      mf.shadowRoot
-        ?.querySelector("[part=virtual-keyboard-toggle]")
-        ?.setAttribute("aria-label", "Show or hide the maths keyboard");
-      host.current.dataset.ready = "true";
-      field.current = mf;
-    });
+    const load = () =>
+      void import("mathlive").then(({ MathfieldElement }) => {
+        if (cancelled || !host.current) return;
+        MathfieldElement.fontsDirectory = null;
+        MathfieldElement.soundsDirectory = null;
+        mf = new MathfieldElement();
+        mf.id = id;
+        mf.setAttribute("aria-label", label);
+        mf.setAttribute("smart-fence", "on");
+        mf.setAttribute("math-virtual-keyboard-policy", "auto");
+        mf.textContent = initial.current;
+        mf.addEventListener("input", () => onChangeRef.current(mf!.value));
+        // Options that need a mounted field are set once it is in the page.
+        host.current.replaceChildren(mf);
+        mf.menuItems = [];
+        // Its name came from a hover bubble the stylesheet hides.
+        mf.shadowRoot
+          ?.querySelector("[part=virtual-keyboard-toggle]")
+          ?.setAttribute("aria-label", "Show or hide the maths keyboard");
+        host.current.dataset.ready = "true";
+        field.current = mf;
+      });
+    // A lesson can hold several questions far down the page: MathLive comes when the first
+    // field nears the screen, not with the page.
+    const near =
+      host.current && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              if (!entries.some((e) => e.isIntersecting)) return;
+              near?.disconnect();
+              load();
+            },
+            { rootMargin: "50% 0px" },
+          )
+        : null;
+    if (near && host.current) near.observe(host.current);
+    else load();
     return () => {
       cancelled = true;
+      near?.disconnect();
       mf?.remove();
       field.current = null;
     };

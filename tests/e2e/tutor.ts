@@ -26,8 +26,13 @@ export function tutorPanel(page: Page): Locator {
   return page.getByRole("dialog", { name: "Tutor" });
 }
 
-export async function openTutor(page: Page): Promise<Locator> {
-  await page.getByRole("button", { name: "Ask the tutor" }).click();
+/** From the launcher, or from a question's own button, which turns the tutor to that question. */
+export async function openTutor(page: Page, question?: Locator): Promise<Locator> {
+  await (
+    question
+      ? question.getByRole("button", { name: "Ask the tutor about this question" })
+      : page.getByRole("button", { name: "Ask the tutor", exact: true })
+  ).click();
   const panel = tutorPanel(page);
   await expect(panel).toBeVisible();
   await expect(panel.getByRole("textbox", { name: "Your message to the tutor" })).toBeFocused();
@@ -80,5 +85,5 @@ export async function closeTutor(page: Page, how: "escape" | "button" = "escape"
     await panel.getByRole("button", { name: "Close the tutor" }).click();
   }
   await expect(panel).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Ask the tutor" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Ask the tutor", exact: true })).toBeFocused();
 }

@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
+import { lessonSections } from "./sections";
 import {
   batchFileSchema,
   capstoneFileSchema,
@@ -20,7 +21,11 @@ import {
 
 export type BatchInfo = BatchFile["batch"];
 export type ConceptInfo = Concept & { batch: string };
-export type LessonInfo = LessonFrontMatter & { file: string };
+export type LessonInfo = LessonFrontMatter & {
+  file: string;
+  /** Its section headings, in order: practice questions sit after them. */
+  sections: string[];
+};
 export type ItemInfo = Item & { file: string };
 export type CapstoneInfo = CapstoneFile["capstone"] & {
   parts: CapstoneFile["parts"];
@@ -99,7 +104,7 @@ export function loadContent(root = process.cwd()): Content {
 
   for (const file of filesUnder(join(root, "content/lessons"), ".mdx")) {
     const where = relative(root, file);
-    const { data } = splitFrontMatter(readFileSync(file, "utf8"));
+    const { data, body } = splitFrontMatter(readFileSync(file, "utf8"));
     const parsed = lessonFrontMatterSchema.safeParse(data);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
@@ -107,7 +112,7 @@ export function loadContent(root = process.cwd()): Content {
       }
       continue;
     }
-    lessons.push({ ...parsed.data, file: where });
+    lessons.push({ ...parsed.data, file: where, sections: lessonSections(body) });
   }
 
   for (const file of filesUnder(join(root, "content/items"), ".yaml")) {

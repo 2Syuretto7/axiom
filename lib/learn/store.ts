@@ -454,6 +454,8 @@ export type SetItemState = {
   attempts: number;
   /** The credited score of the first answer, once there is one. */
   firstScore: number | null;
+  /** The latest answer, as sent, so a finished question can show it again. */
+  lastAnswer: unknown;
   solved: boolean;
   revealed: boolean;
   /** Reported as a problem and set aside. */
@@ -469,6 +471,21 @@ export type SetState = {
   completedAt: Date | null;
   items: SetItemState[];
 };
+
+/** The newest practice set started from a lesson, open or finished, if there is one. */
+export async function latestLessonSetId(
+  db: AppDb,
+  learnerId: string,
+  lessonId: string,
+): Promise<string | null> {
+  const [row] = await db
+    .select({ id: practiceSet.id })
+    .from(practiceSet)
+    .where(and(eq(practiceSet.learnerId, learnerId), eq(practiceSet.lessonId, lessonId)))
+    .orderBy(desc(practiceSet.createdAt))
+    .limit(1);
+  return row?.id ?? null;
+}
 
 export async function readSet(
   db: AppDb,
@@ -490,6 +507,7 @@ export async function readSet(
         .select({
           itemInstanceId: attempt.itemInstanceId,
           score: attempt.score,
+          answer: attempt.answer,
           submittedAt: attempt.submittedAt,
         })
         .from(attempt)
@@ -520,6 +538,7 @@ export async function readSet(
         hintsShown: i.hintsShown,
         attempts: mine.length,
         firstScore: mine[0]?.score ?? null,
+        lastAnswer: mine.at(-1)?.answer ?? null,
         solved: i.solvedAt !== null,
         revealed: i.revealedAt !== null,
         voided: i.voidedAt !== null,

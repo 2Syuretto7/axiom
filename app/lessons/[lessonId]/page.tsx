@@ -2,20 +2,24 @@ import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { startPractice } from "@/app/actions/learn";
+import { Fragment, Suspense } from "react";
 import { SessionCheck } from "@/components/auth/session-check";
 import { Frame } from "@/components/layout/frame";
-import { TutorDock } from "@/components/tutor/tutor-dock";
 import { lessonComponents } from "@/components/lesson/mdx-components";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
-import { batchTitle, compileLessonById, findLesson, lessonSequence } from "@/lib/content/lessons";
-import { getCurrentLearnerId } from "@/lib/auth/session";
-import { learning } from "@/lib/learn/app";
-import { tutorAvailable } from "@/lib/tutor/app";
-import { setShape } from "@/lib/learn/select";
+import {
+  batchTitle,
+  compileLessonParts,
+  findLesson,
+  lessonSequence,
+  readLessonBody,
+} from "@/lib/content/lessons";
+import { splitLesson } from "@/lib/content/sections";
+import { LessonEnd, PracticeNote, SectionPractice } from "./practice";
+
+/** Grading a written answer, with a second opinion or on appeal, can take a minute or two. */
+export const maxDuration = 300;
 
 export function generateStaticParams() {
   return lessonSequence().map((l) => ({ lessonId: l.id }));
@@ -28,13 +32,17 @@ export async function generateMetadata({
   return { title: findLesson(lessonId)?.title ?? "Lesson" };
 }
 
-/** The lesson text, compiled from MDX with its formulas typeset, once per build. */
-async function LessonBody({ id }: { id: string }) {
+/**
+ * One part of the lesson text: the opening, or a section with its heading,
+ * compiled from MDX with its formulas typeset, once per build.
+ */
+async function LessonPart({ id, index }: { id: string; index: number }) {
   "use cache";
   cacheLife("max");
-  const Content = await compileLessonById(id);
-  if (!Content) notFound();
-  return <Content components={lessonComponents} />;
+  const parts = await compileLessonParts(id);
+  const Part = parts?.[index];
+  if (!Part) notFound();
+  return <Part components={lessonComponents} />;
 }
 
 /**
@@ -62,39 +70,6 @@ async function Bridge({
   );
 }
 
-/** The tutor, for a signed-in learner while it is available. Read per request. */
-async function LessonTutor({ lessonId }: { lessonId: string }) {
-  if (!(await getCurrentLearnerId())) return null;
-  if (!(await tutorAvailable())) return null;
-  return <TutorDock scope={{ kind: "lesson", lessonId }} />;
-}
-
-const count = (n: number) =>
-  ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ??
-  String(n);
-
-function StartPractice({ lessonId, concepts }: { lessonId: string; concepts: number }) {
-  const shape = setShape("lesson", concepts);
-  const total = (shape.fluency + shape.reasoning) * concepts;
-  return (
-    <section className="mt-16 border-t border-line pt-10" aria-labelledby="practice-heading">
-      <Eyebrow>Practice</Eyebrow>
-      <h2 id="practice-heading" className="mt-3 text-h4">
-        Now try it
-      </h2>
-      <p className="mt-3 text-body text-fg-secondary">
-        {count(total).replace(/^./, (c) => c.toUpperCase())} questions:{" "}
-        {count(shape.fluency * concepts)} quick and {count(shape.reasoning * concepts)} slow. Only
-        your first answer to each one counts, so take the slow ones slowly.
-      </p>
-      <form action={startPractice} className="mt-6">
-        <input type="hidden" name="lessonId" value={lessonId} />
-        <SubmitButton busy="Starting">Start practice</SubmitButton>
-      </form>
-    </section>
-  );
-}
-
 export default async function LessonPage({
   params,
   searchParams,
@@ -105,7 +80,8 @@ export default async function LessonPage({
 
   const inBatch = lessonSequence().filter((l) => l.batch === lesson.batch);
   const position = inBatch.findIndex((l) => l.id === lesson.id) + 1;
-  const open = learning().graph.lessons.some((l) => l.id === lesson.id);
+  // The opening, then each section; questions follow every section but the last (its summary).
+  const parts = splitLesson(readLessonBody(lesson));
 
   return (
     <Frame
@@ -134,13 +110,27 @@ export default async function LessonPage({
             <Suspense fallback={null}>
               <Bridge lessonId={lesson.id} searchParams={searchParams} />
             </Suspense>
+            <Suspense fallback={null}>
+              <PracticeNote lessonId={lesson.id} />
+            </Suspense>
           </header>
           <div className="lesson-body text-reading text-fg">
-            <LessonBody id={lesson.id} />
+            {parts.map((part, index) => {
+              const section = part.heading === null ? -1 : lesson.sections.indexOf(part.heading);
+              return (
+                <Fragment key={index}>
+                  <LessonPart id={lesson.id} index={index} />
+                  {section >= 0 && section < lesson.sections.length - 1 ? (
+                    <Suspense fallback={null}>
+                      <SectionPractice lessonId={lesson.id} section={section} />
+                    </Suspense>
+                  ) : null}
+                </Fragment>
+              );
+            })}
           </div>
-          {open ? <StartPractice lessonId={lesson.id} concepts={lesson.teaches.length} /> : null}
           <Suspense fallback={null}>
-            <LessonTutor lessonId={lesson.id} />
+            <LessonEnd lessonId={lesson.id} />
           </Suspense>
         </article>
       </main>

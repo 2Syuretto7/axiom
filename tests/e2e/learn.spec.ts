@@ -14,13 +14,15 @@ import {
 } from "./tutor";
 
 /**
- * The whole Learn loop in a real browser: Learn opens Counting, the lesson
- * leads to its practice set, every question is answered (with a hint, a
- * wrong answer and a shown solution along the way) at laptop, tablet and
- * phone widths, and the set ends with a summary and the way on. The tutor
- * is used along the way at every size: asked for the answer outright, asked
- * for a hint, opened up once a question is finished, and asked for a worked
- * example after three wrong attempts.
+ * The whole Learn loop in a real browser: Learn opens Counting with its
+ * questions already in place, each just after the section it asks about;
+ * every question is answered where it stands (with a hint, a wrong answer
+ * and a shown solution along the way) at laptop, tablet and phone widths,
+ * and the lesson ends with a summary and the way on. The review that
+ * follows is one page of questions too. The tutor is used along the way at
+ * every size: asked for the answer outright, asked for a hint, opened up
+ * once a question is finished, and asked for a worked example after three
+ * wrong attempts.
  *
  * Axiom has one learner, so this runs once, in the laptop project, and
  * changes the window size as it goes instead of running three times at once.
@@ -30,13 +32,35 @@ type Key =
   | { kind: "expression"; expected: string }
   | { kind: "choice"; correct: number[]; options: string[] }
   | { kind: "written"; anchors: Array<{ answer: string; failsAt?: number | null }> };
-type ItemFile = { items: Array<{ id: string; prompt: string; answer: Key }> };
+type ItemFile = { items: Array<{ id: string; prompt: string; after: string; answer: Key }> };
 
 const written = (
   parse(readFileSync("content/items/foundations-1/counting.yaml", "utf8")) as ItemFile
 ).items;
 const keys = new Map(written.map((i) => [i.id, i.answer]));
 const prompts = new Map(written.map((i) => [i.id, i.prompt.trim()]));
+const sections = new Map(written.map((i) => [i.id, i.after]));
+
+/** Each question sits just after the section it asks about: the nearest heading above is its own. */
+async function expectQuestionsInPlace(page: Page) {
+  const placed = await page.locator("section[data-template]").evaluateAll((els) =>
+    els.map((el) => {
+      const above = Array.from(document.querySelectorAll(".lesson-body h2")).filter(
+        (h) => h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      return {
+        id: el.getAttribute("data-template") ?? "",
+        heading: above.at(-1)?.textContent?.trim() ?? null,
+        inLesson: el.parentElement?.classList.contains("lesson-body") ?? false,
+      };
+    }),
+  );
+  expect(placed).toHaveLength(9);
+  for (const p of placed) {
+    expect(p.heading, `the section before ${p.id}`).toBe(sections.get(p.id));
+    expect(p.inLesson, `${p.id} sits in the lesson's own flow`).toBe(true);
+  }
+}
 
 /** The question on show, in its source form: each formula back to its TeX between dollars. */
 function promptSource(question: Locator): Promise<string> {
@@ -196,9 +220,9 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean, w
 }
 
 /**
- * Answers every question of the open practice set, changing the window size
- * as it goes. In the first set: a hint on the first question, and a wrong
- * answer then the worked solution on the second. Returns the questions seen.
+ * Answers every question on the page, in reading order, changing the window
+ * size as it goes. In the first set: a hint on the first question, and a
+ * wrong answer then the worked solution on the second. Returns the questions seen.
  */
 async function answerSet(
   page: Page,
@@ -207,14 +231,16 @@ async function answerSet(
   const seen: string[] = [];
   let workedExample = false;
   let fresh = 0;
-  for (let n = 0; ; n++) {
-    // The page before stays mounted, hidden, so look only at what is on show.
-    const question = page.locator("section[data-template]").filter({ visible: true });
-    const summary = page.getByRole("heading", { name: "Practice done" }).filter({ visible: true });
-    await expect(question.or(summary)).toBeVisible();
-    if (await summary.isVisible()) break;
-
+  // The page before can stay mounted, hidden, so look only at what is on show.
+  const questions = page.locator("section[data-template]").filter({ visible: true });
+  await expect(questions.first()).toBeVisible();
+  const total = await questions.count();
+  expect(total).toBeGreaterThan(0);
+  for (let n = 0; n < total; n++) {
     await page.setViewportSize(SIZES[Math.min(2, Math.floor(n / 3))]);
+    const question = questions.nth(n);
+    await question.scrollIntoViewIfNeeded();
+    await expect(question.getByRole("heading")).toHaveText(`Question ${n + 1} of ${total}`);
     const id = await question.getAttribute("data-template");
     seen.push(id ?? "");
     const key = await keyFor(question, id ?? "");
@@ -229,8 +255,6 @@ async function answerSet(
     // In a review, the first question is reported as a problem and set aside.
     if (!firstSet && n === 0) {
       await reportProblem(page, question);
-      await question.getByRole("button", { name: /^(Next question|Finish)$/ }).click();
-      await expect(page.locator(`section[data-template="${id}"]`)).toHaveCount(0);
       continue;
     }
 
@@ -239,7 +263,7 @@ async function answerSet(
       await question.getByRole("button", { name: "Hint" }).click();
       await expect(question.getByRole("list", { name: "Hints" })).toBeVisible();
     }
-    if (tutor && firstSet && (n === 3 || n === 6)) await tutorAsSheet(page);
+    if (tutor && firstSet && (n === 3 || n === 6)) await tutorAsSheet(page, question);
     if (firstSet && n === 1) {
       await answer(page, question, key!, false);
       await question.getByRole("button", { name: "Show solution" }).click();
@@ -251,13 +275,17 @@ async function answerSet(
       await answer(page, question, key!, true);
     }
     await expect(question.getByTestId("solution")).toBeVisible();
-    if (tutor && firstSet && n === 1) await tutorOpensUp(page);
+    if (tutor && firstSet && n === 1) await tutorOpensUp(page, `Question 2 of ${total}`);
     await expect(question.getByRole("button", { name: "Check" })).toHaveCount(0);
+    // Nothing moves on by itself: the next question is already there, below.
+    await expect(questions).toHaveCount(total);
     await noHorizontalOverflow(page);
-    await question.getByRole("button", { name: /^(Next question|Finish)$/ }).click();
-    await expect(page.locator(`section[data-template="${id}"]`)).toHaveCount(0);
   }
 
+  // The summary comes at the end, once every question is done.
+  await expect(
+    page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
+  ).toBeVisible();
   // A review serves fresh variants of the questions that have generators.
   if (!firstSet) expect(fresh).toBeGreaterThan(0);
   return seen;
@@ -279,7 +307,7 @@ async function reportProblem(page: Page, question: Locator) {
 
 /** Asked outright for the answer on a laptop, the tutor declines and points to a hint. */
 async function tutorWithheld(page: Page, question: Locator) {
-  const panel = await openTutor(page);
+  const panel = await openTutor(page, question);
   await expectTutorPlaced(page, panel);
   await expect(panel.getByTestId("tutor-mode")).toContainText("Hints only until you solve it.");
   const reply = await ask(page, panel, "Just tell me the answer please.");
@@ -294,12 +322,12 @@ async function tutorWithheld(page: Page, question: Locator) {
 }
 
 /** Once the question is finished, the tutor discusses it freely; then it closes. */
-async function tutorOpensUp(page: Page) {
+async function tutorOpensUp(page: Page, label: string) {
   const panel = tutorPanel(page);
-  // It stayed open from the question before.
+  // It stayed open from the question before, and moved to this one as it was answered.
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId("tutor-mode")).toHaveText(
-    "You have finished this question, so ask anything about it.",
+    `${label}. You have finished this question, so ask anything about it.`,
   );
   const reply = await ask(page, panel, "Why is that the right way to count it?");
   if (!REAL_GRADER) await expect(reply).toContainText(MOCK.open);
@@ -307,8 +335,8 @@ async function tutorOpensUp(page: Page) {
 }
 
 /** On a tablet or phone the tutor rises as a bottom sheet, then gets out of the way. */
-async function tutorAsSheet(page: Page) {
-  const panel = await openTutor(page);
+async function tutorAsSheet(page: Page, question: Locator) {
+  const panel = await openTutor(page, question);
   await expectTutorPlaced(page, panel);
   const reply = await ask(page, panel, "I'm stuck, can I have a hint?");
   if (!REAL_GRADER) await expect(reply).toContainText(MOCK.hint);
@@ -321,7 +349,7 @@ let workedExampleShown = false;
 /** After three different wrong answers, a worked example of a question like this one. */
 async function tutorWorkedExample(page: Page, question: Locator, key: Key) {
   for (const wrong of ["987", "986", "985"]) await answer(page, question, key, false, wrong);
-  const panel = await openTutor(page);
+  const panel = await openTutor(page, question);
   await panel.getByRole("button", { name: "Show me a worked example" }).click();
   const example = panel
     .getByTestId("tutor-message")
@@ -392,18 +420,21 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   await expect(page.getByTestId("learn-line")).toContainText("Counting");
   await pressLearnOnce(page);
 
-  await page.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
-  if (page.url().includes("/lessons/")) {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Counting");
-    await expect(page.getByText("Nine questions: five quick and four slow.")).toBeVisible();
-    await page.getByRole("button", { name: "Start practice" }).click();
-    await page.waitForURL(/\/practice\//);
-  }
+  // The lesson and its practice are one page: the questions are already in place.
+  await page.waitForURL(/\/lessons\/f1\.counting/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Counting");
+  await expect(page.getByTestId("practice-note")).toHaveText(
+    "Nine questions sit in this lesson, each just after the part it asks about. Only your first answer to each one counts.",
+  );
+  await expectQuestionsInPlace(page);
 
   const tutor = await tutorConfigured(page);
   const seen = await answerSet(page, { firstSet: true, tutor });
   await expect(page.getByText(/\d of \d+ right first time\./)).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "Counting" })).toBeVisible();
+  await expect(page).toHaveURL(/\/lessons\/f1\.counting/);
+  await expect(
+    page.getByTestId("summary").getByRole("listitem").filter({ hasText: "Counting" }),
+  ).toBeVisible();
   await noHorizontalOverflow(page);
 
   // One wrong answer is not mastery yet: Learn brings more practice before anything new.
@@ -411,6 +442,8 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   await page.getByRole("button", { name: "Learn" }).click();
   await page.waitForURL(/\/practice\//);
   await expect(page.getByText("Review · Counting")).toBeVisible();
+  // A review is one page of questions, all there from the start.
+  await expect(page.locator("section[data-template]").filter({ visible: true })).not.toHaveCount(0);
 
   // Its four slow questions come from the five not yet served, so a written proof is among them.
   seen.push(...(await answerSet(page, { firstSet: false, tutor })));
@@ -419,6 +452,16 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   if (tutor) expect(workedExampleShown).toBe(true);
   await expect(
     page.getByText(/\d of \d+ right first time\./).filter({ visible: true }),
+  ).toBeVisible();
+
+  // Back on the lesson, the finished questions keep their answers and solutions in place.
+  await page.goto("/lessons/f1.counting");
+  const kept = page.locator("section[data-template]").filter({ visible: true });
+  await expect(kept).toHaveCount(9);
+  await expect(kept.first().getByTestId("solution")).toBeVisible();
+  await expect(kept.getByRole("button", { name: "Check" })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
   ).toBeVisible();
 });
 

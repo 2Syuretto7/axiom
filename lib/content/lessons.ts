@@ -7,7 +7,9 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadContent, splitFrontMatter, type Content, type LessonInfo } from "./load";
+import type { MDXContent } from "mdx/types";
 import { compileLesson } from "./mdx";
+import { splitLesson } from "./sections";
 
 let content: Content | undefined;
 
@@ -29,6 +31,37 @@ export function findLesson(id: string): LessonInfo | undefined {
   return getContent().lessons.find((l) => l.id === id);
 }
 
+let afterByItem: Map<string, string> | undefined;
+
+/** The section heading a practice item follows in its lesson, if it names one. */
+export function itemAfter(itemId: string): string | null {
+  afterByItem ??= new Map(getContent().items.flatMap((i) => (i.after ? [[i.id, i.after]] : [])));
+  return afterByItem.get(itemId) ?? null;
+}
+
+/**
+ * Where a question sits in its lesson: the index of the section it follows,
+ * or the number of sections (after them all) when it names none of the
+ * lesson's teaching sections.
+ */
+export function sectionIndex(lesson: LessonInfo, itemId: string): number {
+  const after = itemAfter(itemId);
+  const i = after === null ? -1 : lesson.sections.indexOf(after);
+  return i >= 0 && i < lesson.sections.length - 1 ? i : lesson.sections.length;
+}
+
+/** A lesson's questions in the order a reader meets them: by section, then as served. */
+export function inReadingOrder<T extends { templateId: string; position: number }>(
+  lesson: LessonInfo,
+  items: T[],
+): T[] {
+  return [...items].sort(
+    (a, b) =>
+      sectionIndex(lesson, a.templateId) - sectionIndex(lesson, b.templateId) ||
+      a.position - b.position,
+  );
+}
+
 export function batchTitle(id: string): string {
   return getContent().batches.find((b) => b.id === id)?.title ?? id;
 }
@@ -39,8 +72,20 @@ export function readLessonBody(lesson: LessonInfo): string {
   return splitFrontMatter(readFileSync(join(process.cwd(), "content", within), "utf8")).body;
 }
 
-export async function compileLessonById(id: string) {
+const compiledParts = new Map<string, Promise<MDXContent[]>>();
+
+/**
+ * The lesson compiled part by part, the opening and then each section, so
+ * the page can set practice between them. Compiled once per lesson.
+ */
+export function compileLessonParts(id: string): Promise<MDXContent[]> | null {
   const lesson = findLesson(id);
   if (!lesson) return null;
-  return compileLesson(readLessonBody(lesson));
+  let parts = compiledParts.get(id);
+  if (!parts) {
+    parts = Promise.all(splitLesson(readLessonBody(lesson)).map((p) => compileLesson(p.source)));
+    parts.catch(() => compiledParts.delete(id));
+    compiledParts.set(id, parts);
+  }
+  return parts;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import {
   answerPracticeItem,
   appealPracticeItem,
@@ -11,10 +11,12 @@ import {
   type PracticeOutcome,
 } from "@/app/actions/learn";
 import { Button } from "@/components/ui/button";
-import { TutorDock } from "@/components/tutor/tutor-dock";
+import { openTutor } from "@/components/tutor/tutor-dock";
 import { Eyebrow } from "@/components/ui/eyebrow";
+import { StatusTag } from "@/components/ui/status-tag";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
 import type { PublicItem } from "@/lib/assess/public-item";
+import { activateQuestion, forgetQuestion, reportQuestion } from "./active-question";
 import { AnswerBox, CheckRefused } from "./answer-box";
 
 /** Rendered on the server by renderMarkdown, which escapes raw HTML. */
@@ -22,59 +24,148 @@ function Html({ html, className }: { html: string; className?: string }) {
   return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
+/** How a question stood when the page was drawn. */
+export type QuestionStart = {
+  solved: boolean;
+  revealed: boolean;
+  voided: boolean;
+  /** The worked solution, once it is the learner's: solved or shown. */
+  solutionHtml: string | null;
+  /** The answer last given, kept on show. */
+  answer: Answer | null;
+  /** Its first answer was right. */
+  rightFirstTime: boolean;
+};
+
 /**
- * One practice question: the answer box, hints on request, the worked
- * solution once it is solved (or after a first answer, on request), and the
- * way on to the next question.
+ * Counts the time a question is on screen, so a quick question is timed from
+ * when it can be read, not from when the page opened. Time spent reading the
+ * lesson around it, or with the question scrolled away, does not count; a
+ * question low at the foot of the screen is not yet in view.
+ */
+function useTimeOnScreen(ref: RefObject<HTMLElement | null>, active: boolean) {
+  const time = useRef({ total: 0, since: null as number | null });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !active || typeof IntersectionObserver === "undefined") return;
+    const t = time.current;
+    const observer = new IntersectionObserver(
+      ([e]) => {
+        const half = e.intersectionRect.height >= (e.rootBounds?.height ?? innerHeight) / 2;
+        const inView = e.intersectionRatio >= 0.5 || half;
+        if (inView && t.since === null) t.since = performance.now();
+        if (!inView && t.since !== null) {
+          t.total += performance.now() - t.since;
+          t.since = null;
+        }
+      },
+      { threshold: [0, 0.25, 0.5, 0.75, 1], rootMargin: "0px 0px -20% 0px" },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (t.since !== null) {
+        t.total += performance.now() - t.since;
+        t.since = null;
+      }
+    };
+  }, [ref, active]);
+  return () => {
+    const t = time.current;
+    const ms = t.total + (t.since === null ? 0 : performance.now() - t.since);
+    return ms > 0 ? Math.round(ms) : null;
+  };
+}
+
+/** True once the element has come within half a screen of view; it stays true. */
+function useNearScreen(ref: RefObject<HTMLElement | null>) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: "50% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, near]);
+  return near;
+}
+
+/**
+ * One practice question, in the flow of a lesson or a review: the answer box,
+ * hints on request, the worked solution once it is solved (or after a first
+ * answer, on request), and a way to ask the tutor about it. Every question
+ * of a set is on the page at once, so the learner answers each one where it
+ * stands, in any order.
  */
 export function PracticeItem({
   instanceId,
   templateId,
   item,
-  position,
-  total,
+  label,
   mode,
   seconds,
   hintsHtml: initialHints,
   hintsTotal,
   attempts: initialAttempts,
+  start,
+  closed = false,
   tutor,
+  headingLevel = 3,
 }: {
   instanceId: string;
   /** Which question this is: shown to tests, never the answer. */
   templateId: string;
   item: PublicItem;
-  position: number;
-  total: number;
+  /** "Question 3 of 9". */
+  label: string;
   mode: "fluency" | "reasoning";
   seconds: number | null;
   hintsHtml: string[];
   hintsTotal: number;
   /** Answers recorded so far. */
   attempts: number;
+  start: QuestionStart;
+  /** The set is over: what was left unanswered stays so. */
+  closed?: boolean;
   /** The tutor is set up and spending allows it. */
   tutor: boolean;
+  /** 3 inside a lesson, under its section headings; 2 on a page of questions alone. */
+  headingLevel?: 2 | 3;
 }) {
   const router = useRouter();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const started = useRef<number | null>(null);
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const frame = useRef<HTMLElement>(null);
   const [hints, setHints] = useState(initialHints);
   const [attempts, setAttempts] = useState(initialAttempts);
   // Also true when an answer could not be graded, so the solution can still be shown.
   const [attempted, setAttempted] = useState(initialAttempts > 0);
-  const [solution, setSolution] = useState<string | null>(null);
-  const [solved, setSolved] = useState(false);
+  const [solution, setSolution] = useState<string | null>(start.solutionHtml);
+  const [solved, setSolved] = useState(start.solved);
+  // Finished before the page was drawn: say how it went, since the result is not on show.
+  const [earlier] = useState(start.solved || start.revealed || start.voided);
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [report, setReport] = useState("");
-  const [voided, setVoided] = useState(false);
+  const [voided, setVoided] = useState(start.voided);
   const [pending, startTransition] = useTransition();
   const done = solution !== null || voided;
+  const over = done || closed;
+  const elapsed = useTimeOnScreen(frame, !over);
+  const near = useNearScreen(frame);
 
+  // The tutor talks about the question last turned to, so it needs to know how each stands.
   useEffect(() => {
-    started.current = Date.now();
-    if (position > 0) heading.current?.focus();
-  }, [position]);
+    reportQuestion(instanceId, { label, finished: done, attempts });
+  }, [instanceId, label, done, attempts]);
+  useEffect(() => () => forgetQuestion(instanceId), [instanceId]);
+
+  /** Finishing a question moves the page on: the count and, at the end, the summary. */
+  const finished = () => startTransition(() => router.refresh());
 
   /** An appeal regrades the last answer, so it is not a new attempt. */
   const settle = (r: PracticeOutcome, newAttempt = true): CheckResult => {
@@ -88,14 +179,13 @@ export function PracticeItem({
     if (r.solved) {
       setSolved(true);
       setSolution(r.solutionHtml ?? "");
+      finished();
     }
     return r.result;
   };
 
-  const check = async (_id: string, answer: Answer): Promise<CheckResult> => {
-    const elapsed = started.current === null ? null : Date.now() - started.current;
-    return settle(await answerPracticeItem(instanceId, answer, elapsed));
-  };
+  const check = async (_id: string, answer: Answer): Promise<CheckResult> =>
+    settle(await answerPracticeItem(instanceId, answer, elapsed()));
 
   const appeal = async (_id: string, _answer: Answer, note: string): Promise<CheckResult> =>
     settle(await appealPracticeItem(instanceId, note), false);
@@ -110,8 +200,10 @@ export function PracticeItem({
   const reveal = () =>
     startTransition(async () => {
       const r = await showPracticeSolution(instanceId);
-      if (r.ok) setSolution(r.solutionHtml);
-      else setNotice(r.message);
+      if (r.ok) {
+        setSolution(r.solutionHtml);
+        finished();
+      } else setNotice(r.message);
     });
 
   const sendReport = () =>
@@ -120,27 +212,34 @@ export function PracticeItem({
       if (r.ok) {
         setVoided(true);
         setReporting(false);
+        finished();
       } else setNotice(r.message);
     });
 
-  const next = () => startTransition(() => router.refresh());
-  const last = position + 1 === total;
+  const askTutor = () => {
+    activateQuestion(instanceId);
+    openTutor();
+  };
 
   return (
     <section
+      ref={frame}
+      id={`question-${instanceId}`}
       aria-labelledby={`${instanceId}-heading`}
-      className="space-y-6"
+      className="lesson-frame scroll-mt-20 space-y-6 border-t-accent-500"
       data-template={templateId}
+      data-finished={done ? "true" : undefined}
+      onFocusCapture={() => activateQuestion(instanceId)}
+      onPointerDownCapture={() => activateQuestion(instanceId)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2
+        <Heading
           id={`${instanceId}-heading`}
-          ref={heading}
           tabIndex={-1}
           className="font-mono text-mono-label uppercase text-fg-faint outline-none"
         >
-          Question {position + 1} of {total}
-        </h2>
+          {label}
+        </Heading>
         <Eyebrow as="span" className="text-fg-secondary">
           {mode === "fluency" ? `Quick · about ${seconds ?? 30} s` : "Slow · take your time"}
         </Eyebrow>
@@ -150,9 +249,11 @@ export function PracticeItem({
         item={item}
         check={check}
         appeal={appeal}
-        locked={done}
+        locked={over}
+        initialAnswer={start.answer}
+        ready={near}
         actions={
-          done ? null : (
+          over ? null : (
             <>
               {hints.length < hintsTotal ? (
                 <Button type="button" variant="secondary" onClick={hint} disabled={pending}>
@@ -194,27 +295,39 @@ export function PracticeItem({
       ) : null}
 
       {voided ? (
-        <div className="space-y-6 border-t border-line pt-5" data-testid="reported">
-          <p role="status" className="max-w-measure text-body text-fg-secondary">
-            Thank you. This question is set aside, and your answers to it no longer count.
-          </p>
-          <Button type="button" onClick={next} disabled={pending}>
-            {last ? "Finish" : "Next question"}
-          </Button>
-        </div>
+        <p
+          role="status"
+          className="max-w-measure border-t border-line pt-5 text-body text-fg-secondary"
+          data-testid="reported"
+        >
+          Thank you. This question is set aside, and your answers to it no longer count.
+        </p>
       ) : done ? (
-        <div className="space-y-6 border-t border-accent-500 pt-5" data-testid="solution">
-          <div>
+        <div className="space-y-3 border-t border-accent-500 pt-5" data-testid="solution">
+          <div className="flex flex-wrap items-center gap-3">
             <Eyebrow>{solved ? "Solution" : "Worked solution"}</Eyebrow>
-            <Html html={solution ?? ""} className="mt-3 text-body text-fg [&_p]:my-2" />
+            {earlier ? (
+              <StatusTag status={solved ? "success" : "idle"}>
+                {solved ? (start.rightFirstTime ? "Right first time" : "Solved") : "Solution shown"}
+              </StatusTag>
+            ) : null}
           </div>
-          <Button type="button" onClick={next} disabled={pending}>
-            {last ? "Finish" : "Next question"}
-          </Button>
+          {/* Important, to outrank KaTeX's unlayered display margin (see components/lesson/blocks.tsx). */}
+          <Html
+            html={solution ?? ""}
+            className="text-body text-fg [&_p]:my-2 [&>*:first-child]:mt-0! [&>*:last-child]:mb-0!"
+          />
         </div>
+      ) : closed ? (
+        <p
+          className="border-t border-line pt-5 text-body text-fg-secondary"
+          data-testid="unanswered"
+        >
+          Not answered: this practice ended before it was.
+        </p>
       ) : null}
 
-      {voided ? null : reporting ? (
+      {reporting && !over ? (
         <form
           className="space-y-3 border-t border-line pt-5"
           onSubmit={(e) => {
@@ -245,19 +358,24 @@ export function PracticeItem({
             </Button>
           </div>
         </form>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setReporting(true)}
-          className="text-small text-fg-faint underline-offset-4 hover:text-fg-secondary hover:underline"
-        >
-          Report a problem
-        </button>
-      )}
+      ) : null}
 
-      {tutor ? (
-        <TutorDock scope={{ kind: "question", instanceId }} finished={done} attempts={attempts} />
+      {(tutor && !voided) || (!over && !reporting) ? (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {tutor && !voided ? (
+            <button type="button" onClick={askTutor} className={QUIET}>
+              Ask the tutor about this question
+            </button>
+          ) : null}
+          {!over && !reporting ? (
+            <button type="button" onClick={() => setReporting(true)} className={QUIET}>
+              Report a problem
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </section>
   );
 }
+
+const QUIET = "text-small text-fg-faint underline-offset-4 hover:text-fg-secondary hover:underline";

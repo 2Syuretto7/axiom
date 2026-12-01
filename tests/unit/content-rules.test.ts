@@ -15,6 +15,7 @@ import {
   type LessonInfo,
 } from "@/lib/content/load";
 import { capstoneFileSchema, itemSchema, type Edge } from "@/lib/content/schema";
+import { lessonSections, splitLesson } from "@/lib/content/sections";
 import { MIN_ITEMS_PER_CONCEPT, validateContent } from "@/lib/content/validate";
 
 type Overrides = {
@@ -38,6 +39,7 @@ function item(o: Partial<ItemInfo> & { id: string; concept: string }): ItemInfo 
     hints: [],
     solution: "Count on three from two.",
     file: "items.yaml",
+    after: "First",
     ...o,
   };
 }
@@ -98,6 +100,7 @@ function build(o: Overrides = {}): Content {
     minutes: 20,
     dek: "A lesson for testing.",
     file: `${l.id}.mdx`,
+    sections: ["First", "Second", "In short"],
     ...l,
   }));
   const items =
@@ -277,6 +280,38 @@ describe("item rules", () => {
     // A draft batch can be written a lesson at a time.
     expect(problems({ items: few.filter((i) => i.concept !== "d") })).not.toContainEqual(
       expect.stringContaining("concept d"),
+    );
+  });
+
+  it("place each question just after a teaching section of its own lesson", () => {
+    expect(withItem(item({ id: "x", concept: "b", after: "Second" }))).toEqual([]);
+    expect(withItem(item({ id: "x", concept: "b", after: undefined }))).toContainEqual(
+      "item x (items.yaml) does not say which lesson section it follows",
+    );
+    expect(withItem(item({ id: "x", concept: "b", after: "Third" }))).toContainEqual(
+      'item x (items.yaml) follows section "Third", which lesson lb does not have',
+    );
+    expect(withItem(item({ id: "x", concept: "b", after: "In short" }))).toContainEqual(
+      "item x (items.yaml) follows the last section of lesson lb; questions follow a teaching section",
+    );
+    // A draft batch can be written before its lessons, so its items may wait for a section.
+    expect(withItem(item({ id: "x", concept: "d", after: undefined }))).toEqual([]);
+    expect(withItem(item({ id: "x", concept: "d" }))).toContainEqual(
+      'item x (items.yaml) follows section "First", but no lesson teaches d',
+    );
+  });
+
+  it("need lesson headings a question can name", () => {
+    const lessons = [
+      { id: "la", teaches: ["a"], order: 1 },
+      { id: "lb", teaches: ["b"], order: 2, sections: ["First", "Second", "Second", "In short"] },
+      { id: "lc", teaches: ["c"], order: 3, sections: ["First", "Why $a + b$?", "In short"] },
+    ];
+    expect(problems({ lessons })).toEqual(
+      expect.arrayContaining([
+        'lesson lb has two sections called "Second"',
+        'lesson lc section "Why $a + b$?" has markup in its heading',
+      ]),
     );
   });
 
@@ -533,6 +568,31 @@ describe("loading", () => {
     expect(
       loaded.problems.some((p) => p.startsWith("content/lessons/b1/x.mdx: front matter")),
     ).toBe(true);
+  });
+});
+
+describe("lesson parts", () => {
+  it("split a lesson at its section headings, outside code", () => {
+    const body = [
+      "Opening words.",
+      "",
+      "## First",
+      "",
+      "Text.",
+      "",
+      "```",
+      "## Not a heading",
+      "```",
+      "",
+      '## Four forms with "if"',
+      "",
+      "More.",
+    ].join("\n");
+    const parts = splitLesson(body);
+    expect(parts.map((p) => p.heading)).toEqual([null, "First", 'Four forms with "if"']);
+    expect(parts.map((p) => p.source).join("\n")).toBe(body);
+    expect(lessonSections(body)).toEqual(["First", 'Four forms with "if"']);
+    expect(splitLesson("## Only\n\nText.").map((p) => p.heading)).toEqual(["Only"]);
   });
 });
 

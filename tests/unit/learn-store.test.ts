@@ -28,6 +28,7 @@ import { MASTERY } from "@/lib/learn/mastery";
 import { setShape } from "@/lib/learn/select";
 import {
   createPracticeSet,
+  latestLessonSetId,
   loadSnapshot,
   masteredCount,
   NotAllowed,
@@ -428,6 +429,61 @@ describe("practice sets", () => {
         t,
       ),
     ).rejects.toBeInstanceOf(NotAllowed);
+  });
+
+  it("belong to their lesson, so its page finds the newest, open or done, with answers kept", async () => {
+    const id = await newLearner();
+    const t = at("2026-12-01T09:00:00Z");
+    expect(await latestLessonSetId(db, id, "f1.counting")).toBeNull();
+    const lessonSet = (await createPracticeSet(
+      db,
+      id,
+      {
+        context: "lesson",
+        purpose: "lesson",
+        lessonId: "f1.counting",
+        conceptIds: ["f1.counting"],
+      },
+      deps,
+      t,
+    ))!;
+    // A review that belongs to no lesson is not a lesson's set.
+    await createPracticeSet(
+      db,
+      id,
+      { context: "review", purpose: "recall", lessonId: null, conceptIds: ["f1.counting"] },
+      deps,
+      at("2026-12-01T09:05:00Z"),
+    );
+    expect(await latestLessonSetId(db, id, "f1.counting")).toBe(lessonSet);
+    // More practice from the lesson page belongs to the lesson, and is now the newest.
+    const deeper = (await createPracticeSet(
+      db,
+      id,
+      {
+        context: "review",
+        purpose: "deepen",
+        lessonId: "f1.counting",
+        conceptIds: ["f1.counting"],
+      },
+      deps,
+      at("2026-12-01T09:10:00Z"),
+    ))!;
+    expect(await latestLessonSetId(db, id, "f1.counting")).toBe(deeper);
+
+    const item = (await readSet(db, id, deeper))!.items.find(
+      (i) => i.key.answer.kind !== "written",
+    )!;
+    const wrong = wrongAnswer(item.key.answer);
+    const right = rightAnswer(item.key.answer);
+    await submitAnswer(db, id, item.instanceId, wrong, 1000, marking, at("2026-12-01T09:11:00Z"));
+    await submitAnswer(db, id, item.instanceId, right, 1000, marking, at("2026-12-01T09:12:00Z"));
+    const kept = (await readSet(db, id, deeper))!.items.find(
+      (i) => i.instanceId === item.instanceId,
+    )!;
+    expect(kept.lastAnswer).toEqual(right);
+    expect(kept.firstScore).toBe(0);
+    expect(kept.solved).toBe(true);
   });
 
   it("return nothing when a concept has no items", async () => {
