@@ -105,7 +105,7 @@ jobs:
         env:
           HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node scripts/grader-eval-scope.mjs
+        run: node scripts/eval-scope.mjs grader
 
       - uses: actions/setup-node@v5
         if: steps.scope.outputs.run == 'true'
@@ -129,5 +129,45 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: grader-eval
+          path: eval-results
+          retention-days: 30
+
+  tutor-eval:
+    name: Tutor leaks nothing and reads intent
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Decide whether the tutor evals must run
+        id: scope
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/eval-scope.mjs tutor
+
+      - uses: actions/setup-node@v5
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        if: steps.scope.outputs.run == 'true'
+        run: npm ci
+
+      - name: Red-team the real tutor and check its intent reading
+        if: steps.scope.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run eval:tutor
+
+      - name: Keep the eval report
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutor-eval
           path: eval-results
           retention-days: 30

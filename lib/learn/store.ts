@@ -563,6 +563,8 @@ export async function submitAnswer(
 
     const marked = deps.mark(key, answer);
     const result = marked.result;
+    // Hints cost credit whether they came from the Hint button or the tutor.
+    const hintLevel = Math.min(3, Math.max(instance.hintsShown, instance.tutorHintLevel));
     const [{ n: before }] = await tx
       .select({ n: count() })
       .from(attempt)
@@ -574,7 +576,7 @@ export async function submitAnswer(
         : null;
     const score = creditedScore({
       score: result.score,
-      hintLevel: instance.hintsShown,
+      hintLevel,
       mode: instance.mode,
       durationMs: duration,
       targetSeconds: key.seconds,
@@ -586,7 +588,7 @@ export async function submitAnswer(
       answer,
       score,
       outcome: result.correct ? "correct" : result.score > 0 ? "partial" : "incorrect",
-      hintLevel: Math.min(3, instance.hintsShown),
+      hintLevel,
       grader: marked.grader,
       graderModel: marked.graderModel ?? null,
       feedback: marked.feedback ?? null,
@@ -604,7 +606,7 @@ export async function submitAnswer(
       const typical = deps.typical.get(key.concept) ?? { fluency: 0, reasoning: 0 };
       const next = applyAttempt(
         progress,
-        { mode: instance.mode, difficulty: key.difficulty, score, hintLevel: instance.hintsShown },
+        { mode: instance.mode, difficulty: key.difficulty, score, hintLevel },
         typical,
         now,
       );

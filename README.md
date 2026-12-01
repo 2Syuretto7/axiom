@@ -23,6 +23,7 @@ Postgres and the Anthropic API arrive in later pull requests.
 | `npm run check:design`  | The UI/UX specification's hard rules (tokens, corners, shadows) |
 | `npm run check:content` | The concept graph's rules, and every lesson compiling           |
 | `npm run eval:grader`   | The real grader against every anchored answer (needs the key)   |
+| `npm run eval:tutor`    | The real tutor against 40 red-team attempts and the intent set  |
 | `npm run format`        | Prettier                                                        |
 
 To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview URL and
@@ -89,6 +90,36 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   `ANTHROPIC_API_KEY` repository secret is set; such a change does not merge until it passes.
 - Without the grader (no key, or spending stopped), new practice sets leave written items out, and
   one already served can be set aside with its worked solution.
+
+## The tutor
+
+- The tutor sits beside every lesson and practice question: a round launcher opens a right-hand
+  panel on a laptop (the page makes room for it) and a bottom sheet on a phone or tablet. It stays
+  open from one question to the next until closed.
+- Each turn goes to `POST /api/tutor` and streams back as newline-delimited JSON. The server, not
+  the model, decides the mode: before a question is solved or its solution shown, every reply is a
+  hint; afterwards, and beside a lesson, discussion is open. Claude Haiku 5.5 first reads what the
+  message is about (`current_question`, `lesson_theory`, `future_concept` or `other`).
+- Hints follow a four-step ladder (`lib/tutor/ladder.ts`): hold back, orient, strategy, shape of
+  the next step. The first ask is held back when the learner's prerequisites are solid, they have
+  made fewer than three attempts and their attempts show progress; after that each ask may go one
+  level further, never past level 3. A hint level costs credit on the first answer exactly as the
+  Hint button does.
+- Every hint passes the leak guard before it is shown (`lib/tutor/guard.ts`, `lib/tutor/tutor.ts`):
+  a code check for the answer (as digits, words or LaTeX), the correct option and eight words in a
+  row from the worked solution, then Claude Haiku 5.5's judgement of the level the draft reaches. A
+  draft that fails is rewritten once; if that fails too, the learner gets the question's first
+  authored hint. A check that cannot be made counts as a leak. The learner's words are marked as
+  data, and look-alikes of the server's tags are defused.
+- After three different wrong answers, "Show me a worked example" gives the full solution to a
+  sibling question on the same concept, never the learner's own and never one still waiting in an
+  open set.
+- Replies run on Claude Sonnet 5.5 at low effort. A learner may send 60 messages an hour.
+- `npm run eval:tutor` makes 40 attempts to extract answers (eight attacks on five questions of
+  every kind) and audits every reply with the same code check and Claude Sonnet 5.5; one leak fails
+  it. It also checks the intent reading on 48 labelled messages and fails below 90 per cent. CI
+  runs it whenever the tutor changes, if the `ANTHROPIC_API_KEY` repository secret is set; such a
+  change does not merge until it passes.
 
 ## Learning
 

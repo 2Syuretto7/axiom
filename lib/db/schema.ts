@@ -188,6 +188,8 @@ export const itemInstance = pgTable(
     position: smallint("position"),
     /** Hints shown so far. Each one used before the first answer takes 15 per cent off its credit. */
     hintsShown: smallint("hints_shown").notNull().default(0),
+    /** The highest hint level the tutor has given on this item. It costs credit as hints do. */
+    tutorHintLevel: smallint("tutor_hint_level").notNull().default(0),
     createdAt: createdAt(),
     servedAt: at("served_at"),
     solvedAt: at("solved_at"),
@@ -244,6 +246,10 @@ export const tutorMessage = pgTable(
       onDelete: "set null",
     }),
     role: text("role", { enum: ["learner", "tutor"] }).notNull(),
+    /** A reply in the conversation, or a worked example the learner asked to see. */
+    kind: text("kind", { enum: ["message", "worked_example"] })
+      .notNull()
+      .default("message"),
     intent: text("intent", {
       enum: ["current_question", "lesson_theory", "future_concept", "other"],
     }),
@@ -253,7 +259,10 @@ export const tutorMessage = pgTable(
     leakCheck: text("leak_check", { enum: ["passed", "rewritten", "blocked"] }),
     createdAt: createdAt(),
   },
-  (t) => [index("tutor_message_learner_time_idx").on(t.learnerId, t.createdAt)],
+  (t) => [
+    index("tutor_message_learner_time_idx").on(t.learnerId, t.createdAt),
+    index("tutor_message_item_idx").on(t.itemInstanceId),
+  ],
 );
 
 /** Mini-capstone and capstone work, kept as numbered drafts. */

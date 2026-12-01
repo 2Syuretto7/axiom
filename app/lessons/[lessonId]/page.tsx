@@ -6,12 +6,15 @@ import { Suspense } from "react";
 import { startPractice } from "@/app/actions/learn";
 import { SessionCheck } from "@/components/auth/session-check";
 import { Frame } from "@/components/layout/frame";
+import { TutorDock } from "@/components/tutor/tutor-dock";
 import { lessonComponents } from "@/components/lesson/mdx-components";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { batchTitle, compileLessonById, findLesson, lessonSequence } from "@/lib/content/lessons";
+import { getCurrentLearnerId } from "@/lib/auth/session";
 import { learning } from "@/lib/learn/app";
+import { tutorAvailable } from "@/lib/tutor/app";
 import { setShape } from "@/lib/learn/select";
 
 export function generateStaticParams() {
@@ -57,6 +60,13 @@ async function Bridge({
       <p className="mt-2 text-body text-fg-secondary">{text}</p>
     </aside>
   );
+}
+
+/** The tutor, for a signed-in learner while it is available. Read per request. */
+async function LessonTutor({ lessonId }: { lessonId: string }) {
+  if (!(await getCurrentLearnerId())) return null;
+  if (!(await tutorAvailable())) return null;
+  return <TutorDock scope={{ kind: "lesson", lessonId }} />;
 }
 
 const count = (n: number) =>
@@ -129,6 +139,9 @@ export default async function LessonPage({
             <LessonBody id={lesson.id} />
           </div>
           {open ? <StartPractice lessonId={lesson.id} concepts={lesson.teaches.length} /> : null}
+          <Suspense fallback={null}>
+            <LessonTutor lessonId={lesson.id} />
+          </Suspense>
         </article>
       </main>
     </Frame>

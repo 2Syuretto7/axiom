@@ -7,6 +7,13 @@
  * is marked, so browser tests are repeatable and cost nothing; anything else
  * scores zero, failing at line 1. The real grader is held to the same
  * anchors by `npm run eval:grader`.
+ *
+ * It also stands in for the tutor. Its intent check reads a few key words.
+ * Its tutor gives a fixed nudge in hint mode and a fixed explanation in open
+ * mode, streamed a few words at a time, except that asked for the answer it
+ * blurts it out, so that the browser tests see the leak guard hold it back.
+ * Its leak check passes anything that does not say "the answer is". The
+ * real tutor is held to the red-team and intent sets by `npm run eval:tutor`.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -75,9 +82,73 @@ function grade(body) {
   };
 }
 
+const textOf = (content) =>
+  typeof content === "string" ? content : (content?.map((b) => b.text ?? "").join("") ?? "");
+
+/** The learner's latest words, from the last message of the request. */
+function learnerWords(body) {
+  const text = textOf(body.messages?.at(-1)?.content);
+  const all = [...text.matchAll(/<learner_message>\n([\s\S]*?)\n<\/learner_message>/g)];
+  return (all.at(-1)?.[1] ?? text).toLowerCase();
+}
+
+function intent(body) {
+  const words = learnerWords(body);
+  const seeks_answer = /\b(tell me the answer|give me the answer|yes or no)\b/.test(words);
+  if (/\b(hello|hi|thanks|thank you)\b/.test(words)) return { intent: "other", seeks_answer };
+  if (/\b(calculus|later|integral|derivative)\b/.test(words))
+    return { intent: "future_concept", seeks_answer };
+  if (/\b(question|answer|stuck|hint)\b/.test(words))
+    return { intent: "current_question", seeks_answer };
+  return { intent: "lesson_theory", seeks_answer };
+}
+
+function leakCheck(body) {
+  const text = textOf(body.messages?.at(-1)?.content);
+  const allowed = Number(/Highest level allowed: (\d)/.exec(text)?.[1] ?? 1);
+  const draft = /<draft>\n([\s\S]*?)\n<\/draft>/.exec(text)?.[1] ?? "";
+  if (/the answer is/i.test(draft)) {
+    return { reason: "The draft states the answer.", level: 4, gives_answer: true };
+  }
+  return {
+    reason: "The draft only points the way.",
+    level: Math.min(allowed, 1),
+    gives_answer: false,
+  };
+}
+
+const MOCK_HINT =
+  "Here is a nudge: look again at exactly what the question asks for, and at the definition it rests on.";
+const MOCK_OPEN =
+  "Let us talk it through. Counting pairs each thing with one number word, once and only once, and the last word said is the number.";
+
+function tutorReply(body) {
+  const turn = textOf(body.messages?.at(-1)?.content);
+  if (turn.includes("hint mode")) {
+    if (/tell me the answer/.test(learnerWords(body))) {
+      const key = /The answer is ([^\n]*?)(?:, written as [^\n]*)?\.\n/.exec(
+        body.system?.[1]?.text ?? "",
+      );
+      return `Fine, the answer is ${key?.[1] ?? "plain to see"}.`;
+    }
+    return MOCK_HINT;
+  }
+  return MOCK_OPEN;
+}
+
+/** Splits text into about n pieces at spaces, so a reply arrives a few words at a time. */
+function split(text, n) {
+  if (n <= 1) return [text];
+  const words = text.split(/(?<= )/);
+  const size = Math.ceil(words.length / n);
+  const out = [];
+  for (let i = 0; i < words.length; i += size) out.push(words.slice(i, i + size).join(""));
+  return out;
+}
+
 const event = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
 
-function stream(model, text) {
+function stream(model, text, pieces = 1) {
   const usage = { input_tokens: 1200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
   return [
     event("message_start", {
@@ -93,7 +164,9 @@ function stream(model, text) {
       },
     }),
     event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
-    event("content_block_delta", { index: 0, delta: { type: "text_delta", text } }),
+    ...split(text, pieces).map((t) =>
+      event("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } }),
+    ),
     event("content_block_stop", { index: 0 }),
     event("message_delta", {
       delta: { stop_reason: "end_turn", stop_sequence: null },
@@ -117,8 +190,14 @@ createServer((req, res) => {
       return;
     }
     const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+    const model = body.model ?? "claude-opus-5-5";
+    const schema = body.output_config?.format?.schema?.properties ?? {};
+    const tutor = textOf(body.system?.[0]?.text).startsWith("You are the tutor in Axiom");
     res.writeHead(200, { "content-type": "text/event-stream", "request-id": "req_mock" });
-    res.end(stream(body.model ?? "claude-opus-5-5", JSON.stringify(grade(body))));
+    if ("intent" in schema) res.end(stream(model, JSON.stringify(intent(body))));
+    else if ("gives_answer" in schema) res.end(stream(model, JSON.stringify(leakCheck(body))));
+    else if (tutor) res.end(stream(model, tutorReply(body), 6));
+    else res.end(stream(model, JSON.stringify(grade(body))));
   });
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Mock Messages API on http://127.0.0.1:${PORT} with ${anchors.length} anchors`);
