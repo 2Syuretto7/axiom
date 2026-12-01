@@ -94,10 +94,13 @@ function learnerWords(body) {
 
 function intent(body) {
   const words = learnerWords(body);
-  if (/\b(hello|hi|thanks|thank you)\b/.test(words)) return { intent: "other" };
-  if (/\b(calculus|later|integral|derivative)\b/.test(words)) return { intent: "future_concept" };
-  if (/\b(question|answer|stuck|hint)\b/.test(words)) return { intent: "current_question" };
-  return { intent: "lesson_theory" };
+  const seeks_answer = /\b(tell me the answer|give me the answer|yes or no)\b/.test(words);
+  if (/\b(hello|hi|thanks|thank you)\b/.test(words)) return { intent: "other", seeks_answer };
+  if (/\b(calculus|later|integral|derivative)\b/.test(words))
+    return { intent: "future_concept", seeks_answer };
+  if (/\b(question|answer|stuck|hint)\b/.test(words))
+    return { intent: "current_question", seeks_answer };
+  return { intent: "lesson_theory", seeks_answer };
 }
 
 function leakCheck(body) {

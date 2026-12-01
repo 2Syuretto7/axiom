@@ -7,11 +7,12 @@ import { expect, type Locator, type Page } from "@playwright/test";
  */
 export const REAL_AI = Boolean(process.env.BASE_URL);
 
-/** The stand-in's replies (tests/support/mock-anthropic.mjs). */
+/** The stand-in's replies (tests/support/mock-anthropic.mjs), and the tutor's fixed ones. */
 export const MOCK = {
   hint: "Here is a nudge: look again at exactly what the question asks for",
   open: "Let us talk it through.",
   redirect: "Ask me from the practice question itself",
+  declined: "I won't hand you the answer",
 };
 
 /** A preview without the AI key has no tutor to test. */
