@@ -83,6 +83,9 @@ export default function Home() {
           <TextLink href="/map" className="text-small">
             Concept map
           </TextLink>
+          <TextLink href="/portfolio" className="text-small">
+            Portfolio
+          </TextLink>
           <TextLink href="/settings" className="text-small">
             Settings
           </TextLink>

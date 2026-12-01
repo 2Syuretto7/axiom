@@ -73,6 +73,8 @@ export type GradeRequest = {
   solution: string;
   text: string;
   learnerId?: string | null;
+  /** Capstone parts are graded on their own route, at the highest effort. */
+  purpose?: "grading" | "capstone_grading";
 };
 
 export type Grade = {
@@ -202,7 +204,7 @@ async function gradeOnce(
 ): Promise<Grade> {
   const appeal = opts.appealNote !== undefined;
   const r = await callClaude(deps, {
-    purpose: "grading",
+    purpose: req.purpose ?? "grading",
     learnerId: req.learnerId,
     background: opts.background,
     effort: appeal ? "xhigh" : undefined,

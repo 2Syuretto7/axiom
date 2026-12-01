@@ -21,4 +21,6 @@ export type TutorEvent =
   | { type: "error"; message: string };
 
 export type TutorScope =
-  { kind: "question"; instanceId: string } | { kind: "lesson"; lessonId: string };
+  | { kind: "question"; instanceId: string }
+  | { kind: "lesson"; lessonId: string }
+  | { kind: "capstone"; capstoneId: string; partId: string };

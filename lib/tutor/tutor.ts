@@ -16,7 +16,13 @@ import { z } from "zod";
 import { AiRefusal, AiTruncated, AiUnavailable, callClaude } from "@/lib/ai/call";
 import type { AppDb } from "@/lib/db/types";
 import { codeLeak } from "./guard";
-import { allowedLevel, type HintLevel, type LadderState } from "./ladder";
+import {
+  allowedLevel,
+  CAPSTONE_MAX_LEVEL,
+  MAX_LEVEL,
+  type HintLevel,
+  type LadderState,
+} from "./ladder";
 import {
   describeKey,
   INTENT_INSTRUCTIONS,
@@ -45,6 +51,8 @@ export type TutorContext =
       attempts: string[];
       lesson: LessonMaterial | null;
       conceptTitle: string;
+      /** For a part of a capstone: its title. Hints there stop short of the shape of a step. */
+      capstone?: string;
     }
   | { kind: "lesson"; lesson: LessonMaterial };
 
@@ -234,8 +242,14 @@ async function draft(
  * the lesson. Not an authored hint, since some of those carry out a step and
  * the learner may have asked for the answer outright.
  */
-export function safeHint(_question: QuestionMaterial, conceptTitle: string): string {
-  return `That one is yours to find, and you can. Look back at the part of the lesson on ${conceptTitle}, and at exactly what the question asks for.`;
+export function safeHint(
+  _question: QuestionMaterial,
+  conceptTitle: string,
+  capstone?: string,
+): string {
+  return capstone
+    ? "That one is yours to find, and you can. Look back at the lessons this capstone draws on, and at exactly what this part asks for."
+    : `That one is yours to find, and you can. Look back at the part of the lesson on ${conceptTitle}, and at exactly what the question asks for.`;
 }
 
 /**
@@ -243,8 +257,11 @@ export function safeHint(_question: QuestionMaterial, conceptTitle: string): str
  * words, so it cannot carry any of the answer, and it says how to get help
  * that keeps the learner doing the work.
  */
-export function declineAnswer(conceptTitle: string): string {
-  return `I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the part of the lesson on ${conceptTitle}.`;
+export function declineAnswer(conceptTitle: string, capstone?: string): string {
+  const back = capstone
+    ? "the lessons this capstone draws on"
+    : `the part of the lesson on ${conceptTitle}`;
+  return `I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at ${back}.`;
 }
 
 export type TurnHooks = {
@@ -267,7 +284,9 @@ export async function tutorTurn(
   const ctx = input.context;
   const where =
     ctx.kind === "question"
-      ? `a practice question: ${ctx.question.prompt.slice(0, 400)}`
+      ? ctx.capstone
+        ? `a part of the capstone "${ctx.capstone}": ${ctx.question.prompt.slice(0, 400)}`
+        : `a practice question: ${ctx.question.prompt.slice(0, 400)}`
       : `the lesson "${ctx.lesson.title}"`;
   const { intent, seeksAnswer } = await readMessage(
     deps,
@@ -316,16 +335,19 @@ export async function tutorTurn(
   // Asked to hand over the answer, the tutor declines in fixed words: no
   // draft is written, so nothing about the question can slip out.
   if (seeksAnswer) {
-    const reply = declineAnswer(ctx.conceptTitle);
+    const reply = declineAnswer(ctx.conceptTitle, ctx.capstone);
     onMode?.("hint");
     onText?.(reply);
     return { intent, reply, mode: "hint", hintLevel: 1, leakCheck: null };
   }
 
-  const allowed: HintLevel =
+  const highest = ctx.capstone ? CAPSTONE_MAX_LEVEL : MAX_LEVEL;
+  const allowed = Math.min(
+    highest,
     intent === "current_question"
       ? allowedLevel(ctx.ladder)
-      : (Math.min(3, Math.max(1, ctx.ladder.level)) as HintLevel);
+      : Math.min(3, Math.max(1, ctx.ladder.level)),
+  ) as HintLevel;
   const state: TurnState = { mode: "hint", level: allowed, intent };
   onMode?.("hint");
 
@@ -358,7 +380,7 @@ export async function tutorTurn(
     };
   }
 
-  const safe = safeHint(ctx.question, ctx.conceptTitle);
+  const safe = safeHint(ctx.question, ctx.conceptTitle, ctx.capstone);
   onText?.(safe);
   return { intent, reply: safe, mode: "hint", hintLevel: 1, leakCheck: "blocked" };
 }

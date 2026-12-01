@@ -151,6 +151,84 @@ export function validateContent(content: Content): string[] {
   }
 
   problems.push(...validateItems(content, requires));
+  problems.push(...validateCapstones(content, requires));
+  problems.push(...uniqueAnchors(content));
+  return problems;
+}
+
+/**
+ * Every anchored answer is told apart by its text alone, in the grader eval
+ * and in the stand-in grader the browser tests use, so no two may match.
+ */
+function uniqueAnchors(content: Content): string[] {
+  const problems: string[] = [];
+  const seen = new Map<string, string>();
+  const note = (where: string, spec: WrittenSpec) => {
+    for (const a of spec.anchors) {
+      const text = numberLines(a.answer).join("\n");
+      const first = seen.get(text);
+      if (first && first !== where)
+        problems.push(`${where} anchor "${a.label}" repeats an anchored answer of ${first}`);
+      else seen.set(text, where);
+    }
+  };
+  for (const item of content.items) {
+    if (item.answer.kind === "written") note(`item ${item.id}`, item.answer);
+  }
+  for (const c of content.capstones) {
+    for (const part of c.parts) note(`capstone ${c.id} part ${part.id}`, part.answer);
+  }
+  return problems;
+}
+
+/** Every concept a set of concepts builds on, through requires edges, the set included. */
+function withAncestors(ids: string[], requires: Map<string, string[]>): Set<string> {
+  const out = new Set<string>();
+  const stack = [...ids];
+  while (stack.length > 0) {
+    const next = stack.pop()!;
+    if (out.has(next)) continue;
+    out.add(next);
+    stack.push(...(requires.get(next) ?? []));
+  }
+  return out;
+}
+
+/**
+ * A capstone closes concepts that exist, in its own batch or an earlier
+ * one, and each part is a written answer held to the same rules as a
+ * written practice item: shared criteria, anchors from right to wrong, and
+ * criteria mapped only to concepts the capstone builds on.
+ */
+function validateCapstones(content: Content, requires: Map<string, string[]>): string[] {
+  const problems: string[] = [];
+  const { batches, concepts, capstones } = content;
+  const batchOrder = new Map(batches.map((b) => [b.id, b.order]));
+  const ids = new Set<string>();
+  for (const c of capstones) {
+    const at = `capstone ${c.id} (${c.file})`;
+    if (ids.has(c.id)) problems.push(`capstone ${c.id} is defined twice`);
+    ids.add(c.id);
+    if (concepts.has(c.id)) problems.push(`${at} has the id of a concept`);
+    if (!batchOrder.has(c.batch)) problems.push(`${at} belongs to unknown batch ${c.batch}`);
+    for (const id of c.closes) {
+      const concept = concepts.get(id);
+      if (!concept) problems.push(`${at} closes unknown concept ${id}`);
+      else if ((batchOrder.get(concept.batch) ?? 0) > (batchOrder.get(c.batch) ?? 0))
+        problems.push(`${at} closes ${id}, from a later batch`);
+    }
+    if (new Set(c.closes).size !== c.closes.length) problems.push(`${at} closes a concept twice`);
+    const fair = withAncestors(c.closes, requires);
+    const parts = new Set<string>();
+    for (const part of c.parts) {
+      const where = `${at} part ${part.id}`;
+      if (parts.has(part.id)) problems.push(`${at} has two parts called ${part.id}`);
+      parts.add(part.id);
+      if (BACK_PROMPT.test(part.prompt))
+        problems.push(`${where} asks the learner to explain or teach something back`);
+      problems.push(...checkWritten(where, part.answer, fair));
+    }
+  }
   return problems;
 }
 
@@ -256,6 +334,12 @@ function validateWritten(
 ): string[] {
   const problems: string[] = [];
   if (item.mode !== "reasoning") problems.push(`${at} is written, so it must be a reasoning item`);
+  problems.push(...checkWritten(at, spec, new Set([item.concept, ...item.also, ...ancestors])));
+  return problems;
+}
+
+function checkWritten(at: string, spec: WrittenSpec, fair: Set<string>): string[] {
+  const problems: string[] = [];
 
   const shared = CRITERIA[spec.genre];
   const ids = spec.rubric.map((r) => r.criterion);
@@ -267,7 +351,6 @@ function validateWritten(
   }
   if (new Set(ids).size !== ids.length) problems.push(`${at} uses a rubric criterion twice`);
 
-  const fair = new Set([item.concept, ...item.also, ...ancestors]);
   for (const r of spec.rubric) {
     for (const c of r.concepts) {
       if (!fair.has(c))

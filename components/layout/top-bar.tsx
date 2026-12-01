@@ -11,7 +11,7 @@ export function TopBar({ crumbs }: { crumbs: Crumb[] }) {
   const { drawerOpen, setDrawerOpen, setSearchOpen } = useShell();
   const shortcut = useSearchShortcut();
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas px-2 sm:px-6 lg:px-10">
+    <header className="sticky top-0 z-30 flex print:hidden h-14 shrink-0 items-center gap-2 border-b border-line bg-canvas px-2 sm:px-6 lg:px-10">
       <button
         type="button"
         onClick={() => setDrawerOpen(true)}

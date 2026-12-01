@@ -6,7 +6,8 @@
  * Grader eval:
  * - a change to the grader, its prompts, its model route or the eval itself
  *   re-grades every anchor;
- * - a change to written items re-grades the anchors in those files;
+ * - a change to written items, or to a capstone, re-grades the anchors in
+ *   those files;
  * - anything else needs no eval.
  *
  * Tutor evals (red-team and intent):
@@ -36,6 +37,7 @@ const WATCHED = {
   grader: [
     /^lib\/assess\/grade\.ts$/,
     /^lib\/assess\/rubric\.ts$/,
+    /^lib\/capstone\/grade\.ts$/,
     /^tests\/eval\/grader\./,
     ...SHARED,
   ],
@@ -59,7 +61,7 @@ const itemFiles =
   which === "grader"
     ? changed.filter(
         (f) =>
-          /^content\/items\/.+\.ya?ml$/.test(f) &&
+          /^content\/(items|capstones)\/.+\.ya?ml$/.test(f) &&
           existsSync(f) &&
           /kind:\s*written/.test(readFileSync(f, "utf8")),
       )

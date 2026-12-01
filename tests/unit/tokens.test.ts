@@ -80,5 +80,6 @@ describe("palette", () => {
 
   it("the TypeScript mirror matches tokens.css", () => {
     expect(palette.gray900.toLowerCase()).toBe(themes.dark["--gray-900"].toLowerCase());
+    expect(palette.white.toLowerCase()).toBe(themes.dark["--white"].toLowerCase());
   });
 });

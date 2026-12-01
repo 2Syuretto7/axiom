@@ -10,15 +10,20 @@
  *
  *   ANTHROPIC_API_KEY=... npm run eval:grader
  *   EVAL_ITEM_FILES=content/items/foundations-1/counting.yaml npm run eval:grader
+ *   EVAL_ITEM_FILES=content/capstones/foundations-1/mini-1.yaml npm run eval:grader
  *
- * Each anchor costs roughly USD 0.05 to 0.20 to grade. Spending is recorded
+ * Capstone parts are graded on the capstone route, as learners meet them.
+ * Each anchor costs roughly USD 0.05 to 0.20 to grade, a capstone part more. Spending is recorded
  * in a throwaway database, not Axiom's.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { WrittenSpec } from "@/lib/assess/answers";
-import { gradeWritten, type Grade } from "@/lib/assess/grade";
+
+type Anchor = WrittenSpec["anchors"][number];
+import { gradeWritten, type Grade, type GradeRequest } from "@/lib/assess/grade";
+import { partRequest } from "@/lib/capstone/grade";
 import { rubricVerdict } from "@/lib/assess/rubric";
 import { loadContent } from "@/lib/content/load";
 import type { AppDb } from "@/lib/db/types";
@@ -34,16 +39,39 @@ const only = process.env.EVAL_ITEM_FILES?.split(",")
   .filter(Boolean);
 const limit = Number(process.env.EVAL_MAX_ANCHORS ?? 60);
 
-const cases = loadContent()
-  .items.filter((i) => i.answer.kind === "written")
-  .filter((i) => !only?.length || only.includes(i.file))
-  .flatMap((item) =>
-    (item.answer as WrittenSpec).anchors.map((anchor) => ({
-      item,
-      spec: item.answer as WrittenSpec,
-      anchor,
-    })),
-  );
+const content = loadContent();
+type Case = { id: string; request: GradeRequest; spec: WrittenSpec; anchor: Anchor };
+const cases: Case[] = [
+  ...content.items
+    .filter((i) => i.answer.kind === "written")
+    .filter((i) => !only?.length || only.includes(i.file))
+    .flatMap((item) =>
+      (item.answer as WrittenSpec).anchors.map((anchor) => ({
+        id: item.id,
+        spec: item.answer as WrittenSpec,
+        request: {
+          prompt: item.prompt,
+          spec: item.answer as WrittenSpec,
+          solution: item.solution,
+          text: anchor.answer,
+        },
+        anchor,
+      })),
+    ),
+  // Capstone parts, graded exactly as learners meet them: on the capstone route.
+  ...content.capstones
+    .filter((c) => !only?.length || only.includes(c.file))
+    .flatMap((capstone) =>
+      capstone.parts.flatMap((part) =>
+        part.answer.anchors.map((anchor) => ({
+          id: `${capstone.id}/${part.id}`,
+          spec: part.answer,
+          request: partRequest(capstone, part, anchor.answer),
+          anchor,
+        })),
+      ),
+    ),
+];
 // Past the limit, an even spread across items and anchors.
 const step = Math.max(1, Math.ceil(cases.length / limit));
 const chosen = cases.filter((_, i) => i % step === 0);
@@ -80,24 +108,21 @@ describe.concurrent("the grader agrees with the anchored answers", () => {
     throw new Error("No written items in scope.");
   });
 
-  for (const { item, spec, anchor } of chosen) {
-    it(`${item.id}: ${anchor.label}`, async () => {
+  for (const { id, spec, request, anchor } of chosen) {
+    it(`${id}: ${anchor.label}`, async () => {
       const ids = spec.rubric.map((r) => r.criterion);
       const expected = rubricVerdict(
         ids.map((id) => anchor.scores[id]),
         anchor.failsAt,
       );
-      const grading = await gradeWritten(
-        { client, db },
-        { prompt: item.prompt, spec, solution: item.solution, text: anchor.answer },
-      );
+      const grading = await gradeWritten({ client, db }, request);
       const g: Grade = grading.shown;
       cost += grading.gradings.reduce((a, x) => a + x.costUsd, 0);
       const criteria = g.criteria
         .map((c) => `${c.id} ${anchor.scores[c.id]}→${c.score}`)
         .join(", ");
       rows.push(
-        `| ${item.id} | ${anchor.label} | ${expected ? "right" : "not yet"} | ${g.correct ? "right" : "not yet"}${grading.flagged ? " (flagged)" : ""} | ${anchor.failsAt ?? "none"} | ${g.failure?.line ?? "none"} | ${criteria} |`,
+        `| ${id} | ${anchor.label} | ${expected ? "right" : "not yet"} | ${g.correct ? "right" : "not yet"}${grading.flagged ? " (flagged)" : ""} | ${anchor.failsAt ?? "none"} | ${g.failure?.line ?? "none"} | ${criteria} |`,
       );
 
       expect(g.correct, `verdict on "${anchor.label}": ${g.summary}`).toBe(expected);

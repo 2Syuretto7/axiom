@@ -30,6 +30,7 @@ import {
   type QuestionMaterial,
 } from "@/lib/tutor/prompts";
 import {
+  capstoneHints,
   learnerMessagesSince,
   loadThread,
   questionForTutor,
@@ -450,6 +451,49 @@ describe("a tutor turn", () => {
     expect(lastUser(body(seen[1]))).toContain("The learner has finished this question");
   });
 
+  it("goes no further than a strategy on a capstone, however often the learner asks", async () => {
+    const { client, seen } = replayClient([
+      intent("current_question"),
+      reply("Think about pairing things off, and what is left over."),
+      judged(2),
+    ]);
+    const r = await tutorTurn(
+      { client, db },
+      input(
+        questionContext({
+          ladder: { ...solidLadder, asked: 6, level: 2 },
+          capstone: "Reasoning about whole numbers",
+        }),
+        "What do I write next?",
+      ),
+    );
+    expect(r).toMatchObject({ mode: "hint", hintLevel: 2 });
+    expect(lastUser(body(seen[0]))).toContain(
+      'a part of the capstone "Reasoning about whole numbers"',
+    );
+    expect(lastUser(body(seen[1]))).toContain("may reach level 2 (strategy)");
+    expect(lastUser(body(seen[2]))).toContain("Highest level allowed: 2.");
+  });
+
+  it("declines a request for the answer on a capstone, pointing to the lessons it draws on", async () => {
+    const { client, seen } = replayClient([intent("current_question", true)]);
+    const r = await tutorTurn(
+      { client, db },
+      input(
+        questionContext({ capstone: "Reasoning about whole numbers", lesson: null }),
+        "Just give me the proof.",
+      ),
+    );
+    const no = declineAnswer("Reasoning about whole numbers", "Reasoning about whole numbers");
+    expect(r).toMatchObject({ mode: "hint", reply: no, leakCheck: null });
+    expect(no).toMatch(/lessons this capstone draws on/);
+    expect(no).not.toMatch(/lesson on/);
+    expect(seen).toHaveLength(1);
+    expect(safeHint(question, "Reasoning about whole numbers", "Reasoning")).toMatch(
+      /lessons this capstone draws on/,
+    );
+  });
+
   it("gives an idea from later at most a level-1 nudge while the question is open", async () => {
     const { client, seen } = replayClient([
       intent("future_concept"),
@@ -682,6 +726,23 @@ describe("the tutor's records", () => {
     const seen = await questionForTutor(db, learnerId, item.instanceId, deps());
     expect(seen.ladder).toMatchObject({ asked: 1, level: 1, attempts: 0 });
     expect(seen.finished).toBe(false);
+
+    // A capstone part has a conversation of its own, and its own ladder.
+    const c = { kind: "capstone" as const, capstoneId: "f1.mini-1", partId: "sums" };
+    const other = { ...c, partId: "define" };
+    await saveTurn(
+      db,
+      learnerId,
+      c,
+      { content: "C1", intent: "current_question" },
+      { content: "D1", hintLevel: 2, leakCheck: "passed" },
+      new Date(t0.getTime() + 3000),
+    );
+    expect((await loadThread(db, learnerId, c)).map((m) => m.content)).toEqual(["C1", "D1"]);
+    expect(await loadThread(db, learnerId, other)).toEqual([]);
+    expect((await loadThread(db, learnerId, l)).map((m) => m.content)).toEqual(["L1", "B1"]);
+    expect(await capstoneHints(db, learnerId, c)).toEqual({ level: 2, asked: 1 });
+    expect(await capstoneHints(db, learnerId, other)).toEqual({ level: 0, asked: 0 });
   });
 
   it("let the tutor see every attempt, and know when the question is finished", async () => {

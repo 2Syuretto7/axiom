@@ -5,6 +5,9 @@
  *
  *  1. Finish what is open: a practice set, then an unfinished lesson.
  *  2. Warm up: if reviews are due, a short set of recall questions.
+ *  2½. Mark milestones: a mini-capstone or capstone whose concepts are all
+ *     mastered comes next, until it is passed. Lessons beyond a cluster
+ *     wait for the capstone that closes it.
  *  3. Teach: a new lesson whose every prerequisite is mastered and still
  *     remembered (the hard gate), preferring one that shares an edge with
  *     the previous lesson (the strong rule), at most two a day by default.
@@ -25,6 +28,14 @@ import {
 export type EngineConcept = { id: string; title: string; subject: "mathematics" | "philosophy" };
 export type EngineEdge = { from: string; to: string; type: string };
 export type EngineLesson = { id: string; title: string; teaches: string[]; bridge?: string };
+export type EngineCapstone = {
+  id: string;
+  kind: "mini" | "full";
+  title: string;
+  /** The concepts it closes. */
+  closes: string[];
+  minutes: number;
+};
 
 export type EngineGraph = {
   concepts: Map<string, EngineConcept>;
@@ -32,6 +43,17 @@ export type EngineGraph = {
   /** Lessons open to the learner, in teaching order. */
   lessons: EngineLesson[];
   typical: Map<string, TypicalDifficulty>;
+  /** Capstones open to the learner, in teaching order. */
+  capstones?: EngineCapstone[];
+};
+
+export type CapstoneStanding = {
+  started: boolean;
+  passed: boolean;
+  /** Submitted and being graded. */
+  waiting: boolean;
+  /** After a round falls short, a fresh round opens at this time. */
+  restUntil: Date | null;
 };
 
 export type LessonState = {
@@ -56,6 +78,8 @@ export type LearnerSnapshot = {
   dailyNewLessons: number;
   /** Time spent on recall warm-ups today, in minutes. */
   warmUpMinutesToday?: number;
+  /** Capstones the learner has begun. */
+  capstones?: Map<string, CapstoneStanding>;
 };
 
 export type Decision =
@@ -77,6 +101,7 @@ export type Decision =
       line: string;
       scores: Record<string, number>;
     }
+  | { action: "milestone"; capstoneId: string; resume: boolean; reason: string; line: string }
   | { action: "rest"; reason: string; line: string };
 
 /** After this many practice sets without mastery, Learn lets the learner move on elsewhere. */
@@ -157,6 +182,47 @@ function sharesEdge(graph: EngineGraph, prev: EngineLesson, lesson: EngineLesson
 
 const title = (graph: EngineGraph, id: string) => graph.concepts.get(id)?.title ?? id;
 
+/**
+ * The capstone a lesson waits for, if any: one that closes a prerequisite of
+ * the lesson, is not passed, and does not close the lesson's own concepts
+ * (lessons inside a cluster lead up to its capstone, so they never wait).
+ */
+export function waitingFor(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  lesson: EngineLesson,
+): EngineCapstone | null {
+  const pre = prerequisitesOf(graph, lesson);
+  return (
+    (graph.capstones ?? []).find(
+      (c) =>
+        !s.capstones?.get(c.id)?.passed &&
+        pre.some((p) => c.closes.includes(p)) &&
+        !lesson.teaches.every((t) => c.closes.includes(t)),
+    ) ?? null
+  );
+}
+
+/** Every prerequisite is solid, and no capstone holds the lesson back. */
+function open(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): boolean {
+  return (
+    prerequisitesOf(graph, lesson).every((p) => isSolid(s.progress.get(p), s.now)) &&
+    !waitingFor(graph, s, lesson)
+  );
+}
+
+/** A capstone is ready when every concept it closes is mastered, and it is neither passed, being graded, nor resting. */
+function readyCapstone(graph: EngineGraph, s: LearnerSnapshot): EngineCapstone | null {
+  return (
+    (graph.capstones ?? []).find((c) => {
+      const st = s.capstones?.get(c.id);
+      if (st?.passed || st?.waiting) return false;
+      if (st?.restUntil && st.restUntil.getTime() > s.now.getTime()) return false;
+      return c.closes.every((id) => !!s.progress.get(id)?.masteredAt);
+    }) ?? null
+  );
+}
+
 function lastLesson(graph: EngineGraph, s: LearnerSnapshot): EngineLesson | null {
   let best: { lesson: EngineLesson; at: number } | null = null;
   for (const lesson of graph.lessons) {
@@ -176,7 +242,10 @@ function unlocks(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): 
     if (other.id === lesson.id || s.lessons.has(other.id)) continue;
     const pre = prerequisitesOf(graph, other);
     if (pre.length === 0 || !pre.some((p) => after.has(p))) continue;
-    if (pre.every((p) => after.has(p) || isSolid(s.progress.get(p), s.now)))
+    if (
+      pre.every((p) => after.has(p) || isSolid(s.progress.get(p), s.now)) &&
+      !waitingFor(graph, s, other)
+    )
       opened.push(...other.teaches);
   }
   return opened;
@@ -231,6 +300,28 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     };
   }
 
+  // 2½. A milestone: a capstone whose concepts are all mastered comes next.
+  const capstone = readyCapstone(graph, s);
+  if (capstone) {
+    const resume = !!s.capstones?.get(capstone.id)?.started;
+    const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
+    const hours =
+      capstone.minutes >= 90
+        ? `${Math.round(capstone.minutes / 30) / 2} hours`
+        : `${capstone.minutes} minutes`;
+    return {
+      action: "milestone",
+      capstoneId: capstone.id,
+      resume,
+      reason: resume
+        ? `The ${kind} ${capstone.title} is under way.`
+        : `Every concept ${capstone.title} closes is mastered, so the ${kind} has unlocked.`,
+      line: resume
+        ? `${capstone.title}: pick up your ${kind}`
+        : `${capstone.title}: the ${kind} has unlocked, about ${hours}`,
+    };
+  }
+
   // 3. A taught concept that is not yet mastered comes before anything new,
   //    unless it has already had several practice sets.
   const taught = graph.lessons.filter((l) => s.lessons.get(l.id)?.status === "completed");
@@ -251,11 +342,7 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
 
   // 4. Teach a new lesson.
   const prev = lastLesson(graph, s);
-  const candidates = graph.lessons.filter(
-    (l) =>
-      !s.lessons.has(l.id) &&
-      prerequisitesOf(graph, l).every((p) => isSolid(s.progress.get(p), s.now)),
-  );
+  const candidates = graph.lessons.filter((l) => !s.lessons.has(l.id) && open(graph, s, l));
   const paceLeft = s.newLessonsToday < s.dailyNewLessons;
 
   if (candidates.length > 0 && paceLeft) {
@@ -391,6 +478,14 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   }
 
   const remaining = graph.lessons.filter((l) => !s.lessons.has(l.id)).length;
+  const grading = (graph.capstones ?? []).find((c) => s.capstones?.get(c.id)?.waiting);
+  if (grading) {
+    return {
+      action: "rest",
+      reason: `${grading.title} is being graded.`,
+      line: `${grading.title} is being graded. The result is shown when it is ready.`,
+    };
+  }
   return {
     action: "rest",
     reason: remaining === 0 ? "Every open lesson is learnt." : "Nothing is ready yet.",
@@ -401,8 +496,11 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   };
 }
 
-/** For tests and logs: every requires prerequisite is solid at the moment of choosing. */
+/**
+ * For tests and logs: every requires prerequisite is solid at the moment of
+ * choosing, and no capstone the lesson waits for is unpassed.
+ */
 export function gateHolds(graph: EngineGraph, s: LearnerSnapshot, lessonId: string): boolean {
   const lesson = graph.lessons.find((l) => l.id === lessonId);
-  return !!lesson && prerequisitesOf(graph, lesson).every((p) => isSolid(s.progress.get(p), s.now));
+  return !!lesson && open(graph, s, lesson);
 }

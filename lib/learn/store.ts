@@ -10,6 +10,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from 
 import type { Answer, AnswerSpec, CheckResult } from "@/lib/assess/answers";
 import type { Grade, StoredGrading } from "@/lib/assess/grade";
 import { fingerprint } from "@/lib/assess/variants/fingerprint";
+import { capstoneProgress } from "@/lib/capstone/store";
 import { asWritten, freshFor } from "@/lib/assess/variants/fresh";
 import type { ItemInfo } from "@/lib/content/load";
 import {
@@ -167,7 +168,7 @@ export async function loadSnapshot(
   const settings = await learnerSettings(db, learnerId);
   const today = startOfDay(now, settings.timeZone ?? DEFAULT_TIME_ZONE);
 
-  const [progress, lessonRows, open, setCounts, todayRows, warmUp] = await Promise.all([
+  const [progress, lessonRows, open, setCounts, todayRows, warmUp, capstones] = await Promise.all([
     loadProgress(db, learnerId),
     db.select().from(lessonProgress).where(eq(lessonProgress.learnerId, learnerId)),
     db
@@ -197,6 +198,7 @@ export async function loadSnapshot(
           eq(practiceSet.purpose, "recall"),
         ),
       ),
+    capstoneProgress(db, learnerId, now),
   ]);
 
   const lessons = new Map<string, LessonState>(
@@ -222,6 +224,7 @@ export async function loadSnapshot(
     newLessonsToday: todayRows[0]?.n ?? 0,
     dailyNewLessons: settings.dailyNewLessons ?? DEFAULT_DAILY_NEW_LESSONS,
     warmUpMinutesToday: Number(warmUp[0]?.ms ?? 0) / 60_000,
+    capstones,
   };
 }
 
@@ -246,7 +249,9 @@ export async function recordDecision(db: AppDb, learnerId: string, d: Decision, 
         ? d.scores
         : d.action === "review"
           ? { purpose: d.purpose, conceptIds: d.conceptIds }
-          : null,
+          : d.action === "milestone"
+            ? { capstoneId: d.capstoneId, resume: d.resume }
+            : null,
     decidedAt: now,
   });
 }
@@ -827,6 +832,29 @@ async function reviewWeakConcepts(
     if (!row?.masteredAt) continue;
     await saveProgress(tx, learnerId, conceptId, applyReview(toProgress(row), 0, now), now);
   }
+}
+
+/**
+ * Counts a graded piece of work as a review of the mastered concepts it
+ * exercised, each with its mean mark (0 to 1): a weak one comes back soon.
+ */
+export async function reviewConcepts(
+  db: AppDb,
+  learnerId: string,
+  reviews: Array<{ conceptId: string; mean: number }>,
+  now = new Date(),
+) {
+  await db.transaction(async (tx) => {
+    for (const { conceptId, mean } of reviews) {
+      const [row] = await tx
+        .select()
+        .from(conceptState)
+        .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, conceptId)))
+        .for("update");
+      if (!row?.masteredAt) continue;
+      await saveProgress(tx, learnerId, conceptId, applyReview(toProgress(row), mean, now), now);
+    }
+  });
 }
 
 export type Appeal = {

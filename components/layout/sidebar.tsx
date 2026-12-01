@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ComponentType } from "react";
-import { Book, Cross, Gear, Nodes, Sidebar as SidebarIcon } from "@/components/ui/icons";
+import { Book, Cross, Gear, Nodes, Pages, Sidebar as SidebarIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { NAV_GROUPS } from "@/lib/nav";
 import { useShell } from "./shell-state";
@@ -11,6 +11,7 @@ import { useShell } from "./shell-state";
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   "/": Book,
   "/map": Nodes,
+  "/portfolio": Pages,
   "/settings": Gear,
 };
 
@@ -83,7 +84,7 @@ function Wordmark({ collapsible }: { collapsible: boolean }) {
 export function Sidebar() {
   const { collapsed, toggleCollapsed } = useShell();
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden border-r border-line bg-canvas lg:flex">
+    <aside className="sticky top-0 hidden h-dvh print:hidden flex-col overflow-hidden border-r border-line bg-canvas lg:flex">
       <Wordmark collapsible />
       <NavGroups collapsible />
       <div className="border-t border-line p-3">
@@ -145,7 +146,7 @@ export function Drawer() {
 
   if (!drawerOpen) return null;
   return (
-    <div className="fixed inset-0 z-40 lg:hidden">
+    <div className="fixed inset-0 z-40 lg:hidden print:hidden">
       <button
         type="button"
         tabIndex={-1}

@@ -3,8 +3,9 @@
  * A stand-in for the Messages API, for browser tests run against a local
  * build. The app reaches it through ANTHROPIC_BASE_URL (playwright.config.ts).
  *
- * It grades a written answer exactly as the item's anchor with the same text
- * is marked, so browser tests are repeatable and cost nothing; anything else
+ * It grades a written answer exactly as the anchor with the same text, from
+ * an item or a capstone part, is marked, so browser tests are repeatable and
+ * cost nothing; anything else
  * scores zero, failing at line 1. The real grader is held to the same
  * anchors by `npm run eval:grader`.
  *
@@ -36,13 +37,20 @@ function yamlFiles(dir) {
   });
 }
 
-const anchors = yamlFiles("content/items").flatMap((file) =>
-  (parse(readFileSync(file, "utf8")).items ?? [])
-    .filter((item) => item.answer?.kind === "written")
-    .flatMap((item) =>
-      item.answer.anchors.map((a) => ({ ...a, text: numberLines(a.answer).join("\n") })),
-    ),
-);
+const asAnchors = (spec) =>
+  spec.anchors.map((a) => ({ ...a, text: numberLines(a.answer).join("\n") }));
+
+const anchors = [
+  ...yamlFiles("content/items").flatMap((file) =>
+    (parse(readFileSync(file, "utf8")).items ?? [])
+      .filter((item) => item.answer?.kind === "written")
+      .flatMap((item) => asAnchors(item.answer)),
+  ),
+  // Capstone parts are graded the same way, on their own route.
+  ...yamlFiles("content/capstones").flatMap((file) =>
+    (parse(readFileSync(file, "utf8")).parts ?? []).flatMap((part) => asAnchors(part.answer)),
+  ),
+];
 
 function criteriaIds(body) {
   const props = body.output_config?.format?.schema?.properties?.criteria?.properties;

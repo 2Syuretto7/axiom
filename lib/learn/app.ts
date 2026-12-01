@@ -6,7 +6,7 @@ import "server-only";
 import { mayCall } from "@/lib/ai/budget";
 import { hasAi } from "@/lib/ai/client";
 import { currentSpend } from "@/lib/ai/usage";
-import type { ItemInfo } from "@/lib/content/load";
+import type { CapstoneInfo, ItemInfo } from "@/lib/content/load";
 import { getContent } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "./content-graph";
@@ -27,6 +27,12 @@ export function learning(): Learning {
   return cached;
 }
 
+/** A capstone open to the learner, with its parts, or undefined. */
+export function openCapstone(capstoneId: string): CapstoneInfo | undefined {
+  if (!learning().graph.capstones?.some((c) => c.id === capstoneId)) return undefined;
+  return getContent().capstones.find((c) => c.id === capstoneId);
+}
+
 export function isOpenLesson(lessonId: string): boolean {
   return learning().graph.lessons.some((l) => l.id === lessonId);
 }
@@ -38,10 +44,13 @@ export function conceptTitles(ids: string[]): string {
 }
 
 /** Written answers can be graded now: the grader is set up and spending allows it. */
-export async function gradingAvailable(now = new Date()): Promise<boolean> {
+export async function gradingAvailable(
+  now = new Date(),
+  purpose: "grading" | "capstone_grading" = "grading",
+): Promise<boolean> {
   if (!hasAi()) return false;
   const { state } = await currentSpend(db(), now);
-  return mayCall("grading", state);
+  return mayCall(purpose, state);
 }
 
 /**

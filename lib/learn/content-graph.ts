@@ -1,7 +1,7 @@
 /**
  * Turns the content folder into what the Learn engine reasons over: the
- * concepts, the edges, the lessons open to the learner in teaching order, and
- * each concept's typical item difficulty.
+ * concepts, the edges, the lessons and capstones open to the learner in
+ * teaching order, and each concept's typical item difficulty.
  */
 import type { Content, ItemInfo, LessonInfo } from "@/lib/content/load";
 import type { TypicalDifficulty } from "./mastery";
@@ -67,7 +67,25 @@ export function buildEngineGraph(content: Content, { drafts }: { drafts: boolean
     .filter((l) => openBatches.has(l.batch) && l.teaches.every(practised))
     .map((l) => ({ id: l.id, title: l.title, teaches: l.teaches, bridge: l.bridge }));
 
+  // A capstone opens with its batch, once every concept it closes is taught by an open lesson.
+  const taught = new Set(lessons.flatMap((l) => l.teaches));
+  const capstones = content.capstones
+    .filter((c) => openBatches.has(c.batch) && c.closes.every((id) => taught.has(id)))
+    .sort(
+      (a, b) =>
+        (content.batches.find((x) => x.id === a.batch)?.order ?? 0) -
+        (content.batches.find((x) => x.id === b.batch)?.order ?? 0),
+    )
+    .map((c) => ({
+      id: c.id,
+      kind: c.kind,
+      title: c.title,
+      closes: c.closes,
+      minutes: c.minutes,
+    }));
+
   return {
+    capstones,
     concepts: new Map(
       [...content.concepts.values()].map((c) => [
         c.id,

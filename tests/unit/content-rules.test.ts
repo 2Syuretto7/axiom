@@ -9,11 +9,12 @@ import { describe, expect, it } from "vitest";
 import {
   loadContent,
   splitFrontMatter,
+  type CapstoneInfo,
   type Content,
   type ItemInfo,
   type LessonInfo,
 } from "@/lib/content/load";
-import { itemSchema, type Edge } from "@/lib/content/schema";
+import { capstoneFileSchema, itemSchema, type Edge } from "@/lib/content/schema";
 import { MIN_ITEMS_PER_CONCEPT, validateContent } from "@/lib/content/validate";
 
 type Overrides = {
@@ -22,6 +23,7 @@ type Overrides = {
   lessons?: Array<Partial<LessonInfo> & { id: string; teaches: string[]; order: number }>;
   batches?: Content["batches"];
   items?: ItemInfo[];
+  capstones?: CapstoneInfo[];
 };
 
 /** A valid item: a fluency sum by default. */
@@ -101,7 +103,7 @@ function build(o: Overrides = {}): Content {
   const items =
     o.items ??
     defaultItems([...concepts.values()].filter((c) => c.batch === "b1").map((c) => c.id));
-  return { batches, concepts, edges, lessons, items, problems: [] };
+  return { batches, concepts, edges, lessons, items, capstones: o.capstones ?? [], problems: [] };
 }
 
 const problems = (o: Overrides) => validateContent(build(o));
@@ -405,6 +407,107 @@ describe("item rules", () => {
       expect(itemSchema.safeParse(raw).success).toBe(true);
       const two = { ...(raw.answer as object), anchors: [rightAnchor, wrongAnchor] };
       expect(itemSchema.safeParse({ ...raw, answer: two }).success).toBe(false);
+    });
+  });
+
+  describe("capstones", () => {
+    const anchors = [
+      {
+        label: "right",
+        answer: "First line.\nSecond line.",
+        scores: { strategy: 2, conclusion: 2 },
+      },
+      {
+        label: "wrong",
+        answer: "It holds because it holds.",
+        scores: { strategy: 0, conclusion: 0 },
+        failsAt: 1,
+        failure: "circular-step" as const,
+      },
+      {
+        label: "half",
+        answer: "Something, then nothing.",
+        scores: { strategy: 1, conclusion: 0 },
+        failsAt: 1,
+        failure: "non-sequitur" as const,
+      },
+    ].map((a) => ({ failsAt: null, ...a, scores: a.scores as Record<string, 0 | 1 | 2> }));
+    const part = (o: Record<string, unknown> = {}) => ({
+      id: "p1",
+      title: "Part one",
+      prompt: "Prove that it is so.",
+      answer: {
+        kind: "written" as const,
+        genre: "proof" as const,
+        rubric: [
+          { criterion: "strategy", guide: "Uses the right idea.", concepts: ["a", "b"] },
+          { criterion: "conclusion", guide: "Draws the claim.", concepts: [] },
+        ],
+        alternatives: [],
+        anchors,
+      },
+      solution: "It is so, by the idea.",
+      ...o,
+    });
+    const capstone = (o: Partial<CapstoneInfo> = {}): CapstoneInfo => ({
+      id: "m1",
+      kind: "mini",
+      title: "Mini one",
+      batch: "b1",
+      closes: ["b", "c"],
+      minutes: 60,
+      dek: "A capstone for testing.",
+      brief: "Do the parts below.",
+      parts: [part()],
+      file: "m1.yaml",
+      ...o,
+    });
+    const withCapstone = (...capstones: CapstoneInfo[]) => problems({ capstones });
+
+    it("accept a capstone that closes earlier concepts and grades each part by a rubric", () => {
+      expect(withCapstone(capstone())).toEqual([]);
+    });
+
+    it("close only concepts that exist, from its own batch or before", () => {
+      const found = withCapstone(capstone({ closes: ["c", "zz", "d", "c"] }));
+      expect(found).toContainEqual("capstone m1 (m1.yaml) closes unknown concept zz");
+      expect(found).toContainEqual("capstone m1 (m1.yaml) closes d, from a later batch");
+      expect(found).toContainEqual("capstone m1 (m1.yaml) closes a concept twice");
+    });
+
+    it("have an id of its own, and parts with ids of their own", () => {
+      const found = withCapstone(
+        capstone({ id: "a", parts: [part(), part()] }),
+        capstone({ id: "a", parts: [part({ id: "p2" })] }),
+      );
+      expect(found).toContainEqual("capstone a is defined twice");
+      expect(found).toContainEqual("capstone a (m1.yaml) has the id of a concept");
+      expect(found).toContainEqual("capstone a (m1.yaml) has two parts called p1");
+    });
+
+    it("map criteria only to the concepts it closes and what they build on", () => {
+      const strict = capstone({ closes: ["a"] });
+      expect(withCapstone(strict)).toContainEqual(
+        "capstone m1 (m1.yaml) part p1 maps criterion strategy to b, which this item does not build on",
+      );
+    });
+
+    it("never repeat an anchored answer, so the grader's test set tells them apart", () => {
+      const twice = capstone({ parts: [part(), part({ id: "p2" })] });
+      expect(withCapstone(twice)).toContainEqual(
+        'capstone m1 part p2 anchor "right" repeats an anchored answer of capstone m1 part p1',
+      );
+    });
+
+    it("keep to the file's shape", () => {
+      const { parts, ...rest } = capstone();
+      const head: Record<string, unknown> = { ...rest };
+      delete head.file;
+      expect(capstoneFileSchema.safeParse({ capstone: head, parts }).success).toBe(true);
+      expect(
+        capstoneFileSchema.safeParse({ capstone: { ...head, kind: "huge" }, parts }).success,
+      ).toBe(false);
+      expect(capstoneFileSchema.safeParse({ capstone: head, parts: [] }).success).toBe(false);
     });
   });
 });

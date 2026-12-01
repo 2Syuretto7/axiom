@@ -77,6 +77,8 @@ export async function learn(form: FormData) {
         from ? `/lessons/${lesson.id}?from=${encodeURIComponent(from)}` : `/lessons/${lesson.id}`,
       );
     }
+    case "milestone":
+      return redirect(`/capstones/${decision.capstoneId}`);
     case "rest":
       return redirect("/");
   }

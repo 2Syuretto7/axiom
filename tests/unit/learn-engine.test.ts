@@ -10,7 +10,9 @@ import {
   WARM_UP_CONCEPTS,
   WARM_UP_MINUTES_PER_DAY,
   decide,
+  gateHolds,
   prerequisitesOf,
+  waitingFor,
   type EngineGraph,
   type EngineLesson,
   type LearnerSnapshot,
@@ -443,6 +445,120 @@ describe("the Learn engine", () => {
   });
 });
 
+describe("capstones in Learn", () => {
+  // a and b form a cluster closed by a mini-capstone; c builds on b, outside it.
+  const g = (): EngineGraph => ({
+    ...graphOf(
+      ["a", "b", "c"],
+      [
+        ["a", "b"],
+        ["b", "c"],
+      ],
+    ),
+    capstones: [{ id: "m1", kind: "mini", title: "Cluster", closes: ["a", "b"], minutes: 90 }],
+  });
+  const learnt = (over: Partial<LearnerSnapshot> = {}) =>
+    snapshot({
+      lessons: new Map([
+        ["l-a", done()],
+        ["l-b", done()],
+      ]),
+      progress: new Map([
+        ["a", masteredAt(T0)],
+        ["b", masteredAt(T0)],
+      ]),
+      ...over,
+    });
+
+  it("comes next once every concept it closes is mastered, and says so", () => {
+    const d = decide(g(), learnt());
+    expect(d).toMatchObject({ action: "milestone", capstoneId: "m1", resume: false });
+    expect(d.line).toBe("Cluster: the mini-capstone has unlocked, about 1.5 hours");
+  });
+
+  it("waits while a concept it closes is not yet mastered", () => {
+    const s = learnt({ progress: new Map([["a", masteredAt(T0)]]) });
+    expect(decide(g(), s).action).not.toBe("milestone");
+  });
+
+  it("comes after the warm-up, and before anything new", () => {
+    const later = new Date(T0.getTime() + 40 * DAY);
+    const s = learnt({
+      now: later,
+      progress: new Map([
+        ["a", masteredAt(T0, 5)],
+        ["b", masteredAt(later)],
+      ]),
+    });
+    expect(decide(g(), s)).toMatchObject({ action: "review", purpose: "recall" });
+    expect(decide(g(), { ...s, warmUpMinutesToday: 20 })).toMatchObject({
+      action: "milestone",
+    });
+  });
+
+  it("picks up where the learner left off", () => {
+    const capstones = new Map([
+      ["m1", { started: true, passed: false, waiting: false, restUntil: null }],
+    ]);
+    expect(decide(g(), learnt({ capstones }))).toMatchObject({
+      action: "milestone",
+      resume: true,
+      line: "Cluster: pick up your mini-capstone",
+    });
+  });
+
+  it("holds back lessons beyond the cluster until it is passed, never those inside it", () => {
+    const graph = g();
+    const s = learnt();
+    const c = graph.lessons.find((l) => l.id === "l-c")!;
+    const b = graph.lessons.find((l) => l.id === "l-b")!;
+    expect(waitingFor(graph, s, c)?.id).toBe("m1");
+    expect(waitingFor(graph, s, b)).toBeNull();
+    expect(gateHolds(graph, s, "l-c")).toBe(false);
+
+    const passed = new Map([
+      ["m1", { started: true, passed: true, waiting: false, restUntil: null }],
+    ]);
+    expect(gateHolds(graph, { ...s, capstones: passed }, "l-c")).toBe(true);
+    expect(decide(graph, { ...s, capstones: passed })).toMatchObject({
+      action: "lesson",
+      lessonId: "l-c",
+    });
+  });
+
+  it("gives practice instead while it is graded or resting, and rests when only grading is left", () => {
+    const waiting = new Map([
+      ["m1", { started: true, passed: false, waiting: true, restUntil: null }],
+    ]);
+    const graph = g();
+    graph.lessons = graph.lessons.filter((l) => l.id !== "l-c");
+    graph.edges = graph.edges.filter((e) => e.to !== "c");
+    expect(decide(graph, learnt({ capstones: waiting }))).toMatchObject({
+      action: "rest",
+      line: "Cluster is being graded. The result is shown when it is ready.",
+    });
+
+    const resting = new Map([
+      [
+        "m1",
+        {
+          started: true,
+          passed: false,
+          waiting: false,
+          restUntil: new Date(T0.getTime() + 3 * DAY),
+        },
+      ],
+    ]);
+    // c still waits for the capstone, so Learn gives deeper practice meanwhile.
+    expect(decide(g(), learnt({ capstones: resting }))).toMatchObject({
+      action: "review",
+      purpose: "deepen",
+    });
+    const after = learnt({ capstones: resting, now: new Date(T0.getTime() + 3 * DAY + 1) });
+    expect(decide(g(), after).action).toBe("milestone");
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Simulated learners
 
@@ -480,6 +596,13 @@ const worldArb: fc.Arbitrary<World> = fc
     graph.typical = new Map(
       ids.map((id) => [id, { fluency: r() * 2 - 1.5, reasoning: r() * 2 - 1.5 }]),
     );
+    // Half the worlds close their first few concepts with a mini-capstone.
+    if (r() < 0.5) {
+      const m = Math.min(n - 1, 2 + Math.floor(r() * 3));
+      graph.capstones = [
+        { id: "m", kind: "mini", title: "Mini", closes: ids.slice(0, Math.max(1, m)), minutes: 90 },
+      ];
+    }
     return { graph, order: graph.lessons };
   });
 
@@ -549,6 +672,16 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
           );
         }
       }
+      // Nothing beyond a cluster before its capstone is passed.
+      for (const c of graph.capstones ?? []) {
+        if (s.capstones?.get(c.id)?.passed) continue;
+        if (lesson.teaches.every((t) => c.closes.includes(t))) continue;
+        const leans = graph.edges.some(
+          (e) =>
+            e.type === "requires" && lesson.teaches.includes(e.to) && c.closes.includes(e.from),
+        );
+        if (leans) violations.push(`${lesson.id} offered before capstone ${c.id} was passed`);
+      }
       if (s.lessons.has(lesson.id)) violations.push(`${lesson.id} offered twice`);
       if (previous && !d.bridge) {
         const a = new Set(previous.teaches);
@@ -573,6 +706,21 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       });
     } else if (d.action === "review") {
       takeSet(d.conceptIds, 6);
+    } else if (d.action === "milestone") {
+      const capstone = graph.capstones!.find((c) => c.id === d.capstoneId)!;
+      for (const c of capstone.closes) {
+        if (!s.progress.get(c)?.masteredAt)
+          violations.push(`capstone ${capstone.id} offered with ${c} not mastered`);
+      }
+      // A round: pass, or rest three days before the next.
+      const passed = rand() < predictSuccess(learner.ability, 0.5);
+      s.capstones ??= new Map();
+      s.capstones.set(capstone.id, {
+        started: true,
+        passed,
+        waiting: false,
+        restUntil: passed ? null : new Date(now.getTime() + 3 * DAY),
+      });
     }
     // Time passes: usually hours, sometimes days or weeks away.
     const gap = rand() < 0.1 ? (1 + rand() * 30) * DAY : (1 + rand() * 6) * 3_600_000;

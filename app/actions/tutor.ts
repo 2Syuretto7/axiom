@@ -22,6 +22,11 @@ type Refused = { ok: false; message: string };
 const scopeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("question"), instanceId: z.uuid() }),
   z.object({ kind: z.literal("lesson"), lessonId: z.string().min(1).max(200) }),
+  z.object({
+    kind: z.literal("capstone"),
+    capstoneId: z.string().min(1).max(200),
+    partId: z.string().min(1).max(200),
+  }),
 ]);
 
 const toThread = (m: StoredMessage): ThreadMessage => ({

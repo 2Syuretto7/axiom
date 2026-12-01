@@ -7,5 +7,11 @@ export const NAV_GROUPS: Array<{ group: string; items: Array<{ href: string; lab
       { href: "/map", label: "Concept map" },
     ],
   },
-  { group: "You", items: [{ href: "/settings", label: "Settings" }] },
+  {
+    group: "You",
+    items: [
+      { href: "/portfolio", label: "Portfolio" },
+      { href: "/settings", label: "Settings" },
+    ],
+  },
 ];

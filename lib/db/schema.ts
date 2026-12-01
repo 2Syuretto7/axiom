@@ -322,6 +322,8 @@ export const tutorMessage = pgTable(
     itemInstanceId: uuid("item_instance_id").references(() => itemInstance.id, {
       onDelete: "set null",
     }),
+    /** For hints on a capstone: the capstone and part, as "capstone-id/part-id". */
+    capstonePart: text("capstone_part"),
     role: text("role", { enum: ["learner", "tutor"] }).notNull(),
     /** A reply in the conversation, or a worked example the learner asked to see. */
     kind: text("kind", { enum: ["message", "worked_example"] })
@@ -339,6 +341,7 @@ export const tutorMessage = pgTable(
   (t) => [
     index("tutor_message_learner_time_idx").on(t.learnerId, t.createdAt),
     index("tutor_message_item_idx").on(t.itemInstanceId),
+    index("tutor_message_capstone_idx").on(t.learnerId, t.capstonePart),
   ],
 );
 

@@ -123,6 +123,16 @@ export function Nodes(props: IconProps) {
   );
 }
 
+/** Two stacked pages: the portfolio of finished work. */
+export function Pages(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5.5 2.5h7v9h-7z" />
+      <path d="M3.5 4.5v9h7M7.5 5.5h3M7.5 8h3" />
+    </Icon>
+  );
+}
+
 export function Gear(props: IconProps) {
   return (
     <Icon {...props}>
