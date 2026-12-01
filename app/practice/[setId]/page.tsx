@@ -6,7 +6,7 @@ import { learn } from "@/app/actions/learn";
 import { Frame } from "@/components/layout/frame";
 import { PracticeItem } from "@/components/practice/practice-item";
 import { TimeZoneField } from "@/components/learn/time-zone-field";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusTag } from "@/components/ui/status-tag";
 import { TextLink } from "@/components/ui/text-link";
@@ -84,7 +84,7 @@ async function Summary({ set, learnerId }: { set: SetState; learnerId: string })
       </p>
       <form action={learn} className="flex flex-wrap items-center gap-4">
         <TimeZoneField />
-        <Button type="submit">Learn</Button>
+        <SubmitButton busy="Opening">Learn</SubmitButton>
         <TextLink href="/">Home</TextLink>
       </form>
     </section>

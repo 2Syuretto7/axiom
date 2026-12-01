@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { learn } from "@/app/actions/learn";
 import { SessionCheck } from "@/components/auth/session-check";
 import { Frame } from "@/components/layout/frame";
 import { TimeZoneField } from "@/components/learn/time-zone-field";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { BurnHeadline } from "@/components/ui/burn-headline";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
@@ -19,37 +20,79 @@ import { loadSnapshot, masteredCount } from "@/lib/learn/store";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
-/** Learn, and one quiet line saying what it will do and why. */
-function LearnRow({ line, ready }: { line: string; ready: boolean }) {
+/** What a press of Learn would do now, worked out once per request. */
+const nextStep = cache(async () => {
+  const learnerId = await getCurrentLearnerId();
+  if (!learnerId) return null;
+  return decide(learning().graph, await loadSnapshot(db(), learnerId));
+});
+
+function LearnForm() {
+  return (
+    <form action={learn}>
+      <TimeZoneField />
+      <SubmitButton busy="Opening">Learn</SubmitButton>
+    </form>
+  );
+}
+
+/**
+ * Learn works from the first paint, before the learner's state has loaded:
+ * the button decides on the server when it is pressed. Only when there is
+ * nothing to do now is it set aside.
+ */
+async function LearnControl() {
+  const step = await nextStep();
+  return step && step.action !== "rest" ? <LearnForm /> : <Button disabled>Learn</Button>;
+}
+
+async function LearnLine() {
+  return (await nextStep())?.line ?? "\u00a0";
+}
+
+/**
+ * Learn, and one quiet line saying what it will do and why. The two arrive
+ * once, and only what is inside them streams in, so nothing on the page
+ * vanishes and fades in again when the learner's state arrives.
+ */
+function LearnRow() {
   return (
     <>
-      {ready ? (
-        <form action={learn} className="follow-in mt-10" style={delay(520)}>
-          <TimeZoneField />
-          <Button type="submit">Learn</Button>
-        </form>
-      ) : (
-        <div className="follow-in mt-10" style={delay(520)}>
-          <Button disabled>Learn</Button>
-        </div>
-      )}
+      <div className="follow-in mt-10" style={delay(520)}>
+        <Suspense fallback={<LearnForm />}>
+          <LearnControl />
+        </Suspense>
+      </div>
       {/* A no-break space holds the line's height while it loads. */}
       <p
         className="follow-in mt-4 text-small text-fg-faint"
         style={delay(620)}
         data-testid="learn-line"
       >
-        {line || "\u00a0"}
+        <Suspense fallback={"\u00a0"}>
+          <LearnLine />
+        </Suspense>
       </p>
     </>
   );
 }
 
-async function LearnPanel() {
-  const learnerId = await getCurrentLearnerId();
-  if (!learnerId) return <LearnRow line="" ready={false} />;
-  const decision = decide(learning().graph, await loadSnapshot(db(), learnerId));
-  return <LearnRow line={decision.line} ready={decision.action !== "rest"} />;
+/** Before the first batch is written: Learn, set aside, and why. */
+function NothingYet() {
+  return (
+    <>
+      <div className="follow-in mt-10" style={delay(520)}>
+        <Button disabled>Learn</Button>
+      </div>
+      <p
+        className="follow-in mt-4 text-small text-fg-faint"
+        style={delay(620)}
+        data-testid="learn-line"
+      >
+        Your first lesson opens once Foundations 1 is written.
+      </p>
+    </>
+  );
 }
 
 async function Mastered({ total }: { total: number }) {
@@ -109,13 +152,7 @@ export default function Home() {
         <p className="follow-in mt-6 max-w-measure text-lead text-fg-secondary" style={delay(420)}>
           Mathematics and philosophy, taught from first principles, one connected idea at a time.
         </p>
-        {first ? (
-          <Suspense fallback={<LearnRow line="" ready={false} />}>
-            <LearnPanel />
-          </Suspense>
-        ) : (
-          <LearnRow line="Your first lesson opens once Foundations 1 is written." ready={false} />
-        )}
+        {first ? <LearnRow /> : <NothingYet />}
       </main>
     </Frame>
   );
