@@ -1,3 +1,4 @@
+import { inflateSync } from "node:zlib";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 /**
@@ -11,7 +12,31 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 const BAR = 8;
 const SHORT_PAGE = "/";
 const LONG_PAGE = "/lessons/f1.counting";
-const THUMB = { dark: "rgb(107, 107, 107)", light: "rgb(143, 143, 143)" };
+// The tokens: grey 500 and 300 in the dark theme, grey 400 and 600 in the light one.
+const THUMB = {
+  dark: { rest: "rgb(107, 107, 107)", hover: "rgb(179, 179, 179)" },
+  light: { rest: "rgb(143, 143, 143)", hover: "rgb(77, 77, 77)" },
+};
+
+/**
+ * The colour of one pixel on screen, from a 1px screenshot. A PNG is a run of
+ * chunks after an 8-byte signature; the IDAT chunks hold the compressed
+ * pixels, here one row of a filter byte and one pixel, which no filter changes
+ * when there is nothing to its left or above it.
+ */
+async function pixel(page: Page, x: number, y: number) {
+  const png = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
+  const data: Buffer[] = [];
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at);
+    if (png.toString("ascii", at + 4, at + 8) === "IDAT") {
+      data.push(png.subarray(at + 8, at + 8 + length));
+    }
+    at += 12 + length;
+  }
+  const [r, g, b] = inflateSync(Buffer.concat(data)).subarray(1, 4);
+  return `rgb(${r}, ${g}, ${b})`;
+}
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -94,20 +119,29 @@ test.describe("with a mouse", () => {
     );
   });
 
-  test("the thumb is square and takes the theme's colour", async ({ playwright }) => {
+  test("the thumb is a square, quiet grey that brightens under the pointer, in both themes", async ({
+    playwright,
+  }) => {
     await withScrollbars(
       (o) => playwright.chromium.launch(o),
       async (page) => {
         await open(page, LONG_PAGE);
-        const thumb = () =>
-          page.evaluate(() => {
-            const s = getComputedStyle(document.documentElement, "::-webkit-scrollbar-thumb");
-            return { colour: s.backgroundColor, corner: s.borderTopLeftRadius };
-          });
-        await page.evaluate(() => document.documentElement.classList.add("dark"));
-        expect(await thumb()).toEqual({ colour: THUMB.dark, corner: "0px" });
-        await page.evaluate(() => document.documentElement.classList.remove("dark"));
-        expect(await thumb()).toEqual({ colour: THUMB.light, corner: "0px" });
+        const right = page.viewportSize()!.width - 1;
+        for (const [theme, colour] of Object.entries(THUMB)) {
+          await page.evaluate(
+            (dark) => document.documentElement.classList.toggle("dark", dark),
+            theme === "dark",
+          );
+          await page.mouse.move(10, 300);
+          // At the top of the page the thumb starts at the top of the screen;
+          // its very corner is the thumb's colour only if the corner is square.
+          await expect.poll(() => pixel(page, right, 0), { message: theme }).toBe(colour.rest);
+          await expect.poll(() => pixel(page, right - 4, 20), { message: theme }).toBe(colour.rest);
+          await page.mouse.move(right - 4, 20);
+          await expect
+            .poll(() => pixel(page, right - 4, 20), { message: theme })
+            .toBe(colour.hover);
+        }
       },
     );
   });
