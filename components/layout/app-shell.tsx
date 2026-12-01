@@ -47,7 +47,7 @@ function searchIndex(): SearchEntry[] {
 }
 
 /**
- * The app shell for the concept map, concept pages and settings: a sidebar
+ * The app shell for the map, concept pages and settings: a sidebar
  * (a drawer on a phone or tablet), a top bar with where you are and search,
  * and the page.
  */

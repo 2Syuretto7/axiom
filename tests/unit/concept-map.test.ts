@@ -1,6 +1,6 @@
 /**
- * The concept map's pure parts: where concepts sit, what status each shows,
- * the Ctrl K search, and the soft hyphens that keep long titles whole.
+ * The map's pure parts: the order concepts are listed in, what status each
+ * shows, and the Ctrl K search.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,6 @@ import { MASTERY, freshProgress, memoryNow, type ConceptProgress } from "@/lib/l
 import { layoutMap, stepsOf, type MapEdge, type MapNode } from "@/lib/map/layout";
 import { STATUS_LABEL, STATUS_ORDER, conceptStatus } from "@/lib/map/status";
 import { SEARCH_GROUPS, searchEntries, type SearchEntry } from "@/lib/search";
-import { SOFT_HYPHEN, softHyphens } from "@/lib/text/hyphenate";
 
 const DAY = 86_400_000;
 const NOW = new Date("2026-12-01T08:00:00Z");
@@ -215,7 +214,7 @@ describe("concept status", () => {
 describe("search", () => {
   const entries: SearchEntry[] = [
     { group: "Pages", label: "Learn", detail: "Your next step", href: "/" },
-    { group: "Pages", label: "Concept map", detail: "Every idea", href: "/map" },
+    { group: "Pages", label: "Map", detail: "Every idea", href: "/map" },
     { group: "Pages", label: "Settings", detail: "Theme and time", href: "/settings" },
     { group: "Lessons", label: "Counting", detail: "Foundations 1", href: "/lessons/f1.counting" },
     { group: "Lessons", label: "Addition", detail: "Foundations 1", href: "/lessons/f1.addition" },
@@ -285,19 +284,5 @@ describe("search", () => {
         }
       }),
     );
-  });
-});
-
-describe("soft hyphens", () => {
-  it("marks syllable breaks in long words and leaves the text otherwise unchanged", () => {
-    const out = softHyphens("Multiplication");
-    expect(out).toContain(SOFT_HYPHEN);
-    expect(out.replaceAll(SOFT_HYPHEN, "")).toBe("Multiplication");
-    expect(softHyphens("Counterexamples").split(SOFT_HYPHEN)[0]).toBe("Counter");
-  });
-
-  it("leaves short words whole", () => {
-    expect(softHyphens("Not, and, or")).toBe("Not, and, or");
-    expect(softHyphens("Even and odd")).toBe("Even and odd");
   });
 });
