@@ -3,9 +3,11 @@ import { cn } from "@/lib/cn";
 import { Alert } from "@/components/ui/icons";
 
 /**
- * The building blocks of a lesson. Each is a hairline-ruled block with a mono
- * label, never a filled card. Definitions, principles and theorems carry the
- * rigour; pictures carry the intuition; gaps name the usual mistake.
+ * The building blocks of a lesson. Each is framed by hairline rules above and
+ * below, with a mono label, never a filled card (the frame and its spacing
+ * are `.lesson-frame` in app/globals.css). Definitions, principles and
+ * theorems carry the rigour; pictures carry the intuition; gaps name the
+ * usual mistake.
  */
 function Block({
   label,
@@ -21,12 +23,8 @@ function Block({
   return (
     <section
       className={cn(
-        "lesson-block my-10 border-t py-5",
-        tone === "accent"
-          ? "border-accent-500"
-          : tone === "warning"
-            ? "border-warning"
-            : "border-line",
+        "lesson-block lesson-frame",
+        tone === "accent" ? "border-t-accent-500" : tone === "warning" ? "border-t-warning" : null,
       )}
     >
       <p
@@ -109,7 +107,7 @@ export function Check({ children }: { children: ReactNode }) {
 /** The answer to a Check, folded away until the learner asks for it. */
 export function Answer({ children }: { children: ReactNode }) {
   return (
-    <details className="group mt-4">
+    <details className="group mt-5">
       <summary className="cursor-pointer list-none font-mono text-mono-label uppercase text-link [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">Show answer</span>
         <span className="hidden group-open:inline">Hide answer</span>
