@@ -4,6 +4,7 @@
  * pull request (tests/content).
  */
 import { z } from "zod";
+import { answerSpecSchema } from "@/lib/assess/answers";
 
 export const ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 
@@ -61,9 +62,47 @@ export const lessonFrontMatterSchema = z.object({
    * saying how it builds on it. Prefer a real edge.
    */
   bridge: z.string().optional(),
+  /**
+   * Bridges from particular earlier lessons, keyed by lesson id: shown at the
+   * top when Learn arrives here straight from that lesson.
+   */
+  bridges: z.record(z.string(), z.string().min(10)).optional(),
 });
+
+/**
+ * A practice item. Fluency items are short and timed; reasoning items are
+ * slow, with no clock. Every kind here is marked exactly by code; written
+ * proofs and arguments join when the rubric grader does. There is no
+ * explain-it-back or teach-it-back kind, by design.
+ */
+export const itemSchema = z
+  .object({
+    id: z.string().regex(ID),
+    concept: z.string().regex(ID),
+    /** Earlier concepts this item brings back in new dress. */
+    also: z.array(z.string().regex(ID)).default([]),
+    mode: z.enum(["fluency", "reasoning"]),
+    /** On the same scale as ability: about -2 easy, 0 typical, 2 hard. */
+    difficulty: z.number().min(-3).max(3),
+    /** Fluency items: the target time. Slower correct answers earn part credit. */
+    seconds: z.number().int().min(5).max(300).optional(),
+    prompt: z.string().min(10),
+    answer: answerSpecSchema,
+    /** Up to three hints, each giving a little more. Never the answer. */
+    hints: z.array(z.string().min(5)).max(3).default([]),
+    /** Shown once the item is solved. */
+    solution: z.string().min(10),
+  })
+  .strict()
+  .refine((i) => i.mode === "reasoning" || i.seconds !== undefined, {
+    message: "a fluency item needs a target time in seconds",
+    path: ["seconds"],
+  });
+
+export const itemFileSchema = z.object({ items: z.array(itemSchema).min(1) }).strict();
 
 export type Concept = z.infer<typeof conceptSchema>;
 export type Edge = z.infer<typeof edgeSchema>;
 export type BatchFile = z.infer<typeof batchFileSchema>;
 export type LessonFrontMatter = z.infer<typeof lessonFrontMatterSchema>;
+export type Item = z.infer<typeof itemSchema>;

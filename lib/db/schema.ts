@@ -42,6 +42,10 @@ export type LearnerSettings = {
   theme?: "dark" | "light";
   /** Lifts the hard spending stop for the current month when set. */
   spendStopLiftedFor?: string;
+  /** IANA time zone, from the browser: where "today" begins for the pace of new lessons. */
+  timeZone?: string;
+  /** New lessons Learn may start in a day. Two by default. */
+  dailyNewLessons?: number;
 };
 
 /** Signed-in devices. Only a SHA-256 hash of each session token is stored. */
@@ -100,6 +104,11 @@ export const conceptState = pgTable(
     lastReviewedAt: at("last_reviewed_at"),
     dueAt: at("due_at"),
     masteredAt: at("mastered_at"),
+    /** Hint levels of the latest graded attempts, newest last: mastery needs the last three to be light. */
+    recentHints: smallint("recent_hints")
+      .array()
+      .notNull()
+      .default(sql`'{}'::smallint[]`),
     updatedAt: at("updated_at").notNull().defaultNow(),
   },
   (t) => [
@@ -130,6 +139,26 @@ export const lessonProgress = pgTable(
 );
 
 /**
+ * A practice set: the questions served together after a lesson, or as a
+ * review. Learn resumes an open set before anything else.
+ */
+export const practiceSet = pgTable(
+  "practice_set",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learner.id, { onDelete: "cascade" }),
+    context: text("context", { enum: ["lesson", "review"] }).notNull(),
+    lessonId: text("lesson_id"),
+    conceptIds: text("concept_ids").array().notNull(),
+    createdAt: createdAt(),
+    completedAt: at("completed_at"),
+  },
+  (t) => [index("practice_set_learner_idx").on(t.learnerId, t.createdAt)],
+);
+
+/**
  * One concrete practice question as served: a template filled with fresh
  * parameters, or an AI-written variant. Keeps the answer key server-side.
  */
@@ -152,11 +181,23 @@ export const itemInstance = pgTable(
     key: jsonb("key").notNull(),
     context: text("context", { enum: ["lesson", "review", "milestone", "capstone"] }).notNull(),
     lessonId: text("lesson_id"),
+    practiceSetId: uuid("practice_set_id").references(() => practiceSet.id, {
+      onDelete: "cascade",
+    }),
+    /** Position within its practice set, from 0. */
+    position: smallint("position"),
+    /** Hints shown so far. Each one used before the first answer takes 15 per cent off its credit. */
+    hintsShown: smallint("hints_shown").notNull().default(0),
     createdAt: createdAt(),
     servedAt: at("served_at"),
     solvedAt: at("solved_at"),
+    /** When the worked solution was shown without the item being solved. */
+    revealedAt: at("revealed_at"),
   },
-  (t) => [index("item_instance_learner_idx").on(t.learnerId, t.createdAt)],
+  (t) => [
+    index("item_instance_learner_idx").on(t.learnerId, t.createdAt),
+    index("item_instance_set_idx").on(t.practiceSetId, t.position),
+  ],
 );
 
 /** Every answer submitted, with how it was graded and how much help it had. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
@@ -84,9 +84,15 @@ function toAnswer(item: PublicItem, draft: Draft): Answer | string {
 export function AnswerBox({
   item,
   check,
+  locked = false,
+  actions,
 }: {
   item: PublicItem;
   check: (itemId: string, answer: Answer) => Promise<CheckResult>;
+  /** Once the item is finished: the answer stays on show, and Check goes. */
+  locked?: boolean;
+  /** More buttons beside Check, such as Hint. */
+  actions?: ReactNode;
 }) {
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() => emptyDraft(item));
@@ -103,6 +109,7 @@ export function AnswerBox({
   };
 
   const submit = () => {
+    if (locked) return;
     const answer = toAnswer(item, draft);
     if (typeof answer === "string") {
       setNotice(answer);
@@ -178,9 +185,12 @@ export function AnswerBox({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Checking" : "Check"}
-        </Button>
+        {locked ? null : (
+          <Button type="submit" disabled={pending}>
+            {pending ? "Checking" : "Check"}
+          </Button>
+        )}
+        {actions}
         <div
           id={resultId}
           data-testid="result"

@@ -66,6 +66,20 @@ To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview U
   with live preview, truth-table, validity and choice inputs, and the proof editor. `/design#answers`
   shows one of each.
 
+## Learning
+
+- Practice items live in `content/items/<batch>/<concept>.yaml`: quick fluency items with a target
+  time, and slow reasoning items, each with up to three hints and a worked solution. The graph rules
+  also check items: they practise a real concept, bring back only earlier ones, never ask for an
+  explanation or lesson to be given back, and a published batch has at least 12 per concept in both
+  modes.
+- `lib/learn/mastery.ts` is the mastery model: an Elo-style ability for each mode, and FSRS-5
+  memory once a concept is mastered. `lib/learn/engine.ts` is the Learn button, a pure function
+  tested on 10,000 simulated learners. `lib/learn/store.ts` keeps progress, practice sets and
+  answers in Postgres; only the first answer to a question moves the estimate.
+- Draft batches are open in previews, development and CI (`AXIOM_CONTENT=all`); production opens
+  published batches only. Set `AXIOM_CONTENT=published` to see what production sees.
+
 ## Merging
 
 Every pull request merges only when GitHub Actions pass, the Vercel preview reaches Ready, the
