@@ -66,6 +66,9 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - Foundations 1 is published: 13 lessons, from Counting to Definitions, with 195 practice items and
   a written proof (the sum of two odd numbers is even) and a written argument in standard form,
   both graded by the rubric grader. Mini-capstone 1 closes it.
+- Foundations 2 is published: 13 lessons, from the laws of arithmetic to arguments from analogy,
+  with 156 practice items, two written proofs, a written argument in standard form and a written
+  objection, all graded by the rubric grader. Mini-capstone 2 closes it.
 
 ## Answers and checking
 
@@ -157,6 +160,9 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   the stand-in grader and the eval tell them apart by their text.
 - Mini-capstone 1, "Reasoning about whole numbers", closes Foundations 1: definitions of even and
   odd, two proofs, three counterexamples and one argument judged for validity.
+- Mini-capstone 2, "Proof, deduction and the weight of evidence", closes Foundations 2: the square
+  of a sum proved from the laws, a pattern proved by cases, two arguments put in standard form and
+  judged, and evidence weighed for the best explanation.
 - Learn offers a capstone straight after the warm-up once every concept it closes is mastered, and
   lessons beyond the cluster wait until it is passed (`waitingFor` in `lib/learn/engine.ts`).
   Lessons inside the cluster never wait for it.
@@ -247,12 +253,21 @@ compressed. A change that needs more raises the cap there and says why.
   (Counterexamples) and definition tester (Definitions). The rules under them live in `lib/viz/`
   and are property-tested (`tests/unit/viz-rules.test.ts`): bundling never changes how many,
   dealing always leaves less than a round, and each claim fails exactly where the lesson says.
+- Foundations 2 has one per lesson too: the law tester (Laws of arithmetic), area splitter
+  (Distributive law), soundness sorter (Soundness), undo machine (Zero and one), conditional table
+  (If, only if, unless), order stepper (Order of operations), power ladder (Powers), world grid
+  with the four conditional forms (Deduction), sample drawer (Induction), gnomon squares (Square
+  and cube numbers), strength sorter (Strength and cogency), explanation board (Best explanation)
+  and analogy sorter (Analogy). Their rules are property-tested in
+  `tests/unit/viz-rules-2.test.ts`: a law holds for every input unless the lesson shows where it
+  fails, the order stepper agrees with the usual reading of every expression, and undoing a
+  product finds exactly the numbers that work.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts` uses every Foundations 1
-  visualisation at each size and checks that it fits, describes itself and shows what its lesson
-  says; every lesson page is in the smoke test's accessibility check.
+  screenshot to the test report. `tests/e2e/foundations.spec.ts` and `foundations-2.spec.ts` use
+  every visualisation at each size and check that it fits, describes itself and shows what its
+  lesson says; every lesson page is in the smoke test's accessibility check.
 
 ## AI
 

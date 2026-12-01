@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { parse } from "yaml";
 
@@ -10,12 +10,24 @@ import { parse } from "yaml";
  */
 
 type Graph = {
+  batch: { id: string; title: string };
   concepts: Array<{ id: string; title: string }>;
   edges: Array<{ from: string; to: string; type: string }>;
 };
-const graph = parse(readFileSync("content/graph/foundations-1.yaml", "utf8")) as Graph;
-const requires = graph.edges.filter((e) => e.type === "requires");
-const title = new Map(graph.concepts.map((c) => [c.id, c.title]));
+// Every batch is open in the tests, and each is drawn as a map of its own.
+const graphs = readdirSync("content/graph")
+  .filter((f) => f.endsWith(".yaml"))
+  .sort()
+  .map((f) => parse(readFileSync(`content/graph/${f}`, "utf8")) as Graph);
+const concepts = graphs.flatMap((g) => g.concepts);
+const title = new Map(concepts.map((c) => [c.id, c.title]));
+const allRequires = graphs.flatMap((g) => g.edges.filter((e) => e.type === "requires"));
+// A map draws arrows only between its own batch's ideas; what an idea needs
+// from an earlier batch is listed on its own page and in the list.
+const requires = graphs.flatMap((g) => {
+  const own = new Set(g.concepts.map((c) => c.id));
+  return g.edges.filter((e) => e.type === "requires" && own.has(e.from) && own.has(e.to));
+});
 
 async function noHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(
@@ -27,7 +39,7 @@ async function noHorizontalOverflow(page: Page) {
 async function openMap(page: Page) {
   await page.goto("/map");
   await expect(page.getByRole("heading", { level: 1, name: "Concept map" })).toBeVisible();
-  await expect(page.locator(".map-node[data-concept]")).toHaveCount(graph.concepts.length);
+  await expect(page.locator(".map-node[data-concept]")).toHaveCount(concepts.length);
   // The arrows are drawn once the concepts have their places.
   await expect(page.locator("[data-edge]")).toHaveCount(requires.length);
 }
@@ -36,25 +48,25 @@ test.describe("concept map", () => {
   test("draws every idea once, inside the map, with no two overlapping", async ({ page }, info) => {
     await openMap(page);
     await noHorizontalOverflow(page);
-    const frame = (await page.locator(".map-frame").first().boundingBox())!;
     const boxes = await page.locator(".map-node[data-concept]").evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect();
+        const frame = el.closest(".map-frame")!.getBoundingClientRect();
         return {
           id: el.getAttribute("data-concept")!,
           x: r.left,
           y: r.top + scrollY,
           w: r.width,
           h: r.height,
+          left: frame.left,
+          right: frame.right,
         };
       }),
     );
     expect(new Set(boxes.map((b) => b.id))).toEqual(new Set(title.keys()));
     for (const b of boxes) {
-      expect(b.x, `${b.id} starts inside the map`).toBeGreaterThanOrEqual(frame.x - 0.5);
-      expect(b.x + b.w, `${b.id} ends inside the map`).toBeLessThanOrEqual(
-        frame.x + frame.width + 0.5,
-      );
+      expect(b.x, `${b.id} starts inside its map`).toBeGreaterThanOrEqual(b.left - 0.5);
+      expect(b.x + b.w, `${b.id} ends inside its map`).toBeLessThanOrEqual(b.right + 0.5);
       // Big enough to tap.
       expect(b.h).toBeGreaterThanOrEqual(44);
       expect(b.w).toBeGreaterThanOrEqual(44);
@@ -83,19 +95,21 @@ test.describe("concept map", () => {
       .evaluateAll((els) => els.map((el) => el.getAttribute("data-edge")!));
     expect(drawn.sort()).toEqual(requires.map((e) => `${e.from}>${e.to}`).sort());
     // Every arrow stays inside the drawing.
-    const outside = await page.getByTestId("map-edges").evaluate((svg) => {
-      const box = svg.getBoundingClientRect();
-      return Array.from(svg.querySelectorAll("path[data-edge]"))
-        .map((p) => ({ id: p.getAttribute("data-edge"), r: p.getBoundingClientRect() }))
-        .filter(
-          ({ r }) =>
-            r.left < box.left - 1 ||
-            r.right > box.right + 1 ||
-            r.top < box.top - 1 ||
-            r.bottom > box.bottom + 1,
-        )
-        .map(({ id }) => id);
-    });
+    const outside = await page.getByTestId("map-edges").evaluateAll((svgs) =>
+      svgs.flatMap((svg) => {
+        const box = svg.getBoundingClientRect();
+        return Array.from(svg.querySelectorAll("path[data-edge]"))
+          .map((p) => ({ id: p.getAttribute("data-edge"), r: p.getBoundingClientRect() }))
+          .filter(
+            ({ r }) =>
+              r.left < box.left - 1 ||
+              r.right > box.right + 1 ||
+              r.top < box.top - 1 ||
+              r.bottom > box.bottom + 1,
+          )
+          .map(({ id }) => id);
+      }),
+    );
     expect(outside).toEqual([]);
   });
 
@@ -135,12 +149,14 @@ test.describe("concept map", () => {
     await expect(counting).toHaveAccessibleName(
       /^Counting, (mastered|review due|learning|ready to learn)$/,
     );
-    await expect(page.getByRole("figure").first()).toContainText(`${graph.concepts.length} ideas`);
-    const list = page.getByTestId("concept-list").first();
-    for (const t of title.values()) await expect(list).toContainText(t);
-    await expect(page.getByTestId("map-totals")).toContainText(
-      `of ${graph.concepts.length} mastered`,
-    );
+    for (const g of graphs) {
+      const batch = page.getByRole("region", { name: g.batch.title, exact: true });
+      await expect(batch.getByRole("figure")).toContainText(`${g.concepts.length} ideas`);
+      const list = batch.getByTestId("concept-list").first();
+      for (const c of g.concepts) await expect(list).toContainText(c.title);
+    }
+    await expect(page.getByTestId("map-totals")).toContainText(`of ${concepts.length} mastered`);
+    await expect(page.getByTestId("map-totals")).toContainText(`${graphs.length} batches`);
   });
 
   test("opens an idea's own page, with what it needs and what it opens", async ({ page }, info) => {
@@ -150,7 +166,7 @@ test.describe("concept map", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Counting" })).toBeVisible();
     await noHorizontalOverflow(page);
     const opens = page.getByRole("region", { name: "Opens the way to" });
-    for (const e of requires.filter((x) => x.from === "f1.counting")) {
+    for (const e of allRequires.filter((x) => x.from === "f1.counting")) {
       await expect(opens.getByRole("link", { name: new RegExp(title.get(e.to)!) })).toBeVisible();
     }
     await expect(page.getByRole("link", { name: "Open the lesson" })).toHaveAttribute(

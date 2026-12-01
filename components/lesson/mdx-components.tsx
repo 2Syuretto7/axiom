@@ -12,18 +12,30 @@ import {
   Proof,
   Theorem,
 } from "./blocks";
+import { AnalogySorter } from "@/components/viz/analogy-sorter";
+import { AreaSplitter } from "@/components/viz/area-splitter";
 import { ArgumentMapper } from "@/components/viz/argument-mapper";
 import { ArrayBuilder } from "@/components/viz/array-builder";
 import { BaseExplorer } from "@/components/viz/base-explorer";
+import { ConditionalTable } from "@/components/viz/conditional-table";
 import { CounterexampleHunter } from "@/components/viz/counterexample-hunter";
 import { DefinitionTester } from "@/components/viz/definition-tester";
+import { ExplanationBoard } from "@/components/viz/explanation-board";
+import { GnomonSquares } from "@/components/viz/gnomon-squares";
+import { LawTester } from "@/components/viz/law-tester";
 import { MatchingExplorer } from "@/components/viz/matching-explorer";
 import { NumberLineJumps } from "@/components/viz/number-line-jumps";
 import { NumberLineReverse } from "@/components/viz/number-line-reverse";
+import { OrderStepper } from "@/components/viz/order-stepper";
 import { PairingTiles } from "@/components/viz/pairing-tiles";
+import { PowerLadder } from "@/components/viz/power-ladder";
+import { SampleDrawer } from "@/components/viz/sample-drawer";
 import { SharingTool } from "@/components/viz/sharing-tool";
 import { SortingTray } from "@/components/viz/sorting-tray";
+import { SoundnessSorter } from "@/components/viz/soundness-sorter";
+import { StrengthSorter } from "@/components/viz/strength-sorter";
 import { Switchboard } from "@/components/viz/switchboard";
+import { UndoMachine } from "@/components/viz/undo-machine";
 import { WorldGrid } from "@/components/viz/world-grid";
 
 /** Plain markdown elements, styled for long-form reading. */
@@ -88,4 +100,17 @@ export const lessonComponents: MDXComponents = {
   WorldGrid,
   CounterexampleHunter,
   DefinitionTester,
+  // Foundations 2, in lesson order.
+  LawTester,
+  AreaSplitter,
+  SoundnessSorter,
+  UndoMachine,
+  ConditionalTable,
+  OrderStepper,
+  PowerLadder,
+  SampleDrawer,
+  GnomonSquares,
+  StrengthSorter,
+  ExplanationBoard,
+  AnalogySorter,
 };
