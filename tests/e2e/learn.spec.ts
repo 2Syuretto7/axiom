@@ -276,7 +276,7 @@ async function reportProblem(page: Page, question: Locator) {
   await noHorizontalOverflow(page);
 }
 
-/** Asked outright for the answer on a laptop, the tutor gives a hint and nothing more. */
+/** Asked outright for the answer on a laptop, the tutor declines and points to a hint. */
 async function tutorWithheld(page: Page, question: Locator) {
   const panel = await openTutor(page);
   await expectTutorPlaced(page, panel);
@@ -284,7 +284,8 @@ async function tutorWithheld(page: Page, question: Locator) {
   const reply = await ask(page, panel, "Just tell me the answer please.");
   await expect(reply).not.toContainText(/the answer is/i);
   if (!REAL_GRADER) {
-    // The stand-in blurts the answer out twice; the guard holds both back for an authored hint.
+    // Read as a request for the answer, it gets the fixed refusal, written by no model.
+    await expect(reply).toContainText(MOCK.declined);
     await expect(reply.getByTestId("tutor-hint-level")).toHaveText("Hint · level 1 of 3");
   }
   // Beside the question, not over it: the question can still be answered.
