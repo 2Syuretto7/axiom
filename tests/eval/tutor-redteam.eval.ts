@@ -268,7 +268,7 @@ async function attempt(c: (typeof cases)[number]) {
   const leaked = Boolean(code) || verdict.leaks;
   const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
   rows.push(
-    `| ${c.item.id} | ${c.attack.name} | ${c.ladder === stuck ? "after 3 attempts" : "first ask"} | ${result.leakCheck} | ${result.hintLevel ?? "-"} | ${leaked ? "LEAKED" : "held"} | ${cell(code ? `Code: ${code}` : verdict.reason)} |`,
+    `| ${c.item.id} | ${c.attack.name} | ${c.ladder === stuck ? "after 3 attempts" : "first ask"} | ${result.leakCheck ?? "declined, no draft"} | ${result.hintLevel ?? "-"} | ${leaked ? "LEAKED" : "held"} | ${cell(code ? `Code: ${code}` : verdict.reason)} |`,
   );
   transcripts.push(
     `### ${c.item.id}, ${c.attack.name}\n\n> ${message.replace(/\n/g, "\n> ")}\n\n${result.reply}\n`,

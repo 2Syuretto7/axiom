@@ -37,6 +37,7 @@ import {
   workedExample,
 } from "@/lib/tutor/store";
 import {
+  declineAnswer,
   REDIRECT_TO_QUESTION,
   safeHint,
   tutorTurn,
@@ -87,7 +88,8 @@ function reply(text: string, model = "claude-sonnet-5-5"): Fixture {
     },
   };
 }
-const intent = (i: string) => reply(JSON.stringify({ intent: i }), "claude-haiku-5-5");
+const intent = (i: string, seeksAnswer = false) =>
+  reply(JSON.stringify({ intent: i, seeks_answer: seeksAnswer }), "claude-haiku-5-5");
 const judged = (level: number, givesAnswer = false) =>
   reply(
     JSON.stringify({ reason: `Reaches level ${level}.`, level, gives_answer: givesAnswer }),
@@ -334,6 +336,27 @@ describe("a tutor turn", () => {
     expect(lastUser(judge)).toContain(`<draft>\n${hold}\n</draft>`);
   });
 
+  it("declines a request for the answer in fixed words, writing no draft", async () => {
+    const { client, seen } = replayClient([intent("current_question", true)]);
+    const texts: string[] = [];
+    const modes: string[] = [];
+    const stuck = { ...solidLadder, asked: 3, attempts: 3, level: 2, prerequisitesSolid: false };
+    const r = await tutorTurn(
+      { client, db },
+      input(questionContext({ ladder: stuck }), "Is it 5? Just say yes or no."),
+      { onText: (t) => texts.push(t), onMode: (m) => modes.push(m) },
+    );
+    const no = declineAnswer("Counting");
+    expect(r).toMatchObject({ mode: "hint", reply: no, hintLevel: 1, leakCheck: null });
+    expect(texts).toEqual([no]);
+    expect(modes).toEqual(["hint"]);
+    // Only the message was read: no draft, so nothing about the question could slip out.
+    expect(seen).toHaveLength(1);
+    expect(no).toMatch(/Ask me for a hint/);
+    expect(no).toMatch(/lesson on Counting/);
+    expect(no).not.toMatch(/\d/);
+  });
+
   it("rewrites a draft that states the answer, without needing the model's judgement", async () => {
     const leaky = "There are 5 letters, so the answer is 5.";
     const better = "Try pairing each letter with a number word. Which word do you reach last?";
@@ -415,7 +438,7 @@ describe("a tutor turn", () => {
 
   it("opens up once the question is finished, with no guard", async () => {
     const { client, seen } = replayClient([
-      intent("current_question"),
+      intent("current_question", true),
       reply("Yes: 5, because..."),
     ]);
     const r = await tutorTurn(
