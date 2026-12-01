@@ -14,14 +14,15 @@ Postgres and the Anthropic API arrive in later pull requests.
 
 ## Commands
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `npm run dev`          | Local development server                                        |
-| `npm run check`        | Type check, lint, design rules, secret scan and unit tests      |
-| `npm run build`        | Production build, then a scan of the client bundle for secrets  |
-| `npm run test:e2e`     | Playwright smoke tests at phone, tablet and laptop sizes        |
-| `npm run check:design` | The UI/UX specification's hard rules (tokens, corners, shadows) |
-| `npm run format`       | Prettier                                                        |
+| Command                 | What it does                                                    |
+| ----------------------- | --------------------------------------------------------------- |
+| `npm run dev`           | Local development server                                        |
+| `npm run check`         | Type check, lint, design rules, secret scan and unit tests      |
+| `npm run build`         | Production build, then a scan of the client bundle for secrets  |
+| `npm run test:e2e`      | Playwright smoke tests at phone, tablet and laptop sizes        |
+| `npm run check:design`  | The UI/UX specification's hard rules (tokens, corners, shadows) |
+| `npm run check:content` | The concept graph's rules, and every lesson compiling           |
+| `npm run format`        | Prettier                                                        |
 
 To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview URL and
 `VERCEL_AUTOMATION_BYPASS_SECRET` to the project's automation bypass secret.
@@ -35,6 +36,21 @@ To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview U
 - Status always pairs an icon with a word. Green means correct or mastered and nothing else.
 - Every animation has a reduced-motion fallback where the end state simply appears.
 - `/design` shows every token and component; check it whenever the design layer changes.
+
+## Content
+
+- `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
+  `{ from: a, to: b, type: requires }` means b requires a. Only `requires` gates learning;
+  `revisits`, `formalises`, `applies` and `contrasts` record how ideas connect, across subjects too.
+- `content/lessons/<batch>/<concept>.mdx` holds a lesson: front matter (`id`, `title`, `batch`,
+  `order`, `teaches`, `version`, `minutes`, `dek`) and a body in Markdown with `$...$` formulas and
+  the lesson blocks `Definition`, `Principle`, `Theorem`, `Proof`, `Example`, `Picture`, `Gap`,
+  `Check` (with an `Answer` inside), and `Next`. Raw HTML and imports are not allowed.
+- `lib/content/validate.ts` lists the graph rules. In short: no loops, roots marked, nothing
+  requires a later batch, each concept taught once, lessons in an order where every prerequisite
+  comes first, and each lesson sharing an edge with the one before it (or carrying a `bridge`).
+- Formulas are typeset at build time. A LaTeX error fails `check:content`, never the page. Shared
+  macros (`\N`, `\set{...}`, `\card{A}`) live in `lib/content/katex-macros.ts`.
 
 ## Merging
 

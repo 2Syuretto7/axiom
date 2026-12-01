@@ -11,6 +11,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Lessons and the concept graph are read from the repository at request time too.
+  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   poweredByHeader: false,
   reactStrictMode: true,
   turbopack: {
