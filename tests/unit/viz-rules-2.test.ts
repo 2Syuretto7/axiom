@@ -81,7 +81,7 @@ describe("the order stepper", () => {
         (rest, first) => {
           const text = [String(first), ...rest.flatMap(([o, n]) => [o, String(n)])].join(" ");
           const js = text.replace(/−/g, "-").replace(/×/g, "*");
-            const expected = Function(`return (${js})`)() as number;
+          const expected = Function(`return (${js})`)() as number;
           expect(Number(value(text))).toBe(expected);
           // One operation per step.
           expect(allSteps(text).length).toBe(rest.length + 1);

@@ -56,11 +56,12 @@ export function ConditionalTable() {
       title="Conditional table"
       description={
         <>
-          P is &ldquo;it rains&rdquo; and Q is &ldquo;the match is cancelled&rdquo;. Two switches set each to true or false.
-          The figure shows whether three statements are then true: if P then Q, its converse if Q
-          then P, and its contrapositive if not Q then not P. A table below lists all four cases,
-          with the current one highlighted. If P then Q is false only when P is true and Q is false.
-          The contrapositive is true and false in exactly the same cases; the converse is not.
+          P is &ldquo;it rains&rdquo; and Q is &ldquo;the match is cancelled&rdquo;. Two switches
+          set each to true or false. The figure shows whether three statements are then true: if P
+          then Q, its converse if Q then P, and its contrapositive if not Q then not P. A table
+          below lists all four cases, with the current one highlighted. If P then Q is false only
+          when P is true and Q is false. The contrapositive is true and false in exactly the same
+          cases; the converse is not.
         </>
       }
     >
