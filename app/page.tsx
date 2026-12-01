@@ -58,7 +58,7 @@ async function LearnLine() {
 function LearnRow() {
   return (
     <>
-      <div className="follow-in mt-10" style={delay(520)}>
+      <div className="follow-in mt-10 short:mt-6" style={delay(520)}>
         <Suspense fallback={<LearnForm />}>
           <LearnControl />
         </Suspense>
@@ -81,7 +81,7 @@ function LearnRow() {
 function NothingYet() {
   return (
     <>
-      <div className="follow-in mt-10" style={delay(520)}>
+      <div className="follow-in mt-10 short:mt-6" style={delay(520)}>
         <Button disabled>Learn</Button>
       </div>
       <p
@@ -143,13 +143,19 @@ export default function Home() {
       <Suspense fallback={null}>
         <SessionCheck />
       </Suspense>
-      <main id="main" className="flex flex-1 flex-col justify-center py-16 sm:py-24">
+      {/* One screen: the page is centred in the space between the bar and the
+          footer, and keeps only a little padding of its own, so it never needs
+          a scrollbar (tests/e2e/home.spec.ts). */}
+      <main id="main" className="flex flex-1 flex-col justify-center py-8 short:py-4">
         <Eyebrow>{first ? batchTitle(first.batch) : "Foundations 1 · Opens soon"}</Eyebrow>
         <BurnHeadline
           text="From counting to the frontier."
           className="mt-4 max-w-[12em] text-h3-large sm:text-h2-small lg:text-display"
         />
-        <p className="follow-in mt-6 max-w-measure text-lead text-fg-secondary" style={delay(420)}>
+        <p
+          className="follow-in mt-6 max-w-measure text-lead text-fg-secondary short:mt-4"
+          style={delay(420)}
+        >
           Mathematics and philosophy, taught from first principles, one connected idea at a time.
         </p>
         {first ? <LearnRow /> : <NothingYet />}
