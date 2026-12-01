@@ -1,0 +1,206 @@
+"use client";
+
+import { useId, useState, useTransition } from "react";
+import { Button } from "@/components/ui/button";
+import { StatusTag } from "@/components/ui/status-tag";
+import type { Answer, CheckResult } from "@/lib/assess/answers";
+import type { ProofLine } from "@/lib/assess/logic/fitch";
+import { parseFormula } from "@/lib/assess/logic/formula";
+import { letters } from "@/lib/assess/logic/truth-table";
+import type { PublicItem } from "@/lib/assess/public-item";
+import { MathField } from "@/components/math/math-field";
+import { ChoiceInput } from "./choice-input";
+import { ProofEditor } from "./proof-editor";
+import { TruthTableInput } from "./truth-table-input";
+import { ValidityInput, type ValidityDraft } from "./validity-input";
+
+type Draft =
+  | { kind: "expression"; latex: string }
+  | { kind: "choice"; selected: number[] }
+  | { kind: "truth-table"; column: Array<boolean | null> }
+  | { kind: "validity"; draft: ValidityDraft }
+  | { kind: "fitch"; lines: ProofLine[] };
+
+function emptyDraft(item: PublicItem): Draft {
+  switch (item.kind) {
+    case "expression":
+      return { kind: "expression", latex: "" };
+    case "choice":
+      return { kind: "choice", selected: [] };
+    case "truth-table":
+      return { kind: "truth-table", column: [] };
+    case "validity":
+      return { kind: "validity", draft: { valid: null, row: {} } };
+    case "fitch":
+      return {
+        kind: "fitch",
+        lines: [
+          ...item.premises.map((p) => ({ depth: 0, formula: p, rule: "PR", cites: "" })),
+          { depth: 0, formula: "", rule: "", cites: "" },
+        ],
+      };
+  }
+}
+
+/** Turns a draft into an answer, or says what is still missing. */
+function toAnswer(item: PublicItem, draft: Draft): Answer | string {
+  switch (draft.kind) {
+    case "expression":
+      return draft.latex.trim() === ""
+        ? "Write an answer first."
+        : { kind: "expression", latex: draft.latex };
+    case "choice":
+      return draft.selected.length === 0
+        ? "Choose an answer first."
+        : { kind: "choice", selected: draft.selected };
+    case "truth-table": {
+      if (item.kind !== "truth-table") return "";
+      const count = 2 ** letters(parseFormula(item.formula)).length;
+      const column = Array.from({ length: count }, (_, i) => draft.column[i] ?? null);
+      return column.some((x) => x === null)
+        ? `Fill in all ${count} rows first.`
+        : { kind: "truth-table", column: column as boolean[] };
+    }
+    case "validity": {
+      const { valid, row } = draft.draft;
+      if (valid === null) return "Say whether the argument is valid first.";
+      const filled = Object.fromEntries(
+        Object.entries(row).filter(([, v]) => v !== null),
+      ) as Record<string, boolean>;
+      return { kind: "validity", valid, counterexample: valid ? undefined : filled };
+    }
+    case "fitch":
+      return {
+        kind: "fitch",
+        lines: draft.lines.filter((l) => l.formula.trim() !== "" || l.rule !== ""),
+      };
+  }
+}
+
+/**
+ * An answer box: the input that fits the item, a Check button, and the
+ * result. Marking happens on the server; the browser never sees the answer.
+ */
+export function AnswerBox({
+  item,
+  check,
+}: {
+  item: PublicItem;
+  check: (itemId: string, answer: Answer) => Promise<CheckResult>;
+}) {
+  const id = useId();
+  const [draft, setDraft] = useState<Draft>(() => emptyDraft(item));
+  const [result, setResult] = useState<CheckResult | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const resultId = `${id}-result`;
+
+  const edit = (next: Draft) => {
+    setDraft(next);
+    setNotice(null);
+    if (result?.correct === false && !result.lineIssues?.length && !result.wrongRows?.length)
+      setResult(null);
+  };
+
+  const submit = () => {
+    const answer = toAnswer(item, draft);
+    if (typeof answer === "string") {
+      setNotice(answer);
+      return;
+    }
+    setNotice(null);
+    startTransition(async () => {
+      try {
+        setResult(await check(item.id, answer));
+      } catch {
+        setNotice("The answer could not be checked just now. Try again in a moment.");
+      }
+    });
+  };
+
+  return (
+    <form
+      className="space-y-5"
+      aria-describedby={resultId}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      {/* Rendered on the server by renderMarkdown, which escapes raw HTML. */}
+      <div
+        className="text-body text-fg [&_p]:my-2"
+        dangerouslySetInnerHTML={{ __html: item.promptHtml }}
+      />
+
+      {item.kind === "expression" && draft.kind === "expression" ? (
+        <MathField
+          id={`${id}-math`}
+          label="Your answer"
+          value={draft.latex}
+          invalid={result?.correct === false}
+          describedBy={resultId}
+          onChange={(latex) => edit({ kind: "expression", latex })}
+        />
+      ) : null}
+      {item.kind === "choice" && draft.kind === "choice" ? (
+        <ChoiceInput
+          name={`${id}-choice`}
+          optionsHtml={item.optionsHtml}
+          multiple={item.multiple}
+          value={draft.selected}
+          onChange={(selected) => edit({ kind: "choice", selected })}
+        />
+      ) : null}
+      {item.kind === "truth-table" && draft.kind === "truth-table" ? (
+        <TruthTableInput
+          formula={item.formula}
+          value={draft.column}
+          wrongRows={result?.wrongRows}
+          onChange={(column) => edit({ kind: "truth-table", column })}
+        />
+      ) : null}
+      {item.kind === "validity" && draft.kind === "validity" ? (
+        <ValidityInput
+          premises={item.premises}
+          conclusion={item.conclusion}
+          value={draft.draft}
+          onChange={(d) => edit({ kind: "validity", draft: d })}
+        />
+      ) : null}
+      {item.kind === "fitch" && draft.kind === "fitch" ? (
+        <ProofEditor
+          lines={draft.lines}
+          rules={item.rules}
+          issues={result?.lineIssues}
+          onChange={(lines) => edit({ kind: "fitch", lines })}
+        />
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" disabled={pending}>
+          {pending ? "Checking" : "Check"}
+        </Button>
+        <div
+          id={resultId}
+          data-testid="result"
+          role="status"
+          aria-live="polite"
+          className="flex flex-wrap items-center gap-3"
+        >
+          {notice ? <p className="text-small text-fg-secondary">{notice}</p> : null}
+          {result && !notice ? (
+            <>
+              <StatusTag status={result.correct ? "success" : "error"}>
+                {result.correct ? "Correct" : "Not yet"}
+              </StatusTag>
+              <p className="text-small text-fg-secondary">
+                {result.message.replace(/^(Correct|Not yet)\.\s*/, "")}
+              </p>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </form>
+  );
+}

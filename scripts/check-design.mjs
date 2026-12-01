@@ -80,7 +80,7 @@ export function checkSource(path, text) {
       if (/<h[1-6][^>]*\bfont-(bold|extrabold|black|semibold)\b/.test(line)) {
         problems.push(`${at}  bold heading: headings use weight 500 only`);
       }
-    } else if (!COLOUR_FILES.has(path) && /border-radius:\s*(?!0|var\()/.test(line)) {
+    } else if (!COLOUR_FILES.has(path) && /border-radius:(?!\s*(?:0|var\())/.test(line)) {
       problems.push(`${at}  border-radius: use the radius tokens`);
     }
 

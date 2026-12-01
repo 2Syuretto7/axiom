@@ -30,6 +30,14 @@ describe("design check", () => {
     ).toEqual([]);
   });
 
+  it("allows CSS corners only from the radius tokens", () => {
+    expect(check("app/a.css", "  border-radius: var(--shape-control);")).toEqual([]);
+    expect(check("app/a.css", "  border-radius: var(--shape-control) !important;")).toEqual([]);
+    expect(check("app/a.css", "  border-radius: 0;")).toEqual([]);
+    expect(check("app/a.css", "  border-radius: 6px;")).toHaveLength(1);
+    expect(check("app/a.css", "  border-radius:8px;")).toHaveLength(1);
+  });
+
   it("rejects shadows other than the menu shadow", () => {
     expect(check("components/a.tsx", `<div className="shadow-md" />`)).toHaveLength(1);
     expect(check("components/a.tsx", `<div className="shadow-menu" />`)).toEqual([]);

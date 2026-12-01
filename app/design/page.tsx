@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { AnswerBox } from "@/components/practice/answer-box";
+import { WrittenAnswerDemo } from "@/components/practice/written-answer-demo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { ArrowRight, Check } from "@/components/ui/icons";
 import { StatusDot, StatusTag } from "@/components/ui/status-tag";
 import { TextLink } from "@/components/ui/text-link";
+import { toPublicItem } from "@/lib/assess/public-item";
+import { SAMPLE_ITEMS } from "@/lib/assess/samples";
+import { checkSampleAnswer } from "./actions";
 
 export const metadata: Metadata = { title: "Design system" };
 
@@ -44,9 +50,18 @@ const typeScale = [
   ["Caption 12/16", "text-caption"],
 ] as const;
 
-function Section({ label, children }: { label: string; children: React.ReactNode }) {
+const SAMPLE_LABELS: Record<string, string> = {
+  "sample-fraction": "Algebra · a fraction in lowest terms",
+  "sample-expand": "Algebra · multiply out",
+  "sample-statement": "Choice",
+  "sample-truth-table": "Truth table",
+  "sample-validity": "Validity, with a counterexample",
+  "sample-proof": "Proof · Fitch style",
+};
+
+function Section({ label, children, id }: { label: string; children: ReactNode; id?: string }) {
   return (
-    <section className="border-t border-line py-12">
+    <section id={id} className="scroll-mt-4 border-t border-line py-12">
       <h2 className="font-mono text-mono-section uppercase text-fg-faint">{label}</h2>
       <div className="mt-6">{children}</div>
     </section>
@@ -151,6 +166,28 @@ export default function DesignPage() {
             placeholder="Type a number"
           />
         </label>
+      </Section>
+
+      <Section label="Answer boxes" id="answers">
+        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-2">
+          {SAMPLE_ITEMS.map((item) => (
+            <div key={item.id} data-testid={item.id} className="min-w-0">
+              <p className="mb-4 font-mono text-mono-label uppercase text-fg-faint">
+                {SAMPLE_LABELS[item.id]}
+              </p>
+              <AnswerBox
+                item={toPublicItem(item.id, item.prompt, item.answer)}
+                check={checkSampleAnswer}
+              />
+            </div>
+          ))}
+          <div className="min-w-0">
+            <p className="mb-4 font-mono text-mono-label uppercase text-fg-faint">
+              Written answer · live preview
+            </p>
+            <WrittenAnswerDemo />
+          </div>
+        </div>
       </Section>
     </div>
   );
