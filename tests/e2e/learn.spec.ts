@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { parse } from "yaml";
 import { hasSolver, solve } from "../support/variant-solvers";
+import { STORAGE_STATE } from "./paths";
 import {
   ask,
   closeTutor,
@@ -332,14 +333,64 @@ async function tutorWorkedExample(page: Page, question: Locator, key: Key) {
   workedExampleShown = true;
 }
 
+/**
+ * Learn works from the first paint, before the learner's state has streamed
+ * in. With JavaScript off that state never arrives, so the button pressed
+ * here is the one in the first paint, and it must still open the lesson.
+ */
+async function learnBeforeLoaded(page: Page) {
+  const { baseURL, extraHTTPHeaders } = test.info().project.use;
+  const context = await page.context().browser()!.newContext({
+    baseURL,
+    extraHTTPHeaders,
+    storageState: STORAGE_STATE,
+    javaScriptEnabled: false,
+  });
+  try {
+    const early = await context.newPage();
+    await early.goto("/");
+    await early.getByRole("button", { name: "Learn" }).click();
+    await early.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * A press of Learn says at once that it is opening, and a second press while
+ * it opens sends nothing more. The decision is held back for a moment so the
+ * opening state can be seen.
+ */
+async function pressLearnOnce(page: Page) {
+  let presses = 0;
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      if (route.request().method() === "POST") {
+        presses += 1;
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+      }
+      await route.continue();
+    },
+  );
+  await page.getByRole("button", { name: "Learn" }).click();
+  const opening = page.getByRole("button", { name: "Opening" });
+  await expect(opening).toHaveAttribute("aria-busy", "true");
+  await opening.click();
+  await page.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
+  await page.unrouteAll({ behavior: "wait" });
+  expect(presses, "one press of Learn, one decision").toBe(1);
+}
+
 test("Learn teaches Counting and practises it", async ({ page }, info) => {
   test.skip(info.project.name !== "laptop", "One learner: the loop runs once, at every size.");
   test.setTimeout(REAL_GRADER ? 900_000 : 120_000);
 
+  await learnBeforeLoaded(page);
+
   await page.goto("/");
-  // While the line streams in, its placeholder and the real line can both be in the page.
-  await expect(page.getByTestId("learn-line").filter({ visible: true })).toContainText("Counting");
-  await page.getByRole("button", { name: "Learn" }).click();
+  await expect(page.getByTestId("learn-line")).toContainText("Counting");
+  await pressLearnOnce(page);
 
   await page.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
   if (page.url().includes("/lessons/")) {
