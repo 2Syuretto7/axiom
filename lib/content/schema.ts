@@ -81,6 +81,11 @@ export const itemSchema = z
     concept: z.string().regex(ID),
     /** Earlier concepts this item brings back in new dress. */
     also: z.array(z.string().regex(ID)).default([]),
+    /**
+     * The heading of the lesson section this question follows: it sits on the
+     * lesson page just after that section, which teaches what it asks.
+     */
+    after: z.string().min(1).optional(),
     mode: z.enum(["fluency", "reasoning"]),
     /** On the same scale as ability: about -2 easy, 0 typical, 2 hard. */
     difficulty: z.number().min(-3).max(3),

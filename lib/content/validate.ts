@@ -6,7 +6,8 @@
 import type { WrittenSpec } from "@/lib/assess/answers";
 import { CRITERIA, numberLines, rubricVerdict } from "@/lib/assess/rubric";
 import { tryParseFormula } from "@/lib/assess/logic/formula";
-import type { Content, ItemInfo } from "./load";
+import type { Content, ItemInfo, LessonInfo } from "./load";
+import { HEADING_MARKUP } from "./sections";
 
 /** Items a published batch needs for each concept, across both modes. */
 export const MIN_ITEMS_PER_CONCEPT = 12;
@@ -124,6 +125,17 @@ export function validateContent(content: Content): string[] {
         else if (p >= i)
           problems.push(`lesson ${l.id} needs ${pre}, which is taught later or in the same lesson`);
       }
+    }
+  }
+
+  // Each section heading is plain text and named once, so a question can say which it follows.
+  for (const l of lessons) {
+    const named = new Set<string>();
+    for (const h of l.sections) {
+      if (named.has(h)) problems.push(`lesson ${l.id} has two sections called "${h}"`);
+      named.add(h);
+      if (HEADING_MARKUP.test(h))
+        problems.push(`lesson ${l.id} section "${h}" has markup in its heading`);
     }
   }
 
@@ -248,6 +260,10 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
     return out;
   };
 
+  const taughtIn = new Map<string, LessonInfo>();
+  for (const l of content.lessons) for (const c of l.teaches) taughtIn.set(c, l);
+  const published = new Set(batches.filter((b) => b.status === "published").map((b) => b.id));
+
   const ids = new Set<string>();
   for (const item of items) {
     const at = `item ${item.id} (${item.file})`;
@@ -256,6 +272,23 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
     if (!concepts.has(item.concept)) {
       problems.push(`${at} practises unknown concept ${item.concept}`);
       continue;
+    }
+
+    // Each question sits in its lesson just after the section that teaches it, never after the last.
+    const lesson = taughtIn.get(item.concept);
+    if (item.after === undefined) {
+      if (published.has(concepts.get(item.concept)!.batch))
+        problems.push(`${at} does not say which lesson section it follows`);
+    } else if (!lesson) {
+      problems.push(`${at} follows section "${item.after}", but no lesson teaches ${item.concept}`);
+    } else if (!lesson.sections.includes(item.after)) {
+      problems.push(
+        `${at} follows section "${item.after}", which lesson ${lesson.id} does not have`,
+      );
+    } else if (item.after === lesson.sections.at(-1)) {
+      problems.push(
+        `${at} follows the last section of lesson ${lesson.id}; questions follow a teaching section`,
+      );
     }
     const before = ancestors(item.concept);
     for (const a of item.also) {
