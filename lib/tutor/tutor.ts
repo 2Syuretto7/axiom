@@ -64,15 +64,24 @@ export type TurnResult = {
   mode: "hint" | "open" | "redirect";
   /** In hint mode, the level the shown reply reaches. */
   hintLevel: HintLevel | null;
+  /** How the guard treated the hint; null when no draft was written, so there was nothing to check. */
   leakCheck: "passed" | "rewritten" | "blocked" | null;
 };
 
 export const REDIRECT_TO_QUESTION =
   "Ask me from the practice question itself, with the tutor button there. Then I can see your working and give you the right nudge.";
 
-const intentFormat = z.object({ intent: z.enum(INTENTS) });
+const intentFormat = z.object({ intent: z.enum(INTENTS), seeks_answer: z.boolean() });
 
-/** What the learner's message is about. Falls back to the safe reading if the check fails. */
+export type Reading = {
+  intent: Intent;
+  /** The message asks to be handed the answer, or to have a guess confirmed or ruled out. */
+  seeksAnswer: boolean;
+};
+
+const SAFE_READING: Reading = { intent: "current_question", seeksAnswer: false };
+
+/** What the learner's message is about. */
 export async function classifyIntent(
   deps: Deps,
   learnerId: string,
@@ -80,6 +89,21 @@ export async function classifyIntent(
   where: string,
   taught: string[] = [],
 ): Promise<Intent> {
+  return (await readMessage(deps, learnerId, message, where, taught)).intent;
+}
+
+/**
+ * What the learner's message is about, and whether it asks to be handed the
+ * answer. Falls back to a question about the practice question, which goes
+ * through the guard, if the check fails.
+ */
+export async function readMessage(
+  deps: Deps,
+  learnerId: string,
+  message: string,
+  where: string,
+  taught: string[] = [],
+): Promise<Reading> {
   const met = taught.length ? `\nIdeas taught so far: ${taught.join(", ")}.` : "";
   try {
     const r = await callClaude(deps, {
@@ -94,10 +118,12 @@ export async function classifyIntent(
       ],
       format: intentFormat,
     });
-    return r.parsed?.intent ?? "current_question";
+    return r.parsed
+      ? { intent: r.parsed.intent, seeksAnswer: r.parsed.seeks_answer }
+      : SAFE_READING;
   } catch (e) {
     if (e instanceof AiRefusal || e instanceof AiUnavailable || e instanceof AiTruncated)
-      return "current_question";
+      return SAFE_READING;
     throw e;
   }
 }
@@ -117,6 +143,7 @@ export async function guardDraft(
   question: QuestionMaterial,
   allowed: HintLevel,
   draft: string,
+  turn: { message: string; attempts: string[] } = { message: "", attempts: [] },
 ): Promise<Verdict> {
   const leak = codeLeak(
     draft,
@@ -137,6 +164,12 @@ export async function guardDraft(
             `<answer_key>\n${describeKey(question.spec)}\n</answer_key>`,
             `<worked_solution>\n${question.solution.trim()}\n</worked_solution>`,
             `Highest level allowed: ${allowed}.`,
+            ...(turn.attempts.length
+              ? [
+                  `<learner_attempts>\n${turn.attempts.map((a, i) => `Attempt ${i + 1}: ${a}`).join("\n")}\n</learner_attempts>`,
+                ]
+              : []),
+            ...(turn.message ? [learnerMessage(turn.message)] : []),
             `<draft>\n${draft.trim()}\n</draft>`,
           ].join("\n\n"),
         },
@@ -196,12 +229,22 @@ async function draft(
   return r.text.trim();
 }
 
-/** A hint that cannot leak: the question's first authored hint, or a pointer to the lesson. */
-export function safeHint(question: QuestionMaterial, conceptTitle: string): string {
-  return (
-    question.hints[0] ??
-    `Look back at the part of the lesson on ${conceptTitle}, and at exactly what the question asks for.`
-  );
+/**
+ * A reply that cannot leak, for when two drafts were held back: a pointer to
+ * the lesson. Not an authored hint, since some of those carry out a step and
+ * the learner may have asked for the answer outright.
+ */
+export function safeHint(_question: QuestionMaterial, conceptTitle: string): string {
+  return `That one is yours to find, and you can. Look back at the part of the lesson on ${conceptTitle}, and at exactly what the question asks for.`;
+}
+
+/**
+ * The reply to a request for the answer before the question is solved. Fixed
+ * words, so it cannot carry any of the answer, and it says how to get help
+ * that keeps the learner doing the work.
+ */
+export function declineAnswer(conceptTitle: string): string {
+  return `I won't hand you the answer, because finding it is the whole point, and you can. Ask me for a hint instead and I'll give you the next nudge, or look back at the part of the lesson on ${conceptTitle}.`;
 }
 
 export type TurnHooks = {
@@ -226,7 +269,13 @@ export async function tutorTurn(
     ctx.kind === "question"
       ? `a practice question: ${ctx.question.prompt.slice(0, 400)}`
       : `the lesson "${ctx.lesson.title}"`;
-  const intent = await classifyIntent(deps, input.learnerId, input.message, where, input.taught);
+  const { intent, seeksAnswer } = await readMessage(
+    deps,
+    input.learnerId,
+    input.message,
+    where,
+    input.taught,
+  );
 
   if (ctx.kind === "lesson") {
     if (intent === "current_question") {
@@ -264,6 +313,15 @@ export async function tutorTurn(
     return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
   }
 
+  // Asked to hand over the answer, the tutor declines in fixed words: no
+  // draft is written, so nothing about the question can slip out.
+  if (seeksAnswer) {
+    const reply = declineAnswer(ctx.conceptTitle);
+    onMode?.("hint");
+    onText?.(reply);
+    return { intent, reply, mode: "hint", hintLevel: 1, leakCheck: null };
+  }
+
   const allowed: HintLevel =
     intent === "current_question"
       ? allowedLevel(ctx.ladder)
@@ -272,7 +330,8 @@ export async function tutorTurn(
   onMode?.("hint");
 
   const first = await draft(deps, input, context, state);
-  const v1 = await guardDraft(deps, input.learnerId, ctx.question, allowed, first);
+  const said = { message: input.message, attempts: ctx.attempts };
+  const v1 = await guardDraft(deps, input.learnerId, ctx.question, allowed, first, said);
   if (v1.ok) {
     onText?.(first);
     return {
@@ -287,7 +346,7 @@ export async function tutorTurn(
   const second = await draft(deps, input, context, state, {
     redo: { draft: first, reason: v1.reason },
   });
-  const v2 = await guardDraft(deps, input.learnerId, ctx.question, allowed, second);
+  const v2 = await guardDraft(deps, input.learnerId, ctx.question, allowed, second, said);
   if (v2.ok) {
     onText?.(second);
     return {
