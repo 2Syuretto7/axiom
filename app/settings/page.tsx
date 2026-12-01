@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { signOut, signOutEverywhere } from "@/app/actions/auth";
-import { Frame } from "@/components/layout/frame";
+import { AppShell } from "@/components/layout/app-shell";
 import { Spending } from "@/components/settings/spending";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { TextLink } from "@/components/ui/text-link";
 import { requireLearnerId } from "@/lib/auth/session";
 import { liveSessionCount } from "@/lib/auth/store";
 import { hasAi } from "@/lib/ai/client";
@@ -60,32 +59,24 @@ async function AiSpending() {
 
 export default function SettingsPage() {
   return (
-    <Frame
-      headerRight={
-        <TextLink href="/" className="text-small">
-          Home
-        </TextLink>
-      }
-    >
-      <main id="main" className="flex-1 py-12">
-        <Eyebrow>Account</Eyebrow>
-        <h1 className="mt-3 text-page-title">Settings</h1>
-        <div className="mt-10 max-w-measure">
-          <Section label="Appearance">
-            <ThemeSwitch />
-          </Section>
-          <Section label="AI spending">
-            <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>
-              <AiSpending />
-            </Suspense>
-          </Section>
-          <Section label="Devices">
-            <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
-              <Devices />
-            </Suspense>
-          </Section>
-        </div>
-      </main>
-    </Frame>
+    <AppShell crumbs={[{ label: "Settings" }]}>
+      <Eyebrow>Account</Eyebrow>
+      <h1 className="mt-3 text-page-title">Settings</h1>
+      <div className="mt-10 max-w-measure">
+        <Section label="Appearance">
+          <ThemeSwitch />
+        </Section>
+        <Section label="AI spending">
+          <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>
+            <AiSpending />
+          </Suspense>
+        </Section>
+        <Section label="Devices">
+          <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
+            <Devices />
+          </Suspense>
+        </Section>
+      </div>
+    </AppShell>
   );
 }

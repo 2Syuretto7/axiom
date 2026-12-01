@@ -85,3 +85,119 @@ export function Speech(props: IconProps) {
     </Icon>
   );
 }
+
+export function Menu(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+    </Icon>
+  );
+}
+
+export function Search(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="7" cy="7" r="4.25" />
+      <path d="M10.25 10.25 13.5 13.5" />
+    </Icon>
+  );
+}
+
+/** An open book: learning. */
+export function Book(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8 4.5C6.5 3.25 4.5 3 2.5 3v9c2 0 4 .25 5.5 1.5 1.5-1.25 3.5-1.5 5.5-1.5V3c-2 0-4 .25-5.5 1.5Z" />
+      <path d="M8 4.5v9" />
+    </Icon>
+  );
+}
+
+/** Three linked boxes: the concept map. */
+export function Nodes(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 2.5h4v3h-4zM9.5 6.5h4v3h-4zM2.5 10.5h4v3h-4z" />
+      <path d="M6.5 4h1.5v4.5H9.5M6.5 12h1.5V8" />
+    </Icon>
+  );
+}
+
+export function Gear(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="8" r="2" />
+      <path d="M8 1.75v2M8 12.25v2M1.75 8h2M12.25 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" />
+    </Icon>
+  );
+}
+
+/** A panel with its edge drawn in: collapse or expand the sidebar. */
+export function Sidebar(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 2.5h11v11h-11zM6 2.5v11" />
+    </Icon>
+  );
+}
+
+export function Lock(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 7.5h9v6h-9z" />
+      <path d="M5.5 7.5V5.25a2.5 2.5 0 0 1 5 0V7.5" />
+    </Icon>
+  );
+}
+
+export function Clock(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="M8 5v3.25l2 1.25" />
+    </Icon>
+  );
+}
+
+/** A short dashed line: still to come. */
+export function Dashes(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 8h2.5M6.75 8h2.5M11 8h2.5" />
+    </Icon>
+  );
+}
+
+export function Plus(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M8 3v10M3 8h10" />
+    </Icon>
+  );
+}
+
+export function Minus(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 8h10" />
+    </Icon>
+  );
+}
+
+export function Cup(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 5h8v3.5A3.5 3.5 0 0 1 7.5 12h-1A3.5 3.5 0 0 1 3 8.5V5Z" strokeLinejoin="round" />
+      <path d="M11 6.5h1a1.75 1.75 0 0 1 0 3.5h-1" />
+    </Icon>
+  );
+}
+
+export function Saucer(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M1.5 8.5h13" />
+      <path d="M3.5 8.5C4.1 10.2 5.8 11 8 11s3.9-.8 4.5-2.5" />
+    </Icon>
+  );
+}
