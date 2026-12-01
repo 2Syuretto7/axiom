@@ -12,6 +12,11 @@ describe("secret check", () => {
     expect(findSecrets(url)).toContain("database URL with a password");
   });
 
+  it("ignores throwaway databases on localhost", () => {
+    const url = ["postgres://postgres", "postgres@localhost:5432/axiom"].join(":");
+    expect(findSecrets(url)).toEqual([]);
+  });
+
   it("spots a literal secret value from the environment", () => {
     expect(findSecrets("abc setup-value-123 def", [["SETUP_TOKEN", "setup-value-123"]])).toEqual([
       "value of SETUP_TOKEN",

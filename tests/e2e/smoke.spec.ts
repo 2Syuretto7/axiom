@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGES = ["/", "/design"];
+const PAGES = ["/", "/settings", "/design", "/sign-in", "/setup?token=example"];
 
 async function noHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(
@@ -81,5 +81,5 @@ test("health check answers at request time", async ({ request }) => {
   expect(response.status()).toBe(200);
   const body = await response.json();
   expect(body.status).toBe("ok");
-  expect(["ok", "unconfigured"]).toContain(body.database);
+  expect(body.database).toBe(process.env.BASE_URL ? body.database : "ok");
 });

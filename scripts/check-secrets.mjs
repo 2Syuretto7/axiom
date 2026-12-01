@@ -17,7 +17,11 @@ const ROOT = new URL("..", import.meta.url).pathname;
 
 export const PATTERNS = [
   ["Anthropic API key", /sk-ant-[A-Za-z0-9_-]{20,}/],
-  ["database URL with a password", /postgres(?:ql)?:\/\/[^\s:/'"`]+:[^\s@/'"`]+@/],
+  // Local and CI test databases on localhost are not secrets.
+  [
+    "database URL with a password",
+    /postgres(?:ql)?:\/\/[^\s:/'"`]+:[^\s@/'"`]+@(?!localhost[:/]|127\.0\.0\.1[:/])/,
+  ],
   ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
 ];
 
