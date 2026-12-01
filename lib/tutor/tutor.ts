@@ -16,7 +16,13 @@ import { z } from "zod";
 import { AiRefusal, AiTruncated, AiUnavailable, callClaude } from "@/lib/ai/call";
 import type { AppDb } from "@/lib/db/types";
 import { codeLeak } from "./guard";
-import { allowedLevel, type HintLevel, type LadderState } from "./ladder";
+import {
+  allowedLevel,
+  CAPSTONE_MAX_LEVEL,
+  MAX_LEVEL,
+  type HintLevel,
+  type LadderState,
+} from "./ladder";
 import {
   describeKey,
   INTENT_INSTRUCTIONS,
@@ -45,6 +51,8 @@ export type TutorContext =
       attempts: string[];
       lesson: LessonMaterial | null;
       conceptTitle: string;
+      /** For a part of a capstone: its title. Hints there stop short of the shape of a step. */
+      capstone?: string;
     }
   | { kind: "lesson"; lesson: LessonMaterial };
 
@@ -224,7 +232,9 @@ export async function tutorTurn(
   const ctx = input.context;
   const where =
     ctx.kind === "question"
-      ? `a practice question: ${ctx.question.prompt.slice(0, 400)}`
+      ? ctx.capstone
+        ? `a part of the capstone "${ctx.capstone}": ${ctx.question.prompt.slice(0, 400)}`
+        : `a practice question: ${ctx.question.prompt.slice(0, 400)}`
       : `the lesson "${ctx.lesson.title}"`;
   const intent = await classifyIntent(deps, input.learnerId, input.message, where, input.taught);
 
@@ -264,10 +274,13 @@ export async function tutorTurn(
     return { intent, reply, mode: "open", hintLevel: null, leakCheck: null };
   }
 
-  const allowed: HintLevel =
+  const highest = ctx.capstone ? CAPSTONE_MAX_LEVEL : MAX_LEVEL;
+  const allowed = Math.min(
+    highest,
     intent === "current_question"
       ? allowedLevel(ctx.ladder)
-      : (Math.min(3, Math.max(1, ctx.ladder.level)) as HintLevel);
+      : Math.min(3, Math.max(1, ctx.ladder.level)),
+  ) as HintLevel;
   const state: TurnState = { mode: "hint", level: allowed, intent };
   onMode?.("hint");
 

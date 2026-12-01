@@ -28,6 +28,30 @@ export const anchorSchema = z
   })
   .strict();
 
+export const writtenSpecSchema = z.object({
+  /** A written proof or argument, graded against a rubric by the AI grader. */
+  kind: z.literal("written"),
+  genre: z.enum(GENRES),
+  rubric: z
+    .array(
+      z
+        .object({
+          /** One of the shared criteria for the genre (lib/assess/rubric.ts). */
+          criterion: z.string().min(1),
+          /** What full marks look like on this item. Seen by the grader, not the learner. */
+          guide: z.string().min(10),
+          /** Concepts this criterion exercises: a zero here sends them back into review. */
+          concepts: z.array(z.string().regex(CONCEPT_ID)).default([]),
+        })
+        .strict(),
+    )
+    .min(2)
+    .max(6),
+  /** Other approaches known to work, besides the item's solution. */
+  alternatives: z.array(z.string().min(10)).default([]),
+  anchors: z.array(anchorSchema).min(3).max(5),
+});
+
 export const answerSpecSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("expression"),
@@ -57,29 +81,7 @@ export const answerSpecSchema = z.discriminatedUnion("kind", [
     goal: z.string().min(1),
     rules: z.array(z.enum(RULES)).optional(),
   }),
-  z.object({
-    /** A written proof or argument, graded against a rubric by the AI grader. */
-    kind: z.literal("written"),
-    genre: z.enum(GENRES),
-    rubric: z
-      .array(
-        z
-          .object({
-            /** One of the shared criteria for the genre (lib/assess/rubric.ts). */
-            criterion: z.string().min(1),
-            /** What full marks look like on this item. Seen by the grader, not the learner. */
-            guide: z.string().min(10),
-            /** Concepts this criterion exercises: a zero here sends them back into review. */
-            concepts: z.array(z.string().regex(CONCEPT_ID)).default([]),
-          })
-          .strict(),
-      )
-      .min(2)
-      .max(6),
-    /** Other approaches known to work, besides the item's solution. */
-    alternatives: z.array(z.string().min(10)).default([]),
-    anchors: z.array(anchorSchema).min(3).max(5),
-  }),
+  writtenSpecSchema,
 ]);
 
 export type AnswerSpec = z.infer<typeof answerSpecSchema>;

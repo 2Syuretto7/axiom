@@ -20,6 +20,9 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
+// The manifest and icons are public: browsers fetch them without the session cookie.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|robots.txt|icon|apple-icon).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|manifest.webmanifest|icon|apple-icon).*)",
+  ],
 };

@@ -65,7 +65,7 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   show in development and previews only.
 - Foundations 1 is published: 13 lessons, from Counting to Definitions, with 195 practice items and
   a written proof (the sum of two odd numbers is even) and a written argument in standard form,
-  both graded by the rubric grader.
+  both graded by the rubric grader. Mini-capstone 1 closes it.
 
 ## Answers and checking
 
@@ -147,6 +147,52 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   published batches only. Set `AXIOM_CONTENT=published` to see what production sees.
 - Warm-ups come first each day while reviews are due, up to about 15 minutes of recall. Overdue
   concepts are ordered by how far they have faded, weighted by how much depends on them.
+
+## Capstones and the portfolio
+
+- `content/capstones/<batch>/<id>.yaml` holds a capstone: its brief, the concepts it `closes`, a fair
+  time in minutes, and one to eight parts. Each part is a written answer with its own rubric and
+  three to five anchors, held to the same rules as a written item; its criteria may map only to
+  the concepts it closes and what they build on. No two anchored answers anywhere may match, since
+  the stand-in grader and the eval tell them apart by their text.
+- Mini-capstone 1, "Reasoning about whole numbers", closes Foundations 1: definitions of even and
+  odd, two proofs, three counterexamples and one argument judged for validity.
+- Learn offers a capstone straight after the warm-up once every concept it closes is mastered, and
+  lessons beyond the cluster wait until it is passed (`waitingFor` in `lib/learn/engine.ts`).
+  Lessons inside the cluster never wait for it.
+- `lib/capstone/store.ts` keeps numbered drafts in `capstone_submission`: answers save as they are
+  written, a submission is graded in the background with `after()`, and a round allows three
+  submissions. When a round's last falls short, the capstone rests for three days, then a fresh
+  round starts from the last answers. A grading that stops short can be started again; parts
+  already graded keep their grades.
+- `lib/capstone/grade.ts` grades every part on the `capstone_grading` route (Opus at maximum effort)
+  with the rubric grader's usual second opinion. To pass, every criterion of every part must score
+  at least 1 of 2, no line may fail, and the total must reach 75 per cent. Concepts behind a
+  criterion short of full marks count as a review, the weaker the sooner they return.
+- The tutor helps on a capstone in hint-only mode and goes no further than a strategy (level 2):
+  it never shows the shape of a step, and never a worked example.
+- `/portfolio` keeps each passed capstone, typeset line by line and ready to print. Printing drops
+  the app's navigation and prints dark ink on white paper, whichever theme is on screen.
+- `npm run eval:grader` grades the capstone anchors too, on the capstone route; set
+  `EVAL_ITEM_FILES=content/capstones/foundations-1/mini-1.yaml` to grade only those.
+
+## On a device
+
+- `app/manifest.ts`, `app/icon.tsx` and `app/apple-icon.tsx` let Axiom be added to a home screen
+  or dock and open in a window of its own. The icons (the turnstile, ⊢, in white on the dark
+  canvas) are drawn at build time; the manifest and icons are public, as browsers fetch them
+  without the session cookie. Settings offers Install where the browser allows it, and the steps
+  where it does not.
+- Themes: dark by default, light, or Match device, which follows the device's setting as it
+  changes. `lib/design/theme.ts` applies the choice before the first paint, and
+  `components/theme/theme-sync.tsx` keeps the browser's own colour in step.
+
+## Budgets
+
+`tests/e2e/budgets.spec.ts` holds the key pages to budgets at all three sizes: Lighthouse scores
+each 95 or more for accessibility, largest contentful paint stays within 2.5 seconds and layout
+shift within 0.1, and a first visit downloads at most 320 KB of JavaScript and 550 KB in all,
+compressed. A change that needs more raises the cap there and says why.
 
 ## Fresh questions
 

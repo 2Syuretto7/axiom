@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { signOut, signOutEverywhere } from "@/app/actions/auth";
 import { AppShell } from "@/components/layout/app-shell";
 import { Spending } from "@/components/settings/spending";
+import { InstallApp } from "@/components/settings/install-app";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -65,6 +66,9 @@ export default function SettingsPage() {
       <div className="mt-10 max-w-measure">
         <Section label="Appearance">
           <ThemeSwitch />
+        </Section>
+        <Section label="On this device">
+          <InstallApp />
         </Section>
         <Section label="AI spending">
           <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>

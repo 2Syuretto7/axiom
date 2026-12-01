@@ -7,9 +7,11 @@ import { join, relative } from "node:path";
 import { parse as parseYaml } from "yaml";
 import {
   batchFileSchema,
+  capstoneFileSchema,
   itemFileSchema,
   lessonFrontMatterSchema,
   type BatchFile,
+  type CapstoneFile,
   type Concept,
   type Edge,
   type Item,
@@ -20,6 +22,10 @@ export type BatchInfo = BatchFile["batch"];
 export type ConceptInfo = Concept & { batch: string };
 export type LessonInfo = LessonFrontMatter & { file: string };
 export type ItemInfo = Item & { file: string };
+export type CapstoneInfo = CapstoneFile["capstone"] & {
+  parts: CapstoneFile["parts"];
+  file: string;
+};
 
 export type Content = {
   batches: BatchInfo[];
@@ -27,6 +33,7 @@ export type Content = {
   edges: Edge[];
   lessons: LessonInfo[];
   items: ItemInfo[];
+  capstones: CapstoneInfo[];
   /** Problems found while reading: parse and schema errors. */
   problems: string[];
 };
@@ -64,6 +71,7 @@ export function loadContent(root = process.cwd()): Content {
   const edges: Edge[] = [];
   const lessons: LessonInfo[] = [];
   const items: ItemInfo[] = [];
+  const capstones: CapstoneInfo[] = [];
 
   for (const file of filesUnder(join(root, "content/graph"), ".yaml")) {
     const where = relative(root, file);
@@ -121,6 +129,25 @@ export function loadContent(root = process.cwd()): Content {
     items.push(...parsed.data.items.map((item) => ({ ...item, file: where })));
   }
 
+  for (const file of filesUnder(join(root, "content/capstones"), ".yaml")) {
+    const where = relative(root, file);
+    let raw: unknown;
+    try {
+      raw = parseYaml(readFileSync(file, "utf8"));
+    } catch (e) {
+      problems.push(`${where}: not valid YAML (${(e as Error).message})`);
+      continue;
+    }
+    const parsed = capstoneFileSchema.safeParse(raw);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        problems.push(`${where}: ${issue.path.join(".")}: ${issue.message}`);
+      }
+      continue;
+    }
+    capstones.push({ ...parsed.data.capstone, parts: parsed.data.parts, file: where });
+  }
+
   batches.sort((a, b) => a.order - b.order);
-  return { batches, concepts, edges, lessons, items, problems };
+  return { batches, concepts, edges, lessons, items, capstones, problems };
 }

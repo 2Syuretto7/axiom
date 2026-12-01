@@ -4,7 +4,7 @@
  * pull request (tests/content).
  */
 import { z } from "zod";
-import { answerSpecSchema } from "@/lib/assess/answers";
+import { answerSpecSchema, writtenSpecSchema } from "@/lib/assess/answers";
 
 export const ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 
@@ -101,8 +101,51 @@ export const itemSchema = z
 
 export const itemFileSchema = z.object({ items: z.array(itemSchema).min(1) }).strict();
 
+/**
+ * One part of a capstone: a written answer graded against its own rubric,
+ * like a written practice item, but graded at the capstone's higher effort.
+ */
+export const capstonePartSchema = z
+  .object({
+    id: z.string().regex(ID),
+    title: z.string().min(3),
+    /** What the learner is asked to write, in Markdown. */
+    prompt: z.string().min(10),
+    answer: writtenSpecSchema,
+    /** A reference answer: the grader sees it, the learner does not. */
+    solution: z.string().min(10),
+  })
+  .strict();
+
+/**
+ * A mini-capstone closes a cluster of concepts; a capstone closes a stage.
+ * Its concepts count as mastered only once it is passed.
+ */
+export const capstoneFileSchema = z
+  .object({
+    capstone: z
+      .object({
+        id: z.string().regex(ID),
+        kind: z.enum(["mini", "full"]),
+        title: z.string().min(1),
+        batch: z.string().regex(ID),
+        /** The concepts it closes: Learn offers it once all are mastered. */
+        closes: z.array(z.string().regex(ID)).min(1),
+        /** A fair estimate of the time it takes, in minutes. */
+        minutes: z.number().int().min(15).max(3000),
+        dek: z.string().min(10),
+        /** What the learner reads before starting, in Markdown. */
+        brief: z.string().min(10),
+      })
+      .strict(),
+    parts: z.array(capstonePartSchema).min(1).max(8),
+  })
+  .strict();
+
 export type Concept = z.infer<typeof conceptSchema>;
 export type Edge = z.infer<typeof edgeSchema>;
 export type BatchFile = z.infer<typeof batchFileSchema>;
 export type LessonFrontMatter = z.infer<typeof lessonFrontMatterSchema>;
 export type Item = z.infer<typeof itemSchema>;
+export type CapstoneFile = z.infer<typeof capstoneFileSchema>;
+export type CapstonePart = z.infer<typeof capstonePartSchema>;

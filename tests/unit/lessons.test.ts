@@ -13,6 +13,7 @@ import { validateContent } from "@/lib/content/validate";
 import { checkAnswer } from "@/lib/assess/check";
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
 import { toPublicItem } from "@/lib/assess/public-item";
+import { renderMarkdown } from "@/lib/math/markdown";
 
 const content = loadContent();
 
@@ -87,6 +88,31 @@ describe("content", () => {
         }
       }
     });
+  });
+});
+
+describe.each(content.capstones.map((c) => [c.id, c] as const))("capstone %s", (_id, capstone) => {
+  const texts = [capstone.brief, ...capstone.parts.flatMap((p) => [p.prompt, p.solution])];
+
+  it("typesets its brief, prompts and solutions cleanly", () => {
+    for (const text of texts) {
+      expect(renderMarkdown(text)).not.toContain("katex-error");
+      expect(text).not.toMatch(/\$\$|<[a-z]/);
+    }
+  });
+
+  it("keeps every formula short enough for one line of a phone", () => {
+    for (const text of texts) {
+      for (const m of text.matchAll(/\$([^$]+)\$/g)) {
+        const visible = m[1].replace(/\\[a-zA-Z]+/g, "x").replace(/[{}]/g, "");
+        expect(visible.length, m[1]).toBeLessThanOrEqual(30);
+      }
+    }
+  });
+
+  it("closes only concepts that a published or visible lesson teaches", () => {
+    const taught = new Set(content.lessons.flatMap((l) => l.teaches));
+    for (const id of capstone.closes) expect(taught.has(id), id).toBe(true);
   });
 });
 

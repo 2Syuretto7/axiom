@@ -30,6 +30,12 @@ export type HintLevel = 0 | 1 | 2 | 3;
 
 export const MAX_LEVEL: HintLevel = 3;
 
+/**
+ * On a capstone the tutor goes no further than a strategy: the work, and
+ * the shape of each step, must be the learner's own.
+ */
+export const CAPSTONE_MAX_LEVEL: HintLevel = 2;
+
 /** Attempts after which the learner is no longer expected to manage alone. */
 export const ALONE_BEFORE_ATTEMPTS = 3;
 

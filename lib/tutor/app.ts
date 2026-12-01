@@ -9,10 +9,11 @@ import { hasAi } from "@/lib/ai/client";
 import { currentSpend } from "@/lib/ai/usage";
 import { findLesson, readLessonBody } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
-import { learning } from "@/lib/learn/app";
+import { capstoneState } from "@/lib/capstone/store";
+import { learning, openCapstone } from "@/lib/learn/app";
 import { loadProgress } from "@/lib/learn/store";
 import type { LessonMaterial } from "./prompts";
-import { questionForTutor, type TutorScope } from "./store";
+import { capstoneHints, questionForTutor, type TutorScope } from "./store";
 import type { TutorContext } from "./tutor";
 
 /** Messages a learner may send the tutor in an hour: plenty for study, a stop for a runaway loop. */
@@ -52,6 +53,36 @@ export async function placeTutor(
     const lesson = lessonMaterial(scope.lessonId);
     if (!lesson) throw new TutorNotFound();
     return { context: { kind: "lesson", lesson }, lessonId: scope.lessonId, taught };
+  }
+
+  if (scope.kind === "capstone") {
+    // Only a capstone Learn has opened, and only while it is being written.
+    const capstone = openCapstone(scope.capstoneId);
+    const part = capstone?.parts.find((p) => p.id === scope.partId);
+    if (!capstone || !part) throw new TutorNotFound();
+    const state = await capstoneState(db(), learnerId, capstone.id, now);
+    if (state.status !== "writing" && state.status !== "new") throw new TutorNotFound();
+    const hints = await capstoneHints(db(), learnerId, scope);
+    return {
+      context: {
+        kind: "question",
+        question: {
+          prompt: part.prompt,
+          spec: part.answer,
+          solution: part.solution,
+          hints: [],
+          mode: "reasoning",
+        },
+        finished: false,
+        ladder: { ...hints, attempts: 0, scores: [], prerequisitesSolid: true },
+        attempts: [],
+        lesson: null,
+        conceptTitle: capstone.title,
+        capstone: capstone.title,
+      },
+      lessonId: null,
+      taught,
+    };
   }
 
   const q = await questionForTutor(db(), learnerId, scope.instanceId, {

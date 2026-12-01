@@ -2,7 +2,7 @@
  * The tutor's side of the database: what it may see about a question, the
  * conversation so far, and the record of each turn. Free of Next.js.
  */
-import { and, asc, count, desc, eq, gte, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import type { Answer } from "@/lib/assess/answers";
 import { attempt, itemInstance, practiceSet, tutorMessage } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
@@ -103,14 +103,43 @@ export type StoredMessage = {
   createdAt: Date;
 };
 
+/** How a capstone part's conversation is filed. */
+export const capstonePartKey = (scope: { capstoneId: string; partId: string }) =>
+  `${scope.capstoneId}/${scope.partId}`;
+
 const scopeFilter = (learnerId: string, scope: TutorScope) =>
   scope.kind === "question"
     ? and(eq(tutorMessage.learnerId, learnerId), eq(tutorMessage.itemInstanceId, scope.instanceId))
-    : and(
-        eq(tutorMessage.learnerId, learnerId),
-        eq(tutorMessage.lessonId, scope.lessonId),
-        isNull(tutorMessage.itemInstanceId),
-      );
+    : scope.kind === "capstone"
+      ? and(
+          eq(tutorMessage.learnerId, learnerId),
+          eq(tutorMessage.capstonePart, capstonePartKey(scope)),
+        )
+      : and(
+          eq(tutorMessage.learnerId, learnerId),
+          eq(tutorMessage.lessonId, scope.lessonId),
+          isNull(tutorMessage.itemInstanceId),
+          isNull(tutorMessage.capstonePart),
+        );
+
+/**
+ * How far the hints on a capstone part have gone: the highest level given,
+ * and how often the learner has asked about the part itself.
+ */
+export async function capstoneHints(
+  db: AppDb,
+  learnerId: string,
+  scope: { capstoneId: string; partId: string },
+): Promise<{ level: number; asked: number }> {
+  const [row] = await db
+    .select({
+      level: sql<number>`coalesce(max(${tutorMessage.hintLevel}), 0)`,
+      asked: sql<number>`count(*) filter (where ${tutorMessage.role} = 'learner' and ${tutorMessage.intent} = 'current_question')`,
+    })
+    .from(tutorMessage)
+    .where(scopeFilter(learnerId, { kind: "capstone", ...scope }));
+  return { level: Number(row?.level ?? 0), asked: Number(row?.asked ?? 0) };
+}
 
 /** The conversation in this place, oldest first. */
 export async function loadThread(
@@ -156,6 +185,7 @@ export async function saveTurn(
     learnerId,
     itemInstanceId: scope.kind === "question" ? scope.instanceId : null,
     lessonId: scope.kind === "lesson" ? scope.lessonId : (scope.lessonId ?? null),
+    capstonePart: scope.kind === "capstone" ? capstonePartKey(scope) : null,
   };
   return db.transaction(async (tx) => {
     await tx.insert(tutorMessage).values({

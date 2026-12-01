@@ -117,11 +117,14 @@ export function TutorDock({
   scope,
   finished = false,
   attempts = 0,
+  partTitle,
 }: {
   scope: TutorScope;
   /** The question is solved or its solution shown: open for discussion. */
   finished?: boolean;
   attempts?: number;
+  /** On a capstone: the part the hints are about. */
+  partTitle?: string;
 }) {
   const open = useSyncExternalStore(subscribe, readOpen, () => false);
   const [justOpened, setJustOpened] = useState(false);
@@ -135,7 +138,12 @@ export function TutorDock({
   const list = useRef<HTMLDivElement>(null);
   const focusLauncher = useRef(false);
   const ids = useId();
-  const scopeKey = scope.kind === "question" ? scope.instanceId : scope.lessonId;
+  const scopeKey =
+    scope.kind === "question"
+      ? scope.instanceId
+      : scope.kind === "capstone"
+        ? `${scope.capstoneId}/${scope.partId}`
+        : scope.lessonId;
 
   // The page makes room for the panel on a laptop.
   useEffect(() => {
@@ -281,14 +289,17 @@ export function TutorDock({
   };
 
   const hintMode = scope.kind === "question" && !finished;
+  // On a capstone, worked examples never appear: the work is the learner's own.
   const exampleShown = lines?.some((l) => l.kind === "worked_example") ?? false;
   const canAskExample = hintMode && attempts >= WORKED_EXAMPLE_AFTER && !exampleShown;
   const modeLine =
     scope.kind === "lesson"
       ? "Ask about anything in this lesson."
-      : finished
-        ? "You have finished this question, so ask anything about it."
-        : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does.";
+      : scope.kind === "capstone"
+        ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor can point you to an idea or an approach, and never writes any part for you.`
+        : finished
+          ? "You have finished this question, so ask anything about it."
+          : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does.";
 
   return (
     <>
