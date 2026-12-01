@@ -37,7 +37,10 @@ function Block({
         <span>{label}</span>
         {name ? <span className="text-fg-secondary normal-case">· {name}</span> : null}
       </p>
-      <div className="mt-3 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">{children}</div>
+      {/* The resets are !important because KaTeX's stylesheet is not in a layer, so its
+          display margin would otherwise outrank them and a block that starts or ends with a
+          formula would sit 18px further from its rule. */}
+      <div className="mt-3 [&>*:first-child]:mt-0! [&>*:last-child]:mb-0!">{children}</div>
     </section>
   );
 }
@@ -112,7 +115,7 @@ export function Answer({ children }: { children: ReactNode }) {
         <span className="group-open:hidden">Show answer</span>
         <span className="hidden group-open:inline">Hide answer</span>
       </summary>
-      <div className="mt-3 text-fg-secondary [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+      <div className="mt-3 text-fg-secondary [&>*:first-child]:mt-0! [&>*:last-child]:mb-0!">
         {children}
       </div>
     </details>
