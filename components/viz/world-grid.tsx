@@ -12,7 +12,7 @@ type Form = {
   conclusion: { text: string; value: (w: World) => boolean };
 };
 
-const FORMS: Form[] = [
+const CONNECTIVES: Form[] = [
   {
     name: "Either, not this",
     premises: [
@@ -44,6 +44,46 @@ const FORMS: Form[] = [
   },
 ];
 
+const ifThen = (p: boolean, q: boolean) => !p || q;
+
+/** The four forms with "if": two valid, and two that only look it. */
+const CONDITIONALS: Form[] = [
+  {
+    name: "Affirming the antecedent",
+    premises: [
+      { text: "if P then Q", value: (w) => ifThen(w.p, w.q) },
+      { text: "P", value: (w) => w.p },
+    ],
+    conclusion: { text: "Q", value: (w) => w.q },
+  },
+  {
+    name: "Denying the consequent",
+    premises: [
+      { text: "if P then Q", value: (w) => ifThen(w.p, w.q) },
+      { text: "not Q", value: (w) => !w.q },
+    ],
+    conclusion: { text: "not P", value: (w) => !w.p },
+  },
+  {
+    name: "Affirming the consequent",
+    premises: [
+      { text: "if P then Q", value: (w) => ifThen(w.p, w.q) },
+      { text: "Q", value: (w) => w.q },
+    ],
+    conclusion: { text: "P", value: (w) => w.p },
+  },
+  {
+    name: "Denying the antecedent",
+    premises: [
+      { text: "if P then Q", value: (w) => ifThen(w.p, w.q) },
+      { text: "not P", value: (w) => !w.p },
+    ],
+    conclusion: { text: "not Q", value: (w) => !w.q },
+  },
+];
+
+export const FORM_SETS = { connectives: CONNECTIVES, conditionals: CONDITIONALS };
+
 const WORLDS: World[] = [
   { p: true, q: true },
   { p: true, q: false },
@@ -62,9 +102,11 @@ export function isCounterexample(form: Form, w: World) {
  * Validity as a hunt: an argument is valid when no possible world makes all
  * its premises true and its conclusion false. Open the worlds one by one and
  * look for such a world. Finding one shows the argument is invalid; opening
- * all four and finding none shows it is valid.
+ * all four and finding none shows it is valid. The forms are those built with
+ * not, and and or, or (with forms="conditionals") the four forms with "if".
  */
-export function WorldGrid() {
+export function WorldGrid({ forms = "connectives" }: { forms?: keyof typeof FORM_SETS }) {
+  const FORMS = FORM_SETS[forms];
   const [which, setWhich] = useState(0);
   const [open, setOpen] = useState<boolean[]>(() => WORLDS.map(() => false));
   const form = FORMS[which];
