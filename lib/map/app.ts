@@ -1,5 +1,5 @@
 /**
- * The concept map's view of the content and the learner: every concept in
+ * The map's view of the content and the learner: every concept in
  * the batches open to them, where it stands on the map, and where they stand
  * with it.
  */

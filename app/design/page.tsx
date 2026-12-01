@@ -142,7 +142,7 @@ export default function DesignPage() {
         </p>
         <p className="mt-4">
           <TextLink href="/" arrow>
-            Concept map
+            Map
           </TextLink>
         </p>
       </Section>
