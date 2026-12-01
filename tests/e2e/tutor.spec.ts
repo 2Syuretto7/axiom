@@ -59,7 +59,7 @@ test.describe("the tutor beside a lesson", () => {
     await expect(page.getByRole("dialog", { name: "Tutor" })).toBeVisible();
     await closeTutor(page, "button");
     await page.reload();
-    await expect(page.getByRole("button", { name: "Ask the tutor" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ask the tutor", exact: true })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "Tutor" })).toHaveCount(0);
   });
 });

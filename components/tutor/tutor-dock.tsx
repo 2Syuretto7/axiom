@@ -1,6 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { loadTutorThread, showWorkedExample } from "@/app/actions/tutor";
 import { Button } from "@/components/ui/button";
 import { Cross, Speech } from "@/components/ui/icons";
@@ -31,6 +40,15 @@ const writeOpen = (open: boolean) => {
   }
   listeners.forEach((l) => l());
 };
+
+// Opening from the launcher or from a question's own button puts the cursor in the message box.
+let focusOnOpen = false;
+
+/** Opens the tutor with its message box ready. A question calls this from its own button. */
+export function openTutor() {
+  focusOnOpen = true;
+  writeOpen(true);
+}
 
 type Line = {
   id: string;
@@ -118,6 +136,8 @@ export function TutorDock({
   finished = false,
   attempts = 0,
   partTitle,
+  questionLabel,
+  aside,
 }: {
   scope: TutorScope;
   /** The question is solved or its solution shown: open for discussion. */
@@ -125,9 +145,12 @@ export function TutorDock({
   attempts?: number;
   /** On a capstone: the part the hints are about. */
   partTitle?: string;
+  /** On a page of several questions: which one this is, such as "Question 3 of 9". */
+  questionLabel?: string;
+  /** A control under the mode line, such as a way back to talking about the lesson. */
+  aside?: ReactNode;
 }) {
   const open = useSyncExternalStore(subscribe, readOpen, () => false);
-  const [justOpened, setJustOpened] = useState(false);
   const [lines, setLines] = useState<Line[] | null>(null);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
@@ -135,6 +158,7 @@ export function TutorDock({
   const [notice, setNotice] = useState<string | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const focusLauncher = useRef(false);
   const ids = useId();
@@ -179,9 +203,14 @@ export function TutorDock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, lines, scopeKey]);
 
-  useEffect(() => {
-    if (justOpened) input.current?.focus();
-  }, [justOpened]);
+  // Opened just now, here or from a question: it slides in, ready to type. Restored on a new
+  // page, it is simply there.
+  useLayoutEffect(() => {
+    if (!open || !focusOnOpen) return;
+    focusOnOpen = false;
+    panel.current?.classList.add("tutor-panel");
+    input.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open && focusLauncher.current) {
@@ -195,13 +224,9 @@ export function TutorDock({
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, status]);
 
-  const show = () => {
-    setJustOpened(true);
-    writeOpen(true);
-  };
+  const show = () => openTutor();
   const hide = () => {
     focusLauncher.current = true;
-    setJustOpened(false);
     writeOpen(false);
   };
 
@@ -297,9 +322,11 @@ export function TutorDock({
       ? "Ask about anything in this lesson."
       : scope.kind === "capstone"
         ? `Hints only${partTitle ? `, on ${partTitle}` : ""}. The tutor can point you to an idea or an approach, and never writes any part for you.`
-        : finished
-          ? "You have finished this question, so ask anything about it."
-          : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does.";
+        : `${questionLabel ? `${questionLabel}. ` : ""}${
+            finished
+              ? "You have finished this question, so ask anything about it."
+              : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
+          }`;
 
   return (
     <>
@@ -326,6 +353,7 @@ export function TutorDock({
           role="dialog"
           aria-modal="false"
           aria-labelledby={`${ids}-title`}
+          ref={panel}
           data-testid="tutor-panel"
           onKeyDown={(e) => {
             if (e.key === "Escape") hide();
@@ -333,7 +361,6 @@ export function TutorDock({
           className={cn(
             "fixed inset-x-0 bottom-0 z-40 flex h-[85dvh] flex-col border-t border-line bg-canvas",
             "lg:inset-x-auto lg:top-0 lg:right-0 lg:h-dvh lg:w-tutor lg:border-t-0 lg:border-l",
-            justOpened && "tutor-panel",
           )}
         >
           <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
@@ -355,6 +382,7 @@ export function TutorDock({
           >
             {modeLine}
           </p>
+          {aside ? <div className="shrink-0 border-b border-line px-4 py-3">{aside}</div> : null}
           <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
             {lines === null ? (
               <p className="text-small text-fg-faint">Loading the conversation…</p>

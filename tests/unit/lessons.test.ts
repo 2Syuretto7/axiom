@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { lessonComponents } from "@/components/lesson/mdx-components";
 import { loadContent, splitFrontMatter } from "@/lib/content/load";
 import { compileLesson } from "@/lib/content/mdx";
+import { splitLesson } from "@/lib/content/sections";
 import { validateContent } from "@/lib/content/validate";
 import { checkAnswer } from "@/lib/assess/check";
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
@@ -31,9 +32,24 @@ describe("content", () => {
     const source = readFileSync(lesson.file, "utf8");
     const { body } = splitFrontMatter(source);
 
-    it("compiles and renders", async () => {
-      const Content = await compileLesson(body);
-      const html = renderToStaticMarkup(createElement(Content, { components: lessonComponents }));
+    it("compiles and renders, part by part as the page sets it", async () => {
+      const parts = splitLesson(body);
+      expect(parts.flatMap((p) => (p.heading === null ? [] : [p.heading]))).toEqual(
+        lesson.sections,
+      );
+      const html = (
+        await Promise.all(
+          parts.map(async (p) =>
+            renderToStaticMarkup(
+              createElement(await compileLesson(p.source), { components: lessonComponents }),
+            ),
+          ),
+        )
+      ).join("");
+      // Every section heading the content names is a heading on the page, as written.
+      for (const h of lesson.sections) {
+        expect(html).toContain(`<h2 class="mt-14 mb-5 text-h4">${escapeHtml(h)}</h2>`);
+      }
       expect(html.length).toBeGreaterThan(1000);
       expect(html).not.toContain("katex-error");
       // Formulas are present as both visible HTML and MathML for screen readers.
@@ -126,4 +142,13 @@ function keyAnswer(spec: AnswerSpec): Answer | null {
     default:
       return null;
   }
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
 }

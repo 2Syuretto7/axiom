@@ -1,6 +1,6 @@
 "use server";
 
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { aiClient } from "@/lib/ai/client";
 import { answerSchema, type CheckResult, type WrittenSpec } from "@/lib/assess/answers";
 import { exactMark } from "@/lib/assess/check";
@@ -13,7 +13,7 @@ import {
   type StoredGrading,
 } from "@/lib/assess/grade";
 import { requireLearnerId } from "@/lib/auth/session";
-import { findLesson } from "@/lib/content/lessons";
+import { findLesson, inReadingOrder } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { gradingAvailable, isOpenLesson, learning, practiceItems } from "@/lib/learn/app";
 import { decide } from "@/lib/learn/engine";
@@ -25,6 +25,7 @@ import {
   NotFound,
   openSet,
   peekItem,
+  readSet,
   recordAppeal,
   recordDecision,
   reportProblem,
@@ -45,14 +46,21 @@ export async function learn(form: FormData) {
   await saveTimeZone(db(), learnerId, form.get("tz"));
   const { graph } = learning();
   const now = new Date();
-  const decision = decide(graph, await loadSnapshot(db(), learnerId, now));
+  const snapshot = await loadSnapshot(db(), learnerId, now);
+  const decision = decide(graph, snapshot);
   await recordDecision(db(), learnerId, decision, now);
 
   switch (decision.action) {
-    case "resume":
-      return decision.kind === "practice"
-        ? redirect(`/practice/${decision.setId}`)
-        : redirect(`/lessons/${decision.lessonId}`);
+    case "resume": {
+      // A lesson's questions live on the lesson page, among its sections.
+      if (decision.kind === "practice") {
+        const lessonId = snapshot.openSet?.id === decision.setId ? snapshot.openSet.lessonId : null;
+        return redirect(lessonId ? `/lessons/${lessonId}` : `/practice/${decision.setId}`);
+      }
+      const lesson = findLesson(decision.lessonId);
+      if (lesson && isOpenLesson(lesson.id)) await startLessonSet(learnerId, lesson, now);
+      return redirect(`/lessons/${decision.lessonId}`);
+    }
     case "review": {
       const setId = await createPracticeSet(
         db(),
@@ -71,7 +79,8 @@ export async function learn(form: FormData) {
     case "lesson": {
       const lesson = findLesson(decision.lessonId);
       if (!lesson) return redirect("/");
-      await startLesson(db(), learnerId, lesson, now);
+      // The questions are ready on the page, each after the section it asks about.
+      await startLessonSet(learnerId, lesson, now);
       const from = decision.previousLessonId;
       return redirect(
         from ? `/lessons/${lesson.id}?from=${encodeURIComponent(from)}` : `/lessons/${lesson.id}`,
@@ -84,28 +93,51 @@ export async function learn(form: FormData) {
   }
 }
 
-/** The button at the end of a lesson: its practice set, or more practice once it is done. */
-export async function startPractice(form: FormData) {
-  const learnerId = await requireLearnerId();
-  const lessonId = String(form.get("lessonId") ?? "");
-  const lesson = findLesson(lessonId);
-  if (!lesson || !isOpenLesson(lessonId)) notFound();
-
-  const open = await openSet(db(), learnerId);
-  if (open && open.lessonId === lessonId) redirect(`/practice/${open.id}`);
-
-  const { graph } = learning();
-  const done = (await lessonStatus(db(), learnerId, lessonId)) === "completed";
-  if (!done) await startLesson(db(), learnerId, lesson);
-  const setId = await createPracticeSet(
+/**
+ * A lesson's questions: its practice set, served as written while the lesson
+ * is being learnt, or a fresh set to deepen it once it is done. Either way it
+ * belongs to the lesson, so its questions appear among the lesson's sections.
+ */
+async function startLessonSet(
+  learnerId: string,
+  lesson: { id: string; version: number; teaches: string[] },
+  now = new Date(),
+): Promise<string | null> {
+  const done = (await lessonStatus(db(), learnerId, lesson.id)) === "completed";
+  if (!done) await startLesson(db(), learnerId, lesson, now);
+  return createPracticeSet(
     db(),
     learnerId,
     done
-      ? { context: "review", purpose: "deepen", lessonId: null, conceptIds: lesson.teaches }
-      : { context: "lesson", purpose: "lesson", lessonId, conceptIds: lesson.teaches },
-    { itemsByConcept: await practiceItems(), typical: graph.typical },
+      ? { context: "review", purpose: "deepen", lessonId: lesson.id, conceptIds: lesson.teaches }
+      : { context: "lesson", purpose: "lesson", lessonId: lesson.id, conceptIds: lesson.teaches },
+    { itemsByConcept: await practiceItems(), typical: learning().graph.typical },
+    now,
   );
-  redirect(setId ? `/practice/${setId}` : `/lessons/${lessonId}`);
+}
+
+/**
+ * "Start the questions" or "Practise again" on a lesson page. The page then
+ * refreshes in place, so the reader keeps their place in the lesson.
+ */
+export async function practiseLesson(
+  lessonId: string,
+): Promise<{ ok: true; first: string | null } | { ok: false; message: string }> {
+  const learnerId = await requireLearnerId();
+  const lesson = findLesson(String(lessonId));
+  if (!lesson || !isOpenLesson(lesson.id))
+    return { ok: false, message: "This lesson has no practice yet." };
+  const open = await openSet(db(), learnerId);
+  const setId =
+    open && open.lessonId === lesson.id ? open.id : await startLessonSet(learnerId, lesson);
+  if (!setId)
+    return { ok: false, message: "There is nothing to practise here just now. Try again later." };
+  // The first question a reader meets, for the page to go to.
+  const set = await readSet(db(), learnerId, setId);
+  const first = set
+    ? inReadingOrder(lesson, set.items).find((i) => !i.solved && !i.revealed)
+    : null;
+  return { ok: true, first: first?.instanceId ?? null };
 }
 
 export type PracticeOutcome =

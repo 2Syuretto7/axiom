@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { StatusTag } from "@/components/ui/status-tag";
@@ -8,13 +9,35 @@ import type { ProofLine } from "@/lib/assess/logic/fitch";
 import { parseFormula } from "@/lib/assess/logic/formula";
 import { letters } from "@/lib/assess/logic/truth-table";
 import type { PublicItem } from "@/lib/assess/public-item";
-import { MathEditor } from "@/components/math/math-editor";
 import { MathField } from "@/components/math/math-field";
 import { ChoiceInput } from "./choice-input";
-import { ProofEditor } from "./proof-editor";
 import { TruthTableInput } from "./truth-table-input";
 import { ValidityInput, type ValidityDraft } from "./validity-input";
-import { WrittenFeedback } from "./written-feedback";
+
+// The editors for written answers and proofs, and written feedback, typeset with KaTeX in the
+// browser. They come in their own chunks, so a lesson whose questions do not need them yet,
+// or at all, does not carry them.
+const MathEditor = dynamic(
+  () => import("@/components/math/math-editor").then((m) => m.MathEditor),
+  {
+    loading: () => <Waiting rows={8} />,
+  },
+);
+const ProofEditor = dynamic(() => import("./proof-editor").then((m) => m.ProofEditor), {
+  loading: () => <Waiting rows={4} />,
+});
+const WrittenFeedback = dynamic(() => import("./written-feedback").then((m) => m.WrittenFeedback));
+
+/** Holds an editor's place, at about its size, until it is there. */
+function Waiting({ rows }: { rows: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="w-full rounded-app border border-line-input"
+      style={{ minHeight: `${rows * 1.5 + 1.5}rem` }}
+    />
+  );
+}
 
 /** A reason the answer was not marked, worded for the learner. */
 export class CheckRefused extends Error {}
@@ -47,6 +70,25 @@ function emptyDraft(item: PublicItem): Draft {
       };
     case "written":
       return { kind: "written", text: "" };
+  }
+}
+
+/** The draft that shows an answer already given, so a finished question keeps it on show. */
+function draftFrom(item: PublicItem, answer: Answer | null | undefined): Draft {
+  if (!answer || answer.kind !== item.kind) return emptyDraft(item);
+  switch (answer.kind) {
+    case "expression":
+      return { kind: "expression", latex: answer.latex };
+    case "choice":
+      return { kind: "choice", selected: answer.selected };
+    case "truth-table":
+      return { kind: "truth-table", column: answer.column };
+    case "validity":
+      return { kind: "validity", draft: { valid: answer.valid, row: answer.counterexample ?? {} } };
+    case "fitch":
+      return { kind: "fitch", lines: answer.lines };
+    case "written":
+      return { kind: "written", text: answer.text };
   }
 }
 
@@ -98,6 +140,8 @@ export function AnswerBox({
   check,
   appeal,
   locked = false,
+  initialAnswer,
+  ready = true,
   actions,
 }: {
   item: PublicItem;
@@ -106,11 +150,18 @@ export function AnswerBox({
   appeal?: (itemId: string, answer: Answer, note: string) => Promise<CheckResult>;
   /** Once the item is finished: the answer stays on show, and Check goes. */
   locked?: boolean;
+  /** The answer last given, when the question is shown again after it was answered. */
+  initialAnswer?: Answer | null;
+  /**
+   * False while the question is far down a long page: a written answer or a proof waits for
+   * its editor until the reader comes near.
+   */
+  ready?: boolean;
   /** More buttons beside Check, such as Hint. */
   actions?: ReactNode;
 }) {
   const id = useId();
-  const [draft, setDraft] = useState<Draft>(() => emptyDraft(item));
+  const [draft, setDraft] = useState<Draft>(() => draftFrom(item, initialAnswer));
   const [result, setResult] = useState<CheckResult | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -222,19 +273,24 @@ export function AnswerBox({
       {item.kind === "written" && draft.kind === "written" ? (
         <div className="space-y-3">
           <p className="text-small text-fg-secondary">Marked on: {item.criteria.join(" · ")}.</p>
-          <MathEditor
-            id={`${id}-written`}
-            label="Your answer"
-            rows={8}
-            value={draft.text}
-            readOnly={locked}
-            numbered
-            describedBy={resultId}
-            onChange={(text) => edit({ kind: "written", text })}
-          />
+          {ready ? (
+            <MathEditor
+              id={`${id}-written`}
+              label="Your answer"
+              rows={8}
+              value={draft.text}
+              readOnly={locked}
+              numbered
+              describedBy={resultId}
+              onChange={(text) => edit({ kind: "written", text })}
+            />
+          ) : (
+            <Waiting rows={8} />
+          )}
         </div>
       ) : null}
-      {item.kind === "fitch" && draft.kind === "fitch" ? (
+      {item.kind === "fitch" && draft.kind === "fitch" && !ready ? <Waiting rows={4} /> : null}
+      {item.kind === "fitch" && draft.kind === "fitch" && ready ? (
         <ProofEditor
           lines={draft.lines}
           rules={item.rules}

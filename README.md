@@ -57,6 +57,9 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   macros (`\N`, `\set{...}`, `\card{A}`) live in `lib/content/katex-macros.ts`.
 - `content/items/<batch>/<concept>.yaml` holds a concept's practice. A published batch needs at
   least 12 items for every concept, in both modes: fluency (short, timed) and reasoning (slow).
+  Every item of a published batch names, in `after`, the section of its lesson that it follows,
+  by the heading as written; it may not follow the last section (the summary). Section headings
+  are plain text, each used once in a lesson.
   An item's `also` may name only concepts it builds on. No inline formula in an item may run past
   30 visible characters, so each fits one line of a phone; split a long chain into several
   formulas joined by words. A display formula in a lesson that is too wide for a phone goes over
@@ -107,9 +110,12 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 
 ## The tutor
 
-- The tutor sits beside every lesson and practice question: a round launcher opens a right-hand
-  panel on a laptop (the page makes room for it) and a bottom sheet on a phone or tablet. It stays
-  open from one question to the next until closed.
+- The tutor sits beside every lesson and review: a round launcher opens a right-hand panel on a
+  laptop (the page makes room for it) and a bottom sheet on a phone or tablet. It stays open from
+  page to page until closed. There is one tutor on a page, and it talks about the question the
+  learner last turned to (`components/practice/active-question.ts`), naming it; each question also
+  has its own "Ask the tutor about this question". On a lesson, until a question is touched, it
+  talks about the lesson.
 - Each turn goes to `POST /api/tutor` and streams back as newline-delimited JSON. The server, not
   the model, decides the mode: before a question is solved or its solution shown, every reply is a
   hint; afterwards, and beside a lesson, discussion is open. Claude Haiku 5.5 first reads what the
@@ -136,6 +142,21 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   change does not merge until it passes.
 
 ## Learning
+
+- A lesson and its practice are one page. The page is built from the lesson in parts, the opening
+  and then each section (`lib/content/sections.ts`), and each practice question sits just after
+  the section it names in `after`, so the reader reads a section, answers its questions, and reads
+  on. The questions are answered where they stand, in any order; nothing moves on by itself. A
+  note under the title says how many there are and where to pick up, and once every question is
+  done the summary and the Learn button follow the lesson. The lesson text is built once; the
+  questions are read per request (`app/lessons/[lessonId]/practice.tsx`).
+- Learn makes a lesson's practice set as it opens the lesson, so the questions are already in
+  place. Visiting an open lesson that has none shows "Start the questions" after its first
+  section; a finished lesson offers "Practise again", a fresh set that takes the place of the
+  last. Every set started from a lesson belongs to it and shows on its page; `/practice/<id>` for
+  one goes to the lesson. A review is its own page with every question on it.
+- A quick question is timed only while it is in view, so reading the lesson around it costs
+  nothing.
 
 - Practice items live in `content/items/<batch>/<concept>.yaml`: quick fluency items with a target
   time, and slow reasoning items, each with up to three hints and a worked solution. The graph rules
