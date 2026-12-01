@@ -475,6 +475,25 @@ describe("a tutor turn", () => {
     expect(lastUser(body(seen[2]))).toContain("Highest level allowed: 2.");
   });
 
+  it("declines a request for the answer on a capstone, pointing to the lessons it draws on", async () => {
+    const { client, seen } = replayClient([intent("current_question", true)]);
+    const r = await tutorTurn(
+      { client, db },
+      input(
+        questionContext({ capstone: "Reasoning about whole numbers", lesson: null }),
+        "Just give me the proof.",
+      ),
+    );
+    const no = declineAnswer("Reasoning about whole numbers", "Reasoning about whole numbers");
+    expect(r).toMatchObject({ mode: "hint", reply: no, leakCheck: null });
+    expect(no).toMatch(/lessons this capstone draws on/);
+    expect(no).not.toMatch(/lesson on/);
+    expect(seen).toHaveLength(1);
+    expect(safeHint(question, "Reasoning about whole numbers", "Reasoning")).toMatch(
+      /lessons this capstone draws on/,
+    );
+  });
+
   it("gives an idea from later at most a level-1 nudge while the question is open", async () => {
     const { client, seen } = replayClient([
       intent("future_concept"),
