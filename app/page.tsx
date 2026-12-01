@@ -124,7 +124,7 @@ export default function Home() {
       headerRight={
         <nav aria-label="Pages" className="flex items-center gap-6">
           <TextLink href="/map" className="text-small">
-            Concept map
+            Map
           </TextLink>
           <TextLink href="/portfolio" className="text-small">
             Portfolio

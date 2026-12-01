@@ -1,6 +1,7 @@
 /**
- * Where each concept sits on the concept map. Pure, so it is tested on
- * random graphs.
+ * The order of a batch's concepts: each concept's step and its place within
+ * the step. The map lists concepts by step, then place, so an idea always
+ * comes after everything it needs. Pure, so it is tested on random graphs.
  *
  * Concepts stand in steps: a concept's step is one more than the latest of
  * its prerequisites, so every prerequisite arrow points onward. Within a step,

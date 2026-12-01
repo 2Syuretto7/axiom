@@ -248,18 +248,15 @@ compressed. A change that needs more raises the cap there and says why.
 - "Report a problem" sets a question aside: its answer is taken back from the ability estimate and
   no longer counts, an AI-written variant is retired for good, and the report is kept.
 
-## Concept map and visualisations
+## Map and visualisations
 
-- The concept map (`/map`) draws each open batch as steps: an idea's step is one more than the
-  latest idea it needs, so every arrow points onward (`lib/map/layout.ts`, property-tested on random
-  graphs). The steps run down the page on narrow screens and across it once the map is 1,000px
-  wide. Arrows that skip steps run round the outside in lanes of their own, and every idea is also
-  listed as a table, or as stacked blocks below 1,024px, with what it needs.
+- The map (`/map`) is a plain list of every idea in each open batch, in the order the ideas are
+  taught: an idea's step is one more than the latest idea it needs, so it always comes after
+  everything it needs (`lib/map/layout.ts`, property-tested on random graphs). Each row gives the
+  idea, its subject and where the learner stands, and opens the idea's own page.
 - Each idea shows where the learner stands, by the same rules as the Learn button
   (`lib/map/status.ts`), and has its own page (`/map/<concept>`) with its memory, what it builds
   on, what it opens and its other connections.
-- Long titles get soft hyphens at syllable breaks (`lib/text/hyphenate.ts`, British patterns), so a
-  narrow box breaks "Multipli-cation" rather than mid-letter on every browser.
 - Map, concept and settings pages use the app shell (`components/layout/`): a sidebar that
   collapses and remembers it, a drawer below 1,024px, breadcrumbs, and Ctrl K (or ⌘K) search over
   pages, lessons and concepts (`lib/search.ts`).

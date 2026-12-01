@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { ArrowRight, Book, Check, Clock, Dashes, Lock } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { STATUS_LABEL, STATUS_ORDER, type ConceptStatus } from "@/lib/map/status";
+import { STATUS_LABEL, type ConceptStatus } from "@/lib/map/status";
 
 /** Each status has an icon and a word as well as a colour, never colour alone. */
 export const STATUS_LOOK: Record<
@@ -38,18 +38,5 @@ export function StatusLabel({
       <Icon className="size-3.5 shrink-0" />
       {short ? look.short : STATUS_LABEL[status]}
     </span>
-  );
-}
-
-/** The key under a map: every status and what it means. */
-export function StatusKey() {
-  return (
-    <ul aria-label="Key" className="flex flex-wrap gap-x-6 gap-y-2">
-      {STATUS_ORDER.map((s) => (
-        <li key={s}>
-          <StatusLabel status={s} />
-        </li>
-      ))}
-    </ul>
   );
 }

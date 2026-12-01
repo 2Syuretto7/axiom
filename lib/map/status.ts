@@ -1,5 +1,5 @@
 /**
- * Where the learner stands with each concept, as the concept map shows it.
+ * Where the learner stands with each concept, as the map shows it.
  * Pure: the same rules the Learn button uses, read for one concept.
  */
 import { prerequisitesOf, type EngineGraph, type LessonState } from "@/lib/learn/engine";

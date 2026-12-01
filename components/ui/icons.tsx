@@ -113,7 +113,7 @@ export function Book(props: IconProps) {
   );
 }
 
-/** Three linked boxes: the concept map. */
+/** Three linked boxes: the map. */
 export function Nodes(props: IconProps) {
   return (
     <Icon {...props}>
