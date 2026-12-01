@@ -252,3 +252,26 @@ export function applyReview(p: ConceptProgress, meanScore: number, now: Date): C
   if (!p.memory) return p;
   return { ...p, memory: reviewMemory(p.memory, ratingFor(meanScore), now) };
 }
+
+/**
+ * Corrects an earlier attempt's effect when its score changes, as after an
+ * appeal: ability moves by the step size times the change in score, at the
+ * step size that attempt had. Mastery is checked again; it is never taken
+ * away here.
+ */
+export function applyCorrection(
+  p: ConceptProgress,
+  change: { mode: Mode; delta: number; attemptsBefore: number },
+  typical: TypicalDifficulty,
+  now: Date,
+): ConceptProgress {
+  const next: ConceptProgress = { ...p };
+  const step = stepSize(change.attemptsBefore) * change.delta;
+  if (change.mode === "fluency") next.fluencyTheta = p.fluencyTheta + step;
+  else next.reasoningTheta = p.reasoningTheta + step;
+  if (!next.masteredAt && meetsMastery(next, typical)) {
+    next.masteredAt = now;
+    next.memory = firstMemory(3, now);
+  }
+  return next;
+}

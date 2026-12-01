@@ -5,7 +5,8 @@
 import type { AnswerSpec } from "./answers";
 import type { Form } from "./expression-forms";
 import type { Rule } from "./logic/fitch";
-import { renderMarkdown } from "@/lib/math/markdown";
+import { CRITERIA, type Genre } from "./rubric";
+import { renderInline as inline, renderMarkdown } from "@/lib/math/markdown";
 
 export type PublicItem = { id: string; promptHtml: string } & (
   | { kind: "expression"; form: Form }
@@ -13,10 +14,13 @@ export type PublicItem = { id: string; promptHtml: string } & (
   | { kind: "truth-table"; formula: string }
   | { kind: "validity"; premises: string[]; conclusion: string }
   | { kind: "fitch"; premises: string[]; goal: string; rules?: readonly Rule[] }
+  | {
+      kind: "written";
+      genre: Genre;
+      /** What the answer is marked on: the criteria's names, never the item's guides or anchors. */
+      criteria: string[];
+    }
 );
-
-/** Inline Markdown: a single paragraph's contents, without the paragraph. */
-const inline = (s: string) => renderMarkdown(s).replace(/^<p>([\s\S]*)<\/p>\s*$/, "$1");
 
 export function toPublicItem(id: string, prompt: string, spec: AnswerSpec): PublicItem {
   const promptHtml = renderMarkdown(prompt);
@@ -49,6 +53,14 @@ export function toPublicItem(id: string, prompt: string, spec: AnswerSpec): Publ
         premises: spec.premises,
         goal: spec.goal,
         rules: spec.rules,
+      };
+    case "written":
+      return {
+        id,
+        promptHtml,
+        kind: "written",
+        genre: spec.genre,
+        criteria: spec.rubric.map((r) => CRITERIA[spec.genre][r.criterion]?.label ?? r.criterion),
       };
   }
 }

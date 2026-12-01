@@ -22,10 +22,13 @@ Postgres and the Anthropic API arrive in later pull requests.
 | `npm run test:e2e`      | Playwright smoke tests at phone, tablet and laptop sizes        |
 | `npm run check:design`  | The UI/UX specification's hard rules (tokens, corners, shadows) |
 | `npm run check:content` | The concept graph's rules, and every lesson compiling           |
+| `npm run eval:grader`   | The real grader against every anchored answer (needs the key)   |
 | `npm run format`        | Prettier                                                        |
 
 To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview URL and
-`VERCEL_AUTOMATION_BYPASS_SECRET` to the project's automation bypass secret.
+`VERCEL_AUTOMATION_BYPASS_SECRET` to the project's automation bypass secret. Locally the AI is a
+stand-in (`tests/support/mock-anthropic.mjs`) that marks written answers as their anchors are
+marked; a preview uses the real API, so those runs grade a written answer or two for real.
 
 ## Design rules
 
@@ -65,6 +68,27 @@ To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview U
 - Input: MathLive fields with an on-screen keyboard on touch screens, a Markdown-and-LaTeX editor
   with live preview, truth-table, validity and choice inputs, and the proof editor. `/design#answers`
   shows one of each.
+
+## Written answers and the rubric grader
+
+- A written item (`kind: written`) carries a rubric built from its genre's shared criteria
+  (`lib/assess/rubric.ts`: proof, argument, objection), each scored 0, 1 or 2 with an item-specific
+  guide, plus three to five anchored example answers from right to wrong. The validator checks all
+  of it.
+- `lib/assess/grade.ts` sends the question, rubric, reference solution and other known routes to
+  Claude Opus 5.5 (cached), with the answer's lines numbered, and asks for a mark per criterion and
+  the first failing line with its kind. The mark and the verdict are worked out in code: right means
+  no failing line, nothing at zero, and at least 75 per cent.
+- A borderline or unsure grade gets a second, independent grading; if they disagree, the learner
+  sees the lower one with a flag. "I think this is right" asks once for a fresh grading at higher
+  effort, with the learner's note; if it is higher, it replaces the first and the mastery estimate
+  is corrected.
+- The grader never sees the anchors: they are its test set. `npm run eval:grader` grades every
+  anchor for real and fails unless the verdict, the failing line and every criterion (within one
+  point) agree. CI runs it whenever the grader or a written item changes, if the
+  `ANTHROPIC_API_KEY` repository secret is set; such a change does not merge until it passes.
+- Without the grader (no key, or spending stopped), new practice sets leave written items out, and
+  one already served can be set aside with its worked solution.
 
 ## Learning
 

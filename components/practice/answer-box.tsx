@@ -8,18 +8,24 @@ import type { ProofLine } from "@/lib/assess/logic/fitch";
 import { parseFormula } from "@/lib/assess/logic/formula";
 import { letters } from "@/lib/assess/logic/truth-table";
 import type { PublicItem } from "@/lib/assess/public-item";
+import { MathEditor } from "@/components/math/math-editor";
 import { MathField } from "@/components/math/math-field";
 import { ChoiceInput } from "./choice-input";
 import { ProofEditor } from "./proof-editor";
 import { TruthTableInput } from "./truth-table-input";
 import { ValidityInput, type ValidityDraft } from "./validity-input";
+import { WrittenFeedback } from "./written-feedback";
+
+/** A reason the answer was not marked, worded for the learner. */
+export class CheckRefused extends Error {}
 
 type Draft =
   | { kind: "expression"; latex: string }
   | { kind: "choice"; selected: number[] }
   | { kind: "truth-table"; column: Array<boolean | null> }
   | { kind: "validity"; draft: ValidityDraft }
-  | { kind: "fitch"; lines: ProofLine[] };
+  | { kind: "fitch"; lines: ProofLine[] }
+  | { kind: "written"; text: string };
 
 function emptyDraft(item: PublicItem): Draft {
   switch (item.kind) {
@@ -39,6 +45,8 @@ function emptyDraft(item: PublicItem): Draft {
           { depth: 0, formula: "", rule: "", cites: "" },
         ],
       };
+    case "written":
+      return { kind: "written", text: "" };
   }
 }
 
@@ -74,6 +82,10 @@ function toAnswer(item: PublicItem, draft: Draft): Answer | string {
         kind: "fitch",
         lines: draft.lines.filter((l) => l.formula.trim() !== "" || l.rule !== ""),
       };
+    case "written":
+      return draft.text.trim() === ""
+        ? "Write an answer first."
+        : { kind: "written", text: draft.text };
   }
 }
 
@@ -84,11 +96,14 @@ function toAnswer(item: PublicItem, draft: Draft): Answer | string {
 export function AnswerBox({
   item,
   check,
+  appeal,
   locked = false,
   actions,
 }: {
   item: PublicItem;
   check: (itemId: string, answer: Answer) => Promise<CheckResult>;
+  /** Written answers: a fresh grading of the answer last checked, with the learner's note. */
+  appeal?: (itemId: string, answer: Answer, note: string) => Promise<CheckResult>;
   /** Once the item is finished: the answer stays on show, and Check goes. */
   locked?: boolean;
   /** More buttons beside Check, such as Hint. */
@@ -99,14 +114,29 @@ export function AnswerBox({
   const [result, setResult] = useState<CheckResult | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  /** The answer last checked: an appeal is about this one, whatever is typed since. */
+  const [checked, setChecked] = useState<Answer | null>(null);
   const resultId = `${id}-result`;
+  const written = item.kind === "written";
 
   const edit = (next: Draft) => {
     setDraft(next);
     setNotice(null);
-    if (result?.correct === false && !result.lineIssues?.length && !result.wrongRows?.length)
+    if (
+      result?.correct === false &&
+      !result.lineIssues?.length &&
+      !result.wrongRows?.length &&
+      !result.rubric
+    )
       setResult(null);
   };
+
+  const refused = (e: unknown) =>
+    setNotice(
+      e instanceof CheckRefused
+        ? e.message
+        : "The answer could not be checked just now. Try again in a moment.",
+    );
 
   const submit = () => {
     if (locked) return;
@@ -119,11 +149,24 @@ export function AnswerBox({
     startTransition(async () => {
       try {
         setResult(await check(item.id, answer));
-      } catch {
-        setNotice("The answer could not be checked just now. Try again in a moment.");
+        setChecked(answer);
+      } catch (e) {
+        refused(e);
       }
     });
   };
+
+  const askAgain =
+    appeal && checked && !locked
+      ? async (note: string) => {
+          setNotice(null);
+          try {
+            setResult(await appeal(item.id, checked, note));
+          } catch (e) {
+            refused(e);
+          }
+        }
+      : undefined;
 
   return (
     <form
@@ -175,6 +218,21 @@ export function AnswerBox({
           onChange={(d) => edit({ kind: "validity", draft: d })}
         />
       ) : null}
+      {item.kind === "written" && draft.kind === "written" ? (
+        <div className="space-y-3">
+          <p className="text-small text-fg-secondary">Marked on: {item.criteria.join(" · ")}.</p>
+          <MathEditor
+            id={`${id}-written`}
+            label="Your answer"
+            rows={8}
+            value={draft.text}
+            readOnly={locked}
+            numbered
+            describedBy={resultId}
+            onChange={(text) => edit({ kind: "written", text })}
+          />
+        </div>
+      ) : null}
       {item.kind === "fitch" && draft.kind === "fitch" ? (
         <ProofEditor
           lines={draft.lines}
@@ -187,7 +245,7 @@ export function AnswerBox({
       <div className="flex flex-wrap items-center gap-4">
         {locked ? null : (
           <Button type="submit" disabled={pending}>
-            {pending ? "Checking" : "Check"}
+            {pending ? (written ? "Grading" : "Checking") : "Check"}
           </Button>
         )}
         {actions}
@@ -199,6 +257,9 @@ export function AnswerBox({
           className="flex flex-wrap items-center gap-3"
         >
           {notice ? <p className="text-small text-fg-secondary">{notice}</p> : null}
+          {pending && written && !notice ? (
+            <p className="text-small text-fg-secondary">Grading takes up to a minute.</p>
+          ) : null}
           {result && !notice ? (
             <>
               <StatusTag status={result.correct ? "success" : "error"}>
@@ -211,6 +272,10 @@ export function AnswerBox({
           ) : null}
         </div>
       </div>
+
+      {result?.rubric ? (
+        <WrittenFeedback feedback={result.rubric} correct={result.correct} onAppeal={askAgain} />
+      ) : null}
     </form>
   );
 }

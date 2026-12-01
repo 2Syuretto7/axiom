@@ -294,6 +294,119 @@ describe("item rules", () => {
       false,
     );
   });
+
+  describe("written items", () => {
+    const rightAnchor = {
+      label: "excellent",
+      answer: "Step one.\nStep two.",
+      scores: { strategy: 2, conclusion: 2 } as Record<string, 0 | 1 | 2>,
+      failsAt: null,
+    };
+    const wrongAnchor = {
+      label: "circular",
+      answer: "It is so because it is so.",
+      scores: { strategy: 0, conclusion: 0 } as Record<string, 0 | 1 | 2>,
+      failsAt: 1,
+      failure: "circular-step" as const,
+    };
+    const written = (o: Record<string, unknown> = {}) =>
+      item({
+        id: "w",
+        concept: "c",
+        mode: "reasoning",
+        seconds: undefined,
+        prompt: "Prove that it is so.",
+        answer: {
+          kind: "written",
+          genre: "proof",
+          rubric: [
+            { criterion: "strategy", guide: "Uses the right idea.", concepts: ["a"] },
+            { criterion: "conclusion", guide: "Draws the claim.", concepts: [] },
+          ],
+          alternatives: [],
+          anchors: [
+            rightAnchor,
+            wrongAnchor,
+            { ...wrongAnchor, label: "other", answer: "It is not so at all." },
+          ],
+          ...o,
+        } as ItemInfo["answer"],
+      });
+
+    it("accept a rubric of shared criteria with anchors from right to wrong", () => {
+      expect(withItem(written())).toEqual([]);
+    });
+
+    it("use only the genre's shared criteria, once each", () => {
+      const rubric = [
+        { criterion: "strategy", guide: "Uses the right idea.", concepts: [] },
+        { criterion: "charity", guide: "Reads it kindly.", concepts: [] },
+        { criterion: "strategy", guide: "Again, the idea.", concepts: [] },
+      ];
+      const found = withItem(written({ rubric }));
+      expect(found).toContainEqual(expect.stringContaining("uses criterion charity"));
+      expect(found).toContainEqual("item w (items.yaml) uses a rubric criterion twice");
+    });
+
+    it("map criteria only to concepts the item builds on", () => {
+      const rubric = [
+        { criterion: "strategy", guide: "Uses the right idea.", concepts: ["zz"] },
+        { criterion: "conclusion", guide: "Draws the claim.", concepts: [] },
+      ];
+      expect(withItem(written({ rubric }))).toContainEqual(
+        "item w (items.yaml) maps criterion strategy to zz, which this item does not build on",
+      );
+    });
+
+    it("mark every criterion in every anchor, at a line that exists", () => {
+      const anchors = [
+        rightAnchor,
+        { ...wrongAnchor, scores: { strategy: 0 } },
+        { ...wrongAnchor, label: "late", answer: "Only one line here.", failsAt: 4 },
+      ];
+      const found = withItem(written({ anchors }));
+      expect(found).toContainEqual(
+        'item w (items.yaml) anchor "circular" has no mark for conclusion',
+      );
+      expect(found).toContainEqual(
+        'item w (items.yaml) anchor "late" fails at line 4, but has only 1 lines',
+      );
+    });
+
+    it("need an anchor that is right and one that is not", () => {
+      const allRight = [
+        rightAnchor,
+        { ...rightAnchor, label: "b", answer: "Another.\nRight." },
+        { ...rightAnchor, label: "c", answer: "A third.\nRight." },
+      ];
+      expect(withItem(written({ anchors: allRight }))).toContainEqual(
+        "item w (items.yaml) needs an anchor that is not yet right",
+      );
+      const allWrong = [
+        wrongAnchor,
+        { ...wrongAnchor, label: "b", answer: "It is not so at all." },
+        {
+          ...wrongAnchor,
+          label: "c",
+          answer: "Nothing follows here.",
+        },
+      ];
+      expect(withItem(written({ anchors: allWrong }))).toContainEqual(
+        "item w (items.yaml) needs an anchor that is right",
+      );
+    });
+
+    it("be reasoning items, with three to five anchors", () => {
+      expect(withItem({ ...written(), mode: "fluency", seconds: 30 })).toContainEqual(
+        "item w (items.yaml) is written, so it must be a reasoning item",
+      );
+      const raw: Record<string, unknown> = { ...written() };
+      delete raw.file;
+      expect(itemSchema.safeParse(raw).success).toBe(true);
+      const two = { ...(raw.answer as object), anchors: [rightAnchor, wrongAnchor] };
+      expect(itemSchema.safeParse({ ...raw, answer: two }).success).toBe(false);
+    });
+  });
 });
 
 describe("loading", () => {

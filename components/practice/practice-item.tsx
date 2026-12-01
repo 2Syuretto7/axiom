@@ -2,12 +2,18 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { answerPracticeItem, showPracticeHint, showPracticeSolution } from "@/app/actions/learn";
+import {
+  answerPracticeItem,
+  appealPracticeItem,
+  showPracticeHint,
+  showPracticeSolution,
+  type PracticeOutcome,
+} from "@/app/actions/learn";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
 import type { PublicItem } from "@/lib/assess/public-item";
-import { AnswerBox } from "./answer-box";
+import { AnswerBox, CheckRefused } from "./answer-box";
 
 /** Rendered on the server by renderMarkdown, which escapes raw HTML. */
 function Html({ html, className }: { html: string; className?: string }) {
@@ -59,12 +65,11 @@ export function PracticeItem({
     if (position > 0) heading.current?.focus();
   }, [position]);
 
-  const check = async (_id: string, answer: Answer): Promise<CheckResult> => {
-    const elapsed = started.current === null ? null : Date.now() - started.current;
-    const r = await answerPracticeItem(instanceId, answer, elapsed);
+  const settle = (r: PracticeOutcome): CheckResult => {
     if (!r.ok) {
-      router.refresh();
-      throw new Error(r.message);
+      if (r.canReveal) setAttempted(true);
+      else router.refresh();
+      throw new CheckRefused(r.message);
     }
     setAttempted(true);
     if (r.solved) {
@@ -73,6 +78,14 @@ export function PracticeItem({
     }
     return r.result;
   };
+
+  const check = async (_id: string, answer: Answer): Promise<CheckResult> => {
+    const elapsed = started.current === null ? null : Date.now() - started.current;
+    return settle(await answerPracticeItem(instanceId, answer, elapsed));
+  };
+
+  const appeal = async (_id: string, _answer: Answer, note: string): Promise<CheckResult> =>
+    settle(await appealPracticeItem(instanceId, note));
 
   const hint = () =>
     startTransition(async () => {
@@ -114,6 +127,7 @@ export function PracticeItem({
       <AnswerBox
         item={item}
         check={check}
+        appeal={appeal}
         locked={done}
         actions={
           done ? null : (

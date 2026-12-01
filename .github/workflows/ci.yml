@@ -90,3 +90,44 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  grader-eval:
+    name: Grader agrees with the anchored answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Decide what the grader eval must check
+        id: scope
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/grader-eval-scope.mjs
+
+      - uses: actions/setup-node@v5
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        if: steps.scope.outputs.run == 'true'
+        run: npm ci
+
+      - name: Grade the anchors with the real grader
+        if: steps.scope.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EVAL_ITEM_FILES: ${{ steps.scope.outputs.files }}
+        run: npm run eval:grader
+
+      - name: Keep the eval report
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: grader-eval
+          path: eval-results
+          retention-days: 30

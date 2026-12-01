@@ -21,6 +21,9 @@ import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Practice" };
 
+/** Grading a written answer, with a second opinion or on appeal, can take a minute or two. */
+export const maxDuration = 300;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function title(set: SetState): string {

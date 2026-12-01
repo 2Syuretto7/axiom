@@ -7,9 +7,15 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
-import { checkAnswer } from "@/lib/assess/check";
 import { loadContent } from "@/lib/content/load";
-import { attempt, conceptState, learner, lessonProgress, practiceSet } from "@/lib/db/schema";
+import {
+  attempt,
+  conceptState,
+  itemInstance,
+  learner,
+  lessonProgress,
+  practiceSet,
+} from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "@/lib/learn/content-graph";
 import { decide } from "@/lib/learn/engine";
@@ -31,13 +37,14 @@ import {
   type SetItemState,
 } from "@/lib/learn/store";
 import { startOfDay } from "@/lib/learn/time";
+import { anchorAnswers, markByAnchors } from "../support/anchor-grader";
 import { freshDatabase } from "../support/pglite";
 
 const content = loadContent();
 const graph = buildEngineGraph(content, { drafts: true });
 const byConcept = itemsByConcept(content);
 const deps = { itemsByConcept: byConcept, typical: graph.typical, random: () => 0.5 };
-const marking = { check: checkAnswer, typical: graph.typical };
+const marking = { mark: markByAnchors, typical: graph.typical };
 
 let db: AppDb;
 let close: () => Promise<void>;
@@ -58,6 +65,7 @@ async function newLearner() {
 function rightAnswer(spec: AnswerSpec): Answer {
   if (spec.kind === "expression") return { kind: "expression", latex: spec.expected };
   if (spec.kind === "choice") return { kind: "choice", selected: spec.correct };
+  if (spec.kind === "written") return { kind: "written", text: anchorAnswers(spec).right };
   throw new Error(`No key answer for ${spec.kind}`);
 }
 
@@ -68,6 +76,7 @@ function wrongAnswer(spec: AnswerSpec): Answer {
       kind: "choice",
       selected: [spec.options.findIndex((_, i) => !spec.correct.includes(i))],
     };
+  if (spec.kind === "written") return { kind: "written", text: anchorAnswers(spec).wrong };
   throw new Error(`No wrong answer for ${spec.kind}`);
 }
 
@@ -357,10 +366,17 @@ describe("the Learn loop", () => {
     expect(decide(graph, await loadSnapshot(db, learnerId, t1)).action).toBe("rest");
   });
 
-  it("records each answer", async () => {
-    const rows = await db.select().from(attempt).where(eq(attempt.learnerId, learnerId));
+  it("records each answer, with the grader that marked it", async () => {
+    const rows = await db
+      .select({ grader: attempt.grader, feedback: attempt.feedback, kind: itemInstance.kind })
+      .from(attempt)
+      .innerJoin(itemInstance, eq(attempt.itemInstanceId, itemInstance.id))
+      .where(eq(attempt.learnerId, learnerId));
     expect(rows.length).toBeGreaterThan(9);
-    expect(rows.every((r) => r.grader === "exact")).toBe(true);
+    for (const r of rows) {
+      expect(r.grader).toBe(r.kind === "written" ? "rubric" : "exact");
+      if (r.kind === "written") expect(r.feedback).toMatchObject({ graderVersion: "1" });
+    }
   });
 });
 

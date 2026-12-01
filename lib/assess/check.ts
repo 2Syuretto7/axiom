@@ -10,6 +10,8 @@ import { parseFormula } from "./logic/formula";
 import { entails, evaluate, letters, wrongRows } from "./logic/truth-table";
 
 export class AnswerKindMismatch extends Error {}
+/** Written answers are graded against a rubric (lib/assess/grade.ts), never here. */
+export class NeedsGrader extends Error {}
 
 export function checkAnswer(spec: AnswerSpec, answer: Answer): CheckResult {
   if (spec.kind !== answer.kind) throw new AnswerKindMismatch(`Expected a ${spec.kind} answer`);
@@ -112,5 +114,13 @@ export function checkAnswer(spec: AnswerSpec, answer: Answer): CheckResult {
       const message = first.line === 0 ? first.message : `Line ${first.line}: ${first.message}`;
       return { correct: false, score: 0, message, lineIssues: result.issues };
     }
+
+    case "written":
+      throw new NeedsGrader("Written answers are graded against their rubric");
   }
+}
+
+/** Marks an exact item, in the shape the practice store records. */
+export function exactMark(key: { answer: AnswerSpec }, answer: Answer) {
+  return { result: checkAnswer(key.answer, answer), grader: "exact" as const };
 }

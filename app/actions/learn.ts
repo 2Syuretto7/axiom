@@ -1,12 +1,21 @@
 "use server";
 
 import { notFound, redirect } from "next/navigation";
-import { answerSchema, type CheckResult } from "@/lib/assess/answers";
-import { checkAnswer } from "@/lib/assess/check";
+import { aiClient } from "@/lib/ai/client";
+import { answerSchema, type CheckResult, type WrittenSpec } from "@/lib/assess/answers";
+import { exactMark } from "@/lib/assess/check";
+import {
+  gradeAppeal,
+  gradeWritten,
+  MAX_GRADINGS,
+  storedGrading,
+  toCheckResult,
+  type StoredGrading,
+} from "@/lib/assess/grade";
 import { requireLearnerId } from "@/lib/auth/session";
 import { findLesson } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
-import { isOpenLesson, learning } from "@/lib/learn/app";
+import { gradingAvailable, isOpenLesson, learning, practiceItems } from "@/lib/learn/app";
 import { decide } from "@/lib/learn/engine";
 import {
   createPracticeSet,
@@ -15,6 +24,8 @@ import {
   NotAllowed,
   NotFound,
   openSet,
+  peekItem,
+  recordAppeal,
   recordDecision,
   revealHint,
   revealSolution,
@@ -23,6 +34,7 @@ import {
   submitAnswer,
 } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
+import { gradingRefusal } from "./grading";
 
 /**
  * The Learn button: decides what comes next, records why, and goes there.
@@ -30,7 +42,7 @@ import { renderMarkdown } from "@/lib/math/markdown";
 export async function learn(form: FormData) {
   const learnerId = await requireLearnerId();
   await saveTimeZone(db(), learnerId, form.get("tz"));
-  const { graph, itemsByConcept } = learning();
+  const { graph } = learning();
   const now = new Date();
   const decision = decide(graph, await loadSnapshot(db(), learnerId, now));
   await recordDecision(db(), learnerId, decision, now);
@@ -50,7 +62,7 @@ export async function learn(form: FormData) {
           lessonId: null,
           conceptIds: decision.conceptIds,
         },
-        { itemsByConcept, typical: graph.typical },
+        { itemsByConcept: await practiceItems(), typical: graph.typical },
         now,
       );
       return redirect(setId ? `/practice/${setId}` : "/");
@@ -79,7 +91,7 @@ export async function startPractice(form: FormData) {
   const open = await openSet(db(), learnerId);
   if (open && open.lessonId === lessonId) redirect(`/practice/${open.id}`);
 
-  const { graph, itemsByConcept } = learning();
+  const { graph } = learning();
   const done = (await lessonStatus(db(), learnerId, lessonId)) === "completed";
   if (!done) await startLesson(db(), learnerId, lesson);
   const setId = await createPracticeSet(
@@ -88,7 +100,7 @@ export async function startPractice(form: FormData) {
     done
       ? { context: "review", purpose: "deepen", lessonId: null, conceptIds: lesson.teaches }
       : { context: "lesson", purpose: "lesson", lessonId, conceptIds: lesson.teaches },
-    { itemsByConcept, typical: graph.typical },
+    { itemsByConcept: await practiceItems(), typical: graph.typical },
   );
   redirect(setId ? `/practice/${setId}` : `/lessons/${lessonId}`);
 }
@@ -101,7 +113,12 @@ export type PracticeOutcome =
       solutionHtml: string | null;
       setFinished: boolean;
     }
-  | { ok: false; message: string };
+  | {
+      ok: false;
+      message: string;
+      /** The answer cannot be marked now, so the worked solution may be shown instead. */
+      canReveal?: boolean;
+    };
 
 const FINISHED = "This question is already finished. Go on to the next one.";
 
@@ -112,6 +129,21 @@ function refusal(e: unknown): { ok: false; message: string } {
   throw e;
 }
 
+function outcome(r: {
+  result: CheckResult;
+  solved: boolean;
+  solution: string | null;
+  setFinished: boolean;
+}): PracticeOutcome {
+  return {
+    ok: true,
+    result: r.result,
+    solved: r.solved,
+    solutionHtml: r.solution ? renderMarkdown(r.solution) : null,
+    setFinished: r.setFinished,
+  };
+}
+
 export async function answerPracticeItem(
   instanceId: string,
   raw: unknown,
@@ -119,18 +151,124 @@ export async function answerPracticeItem(
 ): Promise<PracticeOutcome> {
   const learnerId = await requireLearnerId();
   const answer = answerSchema.parse(raw);
+  const typical = learning().graph.typical;
   try {
+    const peek = await peekItem(db(), learnerId, instanceId);
+    if (peek.key.answer.kind !== "written") {
+      return outcome(
+        await submitAnswer(db(), learnerId, instanceId, answer, durationMs, {
+          mark: exactMark,
+          typical,
+        }),
+      );
+    }
+
+    // A written answer: graded against its rubric before anything is recorded.
+    const spec: WrittenSpec = peek.key.answer;
+    if (answer.kind !== "written") return { ok: false, message: "Write your answer in words." };
+    if (answer.text.trim() === "") return { ok: false, message: "Write an answer first." };
+    if (peek.attempts >= MAX_GRADINGS) {
+      return {
+        ok: false,
+        message: `This question has had its ${MAX_GRADINGS} gradings. Show the solution to move on.`,
+        canReveal: true,
+      };
+    }
+    if (!(await gradingAvailable())) return gradingRefusal("unavailable");
+
+    let grading;
+    try {
+      grading = await gradeWritten(
+        { client: aiClient(), db: db() },
+        {
+          prompt: peek.prompt.text,
+          spec,
+          solution: peek.key.solution,
+          text: answer.text,
+          learnerId,
+        },
+      );
+    } catch (e) {
+      return gradingRefusal(e);
+    }
+    const stored = storedGrading(spec, grading);
     const r = await submitAnswer(db(), learnerId, instanceId, answer, durationMs, {
-      check: checkAnswer,
-      typical: learning().graph.typical,
+      mark: () => ({
+        result: toCheckResult(grading.shown, answer.text, {
+          flagged: grading.flagged,
+          appeal: null,
+          appealable: !peek.appealed,
+        }),
+        grader: "rubric",
+        graderModel: grading.shown.model || null,
+        feedback: stored,
+        weakConcepts: stored.weakConcepts,
+      }),
+      typical,
     });
-    return {
-      ok: true,
-      result: r.result,
+    return outcome(r);
+  } catch (e) {
+    return refusal(e);
+  }
+}
+
+/**
+ * "I think this is right": a fresh grading of the latest written answer, at
+ * higher effort, with the learner's note. Once per question.
+ */
+export async function appealPracticeItem(
+  instanceId: string,
+  note: string,
+): Promise<PracticeOutcome> {
+  const learnerId = await requireLearnerId();
+  const why = String(note ?? "").slice(0, 1000);
+  try {
+    const peek = await peekItem(db(), learnerId, instanceId);
+    const last = peek.last;
+    if (peek.key.answer.kind !== "written" || !last || last.grader !== "rubric")
+      return { ok: false, message: "Only a graded written answer can have a fresh grading." };
+    if (peek.appealed)
+      return { ok: false, message: "This question has already had its fresh grading." };
+    const before = last.feedback as StoredGrading;
+    if (before.correct) return { ok: false, message: "This answer is already right." };
+    if (!(await gradingAvailable())) return gradingRefusal("unavailable");
+
+    const text = (last.answer as { text: string }).text;
+    let grade;
+    try {
+      grade = await gradeAppeal(
+        { client: aiClient(), db: db() },
+        {
+          prompt: peek.prompt.text,
+          spec: peek.key.answer,
+          solution: peek.key.solution,
+          text,
+          learnerId,
+        },
+        why,
+      );
+    } catch (e) {
+      return gradingRefusal(e);
+    }
+    const r = await recordAppeal(
+      db(),
+      learnerId,
+      instanceId,
+      last.id,
+      { note: why, grade },
+      { typical: learning().graph.typical },
+    );
+    const result = toCheckResult(r.raised ? grade : before.shown, text, {
+      flagged: r.raised ? false : before.flagged,
+      appeal: r.raised ? "raised" : "upheld",
+      appealable: false,
+    });
+    return outcome({
+      result: { ...result, score: r.credited },
       solved: r.solved,
-      solutionHtml: r.solution ? renderMarkdown(r.solution) : null,
+      solution: r.solution,
       setFinished: r.setFinished,
-    };
+    });
   } catch (e) {
     return refusal(e);
   }
@@ -155,7 +293,12 @@ export async function showPracticeSolution(
 > {
   const learnerId = await requireLearnerId();
   try {
-    const r = await revealSolution(db(), learnerId, instanceId);
+    // A written answer that cannot be graded now may be set aside unanswered.
+    const peek = await peekItem(db(), learnerId, instanceId).catch(() => null);
+    const allowUnanswered =
+      peek?.key.answer.kind === "written" &&
+      (peek.attempts >= MAX_GRADINGS || !(await gradingAvailable()));
+    const r = await revealSolution(db(), learnerId, instanceId, new Date(), { allowUnanswered });
     return { ok: true, solutionHtml: renderMarkdown(r.solution), setFinished: r.setFinished };
   } catch (e) {
     if (e instanceof NotAllowed)
