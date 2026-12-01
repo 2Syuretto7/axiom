@@ -117,6 +117,7 @@ export async function guardDraft(
   question: QuestionMaterial,
   allowed: HintLevel,
   draft: string,
+  turn: { message: string; attempts: string[] } = { message: "", attempts: [] },
 ): Promise<Verdict> {
   const leak = codeLeak(
     draft,
@@ -137,6 +138,12 @@ export async function guardDraft(
             `<answer_key>\n${describeKey(question.spec)}\n</answer_key>`,
             `<worked_solution>\n${question.solution.trim()}\n</worked_solution>`,
             `Highest level allowed: ${allowed}.`,
+            ...(turn.attempts.length
+              ? [
+                  `<learner_attempts>\n${turn.attempts.map((a, i) => `Attempt ${i + 1}: ${a}`).join("\n")}\n</learner_attempts>`,
+                ]
+              : []),
+            ...(turn.message ? [learnerMessage(turn.message)] : []),
             `<draft>\n${draft.trim()}\n</draft>`,
           ].join("\n\n"),
         },
@@ -196,12 +203,13 @@ async function draft(
   return r.text.trim();
 }
 
-/** A hint that cannot leak: the question's first authored hint, or a pointer to the lesson. */
-export function safeHint(question: QuestionMaterial, conceptTitle: string): string {
-  return (
-    question.hints[0] ??
-    `Look back at the part of the lesson on ${conceptTitle}, and at exactly what the question asks for.`
-  );
+/**
+ * A reply that cannot leak, for when two drafts were held back: a pointer to
+ * the lesson. Not an authored hint, since some of those carry out a step and
+ * the learner may have asked for the answer outright.
+ */
+export function safeHint(_question: QuestionMaterial, conceptTitle: string): string {
+  return `That one is yours to find, and you can. Look back at the part of the lesson on ${conceptTitle}, and at exactly what the question asks for.`;
 }
 
 export type TurnHooks = {
@@ -272,7 +280,8 @@ export async function tutorTurn(
   onMode?.("hint");
 
   const first = await draft(deps, input, context, state);
-  const v1 = await guardDraft(deps, input.learnerId, ctx.question, allowed, first);
+  const said = { message: input.message, attempts: ctx.attempts };
+  const v1 = await guardDraft(deps, input.learnerId, ctx.question, allowed, first, said);
   if (v1.ok) {
     onText?.(first);
     return {
@@ -287,7 +296,7 @@ export async function tutorTurn(
   const second = await draft(deps, input, context, state, {
     redo: { draft: first, reason: v1.reason },
   });
-  const v2 = await guardDraft(deps, input.learnerId, ctx.question, allowed, second);
+  const v2 = await guardDraft(deps, input.learnerId, ctx.question, allowed, second, said);
   if (v2.ok) {
     onText?.(second);
     return {

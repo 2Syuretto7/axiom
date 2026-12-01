@@ -17,12 +17,12 @@ export const HINT_LEVELS = [
   {
     level: 2,
     name: "Strategy",
-    rule: "Suggest an approach, such as pairing things off, contradiction or splitting into cases, without any of the steps.",
+    rule: "Name a general approach in a few words, such as pairing things off, contradiction or splitting into cases. Do not apply it to this question's own numbers, objects or lines, and do not say what it shows.",
   },
   {
     level: 3,
     name: "Shape of the next step",
-    rule: "Say what the next step must establish, not how to establish it, and never the result.",
+    rule: "Ask what the next step needs to show, in general terms. Do not carry it out, apply it to this question's own numbers, objects or lines, or echo the worked solution, and never give the result.",
   },
 ] as const;
 
