@@ -25,9 +25,17 @@ async function scrollFar(page: Page) {
       spacer.style.height = "2000px";
       main.append(spacer);
     }
-    window.scrollTo(0, 1200);
   });
-  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBe(1200);
+  // Scroll again on each try: content that streams in or a font that swaps
+  // after the first scroll can move the page under it (scroll anchoring).
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        window.scrollTo(0, 1200);
+        return Math.round(window.scrollY);
+      }),
+    )
+    .toBe(1200);
 }
 
 for (const path of PAGES) {
