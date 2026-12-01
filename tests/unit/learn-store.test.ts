@@ -7,6 +7,9 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
+import { fingerprint } from "@/lib/assess/variants/fingerprint";
+import { generate, hasGenerator } from "@/lib/assess/variants/generators";
+import { seeded } from "@/lib/assess/variants/random";
 import { loadContent } from "@/lib/content/load";
 import {
   attempt,
@@ -15,6 +18,8 @@ import {
   learner,
   lessonProgress,
   practiceSet,
+  problemReport,
+  variant,
 } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "@/lib/learn/content-graph";
@@ -29,11 +34,13 @@ import {
   NotFound,
   readSet,
   recordDecision,
+  reportProblem,
   revealHint,
   revealSolution,
   saveTimeZone,
   startLesson,
   submitAnswer,
+  type ItemPrompt,
   type SetItemState,
 } from "@/lib/learn/store";
 import { startOfDay } from "@/lib/learn/time";
@@ -430,5 +437,254 @@ describe("practice sets", () => {
     expect((await loadSnapshot(db, id, at("2026-11-30T18:00:00Z"))).newLessonsToday).toBe(1);
     // 00:30 on 1 December in India: a new day there, though still 30 November in UTC.
     expect((await loadSnapshot(db, id, at("2026-11-30T19:00:00Z"))).newLessonsToday).toBe(0);
+  });
+});
+
+describe("fresh questions", () => {
+  const items = [...byConcept.values()].flat().filter((i) => i.concept === "f1.counting");
+  const review = {
+    context: "review" as const,
+    purpose: "recall" as const,
+    lessonId: null,
+    conceptIds: ["f1.counting"],
+  };
+  const instances = (learnerId: string) =>
+    db.select().from(itemInstance).where(eq(itemInstance.learnerId, learnerId));
+
+  it("serves a lesson's questions as written, and reviews as variants never seen before", async () => {
+    const id = await newLearner();
+    const t = at("2026-12-01T09:00:00Z");
+    await createPracticeSet(
+      db,
+      id,
+      {
+        context: "lesson",
+        purpose: "lesson",
+        lessonId: "f1.counting",
+        conceptIds: ["f1.counting"],
+      },
+      deps,
+      t,
+    );
+    const lesson = await instances(id);
+    expect(lesson.every((i) => i.variantSeed === null && i.source === "template")).toBe(true);
+    const text = (i: { prompt: unknown }) => (i.prompt as ItemPrompt).text;
+    expect(lesson.every((i) => text(i) === items.find((x) => x.id === i.templateId)!.prompt)).toBe(
+      true,
+    );
+
+    // Twelve reviews in a row, each closing the last: no generated question comes round again.
+    for (let n = 0; n < 12; n++) {
+      const random = seeded(n + 1);
+      await createPracticeSet(db, id, review, { ...deps, random: () => random.next() }, t);
+    }
+    const all = await instances(id);
+    const generated = all.filter((i) => i.variantSeed !== null);
+    expect(generated.length).toBeGreaterThan(12);
+    expect(generated.every((i) => hasGenerator(i.templateId))).toBe(true);
+    expect(generated.every((i) => i.generatorVersion.startsWith(`${i.templateId}@`))).toBe(true);
+    const seen = all.filter((i) => hasGenerator(i.templateId)).map((i) => i.fingerprint);
+    expect(new Set(seen).size).toBe(seen.length);
+    // Each served variant is the one its seed gives, so a report can name it exactly.
+    for (const i of generated.slice(0, 5)) {
+      expect(text(i)).toBe(generate(i.templateId, i.variantSeed!).prompt);
+    }
+  });
+
+  it("uses checked AI variants for templates without a generator, and marks them served", async () => {
+    const id = await newLearner();
+    const t = at("2026-12-01T09:00:00Z");
+    const pooled = items.filter((i) => !hasGenerator(i.id) && i.answer.kind === "choice");
+    const rows = await db
+      .insert(variant)
+      .values(
+        pooled.map((i) => ({
+          templateId: i.id,
+          concept: i.concept,
+          prompt: `A fresh question in the spirit of ${i.id}, set in a market.`,
+          answer: i.answer,
+          hints: i.hints,
+          solution: i.solution,
+          fingerprint: fingerprint(
+            `A fresh question in the spirit of ${i.id}, set in a market.`,
+            i.answer,
+          ),
+          status: "ready" as const,
+          model: "claude-sonnet-5-5",
+          createdAt: t,
+          verifiedAt: t,
+        })),
+      )
+      .returning();
+    for (let n = 0; n < 3; n++) {
+      const random = seeded(100 + n);
+      await createPracticeSet(db, id, review, { ...deps, random: () => random.next() }, t);
+    }
+    const used = (await instances(id)).filter((i) => i.variantId !== null);
+    expect(used.length).toBeGreaterThan(0);
+    for (const i of used) {
+      const v = rows.find((r) => r.id === i.variantId)!;
+      expect(i).toMatchObject({
+        source: "ai_variant",
+        prompt: { text: v.prompt },
+        fingerprint: v.fingerprint,
+      });
+    }
+    // Each is served once: afterwards it is marked, and another learner's pool would not reuse it.
+    expect(new Set(used.map((i) => i.variantId)).size).toBe(used.length);
+    const after = await db.select().from(variant).where(eq(variant.status, "served"));
+    expect(after.map((v) => v.id).sort()).toEqual(used.map((i) => i.variantId).sort());
+    await db.delete(variant);
+  });
+});
+
+describe("warm-up time", () => {
+  it("adds up today's time on recall questions, and starts afresh the next day", async () => {
+    const id = await newLearner();
+    const t = at("2026-12-01T09:00:00Z");
+    const recall = {
+      context: "review" as const,
+      purpose: "recall" as const,
+      lessonId: null,
+      conceptIds: ["f1.counting"],
+    };
+    const setId = (await createPracticeSet(db, id, recall, deps, t))!;
+    const items = (await readSet(db, id, setId))!.items;
+    for (const item of items.slice(0, 3)) {
+      await submitAnswer(db, id, item.instanceId, rightAnswer(item.key.answer), 90_000, marking, t);
+    }
+    expect((await loadSnapshot(db, id, t)).warmUpMinutesToday).toBe(4.5);
+    // Other practice does not count towards it.
+    const deepen = { ...recall, purpose: "deepen" as const };
+    const other = (await createPracticeSet(db, id, deepen, deps, t))!;
+    const [first] = (await readSet(db, id, other))!.items;
+    await submitAnswer(db, id, first.instanceId, rightAnswer(first.key.answer), 90_000, marking, t);
+    expect((await loadSnapshot(db, id, t)).warmUpMinutesToday).toBe(4.5);
+    expect((await loadSnapshot(db, id, at("2026-12-02T09:00:00Z"))).warmUpMinutesToday).toBe(0);
+  });
+});
+
+describe("reporting a problem", () => {
+  const req = {
+    context: "review" as const,
+    purpose: "deepen" as const,
+    lessonId: null,
+    conceptIds: ["f1.counting"],
+  };
+  const t = at("2026-12-01T09:00:00Z");
+  const state = async (learnerId: string) =>
+    (
+      await db
+        .select()
+        .from(conceptState)
+        .where(
+          and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, "f1.counting")),
+        )
+    )[0];
+
+  it("sets the question aside, takes its answer back, and keeps the report", async () => {
+    const id = await newLearner();
+    const setId = (await createPracticeSet(db, id, req, deps, t))!;
+    // Two questions in the same mode, so the first gives an ability to come back to.
+    const items = (await readSet(db, id, setId))!.items;
+    const first = items[0];
+    const second = items.find((i) => i !== first && i.mode === first.mode)!;
+    await submitAnswer(db, id, first.instanceId, rightAnswer(first.key.answer), 3000, marking, t);
+    const before = await state(id);
+    await submitAnswer(db, id, second.instanceId, wrongAnswer(second.key.answer), 3000, marking, t);
+    const wrong = await state(id);
+
+    const r = await reportProblem(db, id, second.instanceId, "  The numbers do not add up.  ", t);
+    expect(r).toEqual({ setFinished: false });
+    const back = await state(id);
+    const theta = (s: typeof back) =>
+      second.mode === "fluency" ? s.fluencyTheta : s.reasoningTheta;
+    const tries = (s: typeof back) =>
+      second.mode === "fluency" ? s.fluencyAttempts : s.reasoningAttempts;
+    expect(theta(wrong)).not.toBeCloseTo(theta(before), 3);
+    expect(theta(back)).toBeCloseTo(theta(before), 3);
+    expect(tries(back)).toBe(tries(before));
+
+    const set = (await readSet(db, id, setId))!;
+    expect(set.items.find((i) => i.instanceId === second.instanceId)).toMatchObject({
+      voided: true,
+    });
+    const [report] = await db.select().from(problemReport).where(eq(problemReport.learnerId, id));
+    expect(report).toMatchObject({
+      itemInstanceId: second.instanceId,
+      templateId: second.templateId,
+      note: "The numbers do not add up.",
+    });
+
+    // A second report changes nothing, and a set-aside question takes no answers.
+    expect(await reportProblem(db, id, second.instanceId, null, t)).toEqual({ setFinished: false });
+    await expect(
+      submitAnswer(db, id, second.instanceId, rightAnswer(second.key.answer), 3000, marking, t),
+    ).rejects.toBeInstanceOf(NotAllowed);
+    expect(
+      await db.select().from(problemReport).where(eq(problemReport.learnerId, id)),
+    ).toHaveLength(1);
+  });
+
+  it("finishes the set when the last open question is reported, without counting it", async () => {
+    const id = await newLearner();
+    const setId = (await createPracticeSet(db, id, req, deps, t))!;
+    const items = (await readSet(db, id, setId))!.items;
+    for (const item of items.slice(0, -1)) {
+      await submitAnswer(db, id, item.instanceId, rightAnswer(item.key.answer), 3000, marking, t);
+    }
+    const last = items.at(-1)!;
+    expect(await reportProblem(db, id, last.instanceId, null, t)).toEqual({ setFinished: true });
+    const [row] = await db.select().from(practiceSet).where(eq(practiceSet.id, setId));
+    expect(row.completedAt?.toISOString()).toBe(t.toISOString());
+    await expect(reportProblem(db, id, last.instanceId, null, t)).rejects.toBeInstanceOf(
+      NotAllowed,
+    );
+  });
+
+  it("retires a reported AI variant for good", async () => {
+    const id = await newLearner();
+    const item = [...byConcept.get("f1.counting")!].find(
+      (i) => !hasGenerator(i.id) && i.answer.kind === "choice",
+    )!;
+    const prompt = `Reported soon: a variant of ${item.id}.`;
+    const [v] = await db
+      .insert(variant)
+      .values({
+        templateId: item.id,
+        concept: item.concept,
+        prompt,
+        answer: item.answer,
+        hints: item.hints,
+        solution: item.solution,
+        fingerprint: fingerprint(prompt, item.answer),
+        status: "ready",
+        model: "claude-sonnet-5-5",
+        createdAt: t,
+      })
+      .returning();
+    // Only this template, so the set has to use it.
+    const only = new Map([["f1.counting", [item]]]);
+    const setId = (await createPracticeSet(db, id, req, { ...deps, itemsByConcept: only }, t))!;
+    const served = (await readSet(db, id, setId))!.items.find((i) =>
+      i.prompt.text.includes("Reported soon"),
+    );
+    expect(served).toBeDefined();
+    await reportProblem(db, id, served!.instanceId, null, t);
+    const [after] = await db.select().from(variant).where(eq(variant.id, v.id));
+    expect(after).toMatchObject({
+      status: "retired",
+      reason: "Reported as a problem by the learner.",
+    });
+  });
+
+  it("refuses another learner's question", async () => {
+    const id = await newLearner();
+    const other = await newLearner();
+    const setId = (await createPracticeSet(db, id, req, deps, t))!;
+    const [item] = (await readSet(db, id, setId))!.items;
+    await expect(reportProblem(db, other, item.instanceId, null, t)).rejects.toBeInstanceOf(
+      NotFound,
+    );
   });
 });

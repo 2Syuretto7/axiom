@@ -41,7 +41,7 @@ function Progress({ set }: { set: SetState }) {
           key={i.instanceId}
           className={cn(
             "h-0.5 flex-1",
-            i.solved ? "bg-fg" : i.revealed ? "bg-fg-faint" : "bg-line",
+            i.solved ? "bg-fg" : i.revealed || i.voided ? "bg-fg-faint" : "bg-line",
           )}
         />
       ))}
@@ -51,13 +51,15 @@ function Progress({ set }: { set: SetState }) {
 
 async function Summary({ set, learnerId }: { set: SetState; learnerId: string }) {
   const progress = await loadProgress(db(), learnerId);
-  const right = set.items.filter((i) => i.firstScore !== null && i.firstScore >= 0.999).length;
+  // Questions reported as faulty do not count either way.
+  const counted = set.items.filter((i) => !i.voided);
+  const right = counted.filter((i) => i.firstScore !== null && i.firstScore >= 0.999).length;
   return (
     <section className="space-y-8">
       <div>
         <h1 className="text-h3 sm:text-h3-large">Practice done</h1>
         <p className="mt-4 text-lead text-fg-secondary">
-          {right} of {set.items.length} right first time.
+          {right} of {counted.length} right first time.
         </p>
       </div>
       <ul className="divide-y divide-line border-y border-line">
@@ -105,7 +107,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
     </header>
   );
 
-  const current = set.items.find((i) => !i.solved && !i.revealed);
+  const current = set.items.find((i) => !i.solved && !i.revealed && !i.voided);
   const tutor = current ? await tutorAvailable() : false;
   if (set.completedAt || !current) {
     return (

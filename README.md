@@ -134,6 +134,31 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   answers in Postgres; only the first answer to a question moves the estimate.
 - Draft batches are open in previews, development and CI (`AXIOM_CONTENT=all`); production opens
   published batches only. Set `AXIOM_CONTENT=published` to see what production sees.
+- Warm-ups come first each day while reviews are due, up to about 15 minutes of recall. Overdue
+  concepts are ordered by how far they have faded, weighted by how much depends on them.
+
+## Fresh questions
+
+- A lesson's practice set serves its questions as written. Every review serves a variant the
+  learner has never seen: from a code generator where the template has one
+  (`lib/assess/variants/`), else a checked AI-written variant from the pool, else the template as
+  written. Only when all are used up does a question repeat.
+- Every served question is fingerprinted (its words and numbers without typesetting, with options
+  in any order), so none is served twice. An AI-written variant whose three-word runs overlap an
+  existing one by 70 per cent or more is turned away as a near copy.
+- Generators compute the answer and worked solution from the numbers they choose, and the seed is
+  stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
+  check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
+  end-to-end test also uses to answer review questions it has never seen.
+- Proofs, concepts and philosophy get variants written each night (`lib/variants/nightly.ts`,
+  `GET /api/cron/variants`, 03:00 India time). Claude Sonnet 5.5 writes them through the Message
+  Batches API at half price, for templates whose concepts fall due in the next three days, two per
+  template and at most 30 a night. A second, independent batch solves each one (or checks each
+  proof); a variant whose answer does not match is discarded. The job pauses at the background cap.
+- The job answers only Vercel Cron, which sends the `CRON_SECRET` environment variable as a bearer
+  token. With `?dry=1` it reports what it would collect and ask for, and sends and writes nothing.
+- "Report a problem" sets a question aside: its answer is taken back from the ability estimate and
+  no longer counts, an AI-written variant is retired for good, and the report is kept.
 
 ## AI
 

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import {
   answerPracticeItem,
   appealPracticeItem,
+  reportPracticeProblem,
   showPracticeHint,
   showPracticeSolution,
   type PracticeOutcome,
@@ -64,8 +65,11 @@ export function PracticeItem({
   const [solution, setSolution] = useState<string | null>(null);
   const [solved, setSolved] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [report, setReport] = useState("");
+  const [voided, setVoided] = useState(false);
   const [pending, startTransition] = useTransition();
-  const done = solution !== null;
+  const done = solution !== null || voided;
 
   useEffect(() => {
     started.current = Date.now();
@@ -108,6 +112,15 @@ export function PracticeItem({
       const r = await showPracticeSolution(instanceId);
       if (r.ok) setSolution(r.solutionHtml);
       else setNotice(r.message);
+    });
+
+  const sendReport = () =>
+    startTransition(async () => {
+      const r = await reportPracticeProblem(instanceId, report);
+      if (r.ok) {
+        setVoided(true);
+        setReporting(false);
+      } else setNotice(r.message);
     });
 
   const next = () => startTransition(() => router.refresh());
@@ -180,7 +193,16 @@ export function PracticeItem({
         </ol>
       ) : null}
 
-      {done ? (
+      {voided ? (
+        <div className="space-y-6 border-t border-line pt-5" data-testid="reported">
+          <p role="status" className="max-w-measure text-body text-fg-secondary">
+            Thank you. This question is set aside, and your answers to it no longer count.
+          </p>
+          <Button type="button" onClick={next} disabled={pending}>
+            {last ? "Finish" : "Next question"}
+          </Button>
+        </div>
+      ) : done ? (
         <div className="space-y-6 border-t border-accent-500 pt-5" data-testid="solution">
           <div>
             <Eyebrow>{solved ? "Solution" : "Worked solution"}</Eyebrow>
@@ -191,6 +213,47 @@ export function PracticeItem({
           </Button>
         </div>
       ) : null}
+
+      {voided ? null : reporting ? (
+        <form
+          className="space-y-3 border-t border-line pt-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            sendReport();
+          }}
+        >
+          <label
+            htmlFor={`${instanceId}-report`}
+            className="block font-mono text-mono-label uppercase text-fg-faint"
+          >
+            What is wrong with this question? (optional)
+          </label>
+          <textarea
+            id={`${instanceId}-report`}
+            value={report}
+            onChange={(e) => setReport(e.target.value)}
+            rows={2}
+            maxLength={2000}
+            className="block w-full resize-y rounded-app border border-line-input bg-transparent px-3 py-2.5 text-body text-fg placeholder:text-fg-disabled focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus sm:text-small"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button type="submit" variant="secondary" disabled={pending}>
+              Report and set it aside
+            </Button>
+            <Button type="button" variant="tertiary" onClick={() => setReporting(false)}>
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setReporting(true)}
+          className="text-small text-fg-faint underline-offset-4 hover:text-fg-secondary hover:underline"
+        >
+          Report a problem
+        </button>
+      )}
 
       {tutor ? (
         <TutorDock scope={{ kind: "question", instanceId }} finished={done} attempts={attempts} />

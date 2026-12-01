@@ -247,6 +247,37 @@ export function applyAttempt(
   return next;
 }
 
+/**
+ * Takes an attempt back, as when its question is reported as faulty: ability
+ * returns to the value that this attempt's update would have carried to the
+ * current one, and the attempt no longer counts. Exact when it was the latest
+ * attempt in its mode, and close when others came after it.
+ */
+export function withdrawAttempt(
+  p: ConceptProgress,
+  attempt: { mode: Mode; difficulty: number; score: number },
+): ConceptProgress {
+  const fluency = attempt.mode === "fluency";
+  const attempts = fluency ? p.fluencyAttempts : p.reasoningAttempts;
+  if (attempts === 0) return p;
+  const k = stepSize(attempts - 1);
+  const now = fluency ? p.fluencyTheta : p.reasoningTheta;
+  // Solve θ + k·(score − σ(θ − b)) = now. The left side rises steadily with θ
+  // (k is at most 1), so there is one solution, and halving finds it.
+  const target = now - k * attempt.score;
+  let lo = now - k - 1;
+  let hi = now + k + 1;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (mid - k * predictSuccess(mid, attempt.difficulty) < target) lo = mid;
+    else hi = mid;
+  }
+  const before = (lo + hi) / 2;
+  return fluency
+    ? { ...p, fluencyTheta: before, fluencyAttempts: attempts - 1 }
+    : { ...p, reasoningTheta: before, reasoningAttempts: attempts - 1 };
+}
+
 /** A review session's effect on memory: once per session, from its mean score. */
 export function applyReview(p: ConceptProgress, meanScore: number, now: Date): ConceptProgress {
   if (!p.memory) return p;

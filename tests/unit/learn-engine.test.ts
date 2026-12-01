@@ -7,6 +7,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   MAX_SETS_BEFORE_MOVING_ON,
+  WARM_UP_CONCEPTS,
+  WARM_UP_MINUTES_PER_DAY,
   decide,
   prerequisitesOf,
   type EngineGraph,
@@ -27,6 +29,7 @@ import {
   reviewMemory,
   stepSize,
   updateTheta,
+  withdrawAttempt,
   type ConceptProgress,
 } from "@/lib/learn/mastery";
 
@@ -92,6 +95,62 @@ describe("the mastery model", () => {
         targetSeconds: 10,
       }),
     ).toBe(1);
+  });
+
+  it("takes an attempt back exactly when it was the latest, and closely otherwise", () => {
+    const typical = { fluency: 0, reasoning: 0 };
+    fc.assert(
+      fc.property(
+        fc.double({ min: -3, max: 3, noNaN: true }),
+        fc.double({ min: -3, max: 3, noNaN: true }),
+        fc.constantFrom(0, 0.5, 0.85, 1),
+        fc.integer({ min: 1, max: 40 }),
+        (theta, b, score, attempts) => {
+          const p: ConceptProgress = {
+            ...freshProgress(),
+            reasoningTheta: theta,
+            reasoningAttempts: attempts,
+          };
+          const after = applyAttempt(
+            p,
+            { mode: "reasoning", difficulty: b, score, hintLevel: 0 },
+            typical,
+            T0,
+          );
+          const back = withdrawAttempt(after, { mode: "reasoning", difficulty: b, score });
+          expect(back.reasoningTheta).toBeCloseTo(theta, 9);
+          expect(back.reasoningAttempts).toBe(attempts);
+          expect(back.fluencyTheta).toBe(p.fluencyTheta);
+        },
+      ),
+    );
+    // With a later attempt in between, the wrong answer's pull is still mostly undone.
+    const start: ConceptProgress = { ...freshProgress(), fluencyTheta: 1, fluencyAttempts: 4 };
+    const wrong = applyAttempt(
+      start,
+      { mode: "fluency", difficulty: 0, score: 0, hintLevel: 0 },
+      typical,
+      T0,
+    );
+    const later = applyAttempt(
+      wrong,
+      { mode: "fluency", difficulty: 0.5, score: 1, hintLevel: 0 },
+      typical,
+      T0,
+    );
+    const back = withdrawAttempt(later, { mode: "fluency", difficulty: 0, score: 0 });
+    const onlyLater = applyAttempt(
+      start,
+      { mode: "fluency", difficulty: 0.5, score: 1, hintLevel: 0 },
+      typical,
+      T0,
+    );
+    const pull = Math.abs(wrong.fluencyTheta - start.fluencyTheta);
+    expect(Math.abs(back.fluencyTheta - onlyLater.fluencyTheta)).toBeLessThan(pull / 5);
+    expect(back.fluencyAttempts).toBe(5);
+    expect(withdrawAttempt(freshProgress(), { mode: "fluency", difficulty: 0, score: 1 })).toEqual(
+      freshProgress(),
+    );
   });
 
   it("follows the FSRS curve: 90 per cent recall after S days", () => {
@@ -289,6 +348,57 @@ describe("the Learn engine", () => {
       purpose: "recall",
       conceptIds: ["a"],
     });
+  });
+
+  it("orders overdue reviews by how far they have faded and how much builds on them", () => {
+    // X has three concepts built on it; Z has none and has faded a little further.
+    const wide = graphOf(
+      ["x", "y1", "y2", "y3", "z", "w"],
+      [
+        ["x", "y1"],
+        ["x", "y2"],
+        ["x", "y3"],
+      ],
+    );
+    const reviewed = new Date(T0.getTime() - 30 * DAY);
+    const progress = new Map([
+      ["z", masteredAt(reviewed, 8)],
+      ["x", masteredAt(reviewed, 12)],
+      ["w", masteredAt(reviewed, 20)],
+    ]);
+    const faded = (id: string) => 1 - memoryNow(progress.get(id)!.memory, T0);
+    expect(faded("z")).toBeGreaterThan(faded("x"));
+    expect(faded("x")).toBeGreaterThan(faded("w"));
+    const lessons = new Map(["x", "z", "w"].map((id) => [`l-${id}`, done(reviewed)]));
+    expect(decide(wide, snapshot({ lessons, progress }))).toMatchObject({
+      action: "review",
+      purpose: "recall",
+      conceptIds: ["x", "z", "w"],
+    });
+  });
+
+  it("warms up with at most a few concepts at once", () => {
+    const ids = ["a", "b", "c", "d", "e", "f"];
+    const flat = graphOf(ids, []);
+    const old = new Date(T0.getTime() - 40 * DAY);
+    const progress = new Map(ids.map((id, i) => [id, masteredAt(old, 5 + i)]));
+    const lessons = new Map(ids.map((id) => [`l-${id}`, done(old)]));
+    const d = decide(flat, snapshot({ lessons, progress }));
+    expect(d).toMatchObject({ action: "review", purpose: "recall" });
+    // The least stable have faded furthest, so they come first.
+    expect((d as { conceptIds: string[] }).conceptIds).toEqual(ids.slice(0, WARM_UP_CONCEPTS));
+  });
+
+  it("stops warming up after about fifteen minutes in a day", () => {
+    const old = new Date(T0.getTime() - 40 * DAY);
+    const progress = new Map([["a", masteredAt(old, 10)]]);
+    const lessons = new Map([["l-a", done(old)]]);
+    const almost = snapshot({ lessons, progress, warmUpMinutesToday: WARM_UP_MINUTES_PER_DAY - 1 });
+    expect(decide(g, almost)).toMatchObject({ action: "review", purpose: "recall" });
+    const spent = snapshot({ lessons, progress, warmUpMinutesToday: WARM_UP_MINUTES_PER_DAY });
+    const d = decide(g, spent);
+    expect(d.action).toBe("lesson");
+    expect(["l-b", "l-p"]).toContain((d as { lessonId: string }).lessonId);
   });
 
   it("keeps to two new lessons a day, then gives deeper practice", () => {

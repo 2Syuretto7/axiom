@@ -9,8 +9,11 @@
 export const SECURE_COOKIES = process.env.VERCEL === "1";
 export const SESSION_COOKIE = SECURE_COOKIES ? "__Host-axiom-session" : "axiom-session";
 
-/** Paths anyone may open: signing in, first-time setup and the health check. */
-export const PUBLIC_PATHS = ["/sign-in", "/setup", "/api/health"];
+/**
+ * Paths that need no session: signing in, first-time setup, the health check,
+ * and the scheduled jobs, which carry their own secret instead.
+ */
+export const PUBLIC_PATHS = ["/sign-in", "/setup", "/api/health", "/api/cron"];
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

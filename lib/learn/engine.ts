@@ -54,6 +54,8 @@ export type LearnerSnapshot = {
   setsByConcept: Map<string, number>;
   newLessonsToday: number;
   dailyNewLessons: number;
+  /** Time spent on recall warm-ups today, in minutes. */
+  warmUpMinutesToday?: number;
 };
 
 export type Decision =
@@ -81,6 +83,8 @@ export type Decision =
 export const MAX_SETS_BEFORE_MOVING_ON = 3;
 /** Concepts in one warm-up. */
 export const WARM_UP_CONCEPTS = 4;
+/** Recall stays a warm-up: about this many minutes a day, then the day moves on. */
+export const WARM_UP_MINUTES_PER_DAY = 15;
 
 export const WEIGHTS = {
   link: 0.35,
@@ -202,16 +206,21 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     }
   }
 
-  // 2. Warm up with due reviews, most forgotten first.
+  // 2. Warm up with due reviews: the most faded first, weighted by how much
+  //    builds on them, up to the day's warm-up time.
+  const dependents = (id: string) =>
+    graph.edges.filter((e) => e.type === "requires" && e.from === id).length;
+  const urgency = (id: string, p: ConceptProgress) =>
+    (1 - memoryNow(p.memory, s.now)) * (1 + Math.log1p(dependents(id)) / 2);
   const due = [...s.progress.entries()]
     .filter(
       ([id, p]) =>
         graph.concepts.has(id) && p.masteredAt && memoryNow(p.memory, s.now) <= MASTERY.reviewAt,
     )
-    .sort((a, b) => memoryNow(a[1].memory, s.now) - memoryNow(b[1].memory, s.now))
+    .sort((a, b) => urgency(b[0], b[1]) - urgency(a[0], a[1]))
     .slice(0, WARM_UP_CONCEPTS)
     .map(([id]) => id);
-  if (due.length > 0) {
+  if (due.length > 0 && (s.warmUpMinutesToday ?? 0) < WARM_UP_MINUTES_PER_DAY) {
     const names = listTitles(due.map((c) => title(graph, c)));
     return {
       action: "review",

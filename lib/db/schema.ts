@@ -150,6 +150,8 @@ export const practiceSet = pgTable(
       .notNull()
       .references(() => learner.id, { onDelete: "cascade" }),
     context: text("context", { enum: ["lesson", "review"] }).notNull(),
+    /** What the set is for: after a lesson, a recall warm-up, more practice, or going deeper. */
+    purpose: text("purpose", { enum: ["lesson", "recall", "mastery", "deepen"] }),
     lessonId: text("lesson_id"),
     conceptIds: text("concept_ids").array().notNull(),
     createdAt: createdAt(),
@@ -175,6 +177,12 @@ export const itemInstance = pgTable(
     kind: text("kind").notNull(),
     source: text("source", { enum: ["template", "ai_variant"] }).notNull(),
     generatorVersion: text("generator_version").notNull(),
+    /** For a variant made in code: the seed that makes it again. */
+    variantSeed: integer("variant_seed"),
+    /** For an AI-written variant: the variant it came from. */
+    variantId: uuid("variant_id").references(() => variant.id, { onDelete: "set null" }),
+    /** The question's identity, however typeset, so none is served twice. */
+    fingerprint: text("fingerprint"),
     /** The question as shown, with its parameters. */
     prompt: jsonb("prompt").notNull(),
     /** Answer key, rubric reference and grading data. Never sent to the browser. */
@@ -195,12 +203,81 @@ export const itemInstance = pgTable(
     solvedAt: at("solved_at"),
     /** When the worked solution was shown without the item being solved. */
     revealedAt: at("revealed_at"),
+    /** Reported as a problem: set aside, and its answers no longer count. */
+    voidedAt: at("voided_at"),
   },
   (t) => [
     index("item_instance_learner_idx").on(t.learnerId, t.createdAt),
     index("item_instance_set_idx").on(t.practiceSetId, t.position),
+    index("item_instance_fingerprint_idx").on(t.learnerId, t.fingerprint),
   ],
 );
+
+/**
+ * A fresh question written by the AI from an item template, for templates
+ * with no generator in code. Each is checked by an independent second pass
+ * before it can be served, and served at most once.
+ */
+export const variant = pgTable(
+  "variant",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: text("template_id").notNull(),
+    concept: text("concept").notNull(),
+    prompt: text("prompt").notNull(),
+    /** The answer spec, as in an item template. */
+    answer: jsonb("answer").notNull(),
+    hints: jsonb("hints").$type<string[]>().notNull(),
+    solution: text("solution").notNull(),
+    fingerprint: text("fingerprint").notNull(),
+    status: text("status", {
+      enum: ["unverified", "ready", "served", "rejected", "retired"],
+    }).notNull(),
+    /** Why it was rejected or retired. */
+    reason: text("reason"),
+    model: text("model").notNull(),
+    batchId: text("batch_id"),
+    verifyBatchId: text("verify_batch_id"),
+    createdAt: createdAt(),
+    verifiedAt: at("verified_at"),
+    servedAt: at("served_at"),
+  },
+  (t) => [
+    index("variant_template_status_idx").on(t.templateId, t.status),
+    uniqueIndex("variant_fingerprint_idx").on(t.fingerprint),
+  ],
+);
+
+/** A Message Batches job sent by the nightly variant run: writing variants, or checking them. */
+export const variantBatch = pgTable("variant_batch", {
+  /** The batch id from the API. */
+  id: text("id").primaryKey(),
+  phase: text("phase", { enum: ["generate", "verify"] }).notNull(),
+  status: text("status", { enum: ["in_progress", "collected", "failed"] }).notNull(),
+  requests: integer("requests").notNull(),
+  /** The templates asked for, so the next run does not ask again while this one is out. */
+  templateIds: text("template_ids").array().notNull(),
+  createdAt: createdAt(),
+  collectedAt: at("collected_at"),
+});
+
+/** "Report a problem" on a question: kept so a faulty generator or variant can be fixed. */
+export const problemReport = pgTable("problem_report", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  learnerId: uuid("learner_id")
+    .notNull()
+    .references(() => learner.id, { onDelete: "cascade" }),
+  itemInstanceId: uuid("item_instance_id").references(() => itemInstance.id, {
+    onDelete: "set null",
+  }),
+  templateId: text("template_id").notNull(),
+  source: text("source", { enum: ["template", "ai_variant"] }).notNull(),
+  generatorVersion: text("generator_version").notNull(),
+  variantSeed: integer("variant_seed"),
+  variantId: uuid("variant_id"),
+  note: text("note"),
+  createdAt: createdAt(),
+});
 
 /** Every answer submitted, with how it was graded and how much help it had. */
 export const attempt = pgTable(

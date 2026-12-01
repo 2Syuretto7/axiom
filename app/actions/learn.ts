@@ -27,6 +27,7 @@ import {
   peekItem,
   recordAppeal,
   recordDecision,
+  reportProblem,
   revealHint,
   revealSolution,
   saveTimeZone,
@@ -303,6 +304,25 @@ export async function showPracticeSolution(
   } catch (e) {
     if (e instanceof NotAllowed)
       return { ok: false, message: "Answer once first; then the solution is yours." };
+    return refusal(e);
+  }
+}
+
+/** "Report a problem": the question is set aside and its answers stop counting. */
+export async function reportPracticeProblem(
+  instanceId: string,
+  note: string,
+): Promise<{ ok: true; setFinished: boolean } | { ok: false; message: string }> {
+  const learnerId = await requireLearnerId();
+  try {
+    const r = await reportProblem(
+      db(),
+      learnerId,
+      instanceId,
+      typeof note === "string" ? note : null,
+    );
+    return { ok: true, setFinished: r.setFinished };
+  } catch (e) {
     return refusal(e);
   }
 }

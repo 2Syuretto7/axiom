@@ -65,8 +65,11 @@ describe("migrations", () => {
       "learner",
       "lesson_progress",
       "practice_set",
+      "problem_report",
       "session",
       "tutor_message",
+      "variant",
+      "variant_batch",
     ]);
   });
 
