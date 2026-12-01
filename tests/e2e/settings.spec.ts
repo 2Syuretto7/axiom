@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("settings show the month's AI spending against the cap", async ({ page }) => {
@@ -74,6 +75,22 @@ test("Axiom can be added to a home screen and opens like an app", async ({
   const apple = page.locator('link[rel="apple-touch-icon"]');
   await expect(apple).toHaveCount(1);
   expect((await request.get((await apple.getAttribute("href"))!)).status()).toBe(200);
+
+  // The tab icon: the .ico for every browser and the SVG for those that take it, both the
+  // files in app/ byte for byte.
+  const tab = await page
+    .locator('link[rel="icon"]')
+    .evaluateAll((links) => links.map((l) => [l.getAttribute("href"), l.getAttribute("type")]));
+  expect(tab.map(([href]) => href?.split("?")[0]).sort()).toEqual(["/favicon.ico", "/icon.svg"]);
+  for (const [href, file, type] of [
+    ["/favicon.ico", "app/favicon.ico", "image/x-icon"],
+    ["/icon.svg", "app/icon.svg", "image/svg+xml"],
+  ]) {
+    const res = await request.get(tab.find(([h]) => h?.startsWith(href))![0]!);
+    expect(res.status(), href).toBe(200);
+    expect(res.headers()["content-type"]).toBe(type);
+    expect((await res.body()).equals(readFileSync(file)), `${href} is ${file}`).toBe(true);
+  }
   await expect(page.locator('meta[name="mobile-web-app-capable"]')).toHaveAttribute(
     "content",
     "yes",

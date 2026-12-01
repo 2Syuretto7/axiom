@@ -178,10 +178,12 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 
 ## On a device
 
-- `app/manifest.ts`, `app/icon.tsx` and `app/apple-icon.tsx` let Axiom be added to a home screen
-  or dock and open in a window of its own. The icons (the turnstile, ⊢, in white on the dark
-  canvas) are drawn at build time; the manifest and icons are public, as browsers fetch them
-  without the session cookie. Settings offers Install where the browser allows it, and the steps
+- `app/manifest.ts` lets Axiom be added to a home screen or dock and open in a window of its own.
+  The icon is Arnav's: a white triangle on black. `app/favicon.ico` and `app/icon.svg` are the
+  browser tab icons, `app/apple-icon.png` the iPhone and iPad one, and `public/icon-192.png`,
+  `public/icon-512.png` and `public/icon-maskable.png` (square-cornered, for platforms that crop
+  icons to their own shape) the manifest's. The manifest and icons are public, as browsers fetch
+  them without the session cookie. Settings offers Install where the browser allows it, and the steps
   where it does not.
 - Themes: dark by default, light, or Match device, which follows the device's setting as it
   changes. `lib/design/theme.ts` applies the choice before the first paint, and
