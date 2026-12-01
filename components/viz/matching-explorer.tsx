@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 import { Cup, Minus, Plus, Saucer } from "@/components/ui/icons";
 import {
@@ -25,6 +18,7 @@ import {
   type Nouns,
   type Side,
 } from "@/lib/viz/matching";
+import { Control } from "./controls";
 import { Figure } from "./figure";
 import { useDragLink, type Point } from "./use-drag-link";
 
@@ -274,29 +268,5 @@ export function MatchingExplorer({ cups = 4, saucers = 5 }: { cups?: number; sau
         </Control>
       </div>
     </Figure>
-  );
-}
-
-function Control({
-  icon,
-  disabled,
-  onClick,
-  children,
-}: {
-  icon?: ReactNode;
-  disabled: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex h-10 items-center gap-1.5 rounded-control border border-line px-3 text-small text-fg-secondary hover:border-fg-faint hover:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:border-line"
-    >
-      {icon}
-      {children}
-    </button>
   );
 }

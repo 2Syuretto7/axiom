@@ -103,7 +103,17 @@ describe("content graph", () => {
     expect(draftsVisible({ NODE_ENV: "production", AXIOM_CONTENT: "all" })).toBe(true);
     expect(draftsVisible({ NODE_ENV: "development" })).toBe(true);
     expect(draftsVisible({ NODE_ENV: "development", AXIOM_CONTENT: "published" })).toBe(false);
-    expect(buildEngineGraph(content, { drafts: false }).lessons).toEqual([]);
+    // The same content with its batch still in draft: nothing is offered in production.
+    const drafted = {
+      ...content,
+      batches: content.batches.map((b) => ({ ...b, status: "draft" as const })),
+    };
+    expect(buildEngineGraph(drafted, { drafts: false }).lessons).toEqual([]);
+    expect(buildEngineGraph(drafted, { drafts: true }).lessons.length).toBeGreaterThan(0);
+    // Published batches are offered everywhere.
+    expect(buildEngineGraph(content, { drafts: false }).lessons.map((l) => l.id)).toEqual(
+      graph.lessons.map((l) => l.id),
+    );
   });
 });
 
@@ -301,7 +311,7 @@ describe("the Learn loop", () => {
     expect(lesson.status).toBe("completed");
   });
 
-  it("practises Counting until it is mastered, then rests", async () => {
+  it("practises Counting until it is mastered, then moves on", async () => {
     // Two slips in the lesson set: Learn asks for more practice before anything new.
     let s = await loadSnapshot(db, learnerId, t0);
     let d = decide(graph, s);
@@ -333,8 +343,8 @@ describe("the Learn loop", () => {
     }
     expect(s.progress.get("f1.counting")?.masteredAt).not.toBeNull();
     expect(await masteredCount(db, learnerId)).toBe(1);
-    // Only Counting is written so far, so there is nothing new to learn.
-    expect(d.action).toBe("rest");
+    // Nothing is left to practise, so Learn offers the next lesson that Counting unlocks.
+    expect(d).toMatchObject({ action: "lesson", lessonId: "f1.statements" });
   });
 
   it("treats a later set on a mastered concept as a review of memory", async () => {
@@ -370,7 +380,11 @@ describe("the Learn loop", () => {
       .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, "f1.counting")));
     expect(row.lastReviewedAt?.toISOString()).toBe(t1.toISOString());
     expect(row.dueAt!.getTime()).toBeGreaterThan(t1.getTime() + 5 * 86_400_000);
-    expect(decide(graph, await loadSnapshot(db, learnerId, t1)).action).toBe("rest");
+    // The review is done, so Learn moves on to something new rather than reviewing again.
+    expect(decide(graph, await loadSnapshot(db, learnerId, t1))).toMatchObject({
+      action: "lesson",
+      lessonId: "f1.statements",
+    });
   });
 
   it("records each answer, with the grader that marked it", async () => {
@@ -424,7 +438,13 @@ describe("practice sets", () => {
       lessonId: null,
       conceptIds: ["f1.addition"],
     };
-    expect(await createPracticeSet(db, id, req, deps)).toBeNull();
+    // As if Addition's practice had not been written yet.
+    const without = {
+      ...deps,
+      itemsByConcept: new Map([...deps.itemsByConcept].filter(([c]) => c !== "f1.addition")),
+    };
+    expect(await createPracticeSet(db, id, req, without)).toBeNull();
+    expect(await createPracticeSet(db, id, req, deps)).not.toBeNull();
   });
 
   it("count new lessons from the learner's own midnight", async () => {

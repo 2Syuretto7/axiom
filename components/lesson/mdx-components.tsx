@@ -12,7 +12,19 @@ import {
   Proof,
   Theorem,
 } from "./blocks";
+import { ArgumentMapper } from "@/components/viz/argument-mapper";
+import { ArrayBuilder } from "@/components/viz/array-builder";
+import { BaseExplorer } from "@/components/viz/base-explorer";
+import { CounterexampleHunter } from "@/components/viz/counterexample-hunter";
+import { DefinitionTester } from "@/components/viz/definition-tester";
 import { MatchingExplorer } from "@/components/viz/matching-explorer";
+import { NumberLineJumps } from "@/components/viz/number-line-jumps";
+import { NumberLineReverse } from "@/components/viz/number-line-reverse";
+import { PairingTiles } from "@/components/viz/pairing-tiles";
+import { SharingTool } from "@/components/viz/sharing-tool";
+import { SortingTray } from "@/components/viz/sorting-tray";
+import { Switchboard } from "@/components/viz/switchboard";
+import { WorldGrid } from "@/components/viz/world-grid";
 
 /** Plain markdown elements, styled for long-form reading. */
 export const lessonComponents: MDXComponents = {
@@ -64,4 +76,16 @@ export const lessonComponents: MDXComponents = {
   Answer,
   Next,
   MatchingExplorer,
+  NumberLineJumps,
+  BaseExplorer,
+  NumberLineReverse,
+  ArrayBuilder,
+  SharingTool,
+  PairingTiles,
+  SortingTray,
+  Switchboard,
+  ArgumentMapper,
+  WorldGrid,
+  CounterexampleHunter,
+  DefinitionTester,
 };

@@ -21,6 +21,53 @@ const from = (a: number, b: number) =>
 
 const integer = (n: number): Solution => ({ kind: "expression", latex: String(n) });
 
+/** Every whole number written in the question, typeset or not. */
+const plain = (prompt: string) => [...prompt.matchAll(/\d+/g)].map((m) => Number(m[0]));
+
+/** The two numbers either side of an operator in a formula such as $47 + 85$. */
+function operands(prompt: string, op: string): [number, number] {
+  const m = new RegExp(`\\$(\\d+) ${op} (\\d+)\\$`).exec(prompt);
+  if (!m) throw new Error(`No ${op} formula in: ${prompt}`);
+  return [Number(m[1]), Number(m[2])];
+}
+
+const parity = (n: number): Solution => ({
+  kind: "choice",
+  options: [n % 2 === 0 ? "Even" : "Odd"],
+});
+
+const UNITS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+];
+const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+/** A number from zero to ninety-nine, read from its English name. */
+function readWords(name: string): number {
+  const [tens, unit] = name.split("-");
+  if (unit !== undefined) return 10 * (TENS.indexOf(tens) + 2) + UNITS.indexOf(unit);
+  const t = TENS.indexOf(name);
+  return t >= 0 ? 10 * (t + 2) : UNITS.indexOf(name);
+}
+
 export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   // Count the distinct members listed inside \set{...}.
   "f1.counting.size": (p) => {
@@ -58,6 +105,84 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   "f1.counting.skip": () => ({ kind: "choice", options: ["One-to-one"] }),
   // Not knowing that the last word said is the answer.
   "f1.counting.last-word": () => ({ kind: "choice", options: ["Cardinality"] }),
+
+  "f1.addition.small": (p) => integer(operands(p, "\\+").reduce((a, b) => a + b)),
+  "f1.addition.two-digit": (p) => integer(operands(p, "\\+").reduce((a, b) => a + b)),
+  "f1.addition.count-on": (p) => {
+    const [start, hops] = numbers(p);
+    return integer(from(start + 1, start + hops).at(-1)!);
+  },
+  // Counting on from the first number to the second.
+  "f1.addition.missing": (p) => {
+    const [a, target] = numbers(p);
+    return integer(from(a + 1, target).length);
+  },
+  "f1.addition.hops-between": (p) => {
+    const [a, b] = numbers(p);
+    return integer(from(a + 1, b).length);
+  },
+
+  "f1.place-value.digit-value": (p) => {
+    const [numeral, digit] = [...p.matchAll(/\$([^$]+)\$/g)].map((m) => m[1].replace(/\D/g, ""));
+    const place = numeral.length - 1 - numeral.indexOf(digit);
+    return integer(Number(digit) * 10 ** place);
+  },
+  "f1.place-value.write": (p) => {
+    const m = /(\d+) hundreds?, (\d+) tens? and (\d+) ones?/.exec(p)!;
+    return integer(Number(`${m[1]}${m[2]}${m[3]}`));
+  },
+  "f1.place-value.tens-in": (p) => integer(numbers(p)[0] / 10),
+  "f1.place-value.read-five": (p) => integer(parseInt(/\$(\d+)\$/.exec(p)![1], 5)),
+  "f1.place-value.read-two": (p) => integer(parseInt(/\$(\d+)\$/.exec(p)![1], 2)),
+  "f1.place-value.write-five": (p) => {
+    const name = /Write ([a-z-]+) in base five/.exec(p)![1];
+    return integer(Number(readWords(name).toString(5)));
+  },
+
+  "f1.subtraction.basic": (p) => {
+    const [a, b] = operands(p, "-");
+    return integer(a - b);
+  },
+  "f1.subtraction.borrow": (p) => {
+    const [a, b] = operands(p, "-");
+    return integer(a - b);
+  },
+  // The first person's count, less the second's.
+  "f1.subtraction.how-many-more": (p) => {
+    const [big, small] = plain(p);
+    return integer(big - small);
+  },
+
+  "f1.multiplication.basic": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f1.multiplication.ten": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f1.multiplication.split": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f1.multiplication.two-digit": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f1.multiplication.area": (p) => {
+    const [long, wide] = plain(p);
+    return integer(long * wide);
+  },
+
+  "f1.division.remainder": (p) => {
+    const [a, b] = numbers(p);
+    return integer(a % b);
+  },
+  "f1.division.quotient": (p) => {
+    const [a, b] = numbers(p);
+    return integer(Math.floor(a / b));
+  },
+  "f1.division.exact": (p) => {
+    const [a, b] = operands(p, "\\\\div");
+    return integer(a / b);
+  },
+  "f1.division.dividend": (p) => {
+    const [b, q, r] = numbers(p);
+    return integer(b * q + r);
+  },
+
+  "f1.even-odd.half": (p) => integer(numbers(p)[0] / 2),
+  "f1.even-odd.odd-k": (p) => integer((numbers(p)[0] - 1) / 2),
+  "f1.even-odd.sum": (p) => parity(operands(p, "\\+").reduce((a, b) => a + b)),
+  "f1.even-odd.product": (p) => parity(operands(p, "\\\\times").reduce((a, b) => a * b)),
 };
 
 export const hasSolver = (templateId: string) => templateId in SOLVERS;

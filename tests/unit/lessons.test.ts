@@ -76,6 +76,17 @@ describe("content", () => {
         expect(text).not.toMatch(/\$\$|<[a-z]/);
       }
     });
+
+    it("keeps every formula short enough for one line of a phone", () => {
+      // A formula does not break across lines, so a long one pushes past a 375px screen.
+      const options = item.answer.kind === "choice" ? item.answer.options : [];
+      for (const text of [item.prompt, item.solution, ...item.hints, ...options]) {
+        for (const m of text.matchAll(/\$([^$]+)\$/g)) {
+          const visible = m[1].replace(/\\[a-zA-Z]+/g, "x").replace(/[{}]/g, "");
+          expect(visible.length, m[1]).toBeLessThanOrEqual(30);
+        }
+      }
+    });
   });
 });
 
