@@ -40,8 +40,8 @@ import { WorldGrid } from "@/components/viz/world-grid";
 
 /** Plain markdown elements, styled for long-form reading. */
 export const lessonComponents: MDXComponents = {
-  h2: (p: ComponentProps<"h2">) => <h2 className="mt-14 mb-4 text-h4" {...p} />,
-  h3: (p: ComponentProps<"h3">) => <h3 className="mt-10 mb-3 text-h5" {...p} />,
+  h2: (p: ComponentProps<"h2">) => <h2 className="mt-14 mb-5 text-h4" {...p} />,
+  h3: (p: ComponentProps<"h3">) => <h3 className="mt-10 mb-5 text-h5" {...p} />,
   p: (p: ComponentProps<"p">) => <p className="my-5" {...p} />,
   ul: (p: ComponentProps<"ul">) => (
     <ul className="my-5 list-disc space-y-2 pl-6 marker:text-fg-faint" {...p} />
@@ -50,9 +50,9 @@ export const lessonComponents: MDXComponents = {
     <ol className="my-5 list-decimal space-y-2 pl-6 marker:text-fg-faint" {...p} />
   ),
   blockquote: (p: ComponentProps<"blockquote">) => (
-    <blockquote className="my-6 border-l border-line pl-5 text-fg-secondary" {...p} />
+    <blockquote className="my-5 border-l border-line pl-5 text-fg-secondary" {...p} />
   ),
-  hr: () => <hr className="my-12 border-line" />,
+  hr: () => <hr className="my-10 border-line" />,
   a: (p: ComponentProps<"a">) => (
     <a className="text-link underline-offset-4 hover:underline" {...p} />
   ),
@@ -64,7 +64,7 @@ export const lessonComponents: MDXComponents = {
     />
   ),
   table: (p: ComponentProps<"table">) => (
-    <div className="my-6 overflow-x-auto">
+    <div className="my-5 overflow-x-auto">
       <table className="w-full border-collapse text-small" {...p} />
     </div>
   ),
