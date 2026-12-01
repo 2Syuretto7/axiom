@@ -41,6 +41,20 @@ describe.each([
     expect(contrast(t["--focus"], t["--bg"])).toBeGreaterThanOrEqual(AA_UI);
   });
 
+  it.each(["--scrollbar-thumb", "--scrollbar-thumb-hover"])(
+    "%s is visible against the canvas and raised surfaces",
+    (role) => {
+      expect(contrast(t[role], t["--bg"])).toBeGreaterThanOrEqual(AA_UI);
+      expect(contrast(t[role], t["--bg-raised"])).toBeGreaterThanOrEqual(AA_UI);
+    },
+  );
+
+  it("a scrollbar thumb brightens under the pointer", () => {
+    expect(contrast(t["--scrollbar-thumb-hover"], t["--bg"])).toBeGreaterThan(
+      contrast(t["--scrollbar-thumb"], t["--bg"]),
+    );
+  });
+
   it("the active sidebar item and accent badges stay legible", () => {
     expect(contrast(t["--active-text"], t["--active-fill"])).toBeGreaterThanOrEqual(AA_TEXT);
     expect(contrast(t["--badge-text"], t["--badge-fill"])).toBeGreaterThanOrEqual(AA_TEXT);
