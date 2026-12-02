@@ -13,7 +13,7 @@ import {
   type StoredGrading,
 } from "@/lib/assess/grade";
 import { requireLearnerId } from "@/lib/auth/session";
-import { findLesson, inReadingOrder } from "@/lib/content/lessons";
+import { findLesson, inLessonOrder } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { gradingAvailable, isOpenLesson, learning, practiceItems } from "@/lib/learn/app";
 import { decide } from "@/lib/learn/engine";
@@ -62,19 +62,24 @@ export async function learn(form: FormData) {
       return redirect(`/lessons/${decision.lessonId}`);
     }
     case "review": {
-      const setId = await createPracticeSet(
+      // More practice sits on the page of the lesson that teaches it, among its
+      // sections and after three spaced review questions, never on a page of its own.
+      const lesson = findLesson(decision.lessonId);
+      if (!lesson) return redirect("/");
+      await createPracticeSet(
         db(),
         learnerId,
         {
           context: "review",
           purpose: decision.purpose,
-          lessonId: null,
+          lessonId: lesson.id,
           conceptIds: decision.conceptIds,
+          reviewsBesides: lesson.teaches,
         },
         { itemsByConcept: await practiceItems(), typical: graph.typical },
         now,
       );
-      return redirect(setId ? `/practice/${setId}` : "/");
+      return redirect(`/lessons/${lesson.id}`);
     }
     case "lesson": {
       const lesson = findLesson(decision.lessonId);
@@ -96,7 +101,8 @@ export async function learn(form: FormData) {
 /**
  * A lesson's questions: its practice set, served as written while the lesson
  * is being learnt, or a fresh set to deepen it once it is done. Either way it
- * belongs to the lesson, so its questions appear among the lesson's sections.
+ * belongs to the lesson, so its questions appear among the lesson's sections,
+ * after three spaced review questions at the top of the page.
  */
 async function startLessonSet(
   learnerId: string,
@@ -108,9 +114,15 @@ async function startLessonSet(
   return createPracticeSet(
     db(),
     learnerId,
-    done
-      ? { context: "review", purpose: "deepen", lessonId: lesson.id, conceptIds: lesson.teaches }
-      : { context: "lesson", purpose: "lesson", lessonId: lesson.id, conceptIds: lesson.teaches },
+    {
+      ...(done
+        ? { context: "review", purpose: "deepen" }
+        : { context: "lesson", purpose: "lesson" }),
+      lessonId: lesson.id,
+      conceptIds: lesson.teaches,
+      // Three spaced review questions on earlier ideas open the lesson's questions.
+      reviewsBesides: lesson.teaches,
+    },
     { itemsByConcept: await practiceItems(), typical: learning().graph.typical },
     now,
   );
@@ -122,7 +134,7 @@ async function startLessonSet(
  */
 export async function practiseLesson(
   lessonId: string,
-): Promise<{ ok: true; first: string | null } | { ok: false; message: string }> {
+): Promise<{ ok: true; first: string | null; review: boolean } | { ok: false; message: string }> {
   const learnerId = await requireLearnerId();
   const lesson = findLesson(String(lessonId));
   if (!lesson || !isOpenLesson(lesson.id))
@@ -132,12 +144,17 @@ export async function practiseLesson(
     open && open.lessonId === lesson.id ? open.id : await startLessonSet(learnerId, lesson);
   if (!setId)
     return { ok: false, message: "There is nothing to practise here just now. Try again later." };
-  // The first question a reader meets, for the page to go to.
+  // The first question a reader meets, a spaced review if there is one, for the page to go to.
   const set = await readSet(db(), learnerId, setId);
-  const first = set
-    ? inReadingOrder(lesson, set.items).find((i) => !i.solved && !i.revealed)
+  const ordered = set ? inLessonOrder(lesson, set.items) : null;
+  const first = ordered
+    ? [...ordered.reviews, ...ordered.own].find((i) => !i.solved && !i.revealed)
     : null;
-  return { ok: true, first: first?.instanceId ?? null };
+  return {
+    ok: true,
+    first: first?.instanceId ?? null,
+    review: Boolean(first && ordered?.reviews.includes(first)),
+  };
 }
 
 export type PracticeOutcome =

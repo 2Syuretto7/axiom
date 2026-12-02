@@ -4,7 +4,8 @@
  * simulated learners.
  *
  *  1. Finish what is open: a practice set, then an unfinished lesson.
- *  2. Warm up: if reviews are due, a short set of recall questions.
+ *  2. (Spaced review has no step of its own: three review questions open
+ *     every lesson's questions, on the lesson's page. See ./review.)
  *  2½. Mark milestones: a mini-capstone or capstone whose concepts are all
  *     mastered comes next, until it is passed. Lessons beyond a cluster
  *     wait for the capstone that closes it.
@@ -12,7 +13,9 @@
  *     remembered (the hard gate), preferring one that shares an edge with
  *     the previous lesson (the strong rule), at most two a day by default.
  *  4. Otherwise practise: first what was just taught and is not yet
- *     mastered, then deeper practice on the weakest concepts.
+ *     mastered, then deeper practice on the weakest concepts. Practice is
+ *     always on the page of the lesson that teaches it, so a lesson is one
+ *     page and never spills onto another.
  *  5. Rest, when nothing is left.
  */
 import {
@@ -76,8 +79,6 @@ export type LearnerSnapshot = {
   setsByConcept: Map<string, number>;
   newLessonsToday: number;
   dailyNewLessons: number;
-  /** Time spent on recall warm-ups today, in minutes. */
-  warmUpMinutesToday?: number;
   /** Capstones the learner has begun. */
   capstones?: Map<string, CapstoneStanding>;
 };
@@ -86,9 +87,11 @@ export type Decision =
   | { action: "resume"; kind: "practice"; setId: string; reason: string; line: string }
   | { action: "resume"; kind: "lesson"; lessonId: string; reason: string; line: string }
   | {
+      /** More practice, on the page of the lesson that teaches these concepts. */
       action: "review";
+      lessonId: string;
       conceptIds: string[];
-      purpose: "recall" | "mastery" | "deepen";
+      purpose: "mastery" | "deepen";
       reason: string;
       line: string;
     }
@@ -106,10 +109,6 @@ export type Decision =
 
 /** After this many practice sets without mastery, Learn lets the learner move on elsewhere. */
 export const MAX_SETS_BEFORE_MOVING_ON = 3;
-/** Concepts in one warm-up. */
-export const WARM_UP_CONCEPTS = 4;
-/** Recall stays a warm-up: about this many minutes a day, then the day moves on. */
-export const WARM_UP_MINUTES_PER_DAY = 15;
 
 export const WEIGHTS = {
   link: 0.35,
@@ -275,31 +274,6 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     }
   }
 
-  // 2. Warm up with due reviews: the most faded first, weighted by how much
-  //    builds on them, up to the day's warm-up time.
-  const dependents = (id: string) =>
-    graph.edges.filter((e) => e.type === "requires" && e.from === id).length;
-  const urgency = (id: string, p: ConceptProgress) =>
-    (1 - memoryNow(p.memory, s.now)) * (1 + Math.log1p(dependents(id)) / 2);
-  const due = [...s.progress.entries()]
-    .filter(
-      ([id, p]) =>
-        graph.concepts.has(id) && p.masteredAt && memoryNow(p.memory, s.now) <= MASTERY.reviewAt,
-    )
-    .sort((a, b) => urgency(b[0], b[1]) - urgency(a[0], a[1]))
-    .slice(0, WARM_UP_CONCEPTS)
-    .map(([id]) => id);
-  if (due.length > 0 && (s.warmUpMinutesToday ?? 0) < WARM_UP_MINUTES_PER_DAY) {
-    const names = listTitles(due.map((c) => title(graph, c)));
-    return {
-      action: "review",
-      conceptIds: due,
-      purpose: "recall",
-      reason: `Reviews are due: ${names}.`,
-      line: `Warm-up: ${names} ${due.length === 1 ? "is" : "are"} due for recall`,
-    };
-  }
-
   // 2½. A milestone: a capstone whose concepts are all mastered comes next.
   const capstone = readyCapstone(graph, s);
   if (capstone) {
@@ -333,6 +307,7 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     const c = stuckOn[stuckOn.length - 1];
     return {
       action: "review",
+      lessonId: taught.find((l) => l.teaches.includes(c))!.id,
       conceptIds: [c],
       purpose: "mastery",
       reason: `${title(graph, c)} is taught but not yet mastered.`,
@@ -463,13 +438,18 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
         predictSuccess(p.reasoningTheta, t.reasoning),
       );
     };
-    const weakest = [...new Set(pool)].sort((a, b) => strength(a) - strength(b)).slice(0, 2);
+    // The weakest concept, and the next weakest if its lesson teaches it too:
+    // the practice sits on that one lesson's page.
+    const ranked = [...new Set(pool)].sort((a, b) => strength(a) - strength(b));
+    const lesson = graph.lessons.find((l) => l.teaches.includes(ranked[0]))!;
+    const weakest = ranked.filter((c) => lesson.teaches.includes(c)).slice(0, 2);
     const names = listTitles(weakest.map((c) => title(graph, c)));
     const why = !paceLeft
       ? "Two new lessons today is the pace; deeper practice until tomorrow."
       : "Nothing new opens until these are stronger.";
     return {
       action: "review",
+      lessonId: lesson.id,
       conceptIds: weakest,
       purpose: "deepen",
       reason: why,

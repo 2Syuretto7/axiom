@@ -15,7 +15,7 @@ import {
   readLessonBody,
 } from "@/lib/content/lessons";
 import { splitLesson } from "@/lib/content/sections";
-import { LessonEnd, PracticeNote, SectionPractice } from "./practice";
+import { LessonEnd, OpeningReview, PracticeNote, SectionPractice } from "./practice";
 
 /** Grading a written answer, with a second opinion or on appeal, can take a minute or two. */
 export const maxDuration = 300;
@@ -108,6 +108,9 @@ export default async function LessonPage({
               <PracticeNote lessonId={lesson.id} />
             </Suspense>
           </header>
+          <Suspense fallback={null}>
+            <OpeningReview lessonId={lesson.id} />
+          </Suspense>
           <div className="lesson-body text-reading text-fg">
             {parts.map((part, index) => {
               const section = part.heading === null ? -1 : lesson.sections.indexOf(part.heading);

@@ -62,6 +62,24 @@ export function inReadingOrder<T extends { templateId: string; position: number 
   );
 }
 
+/**
+ * A lesson's practice set as the reader meets it: the spaced review questions
+ * on earlier ideas first, as served, then the lesson's own questions in
+ * reading order.
+ */
+export function inLessonOrder<
+  T extends { templateId: string; position: number; key: { concept: string } },
+>(lesson: LessonInfo, items: T[]): { reviews: T[]; own: T[] } {
+  const isReview = (i: T) => !lesson.teaches.includes(i.key.concept);
+  return {
+    reviews: items.filter(isReview).sort((a, b) => a.position - b.position),
+    own: inReadingOrder(
+      lesson,
+      items.filter((i) => !isReview(i)),
+    ),
+  };
+}
+
 export function batchTitle(id: string): string {
   return getContent().batches.find((b) => b.id === id)?.title ?? id;
 }

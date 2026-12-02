@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Starts a lesson's questions where the reader is: the page refreshes in
- * place and the questions appear among its sections. From the end of a
- * lesson, the page then goes up to the first of them.
+ * place and the questions appear among its sections. When spaced review
+ * questions open them, or from the end of a lesson, the page then goes up to
+ * the first question.
  */
 export function PractiseLessonButton({
   lessonId,
@@ -36,7 +37,7 @@ export function PractiseLessonButton({
         return;
       }
       router.refresh();
-      if (goToFirst && r.first) whenShown(`question-${r.first}`);
+      if ((goToFirst || r.review) && r.first) whenShown(`question-${r.first}`);
     });
 
   return (
