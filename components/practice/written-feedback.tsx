@@ -123,7 +123,7 @@ export function WrittenFeedback({
                 maxLength={1000}
                 value={note}
                 onChange={(e) => setNote(e.currentTarget.value)}
-                className="block w-full max-w-measure-md resize-y rounded-app border border-line-input bg-transparent px-3 py-2.5 text-small text-fg focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-focus"
+                className="block w-full max-w-measure-md resize-y rounded-app border border-line-input bg-transparent px-3 py-2.5 text-small text-fg"
               />
               <div className="flex flex-wrap items-center gap-4">
                 <Button

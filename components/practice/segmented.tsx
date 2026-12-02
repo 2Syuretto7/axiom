@@ -34,7 +34,6 @@ export function Segmented<T extends string | boolean>({
                 ? "relative z-10 border-focus bg-active-fill text-fg"
                 : "text-fg-secondary hover:text-fg",
               invalid && !pressed && "border-error",
-              "focus-visible:relative focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-focus",
             )}
           >
             {o.text}

@@ -7,6 +7,8 @@ import {
   openTutor,
   REAL_AI,
   tutorConfigured,
+  tutorPanel,
+  tutorTab,
 } from "./tutor";
 
 /**
@@ -59,8 +61,43 @@ test.describe("the tutor beside a lesson", () => {
     await expect(page.getByRole("dialog", { name: "Tutor" })).toBeVisible();
     await closeTutor(page, "button");
     await page.reload();
-    await expect(page.getByRole("button", { name: "Ask the tutor", exact: true })).toBeVisible();
+    await expect(tutorTab(page)).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByRole("dialog", { name: "Tutor" })).toHaveCount(0);
+  });
+
+  test("is a tab in the top bar, never a floating button", async ({ page }) => {
+    await page.goto("/lessons/f1.counting");
+    const tab = tutorTab(page);
+    await expect(tab).toBeVisible();
+    await expect(tab).toHaveAttribute("aria-expanded", "false");
+    // In the bar's row, on its centre line, after the pages' links.
+    const bar = (await page.getByRole("banner").boundingBox())!;
+    const box = (await tab.boundingBox())!;
+    expect(Math.abs(box.y + box.height / 2 - (bar.y + bar.height / 2))).toBeLessThan(2);
+    // Nothing floats over the page: no element outside the bar and the open panel is fixed.
+    const floating = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("body *")]
+        .filter((el) => getComputedStyle(el).position === "fixed")
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => el.outerHTML.slice(0, 80)),
+    );
+    expect(floating).toEqual([]);
+
+    // The tab opens the tutor and reads as current while it is open; pressed again, it closes.
+    await tab.click();
+    const panel = tutorPanel(page);
+    await expect(panel).toBeVisible();
+    await expect(tab).toHaveAttribute("aria-expanded", "true");
+    await expect(tab).toBeInViewport();
+    await tab.click();
+    await expect(panel).toHaveCount(0);
+    await expect(tab).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("shows the Tutor tab only where there is a tutor", async ({ page }) => {
+    await page.goto("/map");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(tutorTab(page)).toHaveCount(0);
   });
 });
 

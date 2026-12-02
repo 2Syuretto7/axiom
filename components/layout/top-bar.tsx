@@ -6,13 +6,22 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isActive } from "@/lib/nav";
+import {
+  closeTutor,
+  openTutor,
+  TUTOR_PANEL_ID,
+  TUTOR_TAB_ID,
+  useTutorDocked,
+  useTutorOpen,
+} from "@/components/tutor/tutor-state";
 
 /**
  * The top bar's links, the only navigation in Axiom: the wordmark on the left
  * (from the frame), then Map, Portfolio and Settings as evenly spaced text
- * links in one style. Nothing is on a sidebar, and there is no search. On a
- * phone, where they do not all fit beside the name, Menu drops the pages down
- * from the bar.
+ * links in one style, and Tutor on a page that has the tutor. Nothing is on a
+ * sidebar, nothing floats over the page, and there is no search. On a phone,
+ * where the pages do not all fit beside the name, Tutor stays and Menu drops
+ * the pages down from the bar.
  */
 
 /** A text link in the top bar: small, in the link colour; the current page in the text colour. */
@@ -26,19 +35,19 @@ const barLinks = NAV_ITEMS.filter((item) => item.href !== "/");
  * that is not built ahead (a capstone, a review) knows only once it is open.
  * Until then the bar shows the same links with none marked.
  */
-export function MainNav() {
+export function MainNav({ tutor = false }: { tutor?: boolean }) {
   return (
-    <Suspense fallback={<Bar pathname={null} />}>
-      <BarHere />
+    <Suspense fallback={<Bar pathname={null} tutor={tutor} />}>
+      <BarHere tutor={tutor} />
     </Suspense>
   );
 }
 
-function BarHere() {
-  return <Bar pathname={usePathname()} />;
+function BarHere({ tutor }: { tutor: boolean }) {
+  return <Bar pathname={usePathname()} tutor={tutor} />;
 }
 
-function Bar({ pathname }: { pathname: string | null }) {
+function Bar({ pathname, tutor }: { pathname: string | null; tutor: boolean }) {
   const here = (href: string) => pathname !== null && isActive(pathname, href);
   return (
     <div className="flex items-center gap-6 print:hidden">
@@ -54,10 +63,52 @@ function Bar({ pathname }: { pathname: string | null }) {
           </Link>
         ))}
       </nav>
+      {tutor ? <TutorTab /> : null}
       <div className="flex items-center gap-6 md:hidden">
         <PhoneMenu pathname={pathname} />
       </div>
     </div>
+  );
+}
+
+/**
+ * The tutor is a tab in the top bar, never a floating button. It is there on
+ * a page that has the tutor, opens and closes its panel, and reads as current
+ * while the panel is open. Where the tutor is not on hand just then (a
+ * capstone already sent, say), it stays in place, unavailable.
+ */
+function TutorTab() {
+  const docked = useTutorDocked();
+  const open = useTutorOpen();
+  // The tutor loads with the rest of the page, a moment after the bar. Until it
+  // has had that moment the tab is ready (pressed early, the tutor opens as soon
+  // as it is there), so the tab looks the same from the first paint.
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setWaited(true), 2000);
+    return () => window.clearTimeout(t);
+  }, []);
+  const here = docked || !waited;
+  return (
+    <button
+      id={TUTOR_TAB_ID}
+      type="button"
+      onClick={() => {
+        if (!here) return;
+        if (open) closeTutor();
+        else openTutor();
+      }}
+      aria-disabled={here ? undefined : true}
+      aria-expanded={here ? open : undefined}
+      aria-controls={here && open ? TUTOR_PANEL_ID : undefined}
+      className={cn(
+        barLinkClass,
+        "aria-expanded:text-fg aria-expanded:no-underline",
+        "aria-disabled:cursor-default aria-disabled:text-fg-disabled aria-disabled:no-underline",
+      )}
+    >
+      Tutor
+    </button>
   );
 }
 
@@ -153,7 +204,7 @@ function PhoneMenu({ pathname }: { pathname: string | null }) {
                               onClick={() => setMenuOpen(false)}
                               aria-current={active ? "page" : undefined}
                               className={cn(
-                                "-mx-3 flex h-11 items-center justify-between gap-4 px-3 text-body focus-visible:-outline-offset-2",
+                                "-mx-3 flex h-11 items-center justify-between gap-4 px-3 text-body",
                                 active ? "bg-active-fill text-active" : "text-fg hover:bg-raised",
                               )}
                             >

@@ -17,7 +17,7 @@ import { ChevronRight } from "./icons";
 type Variant = "primary" | "secondary" | "compact" | "tertiary";
 
 const base =
-  "group/button relative inline-flex items-center justify-center gap-2 whitespace-nowrap select-none rounded-control font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-disabled:pointer-events-none";
+  "group/button relative inline-flex items-center justify-center gap-2 whitespace-nowrap select-none rounded-control font-medium aria-disabled:pointer-events-none";
 
 const variants: Record<Variant, string> = {
   primary:

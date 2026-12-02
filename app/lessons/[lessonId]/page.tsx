@@ -84,6 +84,7 @@ export default async function LessonPage({
 
   return (
     <AppShell
+      tutor
       footer={
         <Eyebrow as="span">
           {batchTitle(lesson.batch)} · Lesson {position} of {inBatch.length}

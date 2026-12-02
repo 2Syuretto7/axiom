@@ -26,12 +26,17 @@ export function tutorPanel(page: Page): Locator {
   return page.getByRole("dialog", { name: "Tutor" });
 }
 
-/** From the launcher, or from a question's own button, which turns the tutor to that question. */
+/** The Tutor tab in the top bar: the tutor is a tab, never a floating button. */
+export function tutorTab(page: Page): Locator {
+  return page.getByRole("banner").getByRole("button", { name: "Tutor", exact: true });
+}
+
+/** From the Tutor tab, or from a question's own button, which turns the tutor to that question. */
 export async function openTutor(page: Page, question?: Locator): Promise<Locator> {
   await (
     question
       ? question.getByRole("button", { name: "Ask the tutor about this question" })
-      : page.getByRole("button", { name: "Ask the tutor", exact: true })
+      : tutorTab(page)
   ).click();
   const panel = tutorPanel(page);
   await expect(panel).toBeVisible();
@@ -85,5 +90,6 @@ export async function closeTutor(page: Page, how: "escape" | "button" = "escape"
     await panel.getByRole("button", { name: "Close the tutor" }).click();
   }
   await expect(panel).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Ask the tutor", exact: true })).toBeFocused();
+  await expect(tutorTab(page)).toBeFocused();
+  await expect(tutorTab(page)).toHaveAttribute("aria-expanded", "false");
 }

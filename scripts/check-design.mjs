@@ -5,8 +5,8 @@
  * 1. Raw colours (hex, rgb, hsl) live only in styles/tokens.css and the
  *    TypeScript mirror lib/design/palette.ts.
  * 2. Corners: only rounded-none, rounded-control and rounded-app. A fully
- *    round shape (status dots, the tutor launcher) needs a
- *    "design-allow: round" comment on the same or previous line.
+ *    round shape (status dots) needs a "design-allow: round" comment on the
+ *    same or previous line.
  * 3. No shadows except shadow-menu on dropdown panels.
  * 4. Headings never use bold weights.
  * 5. Nothing from the reference brand: its name in copy, its fonts or its

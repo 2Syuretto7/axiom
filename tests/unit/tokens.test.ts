@@ -37,7 +37,7 @@ describe.each([
     expect(contrast(t[role], t["--bg-raised"])).toBeGreaterThanOrEqual(AA_TEXT);
   });
 
-  it("the focus ring is visible against the canvas", () => {
+  it("the accent on checked choices, the caret and figures is visible against the canvas", () => {
     expect(contrast(t["--focus"], t["--bg"])).toBeGreaterThanOrEqual(AA_UI);
   });
 

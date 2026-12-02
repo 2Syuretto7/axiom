@@ -35,8 +35,10 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 
 - Colours come only from `styles/tokens.css`. Tailwind's default palette, radii and shadows are
   switched off, so only token utilities exist (`bg-canvas`, `text-fg-secondary`, `rounded-control`).
-- Corners are 2px on controls and square everywhere else. Round shapes (status dots, the tutor
-  launcher) carry a `design-allow: round` comment.
+- Corners are 2px on controls and square everywhere else. Round shapes (status dots) carry a
+  `design-allow: round` comment.
+- There are no focus indicators or focus rings anywhere: nothing is drawn around whatever has
+  focus, and the browser's own ring is turned off (`app/globals.css`).
 - Status always pairs an icon with a word. Green means correct or mastered and nothing else.
 - Every animation has a reduced-motion fallback where the end state simply appears.
 - `/design` shows every token and component; check it whenever the design layer changes.
@@ -114,8 +116,9 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 
 ## The tutor
 
-- The tutor sits beside every lesson and review: a round launcher opens a right-hand panel on a
-  laptop (the page makes room for it) and a bottom sheet on a phone or tablet. It stays open from
+- The tutor sits beside every lesson, review and capstone, and is a tab in the top bar, never a
+  floating button: Tutor, after the pages' links, opens a right-hand panel on a laptop (the page
+  makes room for it) and a bottom sheet on a phone or tablet, and closes it again. It stays open from
   page to page until closed. There is one tutor on a page, and it talks about the question the
   learner last turned to (`components/practice/active-question.ts`), naming it; each question also
   has its own "Ask the tutor about this question". On a lesson, until a question is touched, it
@@ -274,7 +277,7 @@ compressed. A change that needs more raises the cap there and says why.
   on, what it opens and its other connections.
 - Everything is on the top bar; nothing is on a sidebar. Every signed-in page uses the app shell
   (`components/layout/`): the Axiom wordmark (home), then Map, Portfolio and Settings as evenly
-  spaced text links in one style. There is no search. On a phone the bar shows a Menu that drops the
+  spaced text links in one style, and Tutor on a page that has the tutor. There is no search. On a phone the bar shows a Menu that drops the
   pages down from the bar, never a drawer from the side. The bar stays put while the page scrolls, and every page lines up with the wordmark (`tests/e2e/top-bar.spec.ts`). Never add a
   sidebar.
 - Visualisations are our own React and SVG components in `components/viz/`, inside a `Figure` that

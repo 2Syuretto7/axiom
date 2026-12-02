@@ -110,7 +110,6 @@ export function MathField({
       data-testid={`${id}-host`}
       className={cn(
         "math-input flex min-h-12 w-full items-center rounded-app border border-line-input px-3",
-        "focus-within:border-focus focus-within:outline-2 focus-within:outline-focus",
         invalid && "border-error",
         className,
       )}
