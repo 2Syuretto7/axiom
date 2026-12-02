@@ -5,14 +5,8 @@ import { db } from "@/lib/db/client";
 import { NotFound } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
 import { MESSAGE_LIMIT, type TutorEvent } from "@/lib/tutor/events";
-import {
-  MESSAGES_PER_HOUR,
-  placeTutor,
-  tutorAvailable,
-  tutorRefusal,
-  TutorNotFound,
-} from "@/lib/tutor/app";
-import { learnerMessagesSince, loadThread, saveTurn } from "@/lib/tutor/store";
+import { placeTutor, tutorAvailable, tutorRefusal, TutorNotFound } from "@/lib/tutor/app";
+import { loadThread, saveTurn } from "@/lib/tutor/store";
 import { tutorTurn } from "@/lib/tutor/tutor";
 
 /** A hint is drafted, checked and sometimes redrafted before it is sent. */
@@ -55,13 +49,6 @@ export async function POST(request: Request) {
   const now = new Date();
   if (!(await tutorAvailable(now))) {
     return refuse(503, "The tutor is not available just now.");
-  }
-  const lastHour = await learnerMessagesSince(db(), learnerId, new Date(now.getTime() - 3_600_000));
-  if (lastHour >= MESSAGES_PER_HOUR) {
-    return refuse(
-      429,
-      "That is a lot of questions for one hour. Give it a few minutes, then ask again.",
-    );
   }
 
   let placed;

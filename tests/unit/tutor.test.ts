@@ -31,7 +31,6 @@ import {
 } from "@/lib/tutor/prompts";
 import {
   capstoneHints,
-  learnerMessagesSince,
   loadThread,
   questionForTutor,
   saveTurn,
@@ -719,8 +718,6 @@ describe("the tutor's records", () => {
       "A2",
     ]);
     expect((await loadThread(db, learnerId, l)).map((m) => m.content)).toEqual(["L1", "B1"]);
-    expect(await learnerMessagesSince(db, learnerId, t0)).toBe(3);
-    expect(await learnerMessagesSince(db, learnerId, new Date(t0.getTime() + 1500))).toBe(1);
 
     // Only asks about the question itself move the ladder on.
     const seen = await questionForTutor(db, learnerId, item.instanceId, deps());
