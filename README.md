@@ -72,6 +72,10 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - Foundations 2 is published: 13 lessons, from the laws of arithmetic to arguments from analogy,
   with 156 practice items, two written proofs, a written argument in standard form and a written
   objection, all graded by the rubric grader. Mini-capstone 2 closes it.
+- Foundations 3 is published: 15 lessons, from factors and multiples to the straw man, mixing
+  primes, prime factorisation, the highest common factor, the lowest common multiple and Euclid's
+  algorithm with the fallacies, formal and informal. It has 197 practice items, two written proofs
+  and two written objections, all graded by the rubric grader. Mini-capstone 3 closes it.
 
 ## Answers and checking
 
@@ -184,6 +188,10 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - Mini-capstone 2, "Proof, deduction and the weight of evidence", closes Foundations 2: the square
   of a sum proved from the laws, a pattern proved by cases, two arguments put in standard form and
   judged, and evidence weighed for the best explanation.
+- Mini-capstone 3, "Primes, proofs and arguments that miss", closes Foundations 3: a test for 11
+  proved from place value, a fact about squares proved with Euclid's lemma, an either-or put in
+  standard form and found to be a false dilemma, and a reply diagnosed as a straw man and an ad
+  hominem, then answered properly.
 - Learn offers a capstone straight after the warm-up once every concept it closes is mastered, and
   lessons beyond the cluster wait until it is passed (`waitingFor` in `lib/learn/engine.ts`).
   Lessons inside the cluster never wait for it.
@@ -280,10 +288,20 @@ compressed. A change that needs more raises the cap there and says why.
   `tests/unit/viz-rules-2.test.ts`: a law holds for every input unless the lesson shows where it
   fails, the order stepper agrees with the usual reading of every expression, and undoing a
   product finds exactly the numbers that work.
+- Foundations 3 has one per lesson as well: chair rectangles (Factors and multiples), converse
+  finder (Fallacies), digit splitter (Divisibility rules), the sieve of Eratosthenes (Prime
+  numbers), meaning pinner (Equivocation), dilemma tester (False dilemma), factor tree (Prime
+  factorisation), square tiler (Highest common factor), flash timeline (Lowest common multiple),
+  reason chain (Begging the question), square cutter (Euclid's algorithm), slope walker (Slippery
+  slope), hidden cause (Correlation and causation), source sorter (Ad hominem, authority and
+  popularity) and straw man sorter (Straw man). Their rules are property-tested in
+  `tests/unit/viz-rules-3.test.ts`: the sieve leaves exactly the primes, every factor tree ends at
+  the same primes, Euclid's squares fill the rectangle and end at the highest common factor, and
+  the hidden cause's pattern vanishes within each kind of weather.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts` and `foundations-2.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts` and `foundations-3.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 
