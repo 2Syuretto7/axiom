@@ -152,10 +152,12 @@ export default async function ConceptPage({ params }: PageProps<"/map/[conceptId
   const title = getContent().concepts.get(conceptId)?.title;
   if (!title) notFound();
   return (
-    <AppShell crumbs={[{ label: "Map", href: "/map" }, { label: title }]}>
-      <Suspense fallback={<p className="text-body text-fg-faint">Opening {title}…</p>}>
-        <Concept params={params} />
-      </Suspense>
+    <AppShell>
+      <main id="main" className="flex-1 pt-8 pb-20">
+        <Suspense fallback={<p className="text-body text-fg-faint">Opening {title}…</p>}>
+          <Concept params={params} />
+        </Suspense>
+      </main>
     </AppShell>
   );
 }

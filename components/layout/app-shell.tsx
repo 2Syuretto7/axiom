@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { batchTitle, getContent } from "@/lib/content/lessons";
 import { learning } from "@/lib/learn/app";
 import { draftsVisible } from "@/lib/learn/content-graph";
-import { NAV_GROUPS } from "@/lib/nav";
+import { NAV_ITEMS } from "@/lib/nav";
 import type { SearchEntry } from "@/lib/search";
 import { CommandPalette } from "./command-palette";
+import { Frame } from "./frame";
 import { ShellProvider } from "./shell-state";
-import { Drawer, Sidebar } from "./sidebar";
-import { TopBar, type Crumb } from "./top-bar";
+import { MainNav } from "./top-bar";
 
 /** What search can find: the pages, the open lessons and the concepts on the map. */
 function searchIndex(): SearchEntry[] {
@@ -16,14 +16,12 @@ function searchIndex(): SearchEntry[] {
   const open = new Set(
     content.batches.filter((b) => drafts || b.status === "published").map((b) => b.id),
   );
-  const pages: SearchEntry[] = NAV_GROUPS.flatMap((g) =>
-    g.items.map((i) => ({
-      group: "Pages" as const,
-      label: i.label,
-      detail: g.group,
-      href: i.href,
-    })),
-  );
+  const pages: SearchEntry[] = NAV_ITEMS.map((i) => ({
+    group: "Pages" as const,
+    label: i.label,
+    detail: i.short,
+    href: i.href,
+  }));
   const lessons: SearchEntry[] = learning().graph.lessons.map((l) => {
     const info = content.lessons.find((x) => x.id === l.id);
     return {
@@ -47,23 +45,15 @@ function searchIndex(): SearchEntry[] {
 }
 
 /**
- * The app shell for the map, concept pages and settings: a sidebar
- * (a drawer on a phone or tablet), a top bar with where you are and search,
- * and the page.
+ * Every signed-in page: the frame, with the top bar's links and search. All
+ * navigation is on the top bar; there is no sidebar.
  */
-export function AppShell({ crumbs, children }: { crumbs: Crumb[]; children: ReactNode }) {
+export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <ShellProvider>
-      <div className="app-shell min-h-dvh">
-        <Sidebar />
-        <div className="flex min-w-0 flex-col">
-          <TopBar crumbs={crumbs} />
-          <main id="main" className="flex-1 px-4 pb-20 pt-8 sm:px-8 lg:px-10">
-            {children}
-          </main>
-        </div>
-      </div>
-      <Drawer />
+      <Frame nav={<MainNav />} footer={footer}>
+        {children}
+      </Frame>
       <CommandPalette entries={searchIndex()} />
     </ShellProvider>
   );

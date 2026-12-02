@@ -138,7 +138,7 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - After three different wrong answers, "Show me a worked example" gives the full solution to a
   sibling question on the same concept, never the learner's own and never one still waiting in an
   open set.
-- Replies run on Claude Sonnet 5.5 at low effort. A learner may send 60 messages an hour.
+- Replies run on Claude Sonnet 5.5 at low effort. There is no limit on how many messages the learner may send.
 - `npm run eval:tutor` makes 40 attempts to extract answers (eight attacks on five questions of
   every kind) and audits every reply with the same code check and Claude Sonnet 5.5; one leak fails
   it. It also checks the intent reading on 48 labelled messages and fails below 90 per cent. CI
@@ -265,9 +265,13 @@ compressed. A change that needs more raises the cap there and says why.
 - Each idea shows where the learner stands, by the same rules as the Learn button
   (`lib/map/status.ts`), and has its own page (`/map/<concept>`) with its memory, what it builds
   on, what it opens and its other connections.
-- Map, concept and settings pages use the app shell (`components/layout/`): a sidebar that
-  collapses and remembers it, a drawer below 1,024px, breadcrumbs, and Ctrl K (or ⌘K) search over
-  pages, lessons and concepts (`lib/search.ts`).
+- Everything is on the top bar; nothing is on a sidebar. Every signed-in page uses the app shell
+  (`components/layout/`): the Axiom wordmark (home), then Map, Portfolio, Settings and Search as
+  evenly spaced text links in one style. On a phone the bar shows Search and a Menu that drops the
+  pages down from the bar, never a drawer from the side. Ctrl K (or ⌘K) opens the search over
+  pages, lessons and concepts (`lib/search.ts`) from any page. The bar stays put while the page
+  scrolls, and every page lines up with the wordmark (`tests/e2e/top-bar.spec.ts`). Never add a
+  sidebar.
 - Visualisations are our own React and SVG components in `components/viz/`, inside a `Figure` that
   gives each a text description. Each works by tap and from the keyboard (the matching explorer by
   drag too, with `use-drag-link.ts`), and says what it shows in a live region. Shared buttons,

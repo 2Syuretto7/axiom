@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { cache, Suspense } from "react";
 import { learn } from "@/app/actions/learn";
 import { SessionCheck } from "@/components/auth/session-check";
-import { Frame } from "@/components/layout/frame";
+import { AppShell } from "@/components/layout/app-shell";
 import { TimeZoneField } from "@/components/learn/time-zone-field";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -120,20 +120,7 @@ export default function Home() {
   const first = graph.lessons[0] ? findLesson(graph.lessons[0].id) : undefined;
 
   return (
-    <Frame
-      headerRight={
-        <nav aria-label="Pages" className="flex items-center gap-6">
-          <TextLink href="/map" className="text-small">
-            Map
-          </TextLink>
-          <TextLink href="/portfolio" className="text-small">
-            Portfolio
-          </TextLink>
-          <TextLink href="/settings" className="text-small">
-            Settings
-          </TextLink>
-        </nav>
-      }
+    <AppShell
       footer={
         <Suspense fallback={<Eyebrow as="span">{total} concepts</Eyebrow>}>
           <Mastered total={total} />
@@ -160,6 +147,6 @@ export default function Home() {
         </p>
         {first ? <LearnRow /> : <NothingYet />}
       </main>
-    </Frame>
+    </AppShell>
   );
 }

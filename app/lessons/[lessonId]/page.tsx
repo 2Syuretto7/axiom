@@ -4,10 +4,9 @@ import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Fragment, Suspense } from "react";
 import { SessionCheck } from "@/components/auth/session-check";
-import { Frame } from "@/components/layout/frame";
+import { AppShell } from "@/components/layout/app-shell";
 import { lessonComponents } from "@/components/lesson/mdx-components";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { TextLink } from "@/components/ui/text-link";
 import {
   batchTitle,
   compileLessonParts,
@@ -84,12 +83,7 @@ export default async function LessonPage({
   const parts = splitLesson(readLessonBody(lesson));
 
   return (
-    <Frame
-      headerRight={
-        <TextLink href="/settings" className="text-small">
-          Settings
-        </TextLink>
-      }
+    <AppShell
       footer={
         <Eyebrow as="span">
           {batchTitle(lesson.batch)} · Lesson {position} of {inBatch.length}
@@ -134,6 +128,6 @@ export default async function LessonPage({
           </Suspense>
         </article>
       </main>
-    </Frame>
+    </AppShell>
   );
 }

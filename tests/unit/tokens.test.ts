@@ -55,7 +55,7 @@ describe.each([
     );
   });
 
-  it("the active sidebar item and accent badges stay legible", () => {
+  it("the active menu item and accent badges stay legible", () => {
     expect(contrast(t["--active-text"], t["--active-fill"])).toBeGreaterThanOrEqual(AA_TEXT);
     expect(contrast(t["--badge-text"], t["--badge-fill"])).toBeGreaterThanOrEqual(AA_TEXT);
   });

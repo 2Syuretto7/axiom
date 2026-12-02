@@ -18,7 +18,4 @@ export const LIGHT_QUERY = "(prefers-color-scheme: light)";
 export const resolveTheme = (choice: string | null, deviceLight: boolean): "dark" | "light" =>
   choice === "light" || (choice === "system" && deviceLight) ? "light" : "dark";
 
-/** The app shell's sidebar, collapsed to its icons on a laptop, is remembered the same way. */
-export const SIDEBAR_STORAGE_KEY = "axiom-sidebar";
-
-export const themeScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"||(t==="system"&&matchMedia("${LIGHT_QUERY}").matches)){d.classList.remove("dark")}if(localStorage.getItem("${SIDEBAR_STORAGE_KEY}")==="collapsed"){d.dataset.sidebar="collapsed"}}catch(e){}})()`;
+export const themeScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t==="light"||(t==="system"&&matchMedia("${LIGHT_QUERY}").matches)){d.classList.remove("dark")}}catch(e){}})()`;
