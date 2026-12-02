@@ -43,3 +43,32 @@ export async function fitsAndDescribes(page: Page, figure: Locator) {
     expect(box.width, await b.innerText()).toBeGreaterThanOrEqual(40);
   }
 }
+
+/** Sorts every card into its bin, the first one wrongly, checks, then puts it right. */
+export async function sortCards(
+  page: Page,
+  lesson: string,
+  kind: string,
+  cards: Array<[string, string]>,
+) {
+  const x = await openViz(page, lesson, kind);
+  await fitsAndDescribes(page, x.figure);
+  const pick = (text: string, bin: string) =>
+    x.figure
+      .getByRole("group", { name: `Sort: ${text}` })
+      .getByRole("button", { name: bin, exact: true });
+  const wrong = cards.find(([, bin]) => bin !== cards[0][1])![1];
+  await expect(async () => {
+    await pick(cards[0][0], wrong).click();
+    await expect(pick(cards[0][0], wrong)).toHaveAttribute("aria-pressed", "true", {
+      timeout: 500,
+    });
+  }).toPass();
+  for (const [text, bin] of cards.slice(1)) await pick(text, bin).click();
+  await x.button("Check").click();
+  await expect(x.status).toHaveAttribute("data-verdict", "some-wrong");
+  await pick(cards[0][0], cards[0][1]).click();
+  await x.button("Check").click();
+  await expect(x.status).toHaveAttribute("data-verdict", "all-right");
+  await fitsAndDescribes(page, x.figure);
+}

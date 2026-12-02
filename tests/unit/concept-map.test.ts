@@ -139,8 +139,13 @@ describe("concept map layout", () => {
       );
       const layout = layoutMap(nodes, edges);
       expect(layout.placed).toHaveLength(nodes.length);
-      // Wide enough to read on a phone: three concepts across at most.
-      expect(layout.width, batch.id).toBeLessThanOrEqual(3);
+      // The map is a list in this order (step, then place), so every idea must
+      // come after everything it needs. The old drawn map also capped a step at
+      // three ideas across, to fit a phone; the list has no width to cap.
+      const listed = [...layout.placed].sort((a, b) => a.step - b.step || a.start - b.start);
+      const at = new Map(listed.map((p, i) => [p.id, i]));
+      for (const e of edges)
+        expect(at.get(e.from)!, `${e.from} -> ${e.to}`).toBeLessThan(at.get(e.to)!);
     }
   });
 });
