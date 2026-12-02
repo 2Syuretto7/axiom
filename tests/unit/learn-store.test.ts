@@ -25,6 +25,7 @@ import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "@/lib/learn/content-graph";
 import { decide } from "@/lib/learn/engine";
 import { MASTERY } from "@/lib/learn/mastery";
+import { REVIEWS_PER_LESSON } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
 import {
   createPracticeSet,
@@ -42,7 +43,6 @@ import {
   startLesson,
   submitAnswer,
   type ItemPrompt,
-  type SetItemState,
 } from "@/lib/learn/store";
 import { startOfDay } from "@/lib/learn/time";
 import { anchorAnswers, markByAnchors } from "../support/anchor-grader";
@@ -317,17 +317,30 @@ describe("the Learn loop", () => {
     let s = await loadSnapshot(db, learnerId, t0);
     let d = decide(graph, s);
     for (let round = 0; round < 3 && d.action === "review"; round++) {
-      expect(d).toMatchObject({ purpose: "mastery", conceptIds: ["f1.counting"] });
+      // The practice is on the lesson's own page.
+      expect(d).toMatchObject({
+        purpose: "mastery",
+        lessonId: "f1.counting",
+        conceptIds: ["f1.counting"],
+      });
+      if (d.action !== "review") break;
       const id = (await createPracticeSet(
         db,
         learnerId,
-        { context: "review", purpose: d.purpose, lessonId: null, conceptIds: d.conceptIds },
+        {
+          context: "review",
+          purpose: d.purpose,
+          lessonId: d.lessonId,
+          conceptIds: d.conceptIds,
+          reviewsBesides: ["f1.counting"],
+        },
         deps,
         t0,
       ))!;
       const set = (await readSet(db, learnerId, id))!;
-      // Fresh items come before ones already seen.
+      // Fresh items come before ones already seen. Nothing earlier was learnt, so no review questions.
       expect(set.items.length).toBeGreaterThan(0);
+      expect(set.items.every((i) => i.key.concept === "f1.counting")).toBe(true);
       for (const item of set.items) {
         await submitAnswer(
           db,
@@ -348,22 +361,55 @@ describe("the Learn loop", () => {
     expect(d).toMatchObject({ action: "lesson", lessonId: "f1.statements" });
   });
 
-  it("treats a later set on a mastered concept as a review of memory", async () => {
+  it("opens the next lesson with three spaced review questions, which review memory", async () => {
     const t1 = at("2026-12-06T09:00:00Z");
-    const s = await loadSnapshot(db, learnerId, t1);
-    const d = decide(graph, s);
-    expect(d).toMatchObject({ action: "review", purpose: "recall", conceptIds: ["f1.counting"] });
+    // Spaced review has no warm-up of its own: Learn goes straight to the next lesson.
+    expect(decide(graph, await loadSnapshot(db, learnerId, t1))).toMatchObject({
+      action: "lesson",
+      lessonId: "f1.statements",
+    });
+    const before = new Set(
+      (await db.select().from(itemInstance).where(eq(itemInstance.learnerId, learnerId))).map(
+        (i) => i.fingerprint,
+      ),
+    );
+    const statements = content.lessons.find((l) => l.id === "f1.statements")!;
+    await startLesson(db, learnerId, statements, t1);
+    const random = seeded(41);
     const id = (await createPracticeSet(
       db,
       learnerId,
-      { context: "review", purpose: "recall", lessonId: null, conceptIds: ["f1.counting"] },
-      deps,
+      {
+        context: "lesson",
+        purpose: "lesson",
+        lessonId: statements.id,
+        conceptIds: statements.teaches,
+        reviewsBesides: statements.teaches,
+      },
+      { ...deps, random: () => random.next() },
       t1,
     ))!;
     const set = (await readSet(db, learnerId, id))!;
-    expect(set.items.filter((i: SetItemState) => i.mode === "fluency").length).toBeGreaterThan(
-      set.items.filter((i: SetItemState) => i.mode === "reasoning").length,
-    );
+    // Exactly three first, all on Counting, the one idea learnt so far: three different
+    // quick questions, each a fresh variant where the question has a generator.
+    const reviews = set.items.slice(0, REVIEWS_PER_LESSON);
+    expect(reviews.map((i) => i.key.concept)).toEqual([
+      "f1.counting",
+      "f1.counting",
+      "f1.counting",
+    ]);
+    expect(reviews.map((i) => i.position)).toEqual([0, 1, 2]);
+    expect(new Set(reviews.map((i) => i.templateId)).size).toBe(3);
+    expect(reviews.every((i) => i.mode === "fluency")).toBe(true);
+    const rows = await db.select().from(itemInstance).where(eq(itemInstance.practiceSetId, id));
+    for (const r of rows.filter((r) => reviews.some((i) => i.instanceId === r.id))) {
+      if (hasGenerator(r.templateId)) expect(before.has(r.fingerprint)).toBe(false);
+    }
+    // Then the lesson's own questions, none of them a review, as written.
+    const own = set.items.slice(REVIEWS_PER_LESSON);
+    expect(own.length).toBe(setShape("lesson", 1).fluency + setShape("lesson", 1).reasoning);
+    expect(own.every((i) => i.key.concept === "f1.statements")).toBe(true);
+
     for (const item of set.items) {
       await submitAnswer(
         db,
@@ -381,11 +427,11 @@ describe("the Learn loop", () => {
       .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, "f1.counting")));
     expect(row.lastReviewedAt?.toISOString()).toBe(t1.toISOString());
     expect(row.dueAt!.getTime()).toBeGreaterThan(t1.getTime() + 5 * 86_400_000);
-    // The review is done, so Learn moves on to something new rather than reviewing again.
-    expect(decide(graph, await loadSnapshot(db, learnerId, t1))).toMatchObject({
-      action: "lesson",
-      lessonId: "f1.statements",
-    });
+    expect(
+      (await db.select().from(lessonProgress).where(eq(lessonProgress.learnerId, learnerId))).find(
+        (l) => l.lessonId === "f1.statements",
+      )?.status,
+    ).toBe("completed");
   });
 
   it("records each answer, with the grader that marked it", async () => {
@@ -614,29 +660,51 @@ describe("fresh questions", () => {
   });
 });
 
-describe("warm-up time", () => {
-  it("adds up today's time on recall questions, and starts afresh the next day", async () => {
+describe("spaced review", () => {
+  const lessonSet = (lesson: string) => ({
+    context: "lesson" as const,
+    purpose: "lesson" as const,
+    lessonId: lesson,
+    conceptIds: [lesson],
+    reviewsBesides: [lesson],
+  });
+
+  it("has nothing to review before anything is learnt", async () => {
     const id = await newLearner();
-    const t = at("2026-12-01T09:00:00Z");
-    const recall = {
-      context: "review" as const,
-      purpose: "recall" as const,
-      lessonId: null,
-      conceptIds: ["f1.counting"],
-    };
-    const setId = (await createPracticeSet(db, id, recall, deps, t))!;
-    const items = (await readSet(db, id, setId))!.items;
-    for (const item of items.slice(0, 3)) {
-      await submitAnswer(db, id, item.instanceId, rightAnswer(item.key.answer), 90_000, marking, t);
+    const setId = (await createPracticeSet(db, id, lessonSet("f1.counting"), deps))!;
+    const set = (await readSet(db, id, setId))!;
+    expect(set.items.every((i) => i.key.concept === "f1.counting")).toBe(true);
+  });
+
+  it("asks exactly three, on three different earlier ideas, the most faded first", async () => {
+    const id = await newLearner();
+    const t = at("2026-12-10T09:00:00Z");
+    // Four mastered ideas, last reviewed 2, 9, 5 and 20 days ago, each with a 10-day stability.
+    const ago = { "f1.counting": 2, "f1.statements": 9, "f1.addition": 5, "f1.connectives": 20 };
+    for (const [conceptId, days] of Object.entries(ago)) {
+      await db.insert(conceptState).values({
+        learnerId: id,
+        conceptId,
+        masteredAt: at("2026-11-01T09:00:00Z"),
+        stability: 10,
+        difficulty: 5,
+        lastReviewedAt: new Date(t.getTime() - days * 86_400_000),
+        dueAt: new Date(t.getTime() + (10 - days) * 86_400_000),
+      });
     }
-    expect((await loadSnapshot(db, id, t)).warmUpMinutesToday).toBe(4.5);
-    // Other practice does not count towards it.
-    const deepen = { ...recall, purpose: "deepen" as const };
-    const other = (await createPracticeSet(db, id, deepen, deps, t))!;
-    const [first] = (await readSet(db, id, other))!.items;
-    await submitAnswer(db, id, first.instanceId, rightAnswer(first.key.answer), 90_000, marking, t);
-    expect((await loadSnapshot(db, id, t)).warmUpMinutesToday).toBe(4.5);
-    expect((await loadSnapshot(db, id, at("2026-12-02T09:00:00Z"))).warmUpMinutesToday).toBe(0);
+    const setId = (await createPracticeSet(db, id, lessonSet("f1.subtraction"), deps, t))!;
+    const set = (await readSet(db, id, setId))!;
+    expect(set.items.slice(0, 3).map((i) => i.key.concept)).toEqual([
+      "f1.connectives",
+      "f1.statements",
+      "f1.addition",
+    ]);
+    // No more: the rest are the lesson's own.
+    expect(set.items.slice(3).every((i) => i.key.concept === "f1.subtraction")).toBe(true);
+    // Never the lesson's own idea, even when it is the most faded.
+    const again = (await createPracticeSet(db, id, lessonSet("f1.connectives"), deps, t))!;
+    const reviews = (await readSet(db, id, again))!.items.slice(0, 3).map((i) => i.key.concept);
+    expect(reviews).toEqual(["f1.statements", "f1.addition", "f1.counting"]);
   });
 });
 

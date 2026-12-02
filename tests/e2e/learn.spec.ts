@@ -18,8 +18,9 @@ import {
  * questions already in place, each just after the section it asks about;
  * every question is answered where it stands (with a hint, a wrong answer
  * and a shown solution along the way) at laptop, tablet and phone widths,
- * and the lesson ends with a summary and the way on. The review that
- * follows is one page of questions too. The tutor is used along the way at
+ * and the lesson ends with a summary and the way on. The practice that
+ * follows is a fresh set on the same lesson page, and the next lesson opens
+ * with exactly three spaced review questions on Counting at its top. The tutor is used along the way at
  * every size: asked for the answer outright, asked for a hint, opened up
  * once a question is finished, and asked for a worked example after three
  * wrong attempts.
@@ -42,7 +43,7 @@ const prompts = new Map(written.map((i) => [i.id, i.prompt.trim()]));
 const sections = new Map(written.map((i) => [i.id, i.after]));
 
 /** Each question sits just after the section it asks about: the nearest heading above is its own. */
-async function expectQuestionsInPlace(page: Page) {
+async function expectQuestionsInPlace(page: Page, count = 9) {
   const placed = await page.locator("section[data-template]").evaluateAll((els) =>
     els.map((el) => {
       const above = Array.from(document.querySelectorAll(".lesson-body h2")).filter(
@@ -55,7 +56,7 @@ async function expectQuestionsInPlace(page: Page) {
       };
     }),
   );
-  expect(placed).toHaveLength(9);
+  expect(placed).toHaveLength(count);
   for (const p of placed) {
     expect(p.heading, `the section before ${p.id}`).toBe(sections.get(p.id));
     expect(p.inLesson, `${p.id} sits in the lesson's own flow`).toBe(true);
@@ -91,6 +92,8 @@ async function keyFor(question: Locator, id: string): Promise<Key> {
   expect(correct, `options ${options.join(" | ")}`).not.toContain(-1);
   return { kind: "choice", options, correct };
 }
+
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 const SIZES = [
   { width: 1440, height: 900 },
@@ -378,7 +381,7 @@ async function learnBeforeLoaded(page: Page) {
     const early = await context.newPage();
     await early.goto("/");
     await early.getByRole("button", { name: "Learn" }).click();
-    await early.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
+    await early.waitForURL(/\/lessons\/f1\.counting/);
   } finally {
     await context.close();
   }
@@ -405,7 +408,7 @@ async function pressLearnOnce(page: Page) {
   const opening = page.getByRole("button", { name: "Opening" });
   await expect(opening).toHaveAttribute("aria-busy", "true");
   await opening.click();
-  await page.waitForURL(/\/(lessons\/f1\.counting|practice\/)/);
+  await page.waitForURL(/\/lessons\/f1\.counting/);
   await page.unrouteAll({ behavior: "wait" });
   expect(presses, "one press of Learn, one decision").toBe(1);
 }
@@ -437,16 +440,29 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   ).toBeVisible();
   await noHorizontalOverflow(page);
 
-  // One wrong answer is not mastery yet: Learn brings more practice before anything new.
+  // One wrong answer is not mastery yet: Learn brings more practice before anything new,
+  // on the lesson's own page again, never a page of its own.
   await page.setViewportSize(SIZES[0]);
+  const firstSet = await page
+    .locator("section[data-template]")
+    .evaluateAll((els) => els.map((el) => el.id));
   await page.getByRole("button", { name: "Learn" }).click();
-  await page.waitForURL(/\/practice\//);
-  await expect(page.getByText("Review · Counting")).toBeVisible();
-  // A review is one page of questions, all there from the start.
-  await expect(page.locator("section[data-template]").filter({ visible: true })).not.toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
+  ).toHaveCount(0);
+  await expect(page).toHaveURL(/\/lessons\/f1\.counting$/);
+  // A fresh set, all there from the start, in place of the questions just finished.
+  const questions = page.locator("section[data-template]").filter({ visible: true });
+  await expect(questions).not.toHaveCount(0);
+  const secondSet = await questions.evaluateAll((els) => els.map((el) => el.id));
+  expect(secondSet.filter((id) => firstSet.includes(id))).toEqual([]);
+  await expectQuestionsInPlace(page, secondSet.length);
+  // Counting is the first idea, so there is nothing earlier to review.
+  await expect(page.getByTestId("spaced-review")).toHaveCount(0);
 
   // Its four slow questions come from the five not yet served, so a written proof is among them.
-  seen.push(...(await answerSet(page, { firstSet: false, tutor })));
+  const again = await answerSet(page, { firstSet: false, tutor });
+  seen.push(...again);
   expect(seen.some((id) => keys.get(id)?.kind === "written")).toBe(true);
   // Its quick questions include a number to answer, where the worked example was asked for.
   if (tutor) expect(workedExampleShown).toBe(true);
@@ -457,12 +473,50 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   // Back on the lesson, the finished questions keep their answers and solutions in place.
   await page.goto("/lessons/f1.counting");
   const kept = page.locator("section[data-template]").filter({ visible: true });
-  await expect(kept).toHaveCount(9);
-  await expect(kept.first().getByTestId("solution")).toBeVisible();
+  await expect(kept).toHaveCount(again.length);
+  // The first was reported and set aside; the second was answered.
+  await expect(kept.nth(1).getByTestId("solution")).toBeVisible();
   await expect(kept.getByRole("button", { name: "Check" })).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
   ).toBeVisible();
+
+  // The next lesson opens with exactly three spaced review questions, on Counting,
+  // at the top of the page, before its own questions among its sections.
+  await page.goto("/lessons/f1.statements");
+  const start = page.getByTestId("start-questions");
+  await expect(start).toContainText(
+    "Three spaced review questions on earlier ideas open them, at the top of the page.",
+  );
+  await start.getByRole("button", { name: "Start the questions" }).click();
+  const review = page.getByTestId("spaced-review");
+  await expect(review.getByRole("heading", { name: "Spaced review" })).toBeVisible();
+  const reviews = review.locator("section[data-template]");
+  await expect(reviews).toHaveCount(3);
+  await expect(reviews.getByRole("heading")).toHaveText([
+    "Review 1 of 3",
+    "Review 2 of 3",
+    "Review 3 of 3",
+  ]);
+  const reviewed = await reviews.evaluateAll((els) =>
+    els.map((el) => el.getAttribute("data-template") ?? ""),
+  );
+  expect(new Set(reviewed).size).toBe(3);
+  for (const id of reviewed) expect(id).toMatch(/^f1\.counting\./);
+  // The page goes up to the first of them.
+  await expect(reviews.first()).toBeInViewport();
+  // They sit above the lesson's text, and the lesson's own questions follow its sections.
+  const order = await page.evaluate(() => {
+    const top = document.querySelector("[data-testid=spaced-review]")!;
+    const body = document.querySelector(".lesson-body")!;
+    return Boolean(top.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order, "the spaced review comes before the lesson").toBe(true);
+  const own = (await page.locator("section[data-template]").count()) - 3;
+  await expect(page.getByTestId("practice-note")).toHaveText(
+    `Three spaced review questions open this lesson, and ${NUMBERS[own]} more sit in it, each just after the part it asks about. Only your first answer to each one counts.`,
+  );
+  await noHorizontalOverflow(page);
 });
 
 test("an unknown practice set is not found", async ({ page }) => {

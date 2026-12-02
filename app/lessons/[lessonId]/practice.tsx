@@ -1,5 +1,7 @@
 /**
- * A lesson's practice, set into the lesson itself. Each question appears just
+ * A lesson's practice, set into the lesson itself. Three spaced repetition
+ * review questions on earlier ideas open it, at the top of the page
+ * (lib/learn/review.ts). Then each of the lesson's own questions appears just
  * after the section that teaches what it asks (its item's `after`), so theory
  * and practice read as one page: read a section, answer its questions, read
  * on. These parts are read per request, while the lesson text around them is
@@ -14,11 +16,18 @@ import { isDone, PracticeSummary, questionProps } from "@/components/practice/se
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { getCurrentLearnerId } from "@/lib/auth/session";
-import { findLesson, inReadingOrder, sectionIndex } from "@/lib/content/lessons";
+import { findLesson, inLessonOrder, sectionIndex } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { isOpenLesson } from "@/lib/learn/app";
+import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
-import { latestLessonSetId, lessonStatus, readSet, type SetState } from "@/lib/learn/store";
+import {
+  latestLessonSetId,
+  lessonStatus,
+  loadProgress,
+  readSet,
+  type SetState,
+} from "@/lib/learn/store";
 import { tutorAvailable } from "@/lib/tutor/app";
 
 type Question = ComponentProps<typeof PracticeItem>;
@@ -29,13 +38,22 @@ type LessonPractice =
   /** A lesson with no practice open to the learner: only the tutor. */
   | { kind: "closed"; tutor: boolean }
   /** No questions yet: a way to start them. */
-  | { kind: "start"; tutor: boolean; done: boolean; count: { quick: number; slow: number } }
+  | {
+      kind: "start";
+      tutor: boolean;
+      done: boolean;
+      count: { quick: number; slow: number };
+      /** How many spaced review questions will open them: three, or none before anything is learnt. */
+      reviews: number;
+    }
   | {
       kind: "set";
       tutor: boolean;
       learnerId: string;
       set: SetState;
       lessonDone: boolean;
+      /** The spaced review questions that open the lesson. */
+      reviews: Question[];
       /** Questions by section index; index `sections.length` holds any without a section. */
       bySection: Map<number, Question[]>;
       total: number;
@@ -63,21 +81,30 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
   if (!set || set.items.length === 0) {
     const shape = setShape(lessonDone ? "deepen" : "lesson", lesson.teaches.length);
     const n = lesson.teaches.length;
+    const earlier = reviewOrder(await loadProgress(db(), learnerId), lesson.teaches, new Date());
     return {
       kind: "start",
       tutor,
+      reviews: earlier.length > 0 ? REVIEWS_PER_LESSON : 0,
       done: lessonDone,
       count: { quick: shape.fluency * n, slow: shape.reasoning * n },
     };
   }
 
-  // Reading order: by the section each question follows, then as the set was served.
-  const ordered = inReadingOrder(lesson, set.items);
+  // The spaced reviews on earlier ideas come first; then the lesson's own, by
+  // the section each question follows, then as the set was served.
+  const { reviews: reviewItems, own } = inLessonOrder(lesson, set.items);
+  const ordered = [...reviewItems, ...own];
   const closed = set.completedAt !== null;
-  const bySection = new Map<number, Question[]>();
   const labels = new Map<string, string>();
-  ordered.forEach((item, n) => {
-    const label = `Question ${n + 1} of ${ordered.length}`;
+  const reviews = reviewItems.map((item, n) => {
+    const label = `Review ${n + 1} of ${reviewItems.length}`;
+    labels.set(item.instanceId, label);
+    return questionProps(item, { label, closed, tutor });
+  });
+  const bySection = new Map<number, Question[]>();
+  own.forEach((item, n) => {
+    const label = `Question ${n + 1} of ${own.length}`;
     labels.set(item.instanceId, label);
     const s = sectionIndex(lesson, item.templateId);
     bySection.set(s, [...(bySection.get(s) ?? []), questionProps(item, { label, closed, tutor })]);
@@ -89,12 +116,36 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
     learnerId,
     set,
     lessonDone,
+    reviews,
     bySection,
     total: ordered.length,
     finished: ordered.filter(isDone).length,
     next: next ? { instanceId: next.instanceId, label: labels.get(next.instanceId)! } : null,
   };
 });
+
+/**
+ * At the top of the lesson: the three spaced repetition review questions on
+ * earlier ideas that open its practice. None before anything has been learnt.
+ */
+export async function OpeningReview({ lessonId }: { lessonId: string }) {
+  const p = await lessonPractice(lessonId);
+  if (p.kind !== "set" || p.reviews.length === 0) return null;
+  return (
+    <section aria-labelledby="spaced-review" className="mt-10" data-testid="spaced-review">
+      <h2 id="spaced-review" className="font-mono text-mono-section uppercase text-fg-faint">
+        Spaced review
+      </h2>
+      <p className="mt-3 text-body text-fg-secondary">
+        {Say(p.reviews.length)} questions on earlier ideas, the ones most due for review, before the
+        lesson begins.
+      </p>
+      {p.reviews.map((q) => (
+        <PracticeItem key={q.instanceId} {...q} />
+      ))}
+    </section>
+  );
+}
 
 /** The questions that follow one section, or the way to start them after the first. */
 export async function SectionPractice({
@@ -115,6 +166,9 @@ export async function SectionPractice({
           {p.done
             ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its sections again."
             : `${Say(p.count.quick + p.count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(p.count.quick)} quick and ${say(p.count.slow)} slow. Only your first answer to each one counts.`}
+          {p.reviews > 0
+            ? ` ${Say(p.reviews)} spaced review questions on earlier ideas open them, at the top of the page.`
+            : null}
         </p>
         <div className="mt-5">
           <PractiseLessonButton lessonId={lessonId} busy="Starting">
@@ -135,10 +189,18 @@ export async function PracticeNote({ lessonId }: { lessonId: string }) {
   return (
     <p className="mt-6 text-body text-fg-secondary" data-testid="practice-note">
       {p.finished === 0 ? (
-        <>
-          {Say(p.total)} questions sit in this lesson, each just after the part it asks about. Only
-          your first answer to each one counts.
-        </>
+        p.reviews.length > 0 ? (
+          <>
+            {Say(p.reviews.length)} spaced review questions open this lesson, and{" "}
+            {say(p.total - p.reviews.length)} more sit in it, each just after the part it asks
+            about. Only your first answer to each one counts.
+          </>
+        ) : (
+          <>
+            {Say(p.total)} questions sit in this lesson, each just after the part it asks about.
+            Only your first answer to each one counts.
+          </>
+        )
       ) : (
         <>
           {Say(p.finished)} of {say(p.total)} questions done.{" "}

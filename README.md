@@ -158,7 +158,16 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   place. Visiting an open lesson that has none shows "Start the questions" after its first
   section; a finished lesson offers "Practise again", a fresh set that takes the place of the
   last. Every set started from a lesson belongs to it and shows on its page; `/practice/<id>` for
-  one goes to the lesson. A review is its own page with every question on it.
+  one goes to the lesson. When Learn asks for more practice on an idea that is taught but not yet
+  mastered, or for deeper practice, that too is a fresh set on the page of the lesson that teaches
+  it: a lesson is one page and never spills onto another.
+- Spaced repetition opens every lesson: each set on a lesson's page starts with exactly three
+  review questions on earlier ideas, shown at the top of the page under "Spaced review"
+  (`lib/learn/review.ts`). The most faded ideas come first by the FSRS memory curve, then ideas
+  taught but not yet mastered, never the lesson's own; with fewer than three earlier ideas the
+  questions go round them, and the very first lesson, with nothing learnt before it, has none. They
+  are quick questions in fresh variants, and finishing the set counts them as a review of memory.
+  There is no separate warm-up or review page.
 - A quick question is timed only while it is in view, so reading the lesson around it costs
   nothing.
 
@@ -173,8 +182,6 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   answers in Postgres; only the first answer to a question moves the estimate.
 - Draft batches are open in previews, development and CI (`AXIOM_CONTENT=all`); production opens
   published batches only. Set `AXIOM_CONTENT=published` to see what production sees.
-- Warm-ups come first each day while reviews are due, up to about 15 minutes of recall. Overdue
-  concepts are ordered by how far they have faded, weighted by how much depends on them.
 
 ## Capstones and the portfolio
 
@@ -192,7 +199,7 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   proved from place value, a fact about squares proved with Euclid's lemma, an either-or put in
   standard form and found to be a false dilemma, and a reply diagnosed as a straw man and an ad
   hominem, then answered properly.
-- Learn offers a capstone straight after the warm-up once every concept it closes is mastered, and
+- Learn offers a capstone as soon as every concept it closes is mastered, and
   lessons beyond the cluster wait until it is passed (`waitingFor` in `lib/learn/engine.ts`).
   Lessons inside the cluster never wait for it.
 - `lib/capstone/store.ts` keeps numbered drafts in `capstone_submission`: answers save as they are
