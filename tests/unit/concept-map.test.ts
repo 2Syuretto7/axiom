@@ -1,6 +1,6 @@
 /**
- * The map's pure parts: the order concepts are listed in, what status each
- * shows, and the Ctrl K search.
+ * The map's pure parts: the order concepts are listed in, and what status
+ * each shows.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,6 @@ import type { EngineGraph, LessonState } from "@/lib/learn/engine";
 import { MASTERY, freshProgress, memoryNow, type ConceptProgress } from "@/lib/learn/mastery";
 import { layoutMap, stepsOf, type MapEdge, type MapNode } from "@/lib/map/layout";
 import { STATUS_LABEL, STATUS_ORDER, conceptStatus } from "@/lib/map/status";
-import { SEARCH_GROUPS, searchEntries, type SearchEntry } from "@/lib/search";
 
 const DAY = 86_400_000;
 const NOW = new Date("2026-12-01T08:00:00Z");
@@ -213,81 +212,5 @@ describe("concept status", () => {
     expect(memoryNow(forgotten.memory, NOW)).toBeLessThan(MASTERY.memoryFloor);
     expect(status("a", [["a", forgotten]])).toBe("review");
     expect(status("b", [["a", forgotten]])).toBe("locked");
-  });
-});
-
-describe("search", () => {
-  const entries: SearchEntry[] = [
-    { group: "Pages", label: "Learn", detail: "Your next step", href: "/" },
-    { group: "Pages", label: "Map", detail: "Every idea", href: "/map" },
-    { group: "Pages", label: "Settings", detail: "Theme and time", href: "/settings" },
-    { group: "Lessons", label: "Counting", detail: "Foundations 1", href: "/lessons/f1.counting" },
-    { group: "Lessons", label: "Addition", detail: "Foundations 1", href: "/lessons/f1.addition" },
-    {
-      group: "Concepts",
-      label: "Counting",
-      detail: "Mathematics · M0.1",
-      href: "/map/f1.counting",
-      keywords: "matching one to one",
-    },
-    {
-      group: "Concepts",
-      label: "Counterexamples",
-      detail: "Philosophy · P0.1",
-      href: "/map/f1.counterexamples",
-    },
-    {
-      group: "Concepts",
-      label: "Division with remainder",
-      detail: "Mathematics · M0.1",
-      href: "/map/f1.division",
-    },
-  ];
-  const hrefs = (q: string) => searchEntries(entries, q).map((e) => e.href);
-
-  it("shows the pages and lessons in their own order before anything is typed", () => {
-    expect(hrefs("")).toEqual([
-      "/",
-      "/map",
-      "/settings",
-      "/lessons/f1.counting",
-      "/lessons/f1.addition",
-    ]);
-  });
-
-  it("needs every word typed, in any case, and groups pages, lessons, then concepts", () => {
-    // Equally good matches in alphabetical order.
-    expect(hrefs("COUNT")).toEqual([
-      "/lessons/f1.counting",
-      "/map/f1.counterexamples",
-      "/map/f1.counting",
-    ]);
-    expect(hrefs("division remainder")).toEqual(["/map/f1.division"]);
-    expect(hrefs("division zebra")).toEqual([]);
-  });
-
-  it("finds a concept by its keywords and its subject", () => {
-    expect(hrefs("one to one")).toEqual(["/map/f1.counting"]);
-    expect(hrefs("philosophy")).toEqual(["/map/f1.counterexamples"]);
-  });
-
-  it("puts a title that starts with the query ahead of one that merely contains it", () => {
-    expect(hrefs("rem")).toEqual(["/map/f1.division"]);
-    const more: SearchEntry[] = [
-      { group: "Concepts", label: "Mapping a set", detail: "", href: "/x" },
-      { group: "Concepts", label: "A map of words", detail: "", href: "/y" },
-    ];
-    expect(searchEntries(more, "map").map((e) => e.href)).toEqual(["/x", "/y"]);
-  });
-
-  it("never returns more than the limit in a group, and only known groups", () => {
-    fc.assert(
-      fc.property(fc.string({ maxLength: 4 }), fc.integer({ min: 1, max: 3 }), (q, per) => {
-        const found = searchEntries(entries, q, per);
-        for (const g of SEARCH_GROUPS) {
-          expect(found.filter((e) => e.group === g).length).toBeLessThanOrEqual(per);
-        }
-      }),
-    );
   });
 });

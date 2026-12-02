@@ -86,15 +86,6 @@ export function Speech(props: IconProps) {
   );
 }
 
-export function Search(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="7" cy="7" r="4.25" />
-      <path d="M10.25 10.25 13.5 13.5" />
-    </Icon>
-  );
-}
-
 /** An open book: learning. */
 export function Book(props: IconProps) {
   return (

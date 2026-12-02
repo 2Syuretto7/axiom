@@ -2,17 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isActive } from "@/lib/nav";
-import { useShell } from "./shell-state";
 
 /**
  * The top bar's links, the only navigation in Axiom: the wordmark on the left
- * (from the frame), then Map, Portfolio, Settings and Search as evenly spaced
- * text links in one style. Nothing is on a sidebar. On a phone, where they do
- * not all fit beside the name, Search stays and Menu drops the pages down
+ * (from the frame), then Map, Portfolio and Settings as evenly spaced text
+ * links in one style. Nothing is on a sidebar, and there is no search. On a
+ * phone, where they do not all fit beside the name, Menu drops the pages down
  * from the bar.
  */
 
@@ -54,36 +53,17 @@ function Bar({ pathname }: { pathname: string | null }) {
             {item.label}
           </Link>
         ))}
-        <SearchButton />
       </nav>
       <div className="flex items-center gap-6 md:hidden">
-        <SearchButton />
         <PhoneMenu pathname={pathname} />
       </div>
     </div>
   );
 }
 
-function SearchButton() {
-  const { setSearchOpen, setMenuOpen } = useShell();
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        setMenuOpen(false);
-        setSearchOpen(true);
-      }}
-      aria-keyshortcuts="Control+K Meta+K"
-      className={barLinkClass}
-    >
-      Search
-    </button>
-  );
-}
-
 /** Phones: Menu, in the top bar, drops the list of pages down from it. No drawer from the side. */
 function PhoneMenu({ pathname }: { pathname: string | null }) {
-  const { menuOpen, setMenuOpen } = useShell();
+  const [menuOpen, setMenuOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
 

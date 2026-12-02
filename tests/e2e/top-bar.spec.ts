@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * The bar at the top of every page is the only navigation: the wordmark, then
- * Map, Portfolio, Settings and Search as text links in one row, or Search and
- * a Menu that drops down from the bar on a phone. There is no sidebar. The bar
+ * Map, Portfolio and Settings as text links in one row, or a Menu that drops
+ * down from the bar on a phone. There is no sidebar and no search. The bar
  * stays where it is while the page scrolls beneath it, at every size, and
  * nothing on the page covers it.
  */
@@ -85,12 +85,9 @@ for (const path of PAGES) {
     const width = page.viewportSize()!.width;
 
     if (width >= 768) {
-      // One row: the wordmark, then the links and Search, all on the bar's centre line.
+      // One row: the wordmark, then the links, all on the bar's centre line.
       const nav = bar.getByRole("navigation", { name: "Main" });
-      const items = [
-        ...LINKS.map((name) => nav.getByRole("link", { name, exact: true })),
-        nav.getByRole("button", { name: "Search" }),
-      ];
+      const items = LINKS.map((name) => nav.getByRole("link", { name, exact: true }));
       const barBox = (await bar.boundingBox())!;
       let right = (await wordmark.boundingBox())!.x;
       for (const item of items) {
@@ -107,7 +104,6 @@ for (const path of PAGES) {
       }
       await expect(bar.getByRole("button", { name: "Menu" })).toBeHidden();
     } else {
-      await expect(bar.getByRole("button", { name: "Search" })).toBeVisible();
       await expect(bar.getByRole("button", { name: "Menu" })).toBeVisible();
       for (const name of LINKS) {
         await expect(bar.getByRole("link", { name, exact: true })).toBeHidden();
@@ -124,6 +120,10 @@ for (const path of PAGES) {
     await expect(page.locator("main")).toHaveCount(1);
     const main = (await page.locator("main").boundingBox())!;
     expect(Math.abs(main.x - (await wordmark.boundingBox())!.x)).toBeLessThan(1);
+
+    // No search: nothing in the bar offers one.
+    await expect(bar.getByText("Search", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("searchbox")).toHaveCount(0);
   });
 }
 
@@ -187,40 +187,12 @@ test.describe("top bar", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("finds an idea from the search, by keyboard", async ({ page }) => {
-    await page.goto("/map");
-    await page.getByRole("banner").getByRole("button", { name: "Search" }).click();
-    const dialog = page.getByRole("dialog", { name: "Search" });
-    const input = dialog.getByRole("combobox", { name: "Search for a page, lesson or concept" });
-    await expect(input).toBeFocused();
-    await input.fill("counting");
-    const concept = dialog
-      .getByRole("group", { name: "Concepts" })
-      .getByRole("option", { name: /Counting/ });
-    await expect(concept).toBeVisible();
-    // Down through the results until the concept is the one chosen, then Enter.
-    for (let i = 0; i < 6 && (await concept.getAttribute("aria-selected")) !== "true"; i++) {
-      await page.keyboard.press("ArrowDown");
-    }
-    await expect(concept).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/map\/f1\.counting$/);
-    await expect(dialog).toBeHidden();
+  test("Ctrl K opens nothing, because there is no search", async ({ page }) => {
+    await page.goto("/settings");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.keyboard.press("Control+k");
+    await page.keyboard.press("Meta+k");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("combobox")).toHaveCount(0);
   });
-
-  for (const path of ["/settings", "/lessons/f1.counting"]) {
-    test(`opens the search with Ctrl K and closes it with Escape on ${path}`, async ({ page }) => {
-      await page.goto(path);
-      const dialog = page.getByRole("dialog", { name: "Search" });
-      // The shortcut listens once the page is interactive, so try until it has.
-      await expect(async () => {
-        await page.keyboard.press("Control+k");
-        await expect(dialog).toBeVisible({ timeout: 500 });
-      }).toPass();
-      await dialog.getByRole("combobox").fill("zzzz");
-      await expect(dialog.getByRole("status")).toContainText("Nothing");
-      await page.keyboard.press("Escape");
-      await expect(dialog).toBeHidden();
-    });
-  }
 });

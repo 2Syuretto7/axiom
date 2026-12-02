@@ -273,11 +273,9 @@ compressed. A change that needs more raises the cap there and says why.
   (`lib/map/status.ts`), and has its own page (`/map/<concept>`) with its memory, what it builds
   on, what it opens and its other connections.
 - Everything is on the top bar; nothing is on a sidebar. Every signed-in page uses the app shell
-  (`components/layout/`): the Axiom wordmark (home), then Map, Portfolio, Settings and Search as
-  evenly spaced text links in one style. On a phone the bar shows Search and a Menu that drops the
-  pages down from the bar, never a drawer from the side. Ctrl K (or ⌘K) opens the search over
-  pages, lessons and concepts (`lib/search.ts`) from any page. The bar stays put while the page
-  scrolls, and every page lines up with the wordmark (`tests/e2e/top-bar.spec.ts`). Never add a
+  (`components/layout/`): the Axiom wordmark (home), then Map, Portfolio and Settings as evenly
+  spaced text links in one style. There is no search. On a phone the bar shows a Menu that drops the
+  pages down from the bar, never a drawer from the side. The bar stays put while the page scrolls, and every page lines up with the wordmark (`tests/e2e/top-bar.spec.ts`). Never add a
   sidebar.
 - Visualisations are our own React and SVG components in `components/viz/`, inside a `Figure` that
   gives each a text description. Each works by tap and from the keyboard (the matching explorer by

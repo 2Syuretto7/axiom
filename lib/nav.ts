@@ -6,7 +6,7 @@
 export type NavItem = {
   href: string;
   label: string;
-  /** A word or two for the phone menu's mono detail and the search results. */
+  /** A word or two for the phone menu's mono detail. */
   short: string;
 };
 
