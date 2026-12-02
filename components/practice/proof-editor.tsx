@@ -72,7 +72,7 @@ export function ProofEditor({
                   className={cn(
                     "h-10 min-w-40 flex-[3_1_10rem] rounded-app border border-line-input bg-transparent px-3 font-mono text-small text-fg",
                     line.rule === "AS" && "border-t-2 border-t-fg-faint",
-                    "focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-focus aria-invalid:border-error",
+                    "aria-invalid:border-error",
                   )}
                 />
                 <select
@@ -80,7 +80,7 @@ export function ProofEditor({
                   aria-invalid={invalid || undefined}
                   value={line.rule}
                   onChange={(e) => update(i, { rule: e.currentTarget.value })}
-                  className="h-10 w-20 shrink-0 rounded-app border border-line-input bg-canvas px-2 font-mono text-small text-fg focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-focus"
+                  className="h-10 w-20 shrink-0 rounded-app border border-line-input bg-canvas px-2 font-mono text-small text-fg"
                 >
                   <option value="">Rule</option>
                   <optgroup label="Basic">
@@ -107,13 +107,13 @@ export function ProofEditor({
                   inputMode="numeric"
                   placeholder="1, 2-4"
                   onChange={(e) => update(i, { cites: e.currentTarget.value })}
-                  className="h-10 w-20 shrink-0 rounded-app border border-line-input bg-transparent px-2 font-mono text-small text-fg placeholder:text-fg-disabled focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-focus"
+                  className="h-10 w-20 shrink-0 rounded-app border border-line-input bg-transparent px-2 font-mono text-small text-fg placeholder:text-fg-disabled"
                 />
                 <button
                   type="button"
                   aria-label={`Remove line ${n}`}
                   onClick={() => onChange(lines.filter((_, j) => j !== i))}
-                  className="h-10 shrink-0 px-2 text-small text-fg-faint hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                  className="h-10 shrink-0 px-2 text-small text-fg-faint hover:text-fg"
                 >
                   Remove
                 </button>
@@ -173,7 +173,7 @@ function ToolButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="h-8 rounded-control border border-line-input px-3 text-dense text-fg-secondary hover:text-fg disabled:text-fg-disabled focus-visible:outline-2 focus-visible:outline-focus"
+      className="h-8 rounded-control border border-line-input px-3 text-dense text-fg-secondary hover:text-fg disabled:text-fg-disabled"
     >
       {children}
     </button>

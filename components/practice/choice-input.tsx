@@ -44,7 +44,6 @@ export function ChoiceInput({
               className={cn(
                 "mt-1 size-4 shrink-0 cursor-pointer appearance-none rounded-control border border-line-input bg-clip-content p-[3px]",
                 "checked:border-focus checked:bg-focus",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               )}
             />
             {/* Rendered on the server by renderMarkdown, which escapes raw HTML. */}

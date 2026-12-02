@@ -347,7 +347,7 @@ export function PracticeItem({
             onChange={(e) => setReport(e.target.value)}
             rows={2}
             maxLength={2000}
-            className="block w-full resize-y rounded-app border border-line-input bg-transparent px-3 py-2.5 text-body text-fg placeholder:text-fg-disabled focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus sm:text-small"
+            className="block w-full resize-y rounded-app border border-line-input bg-transparent px-3 py-2.5 text-body text-fg placeholder:text-fg-disabled sm:text-small"
           />
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="secondary" disabled={pending}>

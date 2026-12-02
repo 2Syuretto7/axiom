@@ -66,6 +66,9 @@ for (const path of PAGES) {
 
 const LINKS = ["Map", "Portfolio", "Settings"];
 
+/** The pages with the tutor, whose bar ends with the Tutor tab. */
+const TUTOR = new Set(["/lessons/f1.counting", "/capstones/f1.mini-1"]);
+
 /** Which top bar link is the current section on each page; none on the rest. */
 const CURRENT: Record<string, string | undefined> = {
   "/map": "Map",
@@ -85,9 +88,13 @@ for (const path of PAGES) {
     const width = page.viewportSize()!.width;
 
     if (width >= 768) {
-      // One row: the wordmark, then the links, all on the bar's centre line.
+      // One row: the wordmark, then the links, then Tutor where the page has the tutor, all
+      // on the bar's centre line.
       const nav = bar.getByRole("navigation", { name: "Main" });
       const items = LINKS.map((name) => nav.getByRole("link", { name, exact: true }));
+      const tutor = bar.getByRole("button", { name: "Tutor", exact: true });
+      if (TUTOR.has(path)) items.push(tutor);
+      else await expect(tutor).toHaveCount(0);
       const barBox = (await bar.boundingBox())!;
       let right = (await wordmark.boundingBox())!.x;
       for (const item of items) {

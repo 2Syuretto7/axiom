@@ -7,48 +7,23 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { loadTutorThread, showWorkedExample } from "@/app/actions/tutor";
 import { Button } from "@/components/ui/button";
-import { Cross, Speech } from "@/components/ui/icons";
+import { Cross } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { MESSAGE_LIMIT, type TutorEvent, type TutorScope } from "@/lib/tutor/events";
 import { WORKED_EXAMPLE_AFTER } from "@/lib/tutor/ladder";
+import {
+  closeTutor,
+  useRegisterDock,
+  takeFocusOnOpen,
+  TUTOR_PANEL_ID,
+  useTutorOpen,
+} from "./tutor-state";
 
-// Whether the tutor is open lasts for the visit, so it stays open from one question to the next.
-const OPEN_KEY = "axiom.tutor.open";
-const listeners = new Set<() => void>();
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-const readOpen = () => {
-  try {
-    return sessionStorage.getItem(OPEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-};
-const writeOpen = (open: boolean) => {
-  try {
-    if (open) sessionStorage.setItem(OPEN_KEY, "1");
-    else sessionStorage.removeItem(OPEN_KEY);
-  } catch {
-    // Private browsing without storage: the panel simply closes on the next page.
-  }
-  listeners.forEach((l) => l());
-};
-
-// Opening from the launcher or from a question's own button puts the cursor in the message box.
-let focusOnOpen = false;
-
-/** Opens the tutor with its message box ready. A question calls this from its own button. */
-export function openTutor() {
-  focusOnOpen = true;
-  writeOpen(true);
-}
+export { openTutor } from "./tutor-state";
 
 type Line = {
   id: string;
@@ -127,9 +102,10 @@ function Message({ line }: { line: Line }) {
 }
 
 /**
- * The tutor: a round launcher that opens a right-hand panel on a laptop and
- * a bottom sheet on a phone or tablet. Before a question is solved every
- * reply is a hint, chosen and checked on the server.
+ * The tutor: the Tutor tab in the top bar (./tutor-state) opens it as a
+ * right-hand panel on a laptop and a bottom sheet on a phone or tablet. There
+ * is no floating button. Before a question is solved every reply is a hint,
+ * chosen and checked on the server.
  */
 export function TutorDock({
   scope,
@@ -150,17 +126,15 @@ export function TutorDock({
   /** A control under the mode line, such as a way back to talking about the lesson. */
   aside?: ReactNode;
 }) {
-  const open = useSyncExternalStore(subscribe, readOpen, () => false);
+  const open = useTutorOpen();
   const [lines, setLines] = useState<Line[] | null>(null);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
-  const launcher = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const panel = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const focusLauncher = useRef(false);
   const ids = useId();
   const scopeKey =
     scope.kind === "question"
@@ -168,6 +142,9 @@ export function TutorDock({
       : scope.kind === "capstone"
         ? `${scope.capstoneId}/${scope.partId}`
         : scope.lessonId;
+
+  // While it is on the page, the top bar's Tutor tab is available.
+  useRegisterDock();
 
   // The page makes room for the panel on a laptop.
   useEffect(() => {
@@ -206,17 +183,9 @@ export function TutorDock({
   // Opened just now, here or from a question: it slides in, ready to type. Restored on a new
   // page, it is simply there.
   useLayoutEffect(() => {
-    if (!open || !focusOnOpen) return;
-    focusOnOpen = false;
+    if (!open || !takeFocusOnOpen()) return;
     panel.current?.classList.add("tutor-panel");
     input.current?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open && focusLauncher.current) {
-      focusLauncher.current = false;
-      launcher.current?.focus();
-    }
   }, [open]);
 
   useEffect(() => {
@@ -224,11 +193,7 @@ export function TutorDock({
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, status]);
 
-  const show = () => openTutor();
-  const hide = () => {
-    focusLauncher.current = true;
-    writeOpen(false);
-  };
+  const hide = closeTutor;
 
   const send = useCallback(async () => {
     const message = draft.trim();
@@ -328,143 +293,122 @@ export function TutorDock({
               : "Hints only until you solve it. A hint lowers the credit for a first answer, as the Hint button does."
           }`;
 
+  if (!open) return null;
   return (
-    <>
-      {/* Room at the end of the page, so the launcher never covers the last line. */}
-      <div aria-hidden="true" className="h-16" />
-      {open ? null : (
-        <button
-          ref={launcher}
-          type="button"
-          onClick={show}
-          aria-expanded="false"
-          aria-controls={`${ids}-panel`}
-          data-testid="tutor-launcher"
-          // design-allow: round (the tutor launcher is the one round control)
-          className="fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full bg-button text-button-text hover:bg-button-wipe sm:right-8 sm:bottom-8"
-        >
-          <Speech width={20} height={20} />
-          <span className="sr-only">Ask the tutor</span>
-        </button>
+    <section
+      id={TUTOR_PANEL_ID}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={`${ids}-title`}
+      ref={panel}
+      data-testid="tutor-panel"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") hide();
+      }}
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 flex h-[85dvh] flex-col border-t border-line bg-canvas",
+        "lg:inset-x-auto lg:top-0 lg:right-0 lg:h-dvh lg:w-tutor lg:border-t-0 lg:border-l",
       )}
-      {open ? (
-        <section
-          id={`${ids}-panel`}
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby={`${ids}-title`}
-          ref={panel}
-          data-testid="tutor-panel"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") hide();
-          }}
-          className={cn(
-            "fixed inset-x-0 bottom-0 z-40 flex h-[85dvh] flex-col border-t border-line bg-canvas",
-            "lg:inset-x-auto lg:top-0 lg:right-0 lg:h-dvh lg:w-tutor lg:border-t-0 lg:border-l",
-          )}
+    >
+      <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
+        <h2 id={`${ids}-title`} className="font-mono text-mono-section uppercase text-fg">
+          Tutor
+        </h2>
+        <button
+          type="button"
+          onClick={hide}
+          className="-mr-2 flex size-10 items-center justify-center rounded-control text-fg-secondary hover:text-fg"
         >
-          <header className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
-            <h2 id={`${ids}-title`} className="font-mono text-mono-section uppercase text-fg">
-              Tutor
-            </h2>
-            <button
-              type="button"
-              onClick={hide}
-              className="-mr-2 flex size-10 items-center justify-center rounded-control text-fg-secondary hover:text-fg"
-            >
-              <Cross />
-              <span className="sr-only">Close the tutor</span>
-            </button>
-          </header>
-          <p
-            className="shrink-0 border-b border-line px-4 py-3 text-small text-fg-secondary"
-            data-testid="tutor-mode"
+          <Cross />
+          <span className="sr-only">Close the tutor</span>
+        </button>
+      </header>
+      <p
+        className="shrink-0 border-b border-line px-4 py-3 text-small text-fg-secondary"
+        data-testid="tutor-mode"
+      >
+        {modeLine}
+      </p>
+      {aside ? <div className="shrink-0 border-b border-line px-4 py-3">{aside}</div> : null}
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
+        {lines === null ? (
+          <p className="text-small text-fg-faint">Loading the conversation…</p>
+        ) : lines.length === 0 ? (
+          <p className="text-small text-fg-faint">
+            {hintMode
+              ? "Stuck? Say where, and the tutor will nudge you without giving the answer away."
+              : "Ask a question, and the tutor will talk it through with you."}
+          </p>
+        ) : (
+          <ol className="space-y-5" aria-label="Conversation">
+            {lines.map((l) => (
+              <Message key={l.id} line={l} />
+            ))}
+          </ol>
+        )}
+        {pending && status ? (
+          <p className="mt-5 font-mono text-mono-label uppercase text-fg-faint">{status}…</p>
+        ) : null}
+      </div>
+      <p role="status" className="sr-only">
+        {pending ? status : status === "The tutor replied." ? status : ""}
+      </p>
+      {notice ? (
+        <p
+          role="alert"
+          className="shrink-0 border-t border-line px-4 py-3 text-small text-fg-secondary"
+        >
+          {notice}
+        </p>
+      ) : null}
+      <form
+        className="shrink-0 space-y-3 border-t border-line p-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send();
+        }}
+      >
+        {canAskExample ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={example}
+            disabled={pending}
+            className="w-full"
           >
-            {modeLine}
-          </p>
-          {aside ? <div className="shrink-0 border-b border-line px-4 py-3">{aside}</div> : null}
-          <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5">
-            {lines === null ? (
-              <p className="text-small text-fg-faint">Loading the conversation…</p>
-            ) : lines.length === 0 ? (
-              <p className="text-small text-fg-faint">
-                {hintMode
-                  ? "Stuck? Say where, and the tutor will nudge you without giving the answer away."
-                  : "Ask a question, and the tutor will talk it through with you."}
-              </p>
-            ) : (
-              <ol className="space-y-5" aria-label="Conversation">
-                {lines.map((l) => (
-                  <Message key={l.id} line={l} />
-                ))}
-              </ol>
-            )}
-            {pending && status ? (
-              <p className="mt-5 font-mono text-mono-label uppercase text-fg-faint">{status}…</p>
-            ) : null}
-          </div>
-          <p role="status" className="sr-only">
-            {pending ? status : status === "The tutor replied." ? status : ""}
-          </p>
-          {notice ? (
-            <p
-              role="alert"
-              className="shrink-0 border-t border-line px-4 py-3 text-small text-fg-secondary"
-            >
-              {notice}
-            </p>
-          ) : null}
-          <form
-            className="shrink-0 space-y-3 border-t border-line p-4"
-            onSubmit={(e) => {
+            Show me a worked example
+          </Button>
+        ) : null}
+        <label htmlFor={`${ids}-input`} className="sr-only">
+          Your message to the tutor
+        </label>
+        <textarea
+          ref={input}
+          id={`${ids}-input`}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               void send();
-            }}
-          >
-            {canAskExample ? (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={example}
-                disabled={pending}
-                className="w-full"
-              >
-                Show me a worked example
-              </Button>
-            ) : null}
-            <label htmlFor={`${ids}-input`} className="sr-only">
-              Your message to the tutor
-            </label>
-            <textarea
-              ref={input}
-              id={`${ids}-input`}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  void send();
-                }
-              }}
-              rows={2}
-              maxLength={MESSAGE_LIMIT}
-              placeholder={hintMode ? "Where are you stuck?" : "Ask the tutor"}
-              className={cn(
-                "block max-h-40 min-h-16 w-full resize-none rounded-app border border-line-input bg-transparent px-3 py-2.5 text-body text-fg placeholder:text-fg-disabled sm:text-small",
-                "focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus",
-              )}
-            />
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-mono-label uppercase text-fg-faint">
-                Maths between $ signs
-              </span>
-              <Button type="submit" variant="compact" disabled={pending || !draft.trim()}>
-                Ask
-              </Button>
-            </div>
-          </form>
-        </section>
-      ) : null}
-    </>
+            }
+          }}
+          rows={2}
+          maxLength={MESSAGE_LIMIT}
+          placeholder={hintMode ? "Where are you stuck?" : "Ask the tutor"}
+          className={cn(
+            "block max-h-40 min-h-16 w-full resize-none rounded-app border border-line-input bg-transparent px-3 py-2.5 text-body text-fg placeholder:text-fg-disabled sm:text-small",
+          )}
+        />
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-mono-label uppercase text-fg-faint">
+            Maths between $ signs
+          </span>
+          <Button type="submit" variant="compact" disabled={pending || !draft.trim()}>
+            Ask
+          </Button>
+        </div>
+      </form>
+    </section>
   );
 }

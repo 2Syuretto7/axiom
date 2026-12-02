@@ -151,7 +151,7 @@ async function Capstone({ params }: { params: Promise<{ capstoneId: string }> })
 
 export default function CapstonePage({ params }: PageProps<"/capstones/[capstoneId]">) {
   return (
-    <AppShell>
+    <AppShell tutor>
       <main id="main" className="flex-1 py-12 sm:py-20">
         <div className="mx-auto max-w-reading">
           <Suspense fallback={<p className="text-body text-fg-faint">Loading your capstone…</p>}>

@@ -40,7 +40,7 @@ function ConnectionList({ items, empty }: { items: Connection[]; empty: string }
         >
           <Link
             href={`/map/${x.concept.id}`}
-            className="text-body text-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+            className="text-body text-fg underline-offset-4 hover:underline"
           >
             {x.concept.title}
           </Link>
@@ -132,7 +132,7 @@ async function Concept({ params }: { params: Promise<{ conceptId: string }> }) {
                   {LINK_WORDS[x.type]?.[x.direction] ?? x.type}{" "}
                   <Link
                     href={`/map/${x.concept.id}`}
-                    className="text-fg underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+                    className="text-fg underline-offset-4 hover:underline"
                   >
                     {x.concept.title}
                   </Link>

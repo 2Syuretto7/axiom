@@ -171,7 +171,7 @@ export default function DesignPage() {
         <label className="block max-w-measure-md">
           <span className="font-mono text-mono-label uppercase text-fg-faint">Your answer</span>
           <input
-            className="mt-2 block h-10 w-full rounded-app border border-line-input bg-transparent px-3 text-small text-fg placeholder:text-fg-disabled focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus"
+            className="mt-2 block h-10 w-full rounded-app border border-line-input bg-transparent px-3 text-small text-fg placeholder:text-fg-disabled"
             placeholder="Type a number"
           />
         </label>

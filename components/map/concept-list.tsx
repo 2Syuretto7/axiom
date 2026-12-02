@@ -19,7 +19,7 @@ export function ConceptList({ batch }: { batch: MapBatch }) {
           <Link
             href={`/map/${c.id}`}
             data-concept={c.id}
-            className="-mx-3 flex min-h-14 items-center gap-4 px-3 py-3 hover:bg-raised focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            className="-mx-3 flex min-h-14 items-center gap-4 px-3 py-3 hover:bg-raised"
           >
             <span
               aria-hidden="true"

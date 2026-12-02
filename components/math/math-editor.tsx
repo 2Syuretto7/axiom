@@ -76,7 +76,7 @@ export function MathEditor({
         }}
         className={cn(
           "block w-full resize-y rounded-app border border-line-input bg-transparent px-3 py-2.5 font-mono text-small text-fg",
-          "placeholder:text-fg-disabled focus-visible:border-focus focus-visible:outline-2 focus-visible:outline-focus",
+          "placeholder:text-fg-disabled",
         )}
         placeholder="Write in words, with maths between dollar signs: $x^2 \ge 0$"
       />

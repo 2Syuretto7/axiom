@@ -90,7 +90,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
 
 export default function PracticePage({ params }: PageProps<"/practice/[setId]">) {
   return (
-    <AppShell>
+    <AppShell tutor>
       <main id="main" className="flex-1 py-12 sm:py-20">
         <div className="mx-auto max-w-reading">
           <Suspense fallback={<p className="text-body text-fg-faint">Loading your review…</p>}>
