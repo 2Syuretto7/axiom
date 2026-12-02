@@ -16,9 +16,6 @@ import type { LessonMaterial } from "./prompts";
 import { capstoneHints, questionForTutor, type TutorScope } from "./store";
 import type { TutorContext } from "./tutor";
 
-/** Messages a learner may send the tutor in an hour: plenty for study, a stop for a runaway loop. */
-export const MESSAGES_PER_HOUR = 60;
-
 export async function tutorAvailable(now = new Date()): Promise<boolean> {
   if (!hasAi()) return false;
   const { state } = await currentSpend(db(), now);

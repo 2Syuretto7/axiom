@@ -60,27 +60,29 @@ async function AiSpending() {
 
 export default function SettingsPage() {
   return (
-    <AppShell crumbs={[{ label: "Settings" }]}>
-      <Eyebrow>Account</Eyebrow>
-      <h1 className="mt-3 text-page-title">Settings</h1>
-      <div className="mt-10 max-w-measure">
-        <Section label="Appearance">
-          <ThemeSwitch />
-        </Section>
-        <Section label="On this device">
-          <InstallApp />
-        </Section>
-        <Section label="AI spending">
-          <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>
-            <AiSpending />
-          </Suspense>
-        </Section>
-        <Section label="Devices">
-          <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
-            <Devices />
-          </Suspense>
-        </Section>
-      </div>
+    <AppShell>
+      <main id="main" className="flex-1 pt-8 pb-20">
+        <Eyebrow>Account</Eyebrow>
+        <h1 className="mt-3 text-page-title">Settings</h1>
+        <div className="mt-10 max-w-measure">
+          <Section label="Appearance">
+            <ThemeSwitch />
+          </Section>
+          <Section label="On this device">
+            <InstallApp />
+          </Section>
+          <Section label="AI spending">
+            <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>
+              <AiSpending />
+            </Suspense>
+          </Section>
+          <Section label="Devices">
+            <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
+              <Devices />
+            </Suspense>
+          </Section>
+        </div>
+      </main>
     </AppShell>
   );
 }

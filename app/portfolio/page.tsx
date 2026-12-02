@@ -117,15 +117,17 @@ async function Entries() {
 
 export default function PortfolioPage() {
   return (
-    <AppShell crumbs={[{ label: "Portfolio" }]}>
-      <Eyebrow>Your work</Eyebrow>
-      <h1 className="mt-3 text-page-title">Portfolio</h1>
-      <p className="mt-3 max-w-measure text-body text-fg-secondary">
-        Every capstone you have passed, in your own words, typeset and ready to print.
-      </p>
-      <Suspense fallback={<p className="mt-10 text-body text-fg-faint">Gathering your work…</p>}>
-        <Entries />
-      </Suspense>
+    <AppShell>
+      <main id="main" className="flex-1 pt-8 pb-20">
+        <Eyebrow>Your work</Eyebrow>
+        <h1 className="mt-3 text-page-title">Portfolio</h1>
+        <p className="mt-3 max-w-measure text-body text-fg-secondary">
+          Every capstone you have passed, in your own words, typeset and ready to print.
+        </p>
+        <Suspense fallback={<p className="mt-10 text-body text-fg-faint">Gathering your work…</p>}>
+          <Entries />
+        </Suspense>
+      </main>
     </AppShell>
   );
 }

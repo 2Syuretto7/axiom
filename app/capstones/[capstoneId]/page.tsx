@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CapstoneWork, type PartView, type ResultView } from "@/components/capstone/capstone-work";
-import { Frame } from "@/components/layout/frame";
+import { AppShell } from "@/components/layout/app-shell";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { CRITERIA } from "@/lib/assess/rubric";
@@ -151,18 +151,7 @@ async function Capstone({ params }: { params: Promise<{ capstoneId: string }> })
 
 export default function CapstonePage({ params }: PageProps<"/capstones/[capstoneId]">) {
   return (
-    <Frame
-      headerRight={
-        <nav aria-label="Pages" className="flex items-center gap-6">
-          <TextLink href="/portfolio" className="text-small">
-            Portfolio
-          </TextLink>
-          <TextLink href="/" className="text-small">
-            Home
-          </TextLink>
-        </nav>
-      }
-    >
+    <AppShell>
       <main id="main" className="flex-1 py-12 sm:py-20">
         <div className="mx-auto max-w-reading">
           <Suspense fallback={<p className="text-body text-fg-faint">Loading your capstone…</p>}>
@@ -170,6 +159,6 @@ export default function CapstonePage({ params }: PageProps<"/capstones/[capstone
           </Suspense>
         </div>
       </main>
-    </Frame>
+    </AppShell>
   );
 }

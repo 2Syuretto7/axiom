@@ -83,9 +83,9 @@ function Palette({ entries, close }: { entries: SearchEntry[]; close: () => void
         role="dialog"
         aria-modal="true"
         aria-label="Search"
-        className="absolute inset-x-0 top-0 lg:left-[var(--shell-sidebar)]"
+        className="absolute inset-x-0 top-0 mx-auto w-full max-w-page"
       >
-        <div className="flex h-14 items-center gap-3 border-b border-line bg-canvas pl-4 pr-2 sm:pl-6 lg:pl-10">
+        <div className="flex h-14 items-center gap-3 border-b border-line bg-canvas pl-4 pr-2 sm:pl-8 sm:pr-6">
           <Search className="shrink-0 text-fg-faint" />
           <input
             ref={input}
@@ -120,7 +120,7 @@ function Palette({ entries, close }: { entries: SearchEntry[]; close: () => void
         </div>
         <div className="max-h-[min(70dvh,560px)] overflow-y-auto border-b border-line bg-raised shadow-menu">
           {results.length === 0 ? (
-            <p role="status" className="px-4 py-6 text-small text-fg-secondary sm:px-6 lg:px-10">
+            <p role="status" className="px-4 py-6 text-small text-fg-secondary sm:px-8">
               Nothing matches “{query.trim()}”. Try a shorter word.
             </p>
           ) : (
@@ -139,7 +139,7 @@ function Palette({ entries, close }: { entries: SearchEntry[]; close: () => void
                     <div
                       role="presentation"
                       id={`${id}-${group}`}
-                      className="px-4 pb-1 pt-3 font-mono text-mono-label uppercase text-fg-faint sm:px-6 lg:px-10"
+                      className="px-4 pb-1 pt-3 font-mono text-mono-label uppercase text-fg-faint sm:px-8"
                     >
                       {group}
                     </div>
@@ -156,7 +156,7 @@ function Palette({ entries, close }: { entries: SearchEntry[]; close: () => void
                           onMouseMove={() => setActive(i)}
                           onClick={() => open(r)}
                           className={cn(
-                            "flex cursor-pointer items-baseline justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-10",
+                            "flex cursor-pointer items-baseline justify-between gap-4 px-4 py-2.5 sm:px-8",
                             i === current ? "bg-active-fill text-active" : "text-fg",
                           )}
                         >

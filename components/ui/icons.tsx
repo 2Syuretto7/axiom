@@ -86,14 +86,6 @@ export function Speech(props: IconProps) {
   );
 }
 
-export function Menu(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
-    </Icon>
-  );
-}
-
 export function Search(props: IconProps) {
   return (
     <Icon {...props}>
@@ -109,44 +101,6 @@ export function Book(props: IconProps) {
     <Icon {...props}>
       <path d="M8 4.5C6.5 3.25 4.5 3 2.5 3v9c2 0 4 .25 5.5 1.5 1.5-1.25 3.5-1.5 5.5-1.5V3c-2 0-4 .25-5.5 1.5Z" />
       <path d="M8 4.5v9" />
-    </Icon>
-  );
-}
-
-/** Three linked boxes: the map. */
-export function Nodes(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M2.5 2.5h4v3h-4zM9.5 6.5h4v3h-4zM2.5 10.5h4v3h-4z" />
-      <path d="M6.5 4h1.5v4.5H9.5M6.5 12h1.5V8" />
-    </Icon>
-  );
-}
-
-/** Two stacked pages: the portfolio of finished work. */
-export function Pages(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M5.5 2.5h7v9h-7z" />
-      <path d="M3.5 4.5v9h7M7.5 5.5h3M7.5 8h3" />
-    </Icon>
-  );
-}
-
-export function Gear(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="8" cy="8" r="2" />
-      <path d="M8 1.75v2M8 12.25v2M1.75 8h2M12.25 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" />
-    </Icon>
-  );
-}
-
-/** A panel with its edge drawn in: collapse or expand the sidebar. */
-export function Sidebar(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M2.5 2.5h11v11h-11zM6 2.5v11" />
     </Icon>
   );
 }

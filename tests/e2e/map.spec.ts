@@ -3,8 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { parse } from "yaml";
 
 /**
- * The map, its concept pages, and the app shell around them, at each of the
- * three sizes. The map is a plain list of every idea, by batch, in the order
+ * The map and its concept pages, at each of the three sizes. The map is a plain list of every idea, by batch, in the order
  * the ideas are taught; a full-page screenshot is attached to the report for a
  * person to look at.
  */
@@ -103,10 +102,16 @@ test.describe("map", () => {
       body: await page.screenshot({ fullPage: true }),
       contentType: "image/png",
     });
-    await page
-      .getByRole("navigation", { name: "Breadcrumb" })
-      .getByRole("link", { name: "Map", exact: true })
-      .click();
+    // Back to the map from the top bar, where Map is marked as the section shown.
+    const width = page.viewportSize()!.width;
+    if (width < 768) {
+      await page.getByRole("banner").getByRole("button", { name: "Menu" }).click();
+      await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: /^Map/ }).click();
+    } else {
+      const map = page.getByRole("banner").getByRole("link", { name: "Map", exact: true });
+      await expect(map).toHaveAttribute("aria-current", "page");
+      await map.click();
+    }
     await expect(page).toHaveURL(/\/map$/);
   });
 
@@ -114,95 +119,5 @@ test.describe("map", () => {
     // As for lessons, the shell may stream with status 200 first, so check what is shown.
     await page.goto("/map/f1.no-such-idea");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nothing here.");
-  });
-});
-
-test.describe("app shell", () => {
-  test("shows the sidebar on a laptop and keeps it collapsed across visits", async ({
-    page,
-    isMobile,
-  }) => {
-    const width = page.viewportSize()!.width;
-    test.skip(
-      isMobile || width < 1024,
-      "The sidebar is for wide screens; narrower ones use the menu",
-    );
-    await page.goto("/map");
-    const main = page.getByRole("navigation", { name: "Main" });
-    await expect(main.getByRole("link", { name: "Map", exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(page.getByRole("button", { name: "Open the menu" })).toBeHidden();
-
-    const sidebar = page.locator("aside").first();
-    const wide = (await sidebar.boundingBox())!.width;
-    expect(wide).toBeGreaterThan(200);
-    await page.getByRole("button", { name: "Collapse the sidebar" }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-sidebar", "collapsed");
-    await expect.poll(async () => (await sidebar.boundingBox())!.width).toBeLessThan(80);
-    await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-sidebar", "collapsed");
-    // The links stay usable, by name, with only their icons showing.
-    await expect(main.getByRole("link", { name: "Settings" })).toBeVisible();
-    await page.getByRole("button", { name: "Expand the sidebar" }).click();
-    await expect.poll(async () => (await sidebar.boundingBox())!.width).toBeGreaterThan(200);
-  });
-
-  test("opens the menu as a drawer on narrower screens, and Escape closes it", async ({ page }) => {
-    const width = page.viewportSize()!.width;
-    test.skip(width >= 1024, "Wide screens show the sidebar instead");
-    await page.goto("/map");
-    const open = page.getByRole("button", { name: "Open the menu" });
-    await open.click();
-    const drawer = page.getByRole("dialog", { name: "Menu" });
-    await expect(drawer).toBeVisible();
-    await expect(drawer.getByRole("link", { name: "Map", exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await page.keyboard.press("Escape");
-    await expect(drawer).toBeHidden();
-    await expect(open).toBeFocused();
-
-    await open.click();
-    await drawer.getByRole("link", { name: "Settings" }).click();
-    await expect(page).toHaveURL(/\/settings$/);
-    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
-  });
-
-  test("finds an idea from the search, by keyboard", async ({ page }) => {
-    await page.goto("/map");
-    await page.getByRole("button", { name: /^Search/ }).click();
-    const dialog = page.getByRole("dialog", { name: "Search" });
-    const input = dialog.getByRole("combobox", { name: "Search for a page, lesson or concept" });
-    await expect(input).toBeFocused();
-    await input.fill("counting");
-    const concept = dialog
-      .getByRole("group", { name: "Concepts" })
-      .getByRole("option", { name: /Counting/ });
-    await expect(concept).toBeVisible();
-    // Down through the results until the concept is the one chosen, then Enter.
-    for (let i = 0; i < 6 && (await concept.getAttribute("aria-selected")) !== "true"; i++) {
-      await page.keyboard.press("ArrowDown");
-    }
-    await expect(concept).toHaveAttribute("aria-selected", "true");
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/map\/f1\.counting$/);
-    await expect(dialog).toBeHidden();
-  });
-
-  test("opens the search with Ctrl K and closes it with Escape", async ({ page }) => {
-    await page.goto("/settings");
-    const dialog = page.getByRole("dialog", { name: "Search" });
-    // The shortcut listens once the page is interactive, so try until it has.
-    await expect(async () => {
-      await page.keyboard.press("Control+k");
-      await expect(dialog).toBeVisible({ timeout: 500 });
-    }).toPass();
-    await dialog.getByRole("combobox").fill("zzzz");
-    await expect(dialog.getByRole("status")).toContainText("Nothing");
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
   });
 });

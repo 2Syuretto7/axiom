@@ -49,16 +49,18 @@ async function Batches() {
 
 export default function MapPage() {
   return (
-    <AppShell crumbs={[{ label: "Map" }]}>
-      <Eyebrow>Your progress</Eyebrow>
-      <h1 className="mt-3 text-page-title">Map</h1>
-      <p className="mt-3 max-w-measure text-body text-fg-secondary">
-        Every idea, in the order it is taught, and where you stand with it. Open one to see what it
-        needs and what it opens up.
-      </p>
-      <Suspense fallback={<p className="mt-10 text-body text-fg-faint">Loading your map…</p>}>
-        <Batches />
-      </Suspense>
+    <AppShell>
+      <main id="main" className="flex-1 pt-8 pb-20">
+        <Eyebrow>Your progress</Eyebrow>
+        <h1 className="mt-3 text-page-title">Map</h1>
+        <p className="mt-3 max-w-measure text-body text-fg-secondary">
+          Every idea, in the order it is taught, and where you stand with it. Open one to see what
+          it needs and what it opens up.
+        </p>
+        <Suspense fallback={<p className="mt-10 text-body text-fg-faint">Loading your map…</p>}>
+          <Batches />
+        </Suspense>
+      </main>
     </AppShell>
   );
 }

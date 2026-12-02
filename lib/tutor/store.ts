@@ -2,7 +2,7 @@
  * The tutor's side of the database: what it may see about a question, the
  * conversation so far, and the record of each turn. Free of Next.js.
  */
-import { and, asc, count, desc, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Answer } from "@/lib/assess/answers";
 import { attempt, itemInstance, practiceSet, tutorMessage } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
@@ -304,19 +304,4 @@ export async function workedExample(
     })
     .returning({ id: tutorMessage.id, createdAt: tutorMessage.createdAt });
   return { id: row.id, content, createdAt: row.createdAt };
-}
-
-/** Messages the learner has sent since a time: the tutor allows a generous number an hour. */
-export async function learnerMessagesSince(db: AppDb, learnerId: string, since: Date) {
-  const [row] = await db
-    .select({ n: count() })
-    .from(tutorMessage)
-    .where(
-      and(
-        eq(tutorMessage.learnerId, learnerId),
-        eq(tutorMessage.role, "learner"),
-        gte(tutorMessage.createdAt, since),
-      ),
-    );
-  return row?.n ?? 0;
 }

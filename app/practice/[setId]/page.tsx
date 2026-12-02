@@ -2,12 +2,11 @@ import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Frame } from "@/components/layout/frame";
+import { AppShell } from "@/components/layout/app-shell";
 import { PageTutor } from "@/components/practice/page-tutor";
 import { PracticeItem } from "@/components/practice/practice-item";
 import { isDone, PracticeSummary, questionProps } from "@/components/practice/set-view";
 import { Eyebrow } from "@/components/ui/eyebrow";
-import { TextLink } from "@/components/ui/text-link";
 import { requireLearnerId } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { conceptTitles } from "@/lib/learn/app";
@@ -91,13 +90,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
 
 export default function PracticePage({ params }: PageProps<"/practice/[setId]">) {
   return (
-    <Frame
-      headerRight={
-        <TextLink href="/" className="text-small">
-          Home
-        </TextLink>
-      }
-    >
+    <AppShell>
       <main id="main" className="flex-1 py-12 sm:py-20">
         <div className="mx-auto max-w-reading">
           <Suspense fallback={<p className="text-body text-fg-faint">Loading your review…</p>}>
@@ -105,6 +98,6 @@ export default function PracticePage({ params }: PageProps<"/practice/[setId]">)
           </Suspense>
         </div>
       </main>
-    </Frame>
+    </AppShell>
   );
 }
