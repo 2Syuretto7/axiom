@@ -14,6 +14,7 @@ import {
   type EngineGraph,
   type EngineLesson,
   type LearnerSnapshot,
+  type LessonState,
 } from "@/lib/learn/engine";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
 import {
@@ -257,8 +258,6 @@ function snapshot(over: Partial<LearnerSnapshot> = {}): LearnerSnapshot {
     lessons: new Map(),
     openSet: null,
     setsByConcept: new Map(),
-    newLessonsToday: 0,
-    dailyNewLessons: 2,
     ...over,
   };
 }
@@ -356,14 +355,21 @@ describe("the Learn engine", () => {
   });
 
   it("gives deeper practice on one lesson's page, on its weakest concepts", () => {
-    // Three lessons done and a fourth open, but two new lessons today is the pace.
+    // Three lessons done, and D waits on B, which has had its practice sets without mastery.
     const ids = ["a", "b", "c"];
-    const flat = graphOf([...ids, "d"], []);
+    const flat = graphOf([...ids, "d"], [["b", "d"]]);
     const progress = new Map(ids.map((id) => [id, masteredAt(T0)]));
     // B is the weakest; it is alone in its lesson, so the practice is on B alone.
-    progress.set("b", { ...progress.get("b")!, fluencyTheta: -2, reasoningTheta: -2 });
+    progress.set("b", {
+      ...progress.get("b")!,
+      fluencyTheta: -2,
+      reasoningTheta: -2,
+      masteredAt: null,
+      memory: null,
+    });
+    const setsByConcept = new Map([["b", MAX_SETS_BEFORE_MOVING_ON]]);
     const lessons = new Map(ids.map((id) => [`l-${id}`, done()]));
-    expect(decide(flat, snapshot({ lessons, progress, newLessonsToday: 2 }))).toMatchObject({
+    expect(decide(flat, snapshot({ lessons, progress, setsByConcept }))).toMatchObject({
       action: "review",
       purpose: "deepen",
       lessonId: "l-b",
@@ -382,18 +388,24 @@ describe("the Learn engine", () => {
       ["l-ab", done()],
       ["l-c", done()],
     ]);
-    const d = decide(paired, snapshot({ lessons: pairedLessons, progress, newLessonsToday: 2 }));
+    const d = decide(paired, snapshot({ lessons: pairedLessons, progress, setsByConcept }));
     expect(d).toMatchObject({ action: "review", purpose: "deepen", lessonId: "l-ab" });
     expect((d as { conceptIds: string[] }).conceptIds).toEqual(["b", "a"]);
   });
 
-  it("keeps to two new lessons a day, then gives deeper practice", () => {
-    const progress = new Map([["a", masteredAt(T0)]]);
-    const lessons = new Map([["l-a", done()]]);
-    expect(decide(g, snapshot({ lessons, progress, newLessonsToday: 2 }))).toMatchObject({
-      action: "review",
-      purpose: "deepen",
-    });
+  it("has no daily limit: every open lesson is taught the same day, with no deeper practice between", () => {
+    const lessons = new Map<string, LessonState>();
+    const progress = new Map<string, ConceptProgress>();
+    const taught: string[] = [];
+    for (let i = 0; i < g.lessons.length; i++) {
+      const d = decide(g, snapshot({ lessons, progress }));
+      expect(d).toMatchObject({ action: "lesson" });
+      const id = (d as { lessonId: string }).lessonId;
+      taught.push(id);
+      lessons.set(id, done());
+      for (const c of g.lessons.find((l) => l.id === id)!.teaches) progress.set(c, masteredAt(T0));
+    }
+    expect(taught.sort()).toEqual(["l-a", "l-b", "l-c", "l-p"]);
   });
 
   it("prefers a lesson linked to the previous one, and flags a bridge otherwise", () => {
@@ -601,7 +613,6 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
     return state / 2 ** 31;
   };
   let now = new Date(T0);
-  let today = now.toISOString().slice(0, 10);
   const s = snapshot();
   const violations: string[] = [];
   // Every set is on a lesson's page, and opens with three spaced review questions
@@ -683,7 +694,6 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       }
       previous = lesson;
       s.lessons.set(lesson.id, { status: "started", startedAt: now, completedAt: null });
-      s.newLessonsToday++;
     } else if (d.action === "resume" && d.kind === "lesson") {
       const lesson = graph.lessons.find((l) => l.id === d.lessonId)!;
       takeSet(lesson.teaches, 9, lesson);
@@ -693,6 +703,11 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
         completedAt: now,
       });
     } else if (d.action === "review") {
+      // No daily limit: deeper practice comes only when no new lesson can open.
+      if (d.purpose === "deepen") {
+        const open = graph.lessons.find((l) => !s.lessons.has(l.id) && gateHolds(graph, s, l.id));
+        if (open) violations.push(`deeper practice while ${open.id} was open`);
+      }
       // More practice is on the page of the lesson that teaches it, never a page of its own.
       const lesson = graph.lessons.find((l) => l.id === d.lessonId);
       if (!lesson || !d.conceptIds.every((c) => lesson.teaches.includes(c)))
@@ -717,11 +732,6 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
     // Time passes: usually hours, sometimes days or weeks away.
     const gap = rand() < 0.1 ? (1 + rand() * 30) * DAY : (1 + rand() * 6) * 3_600_000;
     now = new Date(now.getTime() + gap);
-    const day = now.toISOString().slice(0, 10);
-    if (day !== today) {
-      today = day;
-      s.newLessonsToday = 0;
-    }
   }
   return { violations, lessonsTaken: s.lessons.size };
 }

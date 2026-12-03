@@ -132,7 +132,7 @@ export function PracticeItem({
   start: QuestionStart;
   /** The set is over: what was left unanswered stays so. */
   closed?: boolean;
-  /** The tutor is set up and spending allows it. */
+  /** The tutor is set up. */
   tutor: boolean;
   /** 3 inside a lesson, under its section headings; 2 on a page of questions alone. */
   headingLevel?: 2 | 3;

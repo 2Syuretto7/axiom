@@ -3,10 +3,8 @@
  * available, and what the learner is told when it is not.
  */
 import "server-only";
-import { AiRefusal, AiTruncated, AiUnavailable, SpendLimitReached } from "@/lib/ai/call";
-import { mayCall } from "@/lib/ai/budget";
+import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { hasAi } from "@/lib/ai/client";
-import { currentSpend } from "@/lib/ai/usage";
 import { findLesson, readLessonBody } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { capstoneState } from "@/lib/capstone/store";
@@ -16,10 +14,9 @@ import type { LessonMaterial } from "./prompts";
 import { capstoneHints, questionForTutor, type TutorScope } from "./store";
 import type { TutorContext } from "./tutor";
 
-export async function tutorAvailable(now = new Date()): Promise<boolean> {
-  if (!hasAi()) return false;
-  const { state } = await currentSpend(db(), now);
-  return mayCall("tutor", state);
+/** The tutor is set up. No spending cap ever stops it. */
+export function tutorAvailable(): boolean {
+  return hasAi();
 }
 
 function lessonMaterial(lessonId: string | null): LessonMaterial | null {
@@ -113,9 +110,6 @@ export class TutorNotFound extends Error {}
 
 /** What the learner is told when the tutor cannot answer. */
 export function tutorRefusal(e: unknown): string {
-  if (e instanceof SpendLimitReached) {
-    return "The tutor is paused: AI spending has reached this month's stop. You can lift the stop in Settings.";
-  }
   if (e instanceof AiRefusal) {
     return "The tutor could not answer that. Try asking it another way.";
   }

@@ -40,12 +40,8 @@ export const learner = pgTable("learner", {
 
 export type LearnerSettings = {
   theme?: "dark" | "light";
-  /** Lifts the hard spending stop for the current month when set. */
-  spendStopLiftedFor?: string;
-  /** IANA time zone, from the browser: where "today" begins for the pace of new lessons. */
+  /** IANA time zone, from the browser: the dates Axiom shows are in it. */
   timeZone?: string;
-  /** New lessons Learn may start in a day. Two by default. */
-  dailyNewLessons?: number;
 };
 
 /** Signed-in devices. Only a SHA-256 hash of each session token is stored. */

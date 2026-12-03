@@ -1,7 +1,7 @@
 "use server";
 
 import { after } from "next/server";
-import { AiRefusal, AiTruncated, AiUnavailable, SpendLimitReached } from "@/lib/ai/call";
+import { AiRefusal, AiTruncated, AiUnavailable } from "@/lib/ai/call";
 import { aiClient } from "@/lib/ai/client";
 import { requireLearnerId } from "@/lib/auth/session";
 import { runGrading } from "@/lib/capstone/run";
@@ -43,8 +43,6 @@ function refused(e: unknown): { ok: false; message: string } {
 /** What the learner reads when a grading run cannot finish. Anything unexpected is rethrown, and logged by the run. */
 function describeFailure(e: unknown): string {
   const kept = "Your answers are kept, and any part already graded keeps its grade.";
-  if (e instanceof SpendLimitReached)
-    return `Grading paused: AI spending has reached this month's stop. ${kept} Lift the stop in Settings, then start the grading again.`;
   if (e instanceof AiRefusal)
     return `The grader declined to mark one of the parts. ${kept} Start the grading again, or revise that part first.`;
   if (e instanceof AiUnavailable || e instanceof AiTruncated)
@@ -90,7 +88,7 @@ export async function submitCapstone(capstoneId: string, raw: unknown): Promise<
     capstone.parts.map((p) => p.id),
     raw,
   );
-  if (!(await gradingAvailable(new Date(), "capstone_grading"))) {
+  if (!gradingAvailable()) {
     await saveDraft(db(), learnerId, capstone.id, answers).catch(() => null);
     return {
       ok: false,
@@ -126,7 +124,7 @@ export async function regradeCapstone(capstoneId: string): Promise<CapstoneOutco
   const learnerId = await requireLearnerId();
   const capstone = openCapstone(String(capstoneId));
   if (!capstone) return { ok: false, message: NOT_OPEN };
-  if (!(await gradingAvailable(new Date(), "capstone_grading"))) {
+  if (!gradingAvailable()) {
     return { ok: false, message: "The grader is not available just now. Try again later." };
   }
   try {

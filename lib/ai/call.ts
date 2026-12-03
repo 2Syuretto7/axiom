@@ -1,8 +1,9 @@
 /**
- * Every AI call goes through here: the caps are checked first, the job's
- * route picks the model and effort, the fixed instructions are cached, a
- * policy decline falls back on the server, and the tokens and cost are
- * recorded whatever the outcome.
+ * Every AI call goes through here: the job's route picks the model and
+ * effort, the fixed instructions are cached, a policy decline falls back on
+ * the server, and the tokens and cost are recorded whatever the outcome.
+ * There is no spending cap, by Arnav's choice, as in Bedrock: nothing here
+ * stops a call because of what the month has cost.
  *
  * Free of Next.js: the client and database are passed in, so tests replay
  * recorded API responses through the real SDK.
@@ -16,21 +17,12 @@ import type {
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import type { z } from "zod";
 import type { AppDb } from "@/lib/db/types";
-import { mayCall, type SpendState } from "./budget";
 import { ROUTES, type Effort, type Purpose } from "./models";
 import { costOfUsage } from "./pricing";
-import { currentSpend, recordUsage } from "./usage";
+import { recordUsage } from "./usage";
 
 export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
-/** The month's spending has reached a cap that stops this job. */
-export class SpendLimitReached extends Error {
-  constructor(readonly state: SpendState) {
-    super(
-      state === "stopped" ? "AI spending reached the hard stop" : "Background AI work is paused",
-    );
-  }
-}
 /** The model declined, and so did its fallback. */
 export class AiRefusal extends Error {
   constructor(readonly category: string | null) {
@@ -45,8 +37,6 @@ export class AiUnavailable extends Error {}
 export type CallRequest<T> = {
   purpose: Purpose;
   learnerId?: string | null;
-  /** Overrides the route: a second-opinion grading is background work, say. */
-  background?: boolean;
   /** Overrides the route's effort, such as a fresh grading on appeal. */
   effort?: Effort;
   /** Fixed instructions for the job. Cached, so they must not change between calls. */
@@ -73,9 +63,6 @@ export async function callClaude<T = never>(
   req: CallRequest<T>,
 ): Promise<CallResult<T>> {
   const now = deps.now ?? (() => new Date());
-  const { state } = await currentSpend(deps.db, now());
-  if (!mayCall(req.purpose, state, req.background)) throw new SpendLimitReached(state);
-
   const route = ROUTES[req.purpose];
   const system: BetaTextBlockParam[] = [
     { type: "text", text: req.instructions, cache_control: { type: "ephemeral" } },

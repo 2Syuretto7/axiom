@@ -46,7 +46,7 @@ describe("the progress wipe", () => {
       .insert(schema.learner)
       .values({
         passphraseHash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA",
-        settings: { theme: "light", timeZone: "Asia/Kolkata", dailyNewLessons: 2 },
+        settings: { theme: "light", timeZone: "Asia/Kolkata" },
       })
       .returning();
     await db.insert(schema.session).values({

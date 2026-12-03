@@ -3,12 +3,9 @@
  * per server process, with drafts open only where they should be.
  */
 import "server-only";
-import { mayCall } from "@/lib/ai/budget";
 import { hasAi } from "@/lib/ai/client";
-import { currentSpend } from "@/lib/ai/usage";
 import type { CapstoneInfo, ItemInfo } from "@/lib/content/load";
 import { getContent } from "@/lib/content/lessons";
-import { db } from "@/lib/db/client";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "./content-graph";
 import type { EngineGraph } from "./engine";
 
@@ -43,23 +40,18 @@ export function conceptTitles(ids: string[]): string {
   return `${titles.slice(0, -1).join(", ")} and ${titles.at(-1)}`;
 }
 
-/** Written answers can be graded now: the grader is set up and spending allows it. */
-export async function gradingAvailable(
-  now = new Date(),
-  purpose: "grading" | "capstone_grading" = "grading",
-): Promise<boolean> {
-  if (!hasAi()) return false;
-  const { state } = await currentSpend(db(), now);
-  return mayCall(purpose, state);
+/** Written answers can be graded now: the grader is set up. No spending cap ever stops it. */
+export function gradingAvailable(): boolean {
+  return hasAi();
 }
 
 /**
  * The items a new practice set may use. Written items need the grader, so
  * they wait while it is unavailable, and code-marked items fill the set.
  */
-export async function practiceItems(): Promise<Map<string, ItemInfo[]>> {
+export function practiceItems(): Map<string, ItemInfo[]> {
   const all = learning().itemsByConcept;
-  if (await gradingAvailable()) return all;
+  if (gradingAvailable()) return all;
   return new Map(
     [...all].map(([concept, items]) => [concept, items.filter((i) => i.answer.kind !== "written")]),
   );

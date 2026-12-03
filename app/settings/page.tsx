@@ -10,7 +10,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireLearnerId } from "@/lib/auth/session";
 import { liveSessionCount } from "@/lib/auth/store";
 import { hasAi } from "@/lib/ai/client";
-import { currentSpend, spendByPurpose } from "@/lib/ai/usage";
+import { spendByPurpose, spentThisMonth } from "@/lib/ai/usage";
 import { db } from "@/lib/db/client";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -51,11 +51,11 @@ async function Devices() {
 async function AiSpending() {
   await requireLearnerId();
   const now = new Date();
-  const [spend, byPurpose] = await Promise.all([
-    currentSpend(db(), now),
+  const [spentUsd, byPurpose] = await Promise.all([
+    spentThisMonth(db(), now),
     spendByPurpose(db(), now),
   ]);
-  return <Spending {...spend} configured={hasAi()} byPurpose={byPurpose} />;
+  return <Spending spentUsd={spentUsd} configured={hasAi()} byPurpose={byPurpose} />;
 }
 
 export default function SettingsPage() {

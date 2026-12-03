@@ -5,7 +5,7 @@
  *
  *   ANTHROPIC_API_KEY=... node scripts/record-ai-fixtures.mjs
  *
- * Refusals and the runaway-spending fixture cannot be produced on demand and
+ * Refusals and the expensive-call fixture cannot be produced on demand and
  * stay hand-written to the documented shape.
  */
 import { writeFileSync } from "node:fs";

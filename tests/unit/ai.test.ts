@@ -1,29 +1,16 @@
 /**
- * The AI layer: model routing, the price of every call, the spending caps,
- * and recorded API responses replayed through the real SDK.
+ * The AI layer: model routing, the price of every call, the spend record
+ * (with no cap: nothing ever stops a call), and recorded API responses
+ * replayed through the real SDK.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { SPEND, mayCall, monthOf, spendState } from "@/lib/ai/budget";
-import {
-  AiRefusal,
-  AiTruncated,
-  AiUnavailable,
-  callClaude,
-  FALLBACK_BETA,
-  SpendLimitReached,
-} from "@/lib/ai/call";
+import { AiRefusal, AiTruncated, AiUnavailable, callClaude, FALLBACK_BETA } from "@/lib/ai/call";
 import { MODELS, PURPOSES, ROUTES } from "@/lib/ai/models";
 import { costOf, costOfUsage, PRICES, UNKNOWN_PRICE } from "@/lib/ai/pricing";
-import {
-  currentSpend,
-  liftHardStop,
-  recordUsage,
-  spendByPurpose,
-  spentThisMonth,
-} from "@/lib/ai/usage";
+import { recordUsage, spendByPurpose, spentThisMonth, startOfMonth } from "@/lib/ai/usage";
 import { aiUsage, learner } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { loadFixture, replayClient } from "../support/anthropic-replay";
@@ -45,9 +32,8 @@ describe("routing", () => {
     for (const p of PURPOSES) expect(PRICES[ROUTES[p].model]).toBeDefined();
   });
 
-  it("pauses only background work at the soft cap", () => {
-    const background = PURPOSES.filter((p) => ROUTES[p].background);
-    expect(background.sort()).toEqual(["bridge", "variants"]);
+  it("has no background jobs to pause: there is no spending cap", () => {
+    for (const p of PURPOSES) expect(ROUTES[p]).not.toHaveProperty("background");
   });
 });
 
@@ -88,7 +74,7 @@ describe("prices", () => {
     expect(tokens).toMatchObject({ input: 4600, output: 52 });
   });
 
-  it("keep a month at the planned pace under the soft cap", () => {
+  it("keep a month at the planned volumes near the plan's estimate of about USD 22", () => {
     // The plan's assumed monthly volumes, with typical token counts per call.
     const month =
       150 * costOf(MODELS.opus, { ...zero, input: 2_000, cacheRead: 3_000, output: 3_000 }) +
@@ -97,32 +83,18 @@ describe("prices", () => {
       300 * costOf(MODELS.sonnet, { ...zero, input: 4_000, output: 2_500 }, true) +
       900 * costOf(MODELS.haiku, { ...zero, input: 700, cacheRead: 1_500, output: 600 });
     expect(month).toBeGreaterThan(10);
-    expect(month).toBeLessThan(SPEND.softCapUsd * SPEND.warnFraction);
+    expect(month).toBeLessThan(24);
   });
 });
 
-describe("caps", () => {
-  it("warn at 80 per cent, pause background work at the soft cap, stop at the hard stop", () => {
-    expect(spendState(0, false)).toBe("ok");
-    expect(spendState(23.99, false)).toBe("ok");
-    expect(spendState(24, false)).toBe("warning");
-    expect(spendState(30, false)).toBe("paused");
-    expect(spendState(45, false)).toBe("stopped");
-    expect(spendState(45, true)).toBe("paused");
-  });
-
-  it("let the tutor and grading run when background work pauses", () => {
-    expect(mayCall("tutor", "paused")).toBe(true);
-    expect(mayCall("grading", "paused")).toBe(true);
-    expect(mayCall("grading", "paused", true)).toBe(false);
-    expect(mayCall("variants", "paused")).toBe(false);
-    for (const p of PURPOSES) expect(mayCall(p, "stopped")).toBe(false);
-    for (const p of PURPOSES) expect(mayCall(p, "warning")).toBe(true);
-  });
-
-  it("count months in UTC", () => {
-    expect(monthOf(new Date("2026-11-30T23:59:59Z"))).toBe("2026-11");
-    expect(monthOf(new Date("2026-12-01T00:00:00Z"))).toBe("2026-12");
+describe("the month", () => {
+  it("is counted in UTC, as Anthropic bills", () => {
+    expect(startOfMonth(new Date("2026-11-30T23:59:59Z")).toISOString()).toBe(
+      "2026-11-01T00:00:00.000Z",
+    );
+    expect(startOfMonth(new Date("2026-12-01T00:00:00Z")).toISOString()).toBe(
+      "2026-12-01T00:00:00.000Z",
+    );
   });
 });
 
@@ -269,54 +241,32 @@ describe("calls", () => {
     expect((await db.select().from(aiUsage)).length).toBe(1);
   });
 
-  it("pause background work at the soft cap and stop everything at the hard stop", async () => {
-    // A runaway loop of USD 1 calls.
+  it("never pause or stop a call, however much the month has cost", async () => {
+    // Fifty USD 1 calls, past where the old caps paused background work (USD 30)
+    // and stopped everything (USD 45). Every one goes through and is recorded.
     const { client, seen } = replayClient(
-      Array.from({ length: 60 }, () => loadFixture("expensive")),
+      Array.from({ length: 50 }, () => loadFixture("expensive")),
     );
-    const call = (purpose: "variants" | "tutor") =>
-      callClaude(
-        { client, db, now },
-        { purpose, instructions: "Work.", messages: [{ role: "user", content: "x" }] },
-      );
-
-    let made = 0;
-    for (;;) {
-      try {
-        await call("variants");
-        made++;
-      } catch (e) {
-        expect(e).toBeInstanceOf(SpendLimitReached);
-        expect((e as SpendLimitReached).state).toBe("paused");
-        break;
-      }
+    const jobs = ["variants", "tutor", "bridge", "grading", "capstone_grading"] as const;
+    for (let i = 0; i < 50; i++) {
+      await expect(
+        callClaude(
+          { client, db, now },
+          {
+            purpose: jobs[i % jobs.length],
+            learnerId,
+            instructions: "Work.",
+            messages: [{ role: "user", content: "x" }],
+          },
+        ),
+      ).resolves.toMatchObject({ text: "A long answer." });
     }
-    expect(made).toBe(SPEND.softCapUsd);
-    expect((await currentSpend(db, clock)).state).toBe("paused");
+    expect(seen.length).toBe(50);
+    expect(await spentThisMonth(db, clock)).toBeCloseTo(50, 6);
 
-    // The tutor keeps working until the hard stop.
-    for (;;) {
-      try {
-        await call("tutor");
-        made++;
-      } catch (e) {
-        expect((e as SpendLimitReached).state).toBe("stopped");
-        break;
-      }
-    }
-    expect(made).toBe(SPEND.hardStopUsd);
-    // No request reached the API once a cap was hit.
-    expect(seen.length).toBe(made);
-
-    // Lifting the stop lets the tutor answer again, this month only.
-    await liftHardStop(db, learnerId, clock);
-    await expect(call("tutor")).resolves.toMatchObject({ text: "A long answer." });
-    await expect(call("variants")).rejects.toBeInstanceOf(SpendLimitReached);
-
-    // A new month starts from nothing.
+    // A new month's total starts from nothing.
     clock = new Date("2026-12-01T00:00:01Z");
-    expect(await currentSpend(db, clock)).toEqual({ spentUsd: 0, lifted: false, state: "ok" });
-    await expect(call("variants")).resolves.toBeDefined();
+    expect(await spentThisMonth(db, clock)).toBe(0);
   });
 
   it("break the month's spending down by job", async () => {

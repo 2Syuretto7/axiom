@@ -39,6 +39,7 @@ import {
   reportProblem,
   revealHint,
   revealSolution,
+  learnerSettings,
   saveTimeZone,
   startLesson,
   submitAnswer,
@@ -153,7 +154,6 @@ describe("the Learn loop", () => {
     await recordDecision(db, learnerId, d, t0);
     await startLesson(db, learnerId, { id: "f1.counting", version: 1 }, t0);
     const after = await loadSnapshot(db, learnerId, t0);
-    expect(after.newLessonsToday).toBe(1);
     expect(decide(graph, after)).toMatchObject({
       action: "resume",
       kind: "lesson",
@@ -549,16 +549,46 @@ describe("practice sets", () => {
     expect(await createPracticeSet(db, id, req, deps)).not.toBeNull();
   });
 
-  it("count new lessons from the learner's own midnight", async () => {
+  it("remember the learner's time zone, and pass over one that is not real", async () => {
     const id = await newLearner();
     await saveTimeZone(db, id, "Asia/Kolkata");
     await saveTimeZone(db, id, "Nowhere/Real");
-    // 23:00 on 30 November in India.
-    await startLesson(db, id, { id: "f1.counting", version: 1 }, at("2026-11-30T17:30:00Z"));
-    // 23:30 the same evening in India: still the same day.
-    expect((await loadSnapshot(db, id, at("2026-11-30T18:00:00Z"))).newLessonsToday).toBe(1);
-    // 00:30 on 1 December in India: a new day there, though still 30 November in UTC.
-    expect((await loadSnapshot(db, id, at("2026-11-30T19:00:00Z"))).newLessonsToday).toBe(0);
+    expect((await learnerSettings(db, id)).timeZone).toBe("Asia/Kolkata");
+  });
+
+  it("have no daily limit: three new lessons in one morning, with no deeper practice between", async () => {
+    const id = await newLearner();
+    const morning = at("2026-11-30T04:00:00Z");
+    for (let n = 0; n < 3; n++) {
+      // Each lesson is finished and its ideas mastered within the same morning.
+      const d = decide(graph, await loadSnapshot(db, id, morning));
+      expect(d).toMatchObject({ action: "lesson" });
+      const lessonId = (d as { lessonId: string }).lessonId;
+      await db.insert(lessonProgress).values({
+        learnerId: id,
+        lessonId,
+        contentVersion: "1",
+        status: "completed",
+        startedAt: morning,
+        completedAt: morning,
+      });
+      for (const conceptId of graph.lessons.find((l) => l.id === lessonId)!.teaches) {
+        await db.insert(conceptState).values({
+          learnerId: id,
+          conceptId,
+          fluencyTheta: 3,
+          reasoningTheta: 3,
+          fluencyAttempts: 6,
+          reasoningAttempts: 3,
+          masteredAt: morning,
+          stability: 30,
+          difficulty: 5,
+          lastReviewedAt: morning,
+          dueAt: new Date(morning.getTime() + 30 * 86_400_000),
+        });
+      }
+    }
+    expect(decide(graph, await loadSnapshot(db, id, morning))).toMatchObject({ action: "lesson" });
   });
 });
 

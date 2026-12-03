@@ -32,7 +32,7 @@ export async function gradeSampleAnswer(raw: unknown, note?: string): Promise<Sa
   const answer = answerSchema.parse(raw);
   if (answer.kind !== "written" || answer.text.trim() === "")
     return { ok: false, message: "Write an answer first." };
-  if (!(await gradingAvailable())) return gradingRefusal("unavailable");
+  if (!gradingAvailable()) return gradingRefusal("unavailable");
 
   const item = writtenSample();
   const request = {

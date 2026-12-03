@@ -50,7 +50,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
   if (set.lessonId) redirect(`/lessons/${set.lessonId}`);
 
   const closed = set.completedAt !== null;
-  const tutor = !closed && (await tutorAvailable());
+  const tutor = !closed && tutorAvailable();
   const firstOpen = set.items.find((i) => !isDone(i));
   const finished = set.items.filter(isDone).length;
   return (

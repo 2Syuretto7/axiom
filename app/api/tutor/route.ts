@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const { scope, message } = parsed.data;
 
   const now = new Date();
-  if (!(await tutorAvailable(now))) {
+  if (!tutorAvailable()) {
     return refuse(503, "The tutor is not available just now.");
   }
 
