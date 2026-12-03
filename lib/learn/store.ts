@@ -6,7 +6,7 @@
  * are recorded, but a learner who answers again after seeing what was wrong
  * is no longer telling us what they knew.
  */
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Answer, AnswerSpec, CheckResult } from "@/lib/assess/answers";
 import type { Grade, StoredGrading } from "@/lib/assess/grade";
 import { fingerprint } from "@/lib/assess/variants/fingerprint";
@@ -40,9 +40,8 @@ import {
 } from "./mastery";
 import { chooseReviewItems, reviewOrder } from "./review";
 import { chooseItems, type SetPurpose } from "./select";
-import { DEFAULT_TIME_ZONE, isTimeZone, startOfDay } from "./time";
+import { isTimeZone } from "./time";
 
-export const DEFAULT_DAILY_NEW_LESSONS = 2;
 /** Longest time an answer is credited with: beyond this the learner had stepped away. */
 const MAX_DURATION_MS = 30 * 60 * 1000;
 
@@ -141,7 +140,7 @@ export async function learnerSettings(db: AppDb, learnerId: string): Promise<Lea
   return row?.settings ?? {};
 }
 
-/** Remembers the browser's time zone, so that "today" starts at the learner's midnight. */
+/** Remembers the browser's time zone, so that the dates Axiom shows are the learner's own. */
 export async function saveTimeZone(db: AppDb, learnerId: string, timeZone: unknown) {
   if (!isTimeZone(timeZone)) return;
   await db
@@ -166,10 +165,7 @@ export async function loadSnapshot(
   learnerId: string,
   now = new Date(),
 ): Promise<LearnerSnapshot> {
-  const settings = await learnerSettings(db, learnerId);
-  const today = startOfDay(now, settings.timeZone ?? DEFAULT_TIME_ZONE);
-
-  const [progress, lessonRows, open, setCounts, todayRows, capstones] = await Promise.all([
+  const [progress, lessonRows, open, setCounts, capstones] = await Promise.all([
     loadProgress(db, learnerId),
     db.select().from(lessonProgress).where(eq(lessonProgress.learnerId, learnerId)),
     db
@@ -182,10 +178,6 @@ export async function loadSnapshot(
       .select({ conceptIds: practiceSet.conceptIds })
       .from(practiceSet)
       .where(and(eq(practiceSet.learnerId, learnerId), isNotNull(practiceSet.completedAt))),
-    db
-      .select({ n: count() })
-      .from(lessonProgress)
-      .where(and(eq(lessonProgress.learnerId, learnerId), gte(lessonProgress.startedAt, today))),
     capstoneProgress(db, learnerId, now),
   ]);
 
@@ -209,8 +201,6 @@ export async function loadSnapshot(
         }
       : null,
     setsByConcept: countSets(setCounts.map((r) => r.conceptIds)),
-    newLessonsToday: todayRows[0]?.n ?? 0,
-    dailyNewLessons: settings.dailyNewLessons ?? DEFAULT_DAILY_NEW_LESSONS,
     capstones,
   };
 }

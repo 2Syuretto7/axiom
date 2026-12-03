@@ -3,7 +3,7 @@
  * Message Batches API behind the real SDK: what it asks for, the dry run that
  * sends and writes nothing, collecting written variants (turning away near
  * copies and failures), the independent check that discards mismatches, and
- * the pause when spending is over the cap.
+ * that nothing pauses it, however much the month has cost: there is no cap.
  */
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -200,7 +200,6 @@ describe("the nightly job", () => {
     const report = await runNightly(deps(t0), { dryRun: true });
     expect(report).toMatchObject({
       dryRun: true,
-      paused: null,
       collected: [],
       stillRunning: 0,
       sent: { verify: { batchId: null, requests: 0 }, generate: { batchId: null, requests: 16 } },
@@ -304,7 +303,7 @@ describe("the nightly job", () => {
     expect(ready.every((v) => v.verifiedAt?.getTime() === t0.getTime() + 2 * DAY)).toBe(true);
   });
 
-  it("pauses new requests when spending passes the cap, but still collects", async () => {
+  it("keeps asking for what it needs however much the month has cost: there is no cap", async () => {
     await db.insert(aiUsage).values({
       learnerId: null,
       purpose: "variants",
@@ -315,13 +314,27 @@ describe("the nightly job", () => {
       batch: true,
       createdAt: new Date(t0.getTime() + 2 * DAY),
     });
-    const before = api.batches.length;
-    const report = await runNightly(deps(new Date(t0.getTime() + 2 * DAY + 60_000)));
-    expect(report.paused).toMatch(/spending/i);
-    expect(report.sent).toEqual({
-      verify: { batchId: null, requests: 0 },
-      generate: { batchId: null, requests: 0 },
+    const at = new Date(t0.getTime() + 2 * DAY + 60_000);
+    // A second idea falls due within three days, so there is something new to ask for.
+    const [other] = await db
+      .insert(learner)
+      .values({ passphraseHash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA" })
+      .returning();
+    await db.insert(conceptState).values({
+      learnerId: other.id,
+      conceptId: "f1.statements",
+      stability: 10,
+      difficulty: 5,
+      lastReviewedAt: new Date(at.getTime() - 10 * DAY),
+      masteredAt: new Date(at.getTime() - 10 * DAY),
     });
-    expect(api.batches).toHaveLength(before);
+    const wanted = await runNightly(deps(at), { dryRun: true });
+    const before = api.batches.length;
+    const report = await runNightly(deps(at));
+    expect(report).not.toHaveProperty("paused");
+    expect(report.sent.generate.requests).toBeGreaterThan(0);
+    expect(report.sent.generate.requests).toBe(wanted.sent.generate.requests);
+    expect(report.sent.verify.requests).toBe(wanted.sent.verify.requests);
+    expect(api.batches.length).toBeGreaterThan(before);
   });
 });

@@ -76,7 +76,7 @@ export async function learn(form: FormData) {
           conceptIds: decision.conceptIds,
           reviewsBesides: lesson.teaches,
         },
-        { itemsByConcept: await practiceItems(), typical: graph.typical },
+        { itemsByConcept: practiceItems(), typical: graph.typical },
         now,
       );
       return redirect(`/lessons/${lesson.id}`);
@@ -123,7 +123,7 @@ async function startLessonSet(
       // Three spaced review questions on earlier ideas open the lesson's questions.
       reviewsBesides: lesson.teaches,
     },
-    { itemsByConcept: await practiceItems(), typical: learning().graph.typical },
+    { itemsByConcept: practiceItems(), typical: learning().graph.typical },
     now,
   );
 }
@@ -226,7 +226,7 @@ export async function answerPracticeItem(
         canReveal: true,
       };
     }
-    if (!(await gradingAvailable())) return gradingRefusal("unavailable");
+    if (!gradingAvailable()) return gradingRefusal("unavailable");
 
     let grading;
     try {
@@ -283,7 +283,7 @@ export async function appealPracticeItem(
       return { ok: false, message: "This question has already had its fresh grading." };
     const before = last.feedback as StoredGrading;
     if (before.correct) return { ok: false, message: "This answer is already right." };
-    if (!(await gradingAvailable())) return gradingRefusal("unavailable");
+    if (!gradingAvailable()) return gradingRefusal("unavailable");
 
     const text = (last.answer as { text: string }).text;
     let grade;
@@ -348,8 +348,7 @@ export async function showPracticeSolution(
     // A written answer that cannot be graded now may be set aside unanswered.
     const peek = await peekItem(db(), learnerId, instanceId).catch(() => null);
     const allowUnanswered =
-      peek?.key.answer.kind === "written" &&
-      (peek.attempts >= MAX_GRADINGS || !(await gradingAvailable()));
+      peek?.key.answer.kind === "written" && (peek.attempts >= MAX_GRADINGS || !gradingAvailable());
     const r = await revealSolution(db(), learnerId, instanceId, new Date(), { allowUnanswered });
     return { ok: true, solutionHtml: renderMarkdown(r.solution), setFinished: r.setFinished };
   } catch (e) {

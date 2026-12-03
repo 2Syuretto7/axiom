@@ -111,8 +111,8 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   anchor for real and fails unless the verdict, the failing line and every criterion (within one
   point) agree. CI runs it whenever the grader or a written item changes, if the
   `ANTHROPIC_API_KEY` repository secret is set; such a change does not merge until it passes.
-- Without the grader (no key, or spending stopped), new practice sets leave written items out, and
-  one already served can be set aside with its worked solution.
+- Without the grader (no key set), new practice sets leave written items out, and one already
+  served can be set aside with its worked solution.
 
 ## The tutor
 
@@ -162,8 +162,11 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   section; a finished lesson offers "Practise again", a fresh set that takes the place of the
   last. Every set started from a lesson belongs to it and shows on its page; `/practice/<id>` for
   one goes to the lesson. When Learn asks for more practice on an idea that is taught but not yet
-  mastered, or for deeper practice, that too is a fresh set on the page of the lesson that teaches
-  it: a lesson is one page and never spills onto another.
+  mastered, or for deeper practice when no new lesson can open, that too is a fresh set on the page
+  of the lesson that teaches it: a lesson is one page and never spills onto another.
+- Learn has no daily pace limit, as in Bedrock: whenever a new lesson is open, Learn teaches it,
+  however many lessons have been started that day. It never holds a lesson back to send the
+  learner to deeper practice on a finished one.
 - Spaced repetition opens every lesson: each set on a lesson's page starts with exactly three
   review questions on earlier ideas, shown at the top of the page under "Spaced review"
   (`lib/learn/review.ts`). The most faded ideas come first by the FSRS memory curve, then ideas
@@ -260,7 +263,8 @@ compressed. A change that needs more raises the cap there and says why.
   `GET /api/cron/variants`, 03:00 India time). Claude Sonnet 5.5 writes them through the Message
   Batches API at half price, for templates whose concepts fall due in the next three days, two per
   template and at most 30 a night. A second, independent batch solves each one (or checks each
-  proof); a variant whose answer does not match is discarded. The job pauses at the background cap.
+  proof); a variant whose answer does not match is discarded. Nothing pauses the job: there is no
+  spending cap.
 - The job answers only Vercel Cron, which sends the `CRON_SECRET` environment variable as a bearer
   token. With `?dry=1` it reports what it would collect and ask for, and sends and writes nothing.
 - "Report a problem" sets a question aside: its answer is taken back from the ability estimate and
@@ -319,11 +323,12 @@ compressed. A change that needs more raises the cap there and says why.
 
 ## AI
 
-- Every call goes through `lib/ai/call.ts`: it checks the monthly caps, picks the model and effort
-  for the job (`lib/ai/models.ts`), caches the fixed instructions, asks the API to fall back on a
-  policy decline, and records tokens and cost in `ai_usage`, whatever the outcome.
-- Caps (`lib/ai/budget.ts`): a quiet notice from USD 24, background work pauses at USD 30, and
-  everything stops at USD 45 until the month ends or the stop is lifted in Settings.
+- Every call goes through `lib/ai/call.ts`: it picks the model and effort for the job
+  (`lib/ai/models.ts`), caches the fixed instructions, asks the API to fall back on a policy
+  decline, and records tokens and cost in `ai_usage`, whatever the outcome.
+- There is no spending cap, as in Bedrock: nothing pauses or stops an AI feature because of what
+  the month has cost. Settings shows this month's spending and what it went on
+  (`lib/ai/usage.ts`).
 - Tests replay recorded API responses through the real SDK (`tests/fixtures/anthropic`). With a key
   set, `node scripts/record-ai-fixtures.mjs` re-records them for well under one US cent.
 - The key lives only in Vercel (`ANTHROPIC_API_KEY`); `lib/ai/client.ts` is server-only, and the

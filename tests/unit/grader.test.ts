@@ -5,8 +5,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { SPEND } from "@/lib/ai/budget";
-import { AiRefusal, SpendLimitReached } from "@/lib/ai/call";
+import { AiRefusal } from "@/lib/ai/call";
 import type { WrittenSpec } from "@/lib/assess/answers";
 import {
   answerMessage,
@@ -257,7 +256,7 @@ describe("grading", () => {
     expect(g.shown.correct).toBe(false);
   });
 
-  it("goes without the second opinion when background work is paused", async () => {
+  it("still gets the second opinion however much the month has cost: there is no cap", async () => {
     await recordUsage(
       db,
       {
@@ -265,7 +264,7 @@ describe("grading", () => {
         purpose: "tutor",
         model: "claude-sonnet-5-5",
         tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0 },
-        costUsd: SPEND.softCapUsd + 1,
+        costUsd: 1000,
         batch: false,
         requestId: null,
       },
@@ -276,8 +275,9 @@ describe("grading", () => {
       graded(gap),
     ]);
     const g = await gradeWritten({ client, db }, request);
-    expect(remaining()).toBe(1);
-    expect(g).toMatchObject({ flagged: false, gradings: [g.shown] });
+    expect(remaining()).toBe(0);
+    expect(g.gradings).toHaveLength(2);
+    expect(g.flagged).toBe(true);
   });
 
   it("goes without a second opinion that the model declines", async () => {
@@ -291,7 +291,7 @@ describe("grading", () => {
     expect(g.shown.correct).toBe(true);
   });
 
-  it("refuses when the first grading is declined or spending has stopped", async () => {
+  it("refuses when the first grading is declined", async () => {
     const refused: Fixture = {
       ...graded(excellent),
       message: { ...graded(excellent).message, content: [], stop_reason: "refusal" },
@@ -299,7 +299,9 @@ describe("grading", () => {
     await expect(
       gradeWritten({ client: replayClient([refused]).client, db }, request),
     ).rejects.toBeInstanceOf(AiRefusal);
+  });
 
+  it("grades however much the month has cost: there is no hard stop", async () => {
     await recordUsage(
       db,
       {
@@ -307,15 +309,17 @@ describe("grading", () => {
         purpose: "tutor",
         model: "claude-sonnet-5-5",
         tokens: { input: 0, output: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0 },
-        costUsd: SPEND.hardStopUsd + 1,
+        costUsd: 1000,
         batch: false,
         requestId: null,
       },
       new Date(),
     );
     const { client, seen } = replayClient([graded(excellent)]);
-    await expect(gradeWritten({ client, db }, request)).rejects.toBeInstanceOf(SpendLimitReached);
-    expect(seen).toHaveLength(0);
+    await expect(gradeWritten({ client, db }, request)).resolves.toMatchObject({
+      shown: { correct: true },
+    });
+    expect(seen).toHaveLength(1);
   });
 });
 

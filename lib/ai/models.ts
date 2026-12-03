@@ -27,8 +27,6 @@ export type Route = {
   effort: Effort;
   /** Room for the answer, thinking included. */
   maxTokens: number;
-  /** Background work pauses at the soft cap; the tutor and grading keep working. */
-  background: boolean;
   /** Server-side fallback on a policy decline. Haiku has none. */
   fallback: boolean;
 };
@@ -38,49 +36,42 @@ export const ROUTES: Record<Purpose, Route> = {
     model: MODELS.opus,
     effort: "high",
     maxTokens: 32_000,
-    background: false,
     fallback: true,
   },
   capstone_grading: {
     model: MODELS.opus,
     effort: "max",
     maxTokens: 64_000,
-    background: false,
     fallback: true,
   },
   tutor: {
     model: MODELS.sonnet,
     effort: "low",
     maxTokens: 4_000,
-    background: false,
     fallback: true,
   },
   variants: {
     model: MODELS.sonnet,
     effort: "medium",
     maxTokens: 16_000,
-    background: true,
     fallback: true,
   },
   intent: {
     model: MODELS.haiku,
     effort: "low",
     maxTokens: 1_000,
-    background: false,
     fallback: false,
   },
   leak_check: {
     model: MODELS.haiku,
     effort: "low",
     maxTokens: 1_000,
-    background: false,
     fallback: false,
   },
   bridge: {
     model: MODELS.haiku,
     effort: "low",
     maxTokens: 2_000,
-    background: true,
     fallback: false,
   },
 };

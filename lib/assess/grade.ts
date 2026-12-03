@@ -20,13 +20,7 @@
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import {
-  AiRefusal,
-  AiTruncated,
-  AiUnavailable,
-  callClaude,
-  SpendLimitReached,
-} from "@/lib/ai/call";
+import { AiRefusal, AiTruncated, AiUnavailable, callClaude } from "@/lib/ai/call";
 import type { AppDb } from "@/lib/db/types";
 import type { CheckResult, WrittenSpec } from "./answers";
 import {
@@ -200,13 +194,12 @@ async function gradeOnce(
   deps: Deps,
   req: GradeRequest,
   lines: string[],
-  opts: { background?: boolean; appealNote?: string },
+  opts: { appealNote?: string },
 ): Promise<Grade> {
   const appeal = opts.appealNote !== undefined;
   const r = await callClaude(deps, {
     purpose: req.purpose ?? "grading",
     learnerId: req.learnerId,
-    background: opts.background,
     effort: appeal ? "xhigh" : undefined,
     maxTokens: appeal ? 64_000 : undefined,
     instructions: GRADER_INSTRUCTIONS,
@@ -229,8 +222,8 @@ const lower = (a: Grade, b: Grade) =>
   a.correct !== b.correct ? (a.correct ? b : a) : a.score <= b.score ? a : b;
 
 /**
- * Grades a written answer. Throws SpendLimitReached, AiRefusal, AiTruncated
- * or AiUnavailable when the first grading cannot be made; a second opinion
+ * Grades a written answer. Throws AiRefusal, AiTruncated or AiUnavailable
+ * when the first grading cannot be made; a second opinion
  * that cannot be made is simply left out.
  */
 export async function gradeWritten(deps: Deps, req: GradeRequest): Promise<Grading> {
@@ -240,13 +233,10 @@ export async function gradeWritten(deps: Deps, req: GradeRequest): Promise<Gradi
 
   let second: Grade | null = null;
   try {
-    second = await gradeOnce(deps, req, lines, { background: true });
+    second = await gradeOnce(deps, req, lines, {});
   } catch (e) {
     const expected =
-      e instanceof SpendLimitReached ||
-      e instanceof AiRefusal ||
-      e instanceof AiTruncated ||
-      e instanceof AiUnavailable;
+      e instanceof AiRefusal || e instanceof AiTruncated || e instanceof AiUnavailable;
     if (!expected) throw e;
   }
   if (!second) return { shown: first, gradings: [first], flagged: false };

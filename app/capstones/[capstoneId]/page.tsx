@@ -56,7 +56,7 @@ async function Capstone({ params }: { params: Promise<{ capstoneId: string }> })
   const notYet = capstone.closes.filter((id) => !progress.get(id)?.masteredAt);
   const locked = state.status === "new" && notYet.length > 0;
   const writing = state.status === "new" || state.status === "writing";
-  const tutor = writing && !locked ? await tutorAvailable() : false;
+  const tutor = writing && !locked && tutorAvailable();
   const kind = capstone.kind === "mini" ? "Mini-capstone" : "Capstone";
 
   const parts: PartView[] = capstone.parts.map((p, i) => ({

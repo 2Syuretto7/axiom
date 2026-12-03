@@ -1,13 +1,17 @@
 /**
- * The spend meter: every AI call's tokens and cost, kept in ai_usage, and the
- * month's total read back for the caps and for Settings.
+ * The spend record: every AI call's tokens and cost, kept in ai_usage, and
+ * the month's total read back for Settings. Axiom has no spending cap, by
+ * Arnav's choice, as in Bedrock: nothing here ever stops a call.
  */
-import { desc, eq, gte, sql, sum } from "drizzle-orm";
-import { aiUsage, learner } from "@/lib/db/schema";
+import { desc, gte, sql, sum } from "drizzle-orm";
+import { aiUsage } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
-import { monthOf, spendState, startOfMonth, type SpendState } from "./budget";
 import type { Purpose } from "./models";
 import type { TokenCounts } from "./pricing";
+
+/** The first moment of the month a moment falls in, in UTC, as Anthropic bills. */
+export const startOfMonth = (now: Date) =>
+  new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 export async function recordUsage(
   db: AppDb,
@@ -57,27 +61,4 @@ export async function spendByPurpose(db: AppDb, now = new Date()) {
     .groupBy(aiUsage.purpose)
     .orderBy(desc(sum(aiUsage.costUsd)));
   return rows.map((r) => ({ purpose: r.purpose, usd: Number(r.usd ?? 0), calls: Number(r.calls) }));
-}
-
-/** Whether the learner lifted the hard stop for this month. Axiom has one learner. */
-export async function hardStopLifted(db: AppDb, now = new Date()): Promise<boolean> {
-  const [row] = await db.select({ settings: learner.settings }).from(learner).limit(1);
-  return row?.settings.spendStopLiftedFor === monthOf(now);
-}
-
-export async function liftHardStop(db: AppDb, learnerId: string, now = new Date()) {
-  await db
-    .update(learner)
-    .set({
-      settings: sql`${learner.settings} || ${JSON.stringify({ spendStopLiftedFor: monthOf(now) })}::jsonb`,
-    })
-    .where(eq(learner.id, learnerId));
-}
-
-export async function currentSpend(
-  db: AppDb,
-  now = new Date(),
-): Promise<{ spentUsd: number; lifted: boolean; state: SpendState }> {
-  const [spentUsd, lifted] = await Promise.all([spentThisMonth(db, now), hardStopLifted(db, now)]);
-  return { spentUsd, lifted, state: spendState(spentUsd, lifted) };
 }

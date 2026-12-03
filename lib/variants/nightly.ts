@@ -14,17 +14,18 @@
  *    and asks for variants for those short of the pool, in one batch.
  *
  * A dry run does no writing and sends nothing: it reports what it would do.
- * Free of Next.js: the client, database and content are passed in.
+ * Axiom has no spending cap (Arnav's choice, as in Bedrock), so nothing
+ * pauses the run; MAX_PER_NIGHT keeps each night small. Free of Next.js:
+ * the client, database and content are passed in.
  */
 import type Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { z } from "zod";
-import { mayCall } from "@/lib/ai/budget";
 import { ROUTES, type Effort } from "@/lib/ai/models";
 import { costOfUsage } from "@/lib/ai/pricing";
-import { currentSpend, recordUsage } from "@/lib/ai/usage";
+import { recordUsage } from "@/lib/ai/usage";
 import { answerSpecSchema, type AnswerSpec, type WrittenSpec } from "@/lib/assess/answers";
 import { checkAnswer } from "@/lib/assess/check";
 import { fingerprint, tooClose } from "@/lib/assess/variants/fingerprint";
@@ -65,8 +66,6 @@ export type NightlyDeps = {
 
 export type NightlyReport = {
   dryRun: boolean;
-  /** Why nothing new was asked for, if so. */
-  paused: string | null;
   collected: Array<{
     batchId: string;
     phase: "generate" | "verify";
@@ -364,14 +363,13 @@ export async function runNightly(
   const { client, db, items } = deps;
   const report: NightlyReport = {
     dryRun,
-    paused: null,
     collected: [],
     stillRunning: 0,
     demand: [],
     sent: { verify: { batchId: null, requests: 0 }, generate: { batchId: null, requests: 0 } },
   };
 
-  // 1. Collect what has ended. Its cost was already incurred, so this runs even when paused.
+  // 1. Collect what has ended.
   const open = await db.select().from(variantBatch).where(eq(variantBatch.status, "in_progress"));
   for (const b of open) {
     if (dryRun) {
@@ -392,15 +390,6 @@ export async function runNightly(
       .set({ status: "collected", collectedAt: now })
       .where(eq(variantBatch.id, b.id));
     report.collected.push({ batchId: b.id, phase: b.phase, ...counts });
-  }
-
-  const { state } = await currentSpend(db, now);
-  if (!mayCall("variants", state)) {
-    report.paused =
-      state === "stopped"
-        ? "AI spending has reached this month's stop."
-        : "AI spending has passed the soft cap, so background work waits until next month.";
-    return report;
   }
 
   // 2. Check every variant still waiting, independently.

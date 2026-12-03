@@ -9,14 +9,17 @@
  *  2½. Mark milestones: a mini-capstone or capstone whose concepts are all
  *     mastered comes next, until it is passed. Lessons beyond a cluster
  *     wait for the capstone that closes it.
- *  3. Teach: a new lesson whose every prerequisite is mastered and still
+ *  3. Practise a taught concept that is not yet mastered, before anything
+ *     new, for up to three sets.
+ *  4. Teach: a new lesson whose every prerequisite is mastered and still
  *     remembered (the hard gate), preferring one that shares an edge with
- *     the previous lesson (the strong rule), at most two a day by default.
- *  4. Otherwise practise: first what was just taught and is not yet
- *     mastered, then deeper practice on the weakest concepts. Practice is
- *     always on the page of the lesson that teaches it, so a lesson is one
- *     page and never spills onto another.
- *  5. Rest, when nothing is left.
+ *     the previous lesson (the strong rule). There is no daily limit, as in
+ *     Bedrock: however many lessons were started today, an open lesson is
+ *     taught, never held back for deeper practice on a finished one.
+ *  5. Otherwise, when no new lesson can open, deeper practice on the
+ *     weakest concepts. Practice is always on the page of the lesson that
+ *     teaches it, so a lesson is one page and never spills onto another.
+ *  6. Rest, when nothing is left.
  */
 import {
   MASTERY,
@@ -77,8 +80,6 @@ export type LearnerSnapshot = {
   } | null;
   /** Practice sets finished per concept, to stop endless practice on one concept. */
   setsByConcept: Map<string, number>;
-  newLessonsToday: number;
-  dailyNewLessons: number;
   /** Capstones the learner has begun. */
   capstones?: Map<string, CapstoneStanding>;
 };
@@ -318,9 +319,8 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   // 4. Teach a new lesson.
   const prev = lastLesson(graph, s);
   const candidates = graph.lessons.filter((l) => !s.lessons.has(l.id) && open(graph, s, l));
-  const paceLeft = s.newLessonsToday < s.dailyNewLessons;
 
-  if (candidates.length > 0 && paceLeft) {
+  if (candidates.length > 0) {
     let pool = candidates;
     let bridge = false;
     if (prev) {
@@ -419,15 +419,14 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     };
   }
 
-  // 5. Practise. Shaky concepts gate what builds on them; otherwise the weakest.
+  // 5. No new lesson can open: deeper practice. Shaky concepts gate what builds
+  //    on them; otherwise the weakest.
   const learnt = taught.flatMap((l) => l.teaches);
   const shaky = learnt.filter((c) => isShaky(s.progress.get(c), s.now));
   const pool = shaky.length > 0 ? shaky : learnt;
   if (
     pool.length > 0 &&
-    (candidates.length > 0 ||
-      needsWork.length > 0 ||
-      graph.lessons.some((l) => !s.lessons.has(l.id)))
+    (needsWork.length > 0 || graph.lessons.some((l) => !s.lessons.has(l.id)))
   ) {
     const strength = (c: string) => {
       const p = s.progress.get(c);
@@ -444,15 +443,12 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     const lesson = graph.lessons.find((l) => l.teaches.includes(ranked[0]))!;
     const weakest = ranked.filter((c) => lesson.teaches.includes(c)).slice(0, 2);
     const names = listTitles(weakest.map((c) => title(graph, c)));
-    const why = !paceLeft
-      ? "Two new lessons today is the pace; deeper practice until tomorrow."
-      : "Nothing new opens until these are stronger.";
     return {
       action: "review",
       lessonId: lesson.id,
       conceptIds: weakest,
       purpose: "deepen",
-      reason: why,
+      reason: "Nothing new opens until these are stronger.",
       line: `${names}: deeper practice`,
     };
   }

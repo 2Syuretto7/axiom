@@ -69,7 +69,7 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
   const learnerId = await getCurrentLearnerId();
   if (!learnerId) return { kind: "none" };
   const lesson = findLesson(lessonId);
-  const tutor = await tutorAvailable();
+  const tutor = tutorAvailable();
   if (!lesson || !isOpenLesson(lessonId)) return { kind: "closed", tutor };
 
   const [setId, status] = await Promise.all([

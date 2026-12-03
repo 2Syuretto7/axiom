@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-test("settings show the month's AI spending against the cap", async ({ page }) => {
+test("settings show the month's AI spending, with no cap", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "AI spending" })).toBeVisible();
-  await expect(page.getByText(/^USD \d+\.\d\d this month, of a USD 30 soft cap\.$/)).toBeVisible();
-  const meter = page.getByRole("meter", { name: "AI spending this month" });
-  await expect(meter).toHaveAttribute("aria-valuemax", "30");
+  await expect(page.getByText(/^USD \d+\.\d\d this month\. There is no cap\.$/)).toBeVisible();
+  await expect(page.getByText("No cap", { exact: true })).toBeVisible();
+  // No meter against a cap, and no stop to lift.
+  await expect(page.getByRole("meter")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /lift the stop/i })).toHaveCount(0);
 });
 
 test("the theme can be dark, light, or match the device as it changes", async ({ page }) => {
