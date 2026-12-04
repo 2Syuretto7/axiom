@@ -93,6 +93,12 @@ are marked.
   `expanded`, `number`) are checked on the answer as written.
 - Logic: `lib/assess/logic/` holds the sentence parser, truth tables, and a Fitch-style proof
   checker that names the first failing line without saying what it should be.
+- `tests/unit/answers.test.ts` checks every authored item's stated answer independently of
+  whoever wrote it, as Bedrock checks its questions against real Python: Compute Engine works out
+  each computation, each typed and word answer is right by its own marker and its wrong answers
+  are not, each worked solution reaches the answer, no wrong option of a choice says the same as a
+  right one, and the truth-table code checks the logic questions. `ANSWER_BATCH=<batch>` runs it
+  on one batch while writing it.
 - Input: MathLive fields with an on-screen keyboard on touch screens, a Markdown-and-LaTeX editor
   with live preview, word, truth-table, validity and choice inputs, and the proof editor. `/design#answers`
   shows one of each.
