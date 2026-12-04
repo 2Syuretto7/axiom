@@ -4,7 +4,9 @@ A personal university for mathematics and philosophy, from counting to graduate 
 written ahead of time with textbook rigour and taught in a plain, curious voice; practice, grading
 and the tutor use the Anthropic API.
 
-The full plan lives in the project's build plan document. This README covers how to work on the code.
+The full plan lives in the project's build plan document, and in code in `lib/content/curriculum.ts`.
+The rules for every change (who merges, the merge policy, and the design, writing and teaching
+rules) are in `CLAUDE.md`, shaped like Bedrock's. This README covers how the code works.
 
 ## Stack
 
@@ -57,6 +59,16 @@ are marked.
 
 ## Content
 
+- The whole plan, from counting to graduate level, is in code, as Bedrock's is
+  (`lib/content/curriculum.ts`): the four stages, the 67 courses of the build plan's syllabus tabs
+  with their units, requirements, links and capstones, in the plan's words
+  (`lib/content/syllabus.ts`), and the batches they are written in, in order. A batch is about a
+  dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
+  out the 86 batches, never teaching a unit before what it requires. The written batches come
+  first, linked to their lessons, and the rest are planned, so the next one to write is the first
+  planned batch (Foundations 4: integers, with reading and reconstruction).
+  `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
+  written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
   `{ from: a, to: b, type: requires }` means b requires a. Only `requires` gates learning;
   `revisits`, `formalises`, `applies` and `contrasts` record how ideas connect, across subjects too.
