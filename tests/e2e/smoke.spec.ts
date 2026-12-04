@@ -134,10 +134,19 @@ for (const path of PAGES) {
   });
 }
 
-test("health check answers at request time", async ({ request }) => {
+test("health check answers at request time, in true or false only", async ({ request }) => {
   const response = await request.get("/api/health");
-  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("no-store");
   const body = await response.json();
-  expect(body.status).toBe("ok");
-  expect(body.database).toBe(process.env.BASE_URL ? body.database : "ok");
+  expect(body).toEqual({
+    ok: true,
+    database: true,
+    schema: true,
+    hashing: true,
+    ai: true,
+    config: { database: true, anthropic: true, auth: true, cron: true },
+    environment: expect.any(String),
+    commit: body.commit === null ? null : expect.stringMatching(/^[0-9a-f]{7,12}$/),
+  });
+  expect(response.status()).toBe(200);
 });

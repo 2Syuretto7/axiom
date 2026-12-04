@@ -186,6 +186,20 @@ function stream(model, text, pieces = 1) {
 
 createServer((req, res) => {
   if (req.method === "GET") {
+    // The health report looks up every model Axiom uses, as it does with the real API.
+    const model = /^\/v1\/models\/([^/?]+)/.exec(req.url ?? "")?.[1];
+    if (model) {
+      const known = model.startsWith("claude-");
+      res.writeHead(known ? 200 : 404, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify(
+          known
+            ? { type: "model", id: model, display_name: model, created_at: "2026-01-01T00:00:00Z" }
+            : { type: "error", error: { type: "not_found_error", message: "" } },
+        ),
+      );
+      return;
+    }
     res.writeHead(200, { "content-type": "text/plain" }).end("ok");
     return;
   }
