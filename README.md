@@ -110,7 +110,9 @@ are marked.
   that can be marked exactly is marked by code on the server (`lib/assess/check.ts`); the browser
   never receives an expected answer.
 - Words: `lib/assess/word.ts` marks a term, such as a fallacy's name, against its accepted forms;
-  case, quotes, a full stop, hyphens and a leading "the" make no difference.
+  case, quotes, closing punctuation, hyphens and a leading "the" make no difference, and seven
+  words or more is a sentence. Bedrock marks a word the same way: `tests/unit/marker-agreement.test.ts`
+  holds both apps to the same table of cases.
 - Algebra: `lib/assess/expression.ts`, on the CortexJS Compute Engine. Equality is exact where
   possible and otherwise checked at many points; forms (`integer`, `fraction`, `decimal`,
   `expanded`, `number`) are checked on the answer as written.
@@ -204,10 +206,10 @@ are marked.
   learner to deeper practice on a finished one.
 - Recall opens every lesson: each set on a lesson's page starts with exactly five recall questions
   on earlier ideas, shown at the top of the page under "Recall" (`lib/learn/review.ts`). They come
-  from two lanes. The due lane, up to three slots, holds ideas whose recall window is open and
+  from two lanes. The due lane, up to three slots, holds ideas whose recall date has come and
   ideas past Recall whose memory has fallen to 90 per cent, the most overdue first. The weak lane,
   at least two slots, holds every other earlier idea, the lowest chance of a right answer today
-  first, with ideas whose window has not opened yet at the back. A lane's unused slots go to the
+  first, with ideas whose recall date has not come at the back. A lane's unused slots go to the
   other, never the lesson's own ideas; with fewer than five earlier ideas the questions go round
   them again, and the very first lesson, with nothing learnt before it, has none. Recall is always
   System One: a choice once an idea has passed Practice; before that, a choice or a short typed

@@ -107,7 +107,7 @@ test.describe("map", () => {
     await expect(stages.locator("[data-stage]")).toHaveCount(5);
     for (const [i, name] of ["Theory", "Practice", "Recall", "Mini-capstone", "Capstone"].entries())
       await expect(stages.locator("[data-stage]").nth(i)).toContainText(name);
-    await expect(stages.locator('[data-stage="capstone"]')).toContainText("Not yet written");
+    await expect(stages.locator('[data-stage="capstone"]')).toContainText("Not written yet");
     await info.attach("concept page", {
       body: await page.screenshot({ fullPage: true }),
       contentType: "image/png",

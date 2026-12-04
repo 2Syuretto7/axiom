@@ -147,7 +147,13 @@ export function PassphraseChooser({ legend }: { legend: string }) {
           <input type="hidden" name="passphrase" value={passphrase ?? ""} />
           <div className="flex flex-wrap items-center gap-3">
             <CopyButton text={passphrase ?? ""} label="Copy passphrase" />
-            <Button variant="secondary" onClick={regenerate} disabled={!passphrase}>
+            {/* Never disabled: before the page is live a press does nothing,
+                and once it is a passphrase is already there. Rendering it
+                disabled on the server only made it fade from grey to black as
+                the page came alive, which an accessibility check can catch
+                halfway, as Settings showed once its form arrived after its
+                devices. */}
+            <Button variant="secondary" onClick={regenerate}>
               Another one
             </Button>
             <Button variant="secondary" onClick={() => setOwn("")}>

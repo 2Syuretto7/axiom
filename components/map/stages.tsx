@@ -5,7 +5,7 @@ import { dayWords, STAGE_NAME, stageWords } from "@/lib/learn/stage-words";
 
 /**
  * An idea's five stages, each with the day it passed, or what it still needs
- * and when its next recall window opens. Passed stages carry a tick and the
+ * and when its next recall date is. Passed stages carry a tick and the
  * word, never colour alone.
  */
 export function StageList({

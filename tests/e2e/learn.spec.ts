@@ -419,9 +419,12 @@ async function answerSet(
     await noHorizontalOverflow(page);
   }
 
-  // The summary comes at the end, once every question is done.
+  // The summary comes at the end, once every question is done: the lesson's own set
+  // completes the lesson, and a set to deepen it is practice, as in Bedrock.
   await expect(
-    page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
+    page
+      .getByRole("heading", { name: firstSet ? "Lesson complete" : "Practice done" })
+      .filter({ visible: true }),
   ).toBeVisible();
   // A review serves fresh variants of the questions that have generators.
   if (!firstSet) expect(fresh).toBeGreaterThan(0);
@@ -588,7 +591,7 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
     .evaluateAll((els) => els.map((el) => el.id));
   await page.getByRole("button", { name: "Learn" }).click();
   await expect(
-    page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
+    page.getByRole("heading", { name: "Lesson complete" }).filter({ visible: true }),
   ).toHaveCount(0);
   await expect(page).toHaveURL(/\/lessons\/f1\.counting$/);
   // A fresh set, all there from the start, in place of the questions just finished.
