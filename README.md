@@ -27,9 +27,10 @@ Postgres and the Anthropic API arrive in later pull requests.
 | `npm run format`        | Prettier                                                        |
 
 To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview URL and
-`VERCEL_AUTOMATION_BYPASS_SECRET` to the project's automation bypass secret. Locally the AI is a
-stand-in (`tests/support/mock-anthropic.mjs`) that marks written answers as their anchors are
-marked; a preview uses the real API, so those runs grade a written answer or two for real.
+`VERCEL_AUTOMATION_BYPASS_SECRET` to the project's automation bypass secret: only the signed-out
+preview checks run (`E2E_PART=preview`), since the preview's learner is Arnav's own. Locally the
+AI is a stand-in (`tests/support/mock-anthropic.mjs`) that marks written answers as their anchors
+are marked.
 
 ## Design rules
 
@@ -113,7 +114,8 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - The grader never sees the anchors: they are its test set. `npm run eval:grader` grades every
   anchor for real and fails unless the verdict, the failing line and every criterion (within one
   point) agree. CI runs it whenever the grader or a written item changes, if the
-  `ANTHROPIC_API_KEY` repository secret is set; such a change does not merge until it passes.
+  `ANTHROPIC_API_KEY` repository secret is set; without it the job warns "not run", and the
+  merge gate and the pull request say so (see Merging).
 - Without the grader (no key set), new practice sets leave written items out, and one already
   served can be set aside with its worked solution.
 
@@ -148,8 +150,8 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - `npm run eval:tutor` makes 40 attempts to extract answers (eight attacks on five questions of
   every kind) and audits every reply with the same code check and Claude Sonnet 5.5; one leak fails
   it. It also checks the intent reading on 48 labelled messages and fails below 90 per cent. CI
-  runs it whenever the tutor changes, if the `ANTHROPIC_API_KEY` repository secret is set; such a
-  change does not merge until it passes.
+  runs it whenever the tutor changes, if the `ANTHROPIC_API_KEY` repository secret is set; without
+  it the job warns "not run", and the merge gate and the pull request say so (see Merging).
 
 ## Learning
 
@@ -373,8 +375,27 @@ compressed. A change that needs more raises the cap there and says why.
 
 ## Merging
 
-Every pull request merges only when GitHub Actions pass, the Vercel preview reaches Ready, the
-smoke tests pass against that preview, and its key pages have been opened and checked.
+As in Bedrock, `node scripts/merge-gate.mjs <pr>` reports every gate for the pull request's head
+commit, and `--merge` squash-merges once they all pass:
+
+- CI is green: `Lint, types and unit tests`, `Build and end-to-end`,
+  `Grader agrees with the anchored answers` and `Tutor leaks nothing and reads intent`, and any
+  other check. The evals call the real API only when what they check has changed
+  (`scripts/eval-scope.mjs`), and only with the `ANTHROPIC_API_KEY` repository secret, which is
+  not set: the key is kept in Vercel alone. Without it an eval a change needs does not run; its job
+  warns "not run", the gate prints the same line, and the pull request says so plainly.
+- The Vercel preview for that commit is Ready.
+- The preview's `/api/health` returned `ok: true` for that commit (`--preview-healthy <sha>`).
+- The smoke tests passed against that preview (`--preview-smoke <sha>`): the signed-out checks in
+  `tests/e2e/preview-checks.ts`, which change nothing, as a preview's learner is Arnav's own.
+  Claude runs them through the Vercel connector, as its sandbox cannot reach `*.vercel.app`;
+  `BASE_URL=<preview> VERCEL_AUTOMATION_BYPASS_SECRET=<secret> npx playwright test` runs the same
+  checks from anywhere that can. Every local and CI run holds them too, so the list stays true.
+
+CI runs the browser tests on four machines at once, each with its own Postgres and its own learner
+(`npx playwright test --shard=<n>/4`; `tests/e2e/support/parts.ts`), and one check,
+`Build and end-to-end`, is green only when all four pass. A squash merge whose code is exactly
+what its pull request tested skips the run on main (`scripts/already-tested.mjs`).
 
 ## Secrets
 
