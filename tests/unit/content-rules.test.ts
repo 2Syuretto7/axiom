@@ -428,6 +428,14 @@ describe("item rules", () => {
         concept: "a",
         answer: { kind: "word", expected: "zugzwang", accept: [] },
       }),
+      // Typed, but a choice of two in disguise.
+      item({
+        id: "a.yes-or-no",
+        concept: "a",
+        mode: "reasoning",
+        seconds: undefined,
+        answer: { kind: "word", expected: "No.", accept: [] },
+      }),
     ];
     const content = build({ items: [...defaultItems(["a", "b", "c"]), ...breaking] });
     const messages = [
@@ -436,6 +444,7 @@ describe("item rules", () => {
       /a\.table .* not a truth-table question/,
       /a\.slow-choice .* never a choice/,
       /a\.odd-word .* cannot make 4 options .* wrong/,
+      /a\.yes-or-no .* not "No\.", which is a choice of two/,
     ].map((m) => expect.stringMatching(m));
 
     expect(validateContent(content, new Set())).toEqual([]);

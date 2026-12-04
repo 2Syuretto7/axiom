@@ -35,9 +35,7 @@ describe("content", () => {
    * lowers its batch's count and then enforces the formats there; nothing
    * may raise one.
    */
-  const NOT_YET_IN_FORMAT: Record<string, number> = {
-    "foundations-3": 114,
-  };
+  const NOT_YET_IN_FORMAT: Record<string, number> = {};
 
   it("adds no question outside its System One or System Two format", () => {
     const counts: Record<string, number> = {};

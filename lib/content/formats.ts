@@ -10,21 +10,39 @@
  */
 import { asChoice, isTyped, OPTIONS } from "@/lib/assess/choices";
 import { seeded } from "@/lib/assess/variants/random";
+import { normaliseWord } from "@/lib/assess/word";
 import type { Content, ItemInfo } from "./load";
 
 /** Batches whose questions must already meet the formats. */
 export const FORMATS_ENFORCED: ReadonlySet<string> = new Set<string>([
   "foundations-1",
   "foundations-2",
+  "foundations-3",
+]);
+
+/**
+ * Typed answers that are a choice of two in disguise: half of all guesses are
+ * right. A validity question asks for a counterexample as well, so it uses
+ * the validity kind, not a word.
+ */
+const BINARY_WORDS: ReadonlySet<string> = new Set([
+  "yes",
+  "no",
+  "true",
+  "false",
+  "valid",
+  "invalid",
 ]);
 
 /** Why an item breaks the formats, or null when it meets them. */
 export function formatProblem(item: ItemInfo): string | null {
   const spec = item.answer;
   if (item.mode === "reasoning") {
-    return spec.kind === "choice"
-      ? "is System Two, so it is a typed short or long answer, never a choice"
-      : null;
+    if (spec.kind === "choice")
+      return "is System Two, so it is a typed short or long answer, never a choice";
+    if (spec.kind === "word" && BINARY_WORDS.has(normaliseWord(spec.expected)))
+      return `is System Two, so it asks for a term or a number, not "${spec.expected}", which is a choice of two`;
+    return null;
   }
   if (spec.kind === "choice") {
     return spec.options.length === OPTIONS && spec.correct.length === 1
