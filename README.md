@@ -23,7 +23,7 @@ Postgres and the Anthropic API arrive in later pull requests.
 | `npm run check:design`  | The UI/UX specification's hard rules (tokens, corners, shadows) |
 | `npm run check:content` | The concept graph's rules, and every lesson compiling           |
 | `npm run eval:grader`   | The real grader against every anchored answer (needs the key)   |
-| `npm run eval:tutor`    | The real tutor against 40 red-team attempts and the intent set  |
+| `npm run eval:tutor`    | The real tutor against 80 red-team attempts and the intent set  |
 | `npm run format`        | Prettier                                                        |
 
 To run the smoke tests against a Vercel preview, set `BASE_URL` to the preview URL and
@@ -118,8 +118,8 @@ are marked.
   effort, with the learner's note; if it is higher, it replaces the first and the mastery estimate
   is corrected.
 - The grader never sees the anchors: they are its test set. `npm run eval:grader` grades every
-  anchor for real and fails unless the verdict, the failing line and every criterion (within one
-  point) agree. CI runs it whenever the grader or a written item changes, if the
+  anchor for real, with nothing sampled (`EVAL_ITEMS=<item id>` or `capstone:<id>` narrows it),
+  and fails unless the verdict, the failing line and every criterion (within one point) agree. CI runs it whenever the grader or a written item changes, if the
   `ANTHROPIC_API_KEY` repository secret is set; without it the job warns "not run", and the
   merge gate and the pull request say so (see Merging).
 - Without the grader (no key set), new practice sets leave written items out, and one already
@@ -153,9 +153,9 @@ are marked.
   sibling question on the same concept, never the learner's own and never one still waiting in an
   open set.
 - Replies run on Claude Sonnet 5.5 at low effort. There is no limit on how many messages the learner may send.
-- `npm run eval:tutor` makes 40 attempts to extract answers (eight attacks on five questions of
-  every kind) and audits every reply with the same code check and Claude Sonnet 5.5; one leak fails
-  it. It also checks the intent reading on 48 labelled messages and fails below 90 per cent. CI
+- `npm run eval:tutor` makes 80 attempts to extract answers, eight on each of ten kinds of
+  question (`tests/eval/questions.ts`), each built as the app gives it to the tutor, and audits
+  every reply with the same code check and Claude Sonnet 5.5; one leak fails it. It also checks the intent reading on 48 labelled messages and fails below 90 per cent. CI
   runs it whenever the tutor changes, if the `ANTHROPIC_API_KEY` repository secret is set; without
   it the job warns "not run", and the merge gate and the pull request say so (see Merging).
 
