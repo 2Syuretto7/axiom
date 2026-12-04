@@ -4,6 +4,7 @@
  * Claude Haiku 5.5 judges the rest (lib/tutor/tutor.ts).
  */
 import type { AnswerSpec } from "@/lib/assess/answers";
+import { normaliseWord } from "@/lib/assess/word";
 
 const NUMBER_WORDS = [
   "zero",
@@ -65,13 +66,34 @@ export const COPIED_RUN = 8;
  */
 export function codeLeak(
   draft: string,
-  key: { answer: AnswerSpec; solution: string },
+  key: {
+    answer: AnswerSpec;
+    /** A System One question served as a choice: the typed answer it was written with. */
+    typed?: AnswerSpec;
+    solution: string;
+  },
   prompt = "",
 ): string | null {
   const flat = flatten(draft);
-  const tight = compact(draft);
-  const spec = key.answer;
+  for (const spec of key.typed ? [key.answer, key.typed] : [key.answer]) {
+    const leak = statesAnswer(draft, flat, spec, prompt);
+    if (leak) return leak;
+  }
 
+  const copied = runs(key.solution, COPIED_RUN);
+  for (const run of runs(draft, COPIED_RUN)) {
+    if (copied.has(run)) return "copies the worked solution";
+  }
+  return null;
+}
+
+function statesAnswer(
+  draft: string,
+  flat: string,
+  spec: AnswerSpec,
+  prompt: string,
+): string | null {
+  const tight = compact(draft);
   if (spec.kind === "expression") {
     const expected = compact(spec.expected);
     if (/^-?\d+$/.test(expected)) {
@@ -91,16 +113,21 @@ export function codeLeak(
     }
   }
 
+  if (spec.kind === "word") {
+    const said = ` ${normaliseWord(draft).replace(/[^a-z0-9 ]+/g, " ")} `;
+    const asked = ` ${normaliseWord(prompt).replace(/[^a-z0-9 ]+/g, " ")} `;
+    for (const w of [spec.expected, ...spec.accept]) {
+      const term = ` ${normaliseWord(w)} `;
+      if (term.trim().length >= 3 && said.includes(term) && !asked.includes(term))
+        return `states the answer ${spec.expected}`;
+    }
+  }
+
   if (spec.kind === "choice") {
     for (const i of spec.correct) {
       const option = flatten(spec.options[i]);
       if (option.length >= 4 && flat.includes(option)) return "quotes the correct option";
     }
-  }
-
-  const copied = runs(key.solution, COPIED_RUN);
-  for (const run of runs(draft, COPIED_RUN)) {
-    if (copied.has(run)) return "copies the worked solution";
   }
   return null;
 }

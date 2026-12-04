@@ -40,6 +40,8 @@ export function writerFormat(spec: AnswerSpec) {
   switch (spec.kind) {
     case "expression":
       return z.object({ ...base, expected: z.string() });
+    case "word":
+      return z.object({ ...base, expected: z.string(), accept: z.array(z.string()) });
     case "choice":
       return z.object({
         ...base,
@@ -67,6 +69,8 @@ export function solverFormat(spec: AnswerSpec) {
   switch (spec.kind) {
     case "expression":
       return z.object({ working: z.string(), answer_latex: z.string() });
+    case "word":
+      return z.object({ working: z.string(), answer_text: z.string() });
     case "choice":
       return z.object({ working: z.string(), chosen: z.array(z.number().int()) });
     case "written":
@@ -81,12 +85,14 @@ export function solverFormat(spec: AnswerSpec) {
 }
 
 /** Kinds the AI writes variants for. Truth tables, validity and Fitch proofs come from code. */
-export const AI_KINDS = new Set(["expression", "choice", "written"]);
+export const AI_KINDS = new Set(["expression", "word", "choice", "written"]);
 
 function describeTemplateAnswer(spec: AnswerSpec): string {
   switch (spec.kind) {
     case "expression":
       return `Answer: ${spec.expected}${spec.form !== "any" ? ` (written as ${spec.form})` : ""}`;
+    case "word":
+      return `Answer, a word or short name: ${spec.expected}${spec.accept.length ? ` (also accepted: ${spec.accept.join("; ")})` : ""}\nIn your answer, give the word as expected and any other ways of writing it that are just as right as accept.`;
     case "choice":
       return `Options:\n${spec.options
         .map((o, i) => `${i + 1}. ${o}${spec.correct.includes(i) ? " (correct)" : ""}`)
@@ -133,6 +139,9 @@ export function questionBlock(prompt: string, spec: AnswerSpec): string {
   }
   if (spec.kind === "expression") {
     return `<question>\n${prompt.trim()}\n</question>\n\nGive the final answer in LaTeX${spec.form !== "any" ? `, written as ${spec.form}` : ""}.`;
+  }
+  if (spec.kind === "word") {
+    return `<question>\n${prompt.trim()}\n</question>\n\nGive the final answer as the word or short name alone.`;
   }
   return `<question>\n${prompt.trim()}\n</question>`;
 }

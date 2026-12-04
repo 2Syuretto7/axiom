@@ -145,6 +145,11 @@ export function toVariant(
   const spec = item.answer;
   if (spec.kind === "expression") {
     answer = { ...spec, expected: String(out.expected ?? "").trim() };
+  } else if (spec.kind === "word") {
+    const accept = ((out.accept as string[] | undefined) ?? [])
+      .map((a) => a.trim())
+      .filter(Boolean);
+    answer = { kind: "word", expected: String(out.expected ?? "").trim(), accept };
   } else if (spec.kind === "choice") {
     const options = (out.options as string[] | undefined) ?? [];
     const correct = (out.correct as number[] | undefined) ?? [];
@@ -183,6 +188,13 @@ export function agrees(
     return r.correct
       ? { ok: true, why: "The independent solution gave the same answer." }
       : { ok: false, why: `The independent solution gave ${latex}, not ${spec.expected}.` };
+  }
+  if (spec.kind === "word") {
+    const text = String(solved.answer_text ?? "");
+    const r = checkAnswer(spec, { kind: "word", text });
+    return r.correct
+      ? { ok: true, why: "The independent solution gave the same answer." }
+      : { ok: false, why: `The independent solution gave "${text}", not "${spec.expected}".` };
   }
   if (spec.kind === "choice") {
     const chosen = [...new Set(solved.chosen as number[])].sort();

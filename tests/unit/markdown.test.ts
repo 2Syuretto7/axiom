@@ -6,6 +6,7 @@ import {
   inMath,
   renderMarkdown,
 } from "@/lib/math/markdown";
+import { hasMath, plainMath, plainText } from "@/lib/math/plain";
 
 describe("Markdown with formulas", () => {
   it("renders formulas with KaTeX and Markdown around them", () => {
@@ -60,5 +61,25 @@ describe("typing shortcuts", () => {
     expect(applyLogicShortcuts("P <-> Q", 5)).toEqual({ text: "P ↔ Q", caret: 3 });
     expect(applyLogicShortcuts("P -> Q", 1)).toEqual({ text: "P → Q", caret: 1 });
     expect(applyLogicShortcuts("P ∨ _|_", 7)).toEqual({ text: "P ∨ ⊥", caret: 5 });
+  });
+});
+
+describe("formulas as plain text, for the name of a choice", () => {
+  it("writes numbers, fractions and symbols plainly", () => {
+    expect(plainMath("15")).toBe("15");
+    expect(plainMath("\\frac{12}{5}")).toBe("12/5");
+    expect(plainMath("\\dfrac{1}{x+1}")).toBe("1/(x+1)");
+    expect(plainMath("3 \\times 4 \\le 12")).toBe("3 × 4 ≤ 12");
+    expect(plainMath("P \\to \\neg Q")).toBe("P → ¬ Q");
+    expect(plainMath("x^{2}+1")).toBe("x^2+1");
+    expect(plainMath("\\card{A} = 3")).toBe("#A = 3");
+    expect(plainMath("\\set{1, 2} \\cup \\{3\\}")).toBe("{1, 2} ∪ {3}");
+  });
+
+  it("keeps the words around a formula, without Markdown marks", () => {
+    expect(plainText("$x$ is *even*")).toBe("x is even");
+    expect(plainText("Slippery slope")).toBe("Slippery slope");
+    expect(hasMath("$5$")).toBe(true);
+    expect(hasMath("Five coins")).toBe(false);
   });
 });

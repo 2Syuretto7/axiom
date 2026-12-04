@@ -7,10 +7,18 @@ import type { Form } from "./expression-forms";
 import type { Rule } from "./logic/fitch";
 import { CRITERIA, type Genre } from "./rubric";
 import { renderInline as inline, renderMarkdown } from "@/lib/math/markdown";
+import { hasMath, plainText } from "@/lib/math/plain";
 
 export type PublicItem = { id: string; promptHtml: string } & (
   | { kind: "expression"; form: Form }
-  | { kind: "choice"; optionsHtml: string[]; multiple: boolean }
+  | { kind: "word" }
+  | {
+      kind: "choice";
+      optionsHtml: string[];
+      /** A name for each option that holds a formula, in plain text; null where its words name it. */
+      optionsLabel: Array<string | null>;
+      multiple: boolean;
+    }
   | { kind: "truth-table"; formula: string }
   | { kind: "validity"; premises: string[]; conclusion: string }
   | { kind: "fitch"; premises: string[]; goal: string; rules?: readonly Rule[] }
@@ -27,12 +35,15 @@ export function toPublicItem(id: string, prompt: string, spec: AnswerSpec): Publ
   switch (spec.kind) {
     case "expression":
       return { id, promptHtml, kind: "expression", form: spec.form };
+    case "word":
+      return { id, promptHtml, kind: "word" };
     case "choice":
       return {
         id,
         promptHtml,
         kind: "choice",
         optionsHtml: spec.options.map(inline),
+        optionsLabel: spec.options.map((o) => (hasMath(o) ? plainText(o) : null)),
         multiple: spec.correct.length > 1,
       };
     case "truth-table":

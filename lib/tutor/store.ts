@@ -292,7 +292,7 @@ export async function workedExample(
   const sibling = pickSibling(deps.itemsByConcept.get(key.concept) ?? [], {
     templateId: i.templateId,
     mode: i.mode,
-    kind: key.answer.kind,
+    kind: (key.typed ?? key.answer).kind,
     difficulty: key.difficulty,
     open,
     served,

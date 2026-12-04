@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { FieldLabel, Input } from "@/components/ui/input";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
 import type { ProofLine } from "@/lib/assess/logic/fitch";
@@ -44,6 +45,7 @@ export class CheckRefused extends Error {}
 
 type Draft =
   | { kind: "expression"; latex: string }
+  | { kind: "word"; text: string }
   | { kind: "choice"; selected: number[] }
   | { kind: "truth-table"; column: Array<boolean | null> }
   | { kind: "validity"; draft: ValidityDraft }
@@ -54,6 +56,8 @@ function emptyDraft(item: PublicItem): Draft {
   switch (item.kind) {
     case "expression":
       return { kind: "expression", latex: "" };
+    case "word":
+      return { kind: "word", text: "" };
     case "choice":
       return { kind: "choice", selected: [] };
     case "truth-table":
@@ -79,6 +83,8 @@ function draftFrom(item: PublicItem, answer: Answer | null | undefined): Draft {
   switch (answer.kind) {
     case "expression":
       return { kind: "expression", latex: answer.latex };
+    case "word":
+      return { kind: "word", text: answer.text };
     case "choice":
       return { kind: "choice", selected: answer.selected };
     case "truth-table":
@@ -99,6 +105,10 @@ function toAnswer(item: PublicItem, draft: Draft): Answer | string {
       return draft.latex.trim() === ""
         ? "Write an answer first."
         : { kind: "expression", latex: draft.latex };
+    case "word":
+      return draft.text.trim() === ""
+        ? "Write an answer first."
+        : { kind: "word", text: draft.text };
     case "choice":
       return draft.selected.length === 0
         ? "Choose an answer first."
@@ -245,10 +255,26 @@ export function AnswerBox({
           onChange={(latex) => edit({ kind: "expression", latex })}
         />
       ) : null}
+      {item.kind === "word" && draft.kind === "word" ? (
+        <div className="space-y-2">
+          <FieldLabel htmlFor={`${id}-word`}>Your answer</FieldLabel>
+          <Input
+            id={`${id}-word`}
+            value={draft.text}
+            autoComplete="off"
+            spellCheck={false}
+            readOnly={locked}
+            aria-invalid={result?.correct === false || undefined}
+            aria-describedby={resultId}
+            onChange={(e) => edit({ kind: "word", text: e.target.value })}
+          />
+        </div>
+      ) : null}
       {item.kind === "choice" && draft.kind === "choice" ? (
         <ChoiceInput
           name={`${id}-choice`}
           optionsHtml={item.optionsHtml}
+          optionsLabel={item.optionsLabel}
           multiple={item.multiple}
           value={draft.selected}
           onChange={(selected) => edit({ kind: "choice", selected })}

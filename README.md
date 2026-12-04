@@ -84,13 +84,15 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - `lib/assess/answers.ts` defines what an item asks for and what a learner sends back. Every kind
   that can be marked exactly is marked by code on the server (`lib/assess/check.ts`); the browser
   never receives an expected answer.
+- Words: `lib/assess/word.ts` marks a term, such as a fallacy's name, against its accepted forms;
+  case, quotes, a full stop, hyphens and a leading "the" make no difference.
 - Algebra: `lib/assess/expression.ts`, on the CortexJS Compute Engine. Equality is exact where
   possible and otherwise checked at many points; forms (`integer`, `fraction`, `decimal`,
   `expanded`, `number`) are checked on the answer as written.
 - Logic: `lib/assess/logic/` holds the sentence parser, truth tables, and a Fitch-style proof
   checker that names the first failing line without saying what it should be.
 - Input: MathLive fields with an on-screen keyboard on touch screens, a Markdown-and-LaTeX editor
-  with live preview, truth-table, validity and choice inputs, and the proof editor. `/design#answers`
+  with live preview, word, truth-table, validity and choice inputs, and the proof editor. `/design#answers`
   shows one of each.
 
 ## Written answers and the rubric grader
@@ -174,8 +176,22 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   questions go round them, and the very first lesson, with nothing learnt before it, has none. They
   are quick questions in fresh variants, and finishing the set counts them as a review of memory.
   There is no separate warm-up or review page.
-- A quick question is timed only while it is in view, so reading the lesson around it costs
-  nothing.
+- A quick question (System One) stays covered, its prompt on the server, until the learner presses
+  Start, which records `started_at` and shows it with a countdown. Its first answer is timed on the
+  server from that press, with two seconds' grace for the network; a reload never stops or restarts
+  the clock. Each allows 15 to 45 s (20 by default); a right answer over time still solves it but
+  counts half (`TIMING` in `lib/learn/mastery.ts`). Hints, the solution, a report and the tutor all
+  wait for Start.
+- System One is multiple choice and System Two is typed, as Arnav set (`lib/assess/choices.ts`). A
+  quick question is a choice of four with one right answer, or is written with a typed answer (an
+  expression or a word) and served as a choice of four: its own answer and three wrong ones. An
+  item names its mistakes in `wrong`, typed as a learner would type them, and near misses worked
+  out from the answer fill the rest (a number one or two out, a power of ten or a sign wrong, a
+  fraction upside down, a term from the same family). Every wrong option is marked wrong by the
+  typed answer's own marker, and the same question always shows the same options in the same
+  order, shuffled by its fingerprint. A slow question is never a choice. These format rules are
+  errors for the batches in `FORMATS_ENFORCED` (`lib/content/formats.ts`) and warnings elsewhere,
+  until each batch is rewritten; `tests/unit/lessons.test.ts` lets no batch add to its count.
 
 - Practice items live in `content/items/<batch>/<concept>.yaml`: quick fluency items with a target
   time, and slow reasoning items, each with up to three hints and a worked solution. The graph rules

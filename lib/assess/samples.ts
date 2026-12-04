@@ -19,6 +19,12 @@ export const SAMPLE_ITEMS: SampleItem[] = [
     answer: { kind: "expression", expected: "x^2+x-6", form: "expanded" },
   },
   {
+    id: "sample-word",
+    prompt:
+      "An argument says that one small step will lead, step by step, to disaster, without showing that each step follows. What is this fallacy called?",
+    answer: { kind: "word", expected: "slippery slope", accept: ["slippery slope argument"] },
+  },
+  {
     id: "sample-statement",
     prompt: "Which of these is a statement: a sentence that is either true or false?",
     answer: {

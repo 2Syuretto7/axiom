@@ -7,11 +7,12 @@
  * is no longer telling us what they knew.
  */
 import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
-import type { Answer, AnswerSpec, CheckResult } from "@/lib/assess/answers";
+import type { Answer, AnswerSpec, CheckResult, TypedSpec } from "@/lib/assess/answers";
+import { asServed } from "@/lib/assess/choices";
 import type { Grade, StoredGrading } from "@/lib/assess/grade";
 import { fingerprint } from "@/lib/assess/variants/fingerprint";
 import { capstoneProgress } from "@/lib/capstone/store";
-import { asWritten, freshFor } from "@/lib/assess/variants/fresh";
+import { asWritten, freshFor, type Concrete } from "@/lib/assess/variants/fresh";
 import type { ItemInfo } from "@/lib/content/load";
 import {
   attempt,
@@ -50,7 +51,10 @@ const MAX_DURATION_MS = 30 * 60 * 1000;
 
 /** What an item instance keeps on the server: never sent to the browser as is. */
 export type ItemKey = {
+  /** What the learner answers: for System One, a choice of four. */
   answer: AnswerSpec;
+  /** A System One question served as a choice: the typed answer it was written with. */
+  typed?: TypedSpec;
   hints: string[];
   solution: string;
   difficulty: number;
@@ -58,6 +62,35 @@ export type ItemKey = {
   concept: string;
 };
 export type ItemPrompt = { text: string };
+
+/** The question as typed, for fingerprinting a row from before fingerprints were kept. */
+const writtenAnswer = (key: ItemKey) => key.typed ?? key.answer;
+
+/**
+ * The key and kind a chosen question is served with. A System One question
+ * with a typed answer is served as a choice of four (lib/assess/choices.ts);
+ * the item's named mistakes fit only the question as written, not a variant.
+ */
+function servedKey(c: Concrete): { kind: string; key: ItemKey } {
+  const { answer, typed } = asServed({
+    mode: c.item.mode,
+    answer: c.answer,
+    wrong: c.generatorVersion === "template" ? c.item.wrong : undefined,
+    fingerprint: c.fingerprint,
+  });
+  return {
+    kind: answer.kind,
+    key: {
+      answer,
+      ...(typed ? { typed } : {}),
+      hints: c.hints,
+      solution: c.solution,
+      difficulty: c.item.difficulty,
+      seconds: c.item.seconds ?? null,
+      concept: c.item.concept,
+    },
+  };
+}
 
 export class NotFound extends Error {}
 export class NotAllowed extends Error {}
@@ -346,7 +379,9 @@ export async function createPracticeSet(
   // Every question served so far, by fingerprint; older rows are fingerprinted here.
   const servedPrints = new Set(
     seen.map(
-      (r) => r.fingerprint ?? fingerprint((r.prompt as ItemPrompt).text, (r.key as ItemKey).answer),
+      (r) =>
+        r.fingerprint ??
+        fingerprint((r.prompt as ItemPrompt).text, writtenAnswer(r.key as ItemKey)),
     ),
   );
   // A lesson's first practice serves its questions as written; everything
@@ -403,21 +438,14 @@ export async function createPracticeSet(
     await tx.insert(itemInstance).values(
       chosen.map((c, position) => {
         const item = c.item;
-        const key: ItemKey = {
-          answer: c.answer,
-          hints: c.hints,
-          solution: c.solution,
-          difficulty: item.difficulty,
-          seconds: item.seconds ?? null,
-          concept: item.concept,
-        };
+        const { kind, key } = servedKey(c);
         const prompt: ItemPrompt = { text: c.prompt };
         return {
           learnerId,
           templateId: item.id,
           conceptIds: [item.concept, ...item.also],
           mode: item.mode,
-          kind: c.answer.kind,
+          kind,
           source: c.source,
           generatorVersion: c.generatorVersion,
           variantSeed: c.variantSeed,
@@ -1023,7 +1051,9 @@ async function serveInPlaceOf(
   ]);
   const served = new Set(
     seen.map(
-      (r) => r.fingerprint ?? fingerprint((r.prompt as ItemPrompt).text, (r.key as ItemKey).answer),
+      (r) =>
+        r.fingerprint ??
+        fingerprint((r.prompt as ItemPrompt).text, writtenAnswer(r.key as ItemKey)),
     ),
   );
   const random = deps?.random ?? Math.random;
@@ -1062,21 +1092,13 @@ async function serveInPlaceOf(
             templateId: chosen.item.id,
             conceptIds: [chosen.item.concept, ...chosen.item.also],
             mode: chosen.item.mode,
-            kind: chosen.answer.kind,
+            ...servedKey(chosen),
             source: chosen.source,
             generatorVersion: chosen.generatorVersion,
             variantSeed: chosen.variantSeed,
             variantId: chosen.variantId,
             fingerprint: chosen.fingerprint,
             prompt: { text: chosen.prompt } satisfies ItemPrompt,
-            key: {
-              answer: chosen.answer,
-              hints: chosen.hints,
-              solution: chosen.solution,
-              difficulty: chosen.item.difficulty,
-              seconds: chosen.item.seconds ?? null,
-              concept: chosen.item.concept,
-            } satisfies ItemKey,
           }
         : {
             // The question is no longer in the practice on offer: it is served again as it was.

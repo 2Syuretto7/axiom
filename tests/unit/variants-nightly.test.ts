@@ -192,6 +192,30 @@ describe("the parts of the nightly job", () => {
     expect(agrees(choice, { chosen: [2, 0] }).ok).toBe(true);
     expect(agrees(choice, { chosen: [0] }).ok).toBe(false);
     expect(agrees(choice, { chosen: [0, 1, 2] }).ok).toBe(false);
+    const word: AnswerSpec = { kind: "word", expected: "straw man", accept: ["strawman"] };
+    expect(agrees(word, { answer_text: "The Straw-man." }).ok).toBe(true);
+    expect(agrees(word, { answer_text: "strawman" }).ok).toBe(true);
+    expect(agrees(word, { answer_text: "red herring" })).toMatchObject({ ok: false });
+  });
+
+  it("reads a writer's word variant, with the other ways of writing it", () => {
+    const template = {
+      ...byId.get("f1.counting.saucers")!,
+      answer: { kind: "word" as const, expected: "bijection", accept: [] },
+    };
+    const made = toVariant(template, {
+      prompt: "What is a one-to-one matching of two collections called?",
+      hints: ["Each thing is paired with exactly one."],
+      solution: "Such a matching is called a bijection.",
+      expected: " one-to-one correspondence ",
+      accept: ["bijection", " "],
+    });
+    if (typeof made === "string") throw new Error(made);
+    expect(made.answer).toEqual({
+      kind: "word",
+      expected: "one-to-one correspondence",
+      accept: ["bijection"],
+    });
   });
 });
 

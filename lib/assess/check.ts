@@ -8,6 +8,7 @@ import { checkExpression } from "./expression";
 import { checkProof } from "./logic/fitch";
 import { parseFormula } from "./logic/formula";
 import { entails, evaluate, letters, wrongRows } from "./logic/truth-table";
+import { checkWord } from "./word";
 
 export class AnswerKindMismatch extends Error {}
 /** Written answers are graded against a rubric (lib/assess/grade.ts), never here. */
@@ -20,6 +21,16 @@ export function checkAnswer(spec: AnswerSpec, answer: Answer): CheckResult {
     case "expression": {
       const a = answer as Extract<Answer, { kind: "expression" }>;
       const r = checkExpression(a.latex, spec);
+      return {
+        correct: r.verdict === "correct",
+        score: r.verdict === "correct" ? 1 : 0,
+        message: r.message,
+      };
+    }
+
+    case "word": {
+      const a = answer as Extract<Answer, { kind: "word" }>;
+      const r = checkWord(a.text, spec);
       return {
         correct: r.verdict === "correct",
         score: r.verdict === "correct" ? 1 : 0,

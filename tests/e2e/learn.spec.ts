@@ -184,8 +184,36 @@ async function noHorizontalOverflow(page: Page) {
 /** Locally the grader is a stand-in that agrees with the anchors; a preview's is real. */
 const REAL_GRADER = Boolean(process.env.BASE_URL);
 
-async function answer(page: Page, question: Locator, key: Key, right: boolean, wrong = "987") {
-  if (key.kind === "written") {
+/**
+ * The key as the question shows it. A quick question written with a typed
+ * answer is served as a choice of four: each option is read back to its
+ * TeX, and the one that is the typed answer is the right one.
+ */
+async function asShown(question: Locator, key: Key): Promise<Key> {
+  if (key.kind !== "expression") return key;
+  await question.locator("math-field, input[type=radio]").first().waitFor();
+  if ((await question.locator("math-field").count()) > 0) return key;
+  const options = await question
+    .locator("label:has(input)")
+    .evaluateAll((labels) =>
+      labels.map((l) =>
+        (
+          l.querySelector('annotation[encoding="application/x-tex"]')?.textContent ??
+          l.textContent ??
+          ""
+        ).trim(),
+      ),
+    );
+  expect(options, "a quick question is a choice of four").toHaveLength(4);
+  const correct = options.indexOf(key.expected);
+  expect(correct, `the typed answer among ${options.join(" | ")}`).toBeGreaterThanOrEqual(0);
+  return { kind: "choice", options, correct: [correct] };
+}
+
+/** Answers the question, right or wrong; a wrong answer is the nth of the wrong ones. */
+async function answer(page: Page, question: Locator, given: Key, right: boolean, nthWrong = 0) {
+  if (given.kind === "written") {
+    const key = given;
     const anchor = key.anchors.find((a) => (right ? !a.failsAt : a.failsAt))!;
     await question.getByRole("textbox", { name: "Your answer" }).fill(anchor.answer);
     await question.getByRole("button", { name: "Check" }).click();
@@ -199,6 +227,7 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean, w
       await question.getByRole("button", { name: "Show solution" }).click();
     return;
   }
+  const key = await asShown(question, given);
   if (key.kind === "expression") {
     const field = question.locator("math-field");
     await field.waitFor();
@@ -211,12 +240,11 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean, w
       const w = window as unknown as { mathVirtualKeyboard?: { hide(): void } };
       w.mathVirtualKeyboard?.hide();
     });
-    await page.keyboard.type(right ? key.expected : wrong);
-  } else {
+    await page.keyboard.type(right ? key.expected : String(987 - nthWrong));
+  } else if (key.kind === "choice") {
     const inputs = question.locator("input[type=radio], input[type=checkbox]");
-    const wanted = right
-      ? key.correct
-      : [key.options.findIndex((_, i) => !key.correct.includes(i))];
+    const wrong = key.options.flatMap((_, i) => (key.correct.includes(i) ? [] : [i]));
+    const wanted = right ? key.correct : [wrong[nthWrong % wrong.length]];
     for (const i of wanted) await inputs.nth(i).check();
   }
   await question.getByRole("button", { name: "Check" }).click();
@@ -433,7 +461,8 @@ let workedExampleShown = false;
 
 /** After three different wrong answers, a worked example of a question like this one. */
 async function tutorWorkedExample(page: Page, question: Locator, key: Key) {
-  for (const wrong of ["987", "986", "985"]) await answer(page, question, key, false, wrong);
+  // Three different wrong answers: on a quick question, each of its three wrong options.
+  for (const n of [0, 1, 2]) await answer(page, question, key, false, n);
   const panel = await openTutor(page, question);
   await panel.getByRole("button", { name: "Show me a worked example" }).click();
   const example = panel

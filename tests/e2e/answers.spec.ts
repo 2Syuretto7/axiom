@@ -62,6 +62,15 @@ test.describe("answer boxes", () => {
     await expect(await check(box)).toContainText("Correct");
   });
 
+  test("mark a word, however it is capitalised or punctuated", async ({ page }) => {
+    const box = page.getByTestId("sample-word");
+    const field = box.getByRole("textbox", { name: "Your answer" });
+    await field.fill("false dilemma");
+    await expect(await check(box)).toContainText("Not yet");
+    await field.fill("The Slippery-slope.");
+    await expect(await check(box)).toContainText("Correct");
+  });
+
   test("mark a choice", async ({ page }) => {
     const box = page.getByTestId("sample-statement");
     await box.getByText("Is it raining?").click();

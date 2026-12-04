@@ -57,6 +57,7 @@ const typeScale = [
 const SAMPLE_LABELS: Record<string, string> = {
   "sample-fraction": "Algebra · a fraction in lowest terms",
   "sample-expand": "Algebra · multiply out",
+  "sample-word": "A word or a name",
   "sample-statement": "Choice",
   "sample-truth-table": "Truth table",
   "sample-validity": "Validity, with a counterexample",

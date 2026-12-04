@@ -91,6 +91,7 @@ export async function placeTutor(
       question: {
         prompt: q.prompt,
         spec: q.key.answer,
+        typed: q.key.typed,
         solution: q.key.solution,
         hints: q.key.hints,
         mode: q.mode,
