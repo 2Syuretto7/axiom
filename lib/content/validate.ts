@@ -14,6 +14,8 @@ import { HEADING_MARKUP } from "./sections";
 
 /** Items a published batch needs for each concept, across both modes. */
 export const MIN_ITEMS_PER_CONCEPT = 12;
+/** Of those, at least this many quick (System One) and slow (System Two) items. */
+export const MIN_BY_MODE = { fluency: 5, reasoning: 4 } as const;
 
 /** Practice never asks the learner to explain or teach a lesson back. */
 const BACK_PROMPT =
@@ -387,7 +389,11 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
           `concept ${id} has ${mine.length} items; a published batch needs ${MIN_ITEMS_PER_CONCEPT}`,
         );
       for (const mode of ["fluency", "reasoning"] as const) {
-        if (!mine.some((i) => i.mode === mode)) problems.push(`concept ${id} has no ${mode} items`);
+        const n = mine.filter((i) => i.mode === mode).length;
+        if (n < MIN_BY_MODE[mode])
+          problems.push(
+            `concept ${id} has ${n} ${mode} items; a published batch needs ${MIN_BY_MODE[mode]}`,
+          );
       }
     }
   }

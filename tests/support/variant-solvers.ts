@@ -31,10 +31,21 @@ function operands(prompt: string, op: string): [number, number] {
   return [Number(m[1]), Number(m[2])];
 }
 
-const parity = (n: number): Solution => ({
-  kind: "choice",
-  options: [n % 2 === 0 ? "Even" : "Odd"],
-});
+/** The answer about a sum or a product of two numbers, worked out from their parities alone. */
+function parityOf(a: number, b: number, op: "sum" | "product"): Solution {
+  const odd = (n: number) => n % 2 === 1;
+  const text =
+    op === "sum"
+      ? odd(a) && odd(b)
+        ? "Even, as both numbers are odd"
+        : !odd(a) && !odd(b)
+          ? "Even, as both numbers are even"
+          : "Odd, as one number is even and one is odd"
+      : odd(a) && odd(b)
+        ? "Odd, as both factors are odd"
+        : "Even, as at least one factor is even";
+  return { kind: "choice", options: [text] };
+}
 
 const UNITS = [
   "zero",
@@ -181,8 +192,8 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
 
   "f1.even-odd.half": (p) => integer(numbers(p)[0] / 2),
   "f1.even-odd.odd-k": (p) => integer((numbers(p)[0] - 1) / 2),
-  "f1.even-odd.sum": (p) => parity(operands(p, "\\+").reduce((a, b) => a + b)),
-  "f1.even-odd.product": (p) => parity(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f1.even-odd.sum": (p) => parityOf(...operands(p, "\\+"), "sum"),
+  "f1.even-odd.product": (p) => parityOf(...operands(p, "\\\\times"), "product"),
 };
 
 export const hasSolver = (templateId: string) => templateId in SOLVERS;

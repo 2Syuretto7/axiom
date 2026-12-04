@@ -13,7 +13,7 @@ import { seeded } from "@/lib/assess/variants/random";
 import type { Content, ItemInfo } from "./load";
 
 /** Batches whose questions must already meet the formats. */
-export const FORMATS_ENFORCED: ReadonlySet<string> = new Set<string>([]);
+export const FORMATS_ENFORCED: ReadonlySet<string> = new Set<string>(["foundations-1"]);
 
 /** Why an item breaks the formats, or null when it meets them. */
 export function formatProblem(item: ItemInfo): string | null {

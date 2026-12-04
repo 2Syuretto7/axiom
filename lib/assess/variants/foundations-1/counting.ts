@@ -26,13 +26,8 @@ const run = (xs: number[]) =>
     : each(xs);
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-const PRINCIPLES = [
-  "One-to-one",
-  "Stable order",
-  "Cardinality",
-  "Abstraction",
-  "Order irrelevance",
-];
+/** Four of the principles, so a quick question is a choice of four. */
+const PRINCIPLES = ["One-to-one", "Stable order", "Cardinality", "Order irrelevance"];
 
 const THINGS = [
   "apples",
@@ -157,7 +152,7 @@ export const COUNTING: Record<string, Generator> = {
   },
 
   "f1.counting.skip": {
-    version: "1",
+    version: "2",
     make(rng) {
       const things = rng.pick(THINGS);
       const n = rng.int(4, 12);
@@ -173,7 +168,7 @@ export const COUNTING: Record<string, Generator> = {
   },
 
   "f1.counting.last-word": {
-    version: "1",
+    version: "2",
     make(rng) {
       const things = rng.pick(THINGS);
       const n = rng.int(3, 9);

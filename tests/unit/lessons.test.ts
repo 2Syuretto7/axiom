@@ -36,7 +36,6 @@ describe("content", () => {
    * may raise one.
    */
   const NOT_YET_IN_FORMAT: Record<string, number> = {
-    "foundations-1": 83,
     "foundations-2": 86,
     "foundations-3": 114,
   };
