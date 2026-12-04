@@ -4,14 +4,15 @@
  * with it.
  */
 import "server-only";
-import { getContent } from "@/lib/content/lessons";
+import { getContent, lessonSequence } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { learning } from "@/lib/learn/app";
 import { draftsVisible } from "@/lib/learn/content-graph";
 import type { EngineGraph } from "@/lib/learn/engine";
+import { groupMastered, type LessonMastery, type Stage } from "@/lib/learn/ladder";
 import { dueAt, memoryNow } from "@/lib/learn/mastery";
-import { learnerSettings, loadSnapshot } from "@/lib/learn/store";
-import { DEFAULT_TIME_ZONE } from "@/lib/learn/time";
+import { loadStanding } from "@/lib/learn/standing";
+import { loadSnapshot } from "@/lib/learn/store";
 import { layoutMap, type MapEdge } from "./layout";
 import { conceptStatus, type ConceptStatus } from "./status";
 
@@ -23,6 +24,8 @@ export type MapConcept = {
   summary: string;
   batch: string;
   status: ConceptStatus;
+  /** Mastered: past Theory, Practice, Recall and its mini-capstone. */
+  mastered: boolean;
   step: number;
   /** Where it starts across its step, in half-slots. */
   start: number;
@@ -37,6 +40,10 @@ export type MapBatch = {
   id: string;
   title: string;
   summary: string;
+  /** Once every idea in it is mastered, its mini-capstone included. */
+  mastered: boolean;
+  /** Its lessons in order, each Incomplete, Complete or Mastered. */
+  lessons: Array<{ id: string; title: string; state: LessonMastery }>;
   steps: number;
   width: number;
   concepts: MapConcept[];
@@ -54,6 +61,11 @@ export type ConceptDetail = MapConcept & {
   batchTitle: string;
   /** The learner's time zone, for dates. */
   timeZone: string;
+  /** Its five stages, in order. */
+  stages: Stage[];
+  masteredAt: Date | null;
+  /** When a missed recall, due for review, last took Recall away, until it is won back. */
+  lostAt: Date | null;
   requires: Connection[];
   unlocks: Connection[];
   /** Links of other kinds, either way: revisits, applies, contrasts, formalises. */
@@ -72,8 +84,9 @@ function openBatchIds(): Set<string> {
 async function learnerView(learnerId: string, now: Date) {
   const { graph } = learning();
   const s = await loadSnapshot(db(), learnerId, now);
-  const status = (id: string) => conceptStatus(id, { graph, ...s });
-  return { graph, s, status };
+  const standing = await loadStanding(db(), learnerId, graph, s);
+  const status = (id: string) => conceptStatus(id, { graph, ...s, ideas: standing.ideas });
+  return { graph, s, standing, status };
 }
 
 function lessonFor(graph: EngineGraph, id: string): string | null {
@@ -83,7 +96,8 @@ function lessonFor(graph: EngineGraph, id: string): string | null {
 export async function loadMap(learnerId: string, now = new Date()): Promise<MapBatch[]> {
   const content = getContent();
   const open = openBatchIds();
-  const { graph, s, status } = await learnerView(learnerId, now);
+  const { graph, s, standing, status } = await learnerView(learnerId, now);
+  const mastered = (id: string) => standing.ideas.get(id)?.mastered ?? false;
 
   return [...content.batches]
     .filter((b) => open.has(b.id))
@@ -101,13 +115,21 @@ export async function loadMap(learnerId: string, now = new Date()): Promise<MapB
         id: b.id,
         title: b.title,
         summary: b.summary,
+        mastered: groupMastered([...ids], mastered),
+        lessons: lessonSequence()
+          .filter((l) => l.batch === b.id)
+          .map((l) => ({
+            id: l.id,
+            title: l.title,
+            state: standing.lessons.get(l.id) ?? "incomplete",
+          })),
         steps: layout.steps,
         width: layout.width,
         edges: spanned,
         concepts: layout.placed.map((p) => {
           const c = content.concepts.get(p.id)!;
           const progress = s.progress.get(c.id);
-          const mastered = progress?.masteredAt && progress.memory ? progress.memory : null;
+          const memory = progress?.practisedAt && progress.memory ? progress.memory : null;
           return {
             id: c.id,
             title: c.title,
@@ -116,11 +138,12 @@ export async function loadMap(learnerId: string, now = new Date()): Promise<MapB
             summary: c.summary,
             batch: c.batch,
             status: status(c.id),
+            mastered: mastered(c.id),
             step: at.get(c.id)!.step,
             start: at.get(c.id)!.start,
             lessonId: lessonFor(graph, c.id),
-            recall: mastered ? memoryNow(mastered, now) : null,
-            nextReview: mastered ? dueAt(mastered) : null,
+            recall: memory ? memoryNow(memory, now) : null,
+            nextReview: memory ? dueAt(memory) : null,
           };
         }),
       };
@@ -140,7 +163,8 @@ export async function loadConcept(
   if (!batch || !here) return null;
 
   const open = openBatchIds();
-  const { status } = await learnerView(learnerId, now);
+  const { status, standing } = await learnerView(learnerId, now);
+  const idea = standing.ideas.get(id);
   const visible = (other: string) => {
     const o = content.concepts.get(other);
     return o && open.has(o.batch) ? o : null;
@@ -168,11 +192,13 @@ export async function loadConcept(
       return x ? [{ ...x, direction: from ? ("from" as const) : ("to" as const) }] : [];
     });
 
-  const { timeZone } = await learnerSettings(db(), learnerId);
   return {
     ...here,
     batchTitle: batch.title,
-    timeZone: timeZone ?? DEFAULT_TIME_ZONE,
+    timeZone: standing.timeZone,
+    stages: idea?.stages ?? [],
+    masteredAt: idea?.masteredAt ?? null,
+    lostAt: idea?.facts.recall.lostAt ?? null,
     requires,
     unlocks,
     related,

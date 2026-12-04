@@ -540,7 +540,7 @@ describe("appeals and the practice store", () => {
       stability: memory.stability,
       difficulty: memory.difficulty,
       lastReviewedAt: memory.lastReviewedAt,
-      masteredAt: new Date("2026-11-10T09:00:00Z"),
+      practisedAt: new Date("2026-11-10T09:00:00Z"),
       dueAt: new Date("2026-12-20T09:00:00Z"),
       updatedAt: new Date("2026-11-20T09:00:00Z"),
     });

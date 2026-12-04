@@ -13,7 +13,8 @@ import { batchTitle, findLesson } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { learning } from "@/lib/learn/app";
 import { decide } from "@/lib/learn/engine";
-import { loadSnapshot, masteredCount } from "@/lib/learn/store";
+import { loadStanding } from "@/lib/learn/standing";
+import { loadSnapshot } from "@/lib/learn/store";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -92,13 +93,19 @@ function NothingYet() {
   );
 }
 
-async function Mastered({ total }: { total: number }) {
+/** The footer's count: ideas, those mastered, and lessons complete. */
+async function Standing({ total }: { total: number }) {
   const learnerId = await getCurrentLearnerId();
-  if (!learnerId) return <Eyebrow as="span">{total} concepts</Eyebrow>;
-  const n = await masteredCount(db(), learnerId);
+  if (!learnerId) return <Eyebrow as="span">{total} ideas</Eyebrow>;
+  const { graph } = learning();
+  const snapshot = await loadSnapshot(db(), learnerId);
+  const standing = await loadStanding(db(), learnerId, graph, snapshot);
+  const mastered = [...standing.ideas.values()].filter((i) => i.mastered).length;
+  const complete = [...standing.lessons.values()].filter((s) => s !== "incomplete").length;
   return (
     <Eyebrow as="span">
-      {total} concepts · {n} mastered
+      {total} ideas · {mastered} mastered · {complete} {complete === 1 ? "lesson" : "lessons"}{" "}
+      complete
     </Eyebrow>
   );
 }
@@ -111,8 +118,8 @@ export default function Home() {
   return (
     <AppShell
       footer={
-        <Suspense fallback={<Eyebrow as="span">{total} concepts</Eyebrow>}>
-          <Mastered total={total} />
+        <Suspense fallback={<Eyebrow as="span">{total} ideas</Eyebrow>}>
+          <Standing total={total} />
         </Suspense>
       }
     >

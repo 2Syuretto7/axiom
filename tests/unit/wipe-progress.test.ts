@@ -54,11 +54,10 @@ describe("the progress wipe", () => {
       tokenHash: "device",
       expiresAt: new Date(Date.now() + 1e9),
     });
-    await db.insert(schema.conceptState).values({
-      learnerId: me.id,
-      conceptId: "f1.counting",
-      masteredAt: new Date(),
-    });
+    // Written in SQL, with the columns of the time: mastered_at became practised_at later.
+    await db.execute(sql`
+      insert into "concept_state" ("learner_id", "concept_id", "mastered_at")
+      values (${me.id}, 'f1.counting', now())`);
     await db.insert(schema.lessonProgress).values({
       learnerId: me.id,
       lessonId: "f1.counting",

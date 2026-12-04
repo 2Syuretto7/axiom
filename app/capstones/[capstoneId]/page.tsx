@@ -53,7 +53,7 @@ async function Capstone({ params }: { params: Promise<{ capstoneId: string }> })
         timeZone: settings.timeZone ?? DEFAULT_TIME_ZONE,
       }).format(state.restUntil)
     : null;
-  const notYet = capstone.closes.filter((id) => !progress.get(id)?.masteredAt);
+  const notYet = capstone.closes.filter((id) => !progress.get(id)?.practisedAt);
   const locked = state.status === "new" && notYet.length > 0;
   const writing = state.status === "new" || state.status === "writing";
   const tutor = writing && !locked && tutorAvailable();

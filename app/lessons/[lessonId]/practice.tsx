@@ -9,6 +9,7 @@
  */
 import "server-only";
 import { cache, type ComponentProps } from "react";
+import { LessonStateLabel } from "@/components/map/lesson-list";
 import { PageTutor } from "@/components/practice/page-tutor";
 import { PracticeItem } from "@/components/practice/practice-item";
 import { PractiseLessonButton } from "@/components/practice/practise-lesson-button";
@@ -18,14 +19,16 @@ import { TextLink } from "@/components/ui/text-link";
 import { getCurrentLearnerId } from "@/lib/auth/session";
 import { findLesson, inLessonOrder } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
-import { isOpenLesson } from "@/lib/learn/app";
+import { isOpenLesson, learning } from "@/lib/learn/app";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
 import { progressOf, questionLabels, settledItems } from "@/lib/learn/settle";
+import { loadStanding } from "@/lib/learn/standing";
 import {
   latestLessonSetId,
   lessonStatus,
   loadProgress,
+  loadSnapshot,
   readSet,
   type SetState,
 } from "@/lib/learn/store";
@@ -189,6 +192,25 @@ export async function SectionPractice({
   }
   if (p.kind !== "set") return null;
   return (p.bySection.get(section) ?? []).map((q) => <PracticeItem key={q.instanceId} {...q} />);
+}
+
+/**
+ * Under the lesson's title: its state, Incomplete, Complete or Mastered. It
+ * comes from its own questions and the ideas it teaches, never from how its
+ * recall questions went, and once Complete it never drops below.
+ */
+export async function LessonState({ lessonId }: { lessonId: string }) {
+  const learnerId = await getCurrentLearnerId();
+  if (!learnerId || !isOpenLesson(lessonId)) return null;
+  const { graph } = learning();
+  const snapshot = await loadSnapshot(db(), learnerId);
+  const standing = await loadStanding(db(), learnerId, graph, snapshot);
+  const state = standing.lessons.get(lessonId) ?? "incomplete";
+  return (
+    <div className="mt-6" data-testid="lesson-state" data-state={state}>
+      <LessonStateLabel state={state} />
+    </div>
+  );
 }
 
 /** While the lesson is being learnt, what completes it. */

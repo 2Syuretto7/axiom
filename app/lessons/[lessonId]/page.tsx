@@ -15,7 +15,7 @@ import {
   readLessonBody,
 } from "@/lib/content/lessons";
 import { splitLesson } from "@/lib/content/sections";
-import { LessonEnd, OpeningReview, PracticeNote, SectionPractice } from "./practice";
+import { LessonEnd, LessonState, OpeningReview, PracticeNote, SectionPractice } from "./practice";
 
 /** Grading a written answer, with a second opinion or on appeal, can take a minute or two. */
 export const maxDuration = 300;
@@ -102,6 +102,9 @@ export default async function LessonPage({
             </Eyebrow>
             <h1 className="mt-4 text-h3 sm:text-h3-large">{lesson.title}</h1>
             <p className="mt-4 text-lead text-fg-secondary">{lesson.dek}</p>
+            <Suspense fallback={null}>
+              <LessonState lessonId={lesson.id} />
+            </Suspense>
             <Suspense fallback={null}>
               <Bridge lessonId={lesson.id} searchParams={searchParams} />
             </Suspense>

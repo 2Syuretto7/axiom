@@ -6,7 +6,9 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { loadContent } from "@/lib/content/load";
 import type { EngineGraph, LessonState } from "@/lib/learn/engine";
+import type { RecallAnswer } from "@/lib/learn/ladder";
 import { MASTERY, freshProgress, memoryNow, type ConceptProgress } from "@/lib/learn/mastery";
+import { standingOf } from "@/lib/learn/standing";
 import { layoutMap, stepsOf, type MapEdge, type MapNode } from "@/lib/map/layout";
 import { STATUS_LABEL, STATUS_ORDER, conceptStatus } from "@/lib/map/status";
 
@@ -163,20 +165,52 @@ describe("concept status", () => {
       { id: "L2", title: "Two", teaches: ["b"] },
     ],
     typical: new Map(),
+    capstones: [{ id: "m", kind: "mini", title: "Mini", closes: ["a", "b"], minutes: 60 }],
   };
-  const mastered = (daysAgo: number, stability = 10): ConceptProgress => ({
+  /** Practised `practisedAgo` days ago, last reviewed `daysAgo` days ago. */
+  const practised = (daysAgo: number, stability = 10, practisedAgo = daysAgo): ConceptProgress => ({
     ...freshProgress(),
     fluencyAttempts: 6,
     reasoningAttempts: 2,
-    masteredAt: new Date(NOW.getTime() - 20 * DAY),
+    practisedAt: new Date(NOW.getTime() - practisedAgo * DAY),
     memory: { stability, difficulty: 5, lastReviewedAt: new Date(NOW.getTime() - daysAgo * DAY) },
   });
+  const done: LessonState = {
+    status: "completed",
+    startedAt: new Date(NOW.getTime() - 20 * DAY),
+    completedAt: new Date(NOW.getTime() - 20 * DAY),
+  };
+  /** Two recalls right in their windows, 3 and 10 days after Practice. */
+  const climbed: Array<[string, RecallAnswer[]]> = [
+    [
+      "a",
+      [17, 10].map((ago) => ({ at: new Date(NOW.getTime() - ago * DAY), right: true, due: false })),
+    ],
+  ];
   const status = (
     id: string,
     progress: Array<[string, ConceptProgress]> = [],
     lessons: Array<[string, LessonState]> = [],
-  ) =>
-    conceptStatus(id, { graph, progress: new Map(progress), lessons: new Map(lessons), now: NOW });
+    ladder: { recall?: Array<[string, RecallAnswer[]]>; miniPassed?: boolean } = {},
+  ) => {
+    const snapshot = {
+      now: NOW,
+      progress: new Map(progress),
+      lessons: new Map(lessons),
+      capstones: new Map(
+        ladder.miniPassed
+          ? [["m", { started: true, passed: true, passedAt: NOW, waiting: false, restUntil: null }]]
+          : [],
+      ),
+    };
+    const { ideas } = standingOf({
+      graph,
+      snapshot,
+      recall: new Map(ladder.recall ?? []),
+      timeZone: "UTC",
+    });
+    return conceptStatus(id, { graph, ...snapshot, ideas });
+  };
 
   it("names every status, in the key's order", () => {
     expect(STATUS_ORDER).toEqual(Object.keys(STATUS_LABEL));
@@ -194,21 +228,34 @@ describe("concept status", () => {
     expect(status("a", [["a", { ...freshProgress(), fluencyAttempts: 1 }]])).toBe("learning");
   });
 
-  it("opens the next idea once the first is mastered and remembered", () => {
-    const fresh = mastered(1);
-    expect(status("a", [["a", fresh]])).toBe("mastered");
-    expect(status("b", [["a", fresh]])).toBe("ready");
+  it("opens the next idea once the first is practised and remembered", () => {
+    const fresh = practised(1);
+    expect(status("a", [["a", fresh]], [["L1", done]])).toBe("practised");
+    expect(status("b", [["a", fresh]], [["L1", done]])).toBe("ready");
+  });
+
+  it("calls an idea mastered only once it has climbed the ladder", () => {
+    // Practised 20 days ago, so both recall windows have opened since; reviewed yesterday.
+    const fresh = practised(1, 10, 20);
+    const lessons: Array<[string, LessonState]> = [["L1", done]];
+    // Two recalls in their windows, but the mini-capstone not yet passed.
+    expect(status("a", [["a", fresh]], lessons, { recall: climbed })).toBe("practised");
+    expect(status("a", [["a", fresh]], lessons, { recall: climbed, miniPassed: true })).toBe(
+      "mastered",
+    );
+    // Passed the mini-capstone, but without its recalls: the window is open, so a review is due.
+    expect(status("a", [["a", fresh]], lessons, { miniPassed: true })).toBe("review");
   });
 
   it("asks for a review when recall slips, and locks what builds on it once it slips far", () => {
-    const slipping = mastered(12);
+    const slipping = practised(12);
     const recall = memoryNow(slipping.memory, NOW);
     expect(recall).toBeLessThanOrEqual(MASTERY.reviewAt);
     expect(recall).toBeGreaterThanOrEqual(MASTERY.memoryFloor);
     expect(status("a", [["a", slipping]])).toBe("review");
     expect(status("b", [["a", slipping]])).toBe("ready");
 
-    const forgotten = mastered(60);
+    const forgotten = practised(60);
     expect(memoryNow(forgotten.memory, NOW)).toBeLessThan(MASTERY.memoryFloor);
     expect(status("a", [["a", forgotten]])).toBe("review");
     expect(status("b", [["a", forgotten]])).toBe("locked");

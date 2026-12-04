@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { ArrowRight, Book, Check, Clock, Dashes, Lock } from "@/components/ui/icons";
+import { ArrowRight, Book, Check, Clock, Dashes, Lock, Steps } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { STATUS_LABEL, type ConceptStatus } from "@/lib/map/status";
 
@@ -9,6 +9,7 @@ export const STATUS_LOOK: Record<
   { icon: ComponentType<{ className?: string }>; text: string; short: string }
 > = {
   mastered: { icon: Check, text: "text-success", short: "Mastered" },
+  practised: { icon: Steps, text: "text-fg", short: "Practised" },
   review: { icon: Clock, text: "text-warning", short: "Review due" },
   learning: { icon: Book, text: "text-link", short: "Learning" },
   ready: { icon: ArrowRight, text: "text-fg", short: "Ready" },

@@ -8,10 +8,12 @@ import { TextLink } from "@/components/ui/text-link";
 import { answerSchema } from "@/lib/assess/answers";
 import { toPublicItem } from "@/lib/assess/public-item";
 import { db } from "@/lib/db/client";
-import { conceptTitles } from "@/lib/learn/app";
+import { conceptTitles, learning } from "@/lib/learn/app";
 import { isOverTime, targetSeconds } from "@/lib/learn/mastery";
 import { isMissedRecall, progressOf, solutionShown } from "@/lib/learn/settle";
-import { loadProgress, type SetItemState, type SetState } from "@/lib/learn/store";
+import { ideaLine } from "@/lib/learn/stage-words";
+import { loadStanding } from "@/lib/learn/standing";
+import { loadSnapshot, type SetItemState, type SetState } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
 import type { PracticeItem } from "./practice-item";
 
@@ -89,7 +91,9 @@ export async function PracticeSummary({
   learnerId: string;
   headingLevel?: 1 | 2;
 }) {
-  const progress = await loadProgress(db(), learnerId);
+  const now = new Date();
+  const snapshot = await loadSnapshot(db(), learnerId, now);
+  const standing = await loadStanding(db(), learnerId, learning().graph, snapshot);
   // Questions reported as faulty do not count either way, nor do fresh ones served after a solution.
   const counted = set.items.filter((i) => !i.voided && !i.replaces);
   const { total, done } = progressOf(set, set.items);
@@ -107,22 +111,25 @@ export async function PracticeSummary({
       </div>
       <ul className="divide-y divide-line border-y border-line">
         {set.conceptIds.map((id) => {
-          const p = progress.get(id);
-          const mastered = !!p?.masteredAt;
-          const justNow = mastered && p!.masteredAt! >= set.createdAt;
+          const idea = standing.ideas.get(id);
+          const line = idea
+            ? ideaLine(idea, { since: set.createdAt, now, timeZone: standing.timeZone })
+            : { text: "Not yet practised", mastered: false };
           return (
-            <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <li
+              key={id}
+              data-idea={id}
+              className="flex flex-wrap items-center justify-between gap-3 py-4"
+            >
               <span className="text-body text-fg">{conceptTitles([id])}</span>
-              <StatusTag status={mastered ? "success" : "idle"}>
-                {mastered ? (justNow ? "Mastered just now" : "Mastered") : "Not yet mastered"}
-              </StatusTag>
+              <StatusTag status={line.mastered ? "success" : "idle"}>{line.text}</StatusTag>
             </li>
           );
         })}
       </ul>
       <p className="max-w-measure text-body text-fg-secondary">
-        {set.conceptIds.every((id) => progress.get(id)?.masteredAt)
-          ? "Learn will bring these back just before you would start to forget them."
+        {set.conceptIds.every((id) => snapshot.progress.get(id)?.practisedAt)
+          ? "Recall questions will bring these back on spaced days. An idea is mastered after two recalls in a row and its batch's mini-capstone."
           : "Learn will bring a little more practice before anything builds on this."}
       </p>
       <form action={learn} className="flex flex-wrap items-center gap-4">

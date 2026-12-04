@@ -226,7 +226,7 @@ export async function demand(
   // The same test the plan uses for "due", applied at the far end of the window.
   const due = new Set(
     states
-      .filter((s) => s.masteredAt && s.lastReviewedAt && s.stability !== null)
+      .filter((s) => s.practisedAt && s.lastReviewedAt && s.stability !== null)
       .filter((s) => {
         const memory: Memory = {
           stability: s.stability!,

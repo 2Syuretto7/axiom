@@ -75,13 +75,17 @@ test.describe("map", () => {
     await openMap(page);
     const counting = page.locator('[data-concept="f1.counting"]');
     await expect(counting).toContainText("Counting");
-    await expect(counting).toContainText(/Mastered|Review due|Learning|Ready/);
+    await expect(counting).toContainText(/Mastered|Practised|Review due|Learning|Ready/);
     const rows = await page
       .locator("[data-concept]")
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
     for (const h of rows) expect(h).toBeGreaterThanOrEqual(44);
     await expect(page.getByTestId("map-totals")).toContainText(`of ${concepts.length} mastered`);
     await expect(page.getByTestId("map-totals")).toContainText(`${graphs.length} batches`);
+    // Each batch lists its lessons, each with its state as an icon and a word.
+    const lesson = page.getByTestId("lesson-list").locator('[data-lesson="f1.counting"]');
+    await expect(lesson).toContainText("Counting");
+    await expect(lesson).toContainText(/Incomplete|Complete|Mastered/);
   });
 
   test("opens an idea's own page, with what it needs and what it opens", async ({ page }, info) => {
@@ -98,6 +102,12 @@ test.describe("map", () => {
       "href",
       "/lessons/f1.counting",
     );
+    // Its five stages, in order; no stage capstone is written yet.
+    const stages = page.getByTestId("stages");
+    await expect(stages.locator("[data-stage]")).toHaveCount(5);
+    for (const [i, name] of ["Theory", "Practice", "Recall", "Mini-capstone", "Capstone"].entries())
+      await expect(stages.locator("[data-stage]").nth(i)).toContainText(name);
+    await expect(stages.locator('[data-stage="capstone"]')).toContainText("Not yet written");
     await info.attach("concept page", {
       body: await page.screenshot({ fullPage: true }),
       contentType: "image/png",

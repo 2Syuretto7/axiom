@@ -15,7 +15,7 @@ function mastered(daysAgo: number, stability = 10): ConceptProgress {
   return {
     ...freshProgress(),
     fluencyAttempts: 5,
-    masteredAt: new Date(NOW.getTime() - 60 * DAY),
+    practisedAt: new Date(NOW.getTime() - 60 * DAY),
     memory: { stability, difficulty: 5, lastReviewedAt: new Date(NOW.getTime() - daysAgo * DAY) },
   };
 }
