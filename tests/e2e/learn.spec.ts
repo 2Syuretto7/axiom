@@ -65,10 +65,10 @@ async function expectQuestionsInPlace(page: Page, count = 9) {
   }
 }
 
-/** The question on show, in its source form: each formula back to its TeX between dollars. */
-function promptSource(question: Locator): Promise<string> {
-  return question.getByTestId("prompt").evaluate((el) => {
-    const copy = el.cloneNode(true) as HTMLElement;
+/** Text in its source form: each formula back to its TeX between dollars. */
+function source(el: Locator): Promise<string> {
+  return el.evaluate((node) => {
+    const copy = node.cloneNode(true) as HTMLElement;
     for (const k of copy.querySelectorAll(".katex")) {
       const tex = k.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? "";
       k.replaceWith(`$${tex}$`);
@@ -76,6 +76,9 @@ function promptSource(question: Locator): Promise<string> {
     return (copy.textContent ?? "").trim();
   });
 }
+
+/** The question on show, in its source form. */
+const promptSource = (question: Locator) => source(question.getByTestId("prompt"));
 
 /**
  * The answer key for the question on show. In a review, a question with a
@@ -87,8 +90,10 @@ async function keyFor(question: Locator, id: string): Promise<Key> {
   if (!hasSolver(id)) return keys.get(id)!;
   const solution = solve(id, await promptSource(question));
   if (solution.kind === "expression") return { kind: "expression", expected: solution.latex };
-  const options = (await question.locator("label:has(input)").allTextContents()).map((t) =>
-    t.trim(),
+  // In source form, so an option such as $\neg P$ reads as the solver writes it.
+  const labels = question.locator("label:has(input)");
+  const options = await Promise.all(
+    Array.from({ length: await labels.count() }, (_, i) => source(labels.nth(i))),
   );
   const correct = solution.options.map((o) => options.indexOf(o));
   expect(correct, `options ${options.join(" | ")}`).not.toContain(-1);

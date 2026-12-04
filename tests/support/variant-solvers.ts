@@ -6,6 +6,8 @@
  * end-to-end test uses them to answer fresh variants it has never seen.
  */
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
+import { parseFormula } from "@/lib/assess/logic/formula";
+import { entails, evaluate, letters, rows } from "@/lib/assess/logic/truth-table";
 
 export type Solution =
   | { kind: "expression"; latex: string }
@@ -78,6 +80,162 @@ function readWords(name: string): number {
   const t = TENS.indexOf(name);
   return t >= 0 ? 10 * (t + 2) : UNITS.indexOf(name);
 }
+
+// ---------------------------------------------------------------------------
+// Helpers for Foundations 1 logic, 2 and 3
+
+/** A typeset number such as 1{,}200, read as 1200. */
+const unbreak = (s: string) => Number(s.replace(/\{,\}/g, ""));
+
+/** Every number typeset on its own, $1{,}200$ included. */
+const typeset = (prompt: string) =>
+  [...prompt.matchAll(/\$(\d{1,3}(?:\{,\}\d{3})+|\d+)\$/g)].map((m) => unbreak(m[1]));
+
+/** The first match of a pattern, or a clear failure naming the question. */
+function grab(prompt: string, pattern: RegExp): string[] {
+  const m = pattern.exec(prompt);
+  if (!m) throw new Error(`No ${pattern} in: ${prompt}`);
+  return m.slice(1);
+}
+
+/**
+ * Works out a formula of whole numbers as written in TeX: +, -, \times,
+ * \div, powers and brackets, with the usual order of operations. Its own
+ * small parser, so it shares nothing with the generators.
+ */
+function arith(tex: string): number {
+  const src = tex
+    .replace(/\{,\}/g, "")
+    .replace(/\\times/g, "*")
+    .replace(/\\div/g, "/")
+    .replace(/\^\{(\d+)\}/g, "^$1")
+    .replace(/\s+/g, "");
+  let i = 0;
+  const peek = () => src[i];
+  const atom = (): number => {
+    if (peek() === "(") {
+      i++;
+      const v = sum();
+      if (src[i++] !== ")") throw new Error(`Unclosed bracket in ${tex}`);
+      return v;
+    }
+    const m = /^\d+/.exec(src.slice(i));
+    if (!m) throw new Error(`Expected a number at ${i} in ${tex}`);
+    i += m[0].length;
+    return Number(m[0]);
+  };
+  const power = (): number => {
+    const base = atom();
+    if (peek() === "^") {
+      i++;
+      return base ** power();
+    }
+    return base;
+  };
+  const product = (): number => {
+    let v = power();
+    while (peek() === "*" || peek() === "/") {
+      const op = src[i++];
+      const r = power();
+      v = op === "*" ? v * r : v / r;
+    }
+    return v;
+  };
+  const sum = (): number => {
+    let v = product();
+    while (peek() === "+" || peek() === "-") {
+      const op = src[i++];
+      const r = product();
+      v = op === "+" ? v + r : v - r;
+    }
+    return v;
+  };
+  const v = sum();
+  if (i !== src.length) throw new Error(`Could not read all of ${tex}`);
+  return v;
+}
+
+/** The first formula in a question, worked out. */
+const firstFormula = (prompt: string) => integer(arith(grab(prompt, /\$([^$]+)\$/)[0]));
+
+const divisors = (n: number) => from(1, n).filter((d) => n % d === 0);
+const prime = (n: number) => divisors(n).length === 2;
+/** The largest number dividing both, found by trying every candidate. */
+const commonFactor = (a: number, b: number) =>
+  Math.max(...from(1, Math.max(a, b)).filter((d) => a % d === 0 && b % d === 0));
+/** The smallest positive number both divide, found by counting up. */
+function commonMultiple(a: number, b: number) {
+  for (let m = Math.max(a, b); ; m++) if (m % a === 0 && m % b === 0) return m;
+}
+
+/** A product of prime powers as TeX, such as 2^3 \times 3 \times 5, as a number. */
+const product = (tex: string) =>
+  tex
+    .split("\\times")
+    .map((t) => t.trim().split("^").map(Number))
+    .reduce((v, [p, e]) => v * p ** (e ?? 1), 1);
+
+/** The options of a fixed-choice template, as served. */
+const options = (...texts: string[]) => texts;
+
+/** Which of some options follow validly from the premises, by truth table. */
+function following(prompt: string, candidates: string[]): Solution {
+  const premises = grab(prompt, /The premises are \$(.+?)\$ and \$(.+?)\$\./).map(parseFormula);
+  return {
+    kind: "choice",
+    options: candidates.filter((o) => entails(premises, parseFormula(o.slice(1, -1))).valid),
+  };
+}
+
+/** The worlds over P and Q that make both premises true and the conclusion false. */
+function counterworlds(prompt: string): Solution {
+  const [a, b, c] = grab(prompt, /from \$(.+?)\$ and \$(.+?)\$ to \$(.+?)\$ is invalid/).map(
+    parseFormula,
+  );
+  return {
+    kind: "choice",
+    options: rows(["P", "Q"])
+      .filter((v) => evaluate(a, v) && evaluate(b, v) && !evaluate(c, v))
+      .map((v) => `$P$ ${v.P ? "true" : "false"} and $Q$ ${v.Q ? "true" : "false"}`),
+  };
+}
+
+/** A property of whole numbers, read from its English. */
+function property(text: string): (x: number) => boolean {
+  if (text === "even") return (x) => x % 2 === 0;
+  if (text === "odd") return (x) => x % 2 === 1;
+  const multiple = /^a multiple of (\d+)$/.exec(text);
+  if (multiple) return (x) => x % Number(multiple[1]) === 0;
+  const greater = /^greater than (\d+)$/.exec(text);
+  if (greater) return (x) => x > Number(greater[1]);
+  throw new Error(`Unknown property: ${text}`);
+}
+
+/** Necessary, sufficient, both or neither, by checking every number up to a bound. */
+function condition(prompt: string): Solution {
+  const [a, b] = grab(prompt, /being (.+?) necessary for being (.+?), sufficient/).map(property);
+  const xs = from(0, 3000);
+  const necessary = xs.every((x) => !b(x) || a(x));
+  const sufficient = xs.every((x) => !a(x) || b(x));
+  const text =
+    necessary && sufficient
+      ? "Both"
+      : necessary
+        ? "Necessary but not sufficient"
+        : sufficient
+          ? "Sufficient but not necessary"
+          : "Neither";
+  return { kind: "choice", options: [text] };
+}
+
+/** The exponent e with base^e equal to a value, found by multiplying up. */
+function exponentOf(base: number, value: bigint): number {
+  let e = 0;
+  for (let v = BigInt(1); v < value; v *= BigInt(base)) e++;
+  return e;
+}
+
+// ---------------------------------------------------------------------------
 
 export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   // Count the distinct members listed inside \set{...}.
@@ -194,7 +352,193 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   "f1.even-odd.odd-k": (p) => integer((numbers(p)[0] - 1) / 2),
   "f1.even-odd.sum": (p) => parityOf(...operands(p, "\\+"), "sum"),
   "f1.even-odd.product": (p) => parityOf(...operands(p, "\\\\times"), "product"),
+
+  // Foundations 1: logic. Formulas go through the parser and truth tables.
+  "f1.connectives.and": (p) => truthValue(p),
+  "f1.connectives.or": (p) => truthValue(p),
+  "f1.statements.below-three": (p) => {
+    const n = Number(grab(p, /less than \$(\d+)\$/)[0]);
+    return integer(from(0, 10 * n).filter((x) => x < n).length);
+  },
+  "f1.statements.axiom": (p) => {
+    const [word, claim] = grab(p, /The word ([A-Z]+) has ([a-z-]+) letters/);
+    return { kind: "choice", options: [word.length === readWords(claim) ? "True" : "False"] };
+  },
+  "f1.counterexamples.choose-all": (p) => {
+    const [bound, parity] = grab(p, /less than (\d+) is (odd|even)/);
+    const fits = property(parity);
+    return integer(typeset(p).filter((x) => x < Number(bound) && !fits(x)).length);
+  },
+  "f1.counterexamples.multiple-three": (p) => {
+    const k = Number(grab(p, /every multiple of (\d+) is odd/)[0]);
+    return integer(
+      from(1, 100)
+        .map((i) => i * k)
+        .find((m) => m % 2 === 0)!,
+    );
+  },
+  "f1.definitions.fours": condition,
+  "f1.definitions.greater-than-one": condition,
+  "f1.validity.syllogism": (p) => following(p, options("$P$", "$Q$", "$\\neg P$", "$P \\land Q$")),
+  "f1.validity.affirm-or": counterworlds,
+
+  // Foundations 2
+  "f2.conditionals.truth-table": (p) => {
+    const f = parseFormula(grab(p, /truth table for \$(.+?)\$ has/)[0]);
+    return integer(rows(letters(f)).filter((v) => evaluate(f, v)).length);
+  },
+  "f2.deduction.validity-ponens": (p) =>
+    following(p, options("$\\neg P$", "$P$", "$Q$", "$P \\land \\neg Q$")),
+  "f2.deduction.validity-affirm": counterworlds,
+  "f2.induction.sample": (p) => {
+    const [size, k] = typeset(p);
+    return integer((100 * k) / size);
+  },
+  "f2.distributive.split-ten": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f2.distributive.subtract": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f2.distributive.sum-times-sum": (p) => integer(operands(p, "\\\\times").reduce((a, b) => a * b)),
+  "f2.distributive.factor-out": firstFormula,
+  "f2.laws.reorder-sum": firstFormula,
+  "f2.laws.reorder-product": firstFormula,
+  "f2.laws.subtraction-sides": firstFormula,
+  "f2.order.basic": firstFormula,
+  "f2.order.brackets": firstFormula,
+  "f2.order.mixed": firstFormula,
+  "f2.order.left-right-sub": firstFormula,
+  "f2.order.left-right-div": firstFormula,
+  "f2.order.nested": firstFormula,
+  "f2.powers.two-five": firstFormula,
+  "f2.powers.zero-power": firstFormula,
+  "f2.powers.order": firstFormula,
+  // The exponent of the single power with the same value.
+  "f2.powers.multiply-same-base": (p) => {
+    const [b, m, n] = grab(p, /\$(\d+)\^\{?(\d+)\}? \\times \d+\^\{?(\d+)\}?\$/).map(Number);
+    return integer(exponentOf(b, BigInt(b) ** BigInt(m) * BigInt(b) ** BigInt(n)));
+  },
+  "f2.powers.power-of-power": (p) => {
+    const [b, m, n] = grab(p, /\$\((\d+)\^\{?(\d+)\}?\)\^\{?(\d+)\}?\$/).map(Number);
+    return integer(exponentOf(b, (BigInt(b) ** BigInt(m)) ** BigInt(n)));
+  },
+  "f2.squares.square": firstFormula,
+  "f2.squares.gap": firstFormula,
+  "f2.squares.odd-sum": (p) => {
+    const last = Number(grab(p, /\\cdots \+ (\d+)\$/)[0]);
+    return integer(
+      from(1, last)
+        .filter((x) => x % 2 === 1)
+        .reduce((a, b) => a + b, 0),
+    );
+  },
+  "f2.zero-one.times-zero": firstFormula,
+  "f2.zero-one.times-one": firstFormula,
+  "f2.zero-one.zero-over": firstFormula,
+  "f2.zero-one.over-one": firstFormula,
+
+  // Foundations 3: every number fact by trying every candidate.
+  "f3.factors.partner": (p) => {
+    const [a, n] = typeset(p);
+    return integer(divisors(n).find((k) => a * k === n)!);
+  },
+  "f3.factors.count-twelve": (p) => integer(divisors(typeset(p)[0]).length),
+  "f3.factors.largest-proper": (p) => {
+    const n = typeset(p)[0];
+    return integer(Math.max(...divisors(n).filter((d) => d < n)));
+  },
+  "f3.factors.multiples-of-seven": (p) => {
+    const [m, top] = grab(p, /multiples of \$(\d+)\$ are there from \$1\$ to \$(\d+)\$/).map(
+      Number,
+    );
+    return integer(from(1, top).filter((x) => x % m === 0).length);
+  },
+  "f3.primes.ninety-one": (p) => integer(divisors(typeset(p)[0]).find((d) => d > 1)!),
+  "f3.primes.below-thirty": (p) => integer(from(1, typeset(p)[0] - 1).filter(prime).length),
+  "f3.primes.test-limit": (p) => {
+    const n = typeset(p)[0];
+    return integer(Math.max(...from(2, n).filter((d) => prime(d) && d * d <= n)));
+  },
+  "f3.divisibility.missing-digit": (p) => {
+    const prefix = grab(p, /\$(\d+)\\square\$/)[0];
+    const fits = from(0, 9).filter((d) => Number(`${prefix}${d}`) % 9 === 0);
+    if (fits.length !== 1) throw new Error(`Not one digit fits: ${p}`);
+    return integer(fits[0]);
+  },
+  "f3.divisibility.remainder-nine": (p) => integer(typeset(p)[0] % 9),
+  "f3.factorisation.ninety-six": (p) => {
+    const [n, m] = grab(p, /\$([\d{},]+) = 2\^a \\times (\d+)\$/).map(unbreak);
+    return integer(exponentOf(2, BigInt(n / m)));
+  },
+  "f3.factorisation.thousand-and-one": (p) =>
+    integer(divisors(typeset(p)[0]).find((d) => d > 1 && prime(d))!),
+  "f3.factorisation.hundred-count": (p) =>
+    integer(divisors(unbreak(grab(p, /How many factors does \$([\d{},]+)\$/)[0])).length),
+  "f3.hcf.eighteen-twenty-four": (p) => {
+    const [a, b] = grab(p, /\\mathrm\{hcf\}\((\d+), (\d+)\)/).map(Number);
+    return integer(commonFactor(a, b));
+  },
+  "f3.hcf.neighbours": (p) => {
+    const [a, b] = grab(p, /\\mathrm\{hcf\}\((\d+), (\d+)\)/).map(Number);
+    return integer(commonFactor(a, b));
+  },
+  "f3.hcf.from-factorisations": (p) => {
+    const [a, b] = grab(p, /\$a = (.+?)\$ and \$b = (.+?)\$/).map(product);
+    return integer(commonFactor(a, b));
+  },
+  "f3.lcm.four-six": (p) => {
+    const [a, b] = grab(p, /\\mathrm\{lcm\}\((\d+), (\d+)\)/).map(Number);
+    return integer(commonMultiple(a, b));
+  },
+  "f3.lcm.product-rule": (p) => {
+    const [a, b] = grab(p, /\\mathrm\{lcm\}\((\d+), (\d+)\)/).map(Number);
+    return integer(commonMultiple(a, b));
+  },
+  "f3.lcm.from-factorisations": (p) => {
+    const [a, b] = grab(p, /\$a = (.+?)\$ and \$b = (.+?)\$/).map(product);
+    return integer(commonMultiple(a, b));
+  },
+  "f3.euclid.first-step": (p) => {
+    const [a, b] = typeset(p);
+    return integer(a % b);
+  },
+  "f3.euclid.eighty-four": (p) => {
+    const [a, b] = grab(p, /\\mathrm\{hcf\}\((\d+), (\d+)\)/).map(Number);
+    return integer(commonFactor(a, b));
+  },
+  "f3.correlation.bells": (p) => {
+    const [a, b] = typeset(p);
+    return integer(commonMultiple(a, b));
+  },
+  // The first whole number whose remainder the claim leaves out.
+  "f3.false-dilemma.threes": (p) => {
+    const parts = grab(p, /is (.+?) or (.+?)\."/);
+    const k = Number(grab(p, /multiple of \$(\d+)\$/)[0]);
+    const allowed = parts.map((t) => {
+      const more = /^([a-z-]+) more than/.exec(t);
+      return more ? readWords(more[1]) : 0;
+    });
+    return integer(from(0, 100).find((n) => !allowed.includes(n % k))!);
+  },
+  "f3.slippery-slope.two-links": (p) => {
+    const [start, a, b, c, d] = typeset(p);
+    return integer((((start * a) / b) * c) / d);
+  },
+  "f3.slippery-slope.thirds": (p) => {
+    const [start, a, b] = typeset(p);
+    const links = readWords(grab(p, /each of ([a-z-]+) links/)[0]);
+    let n = start;
+    for (let i = 0; i < links; i++) n = (n * a) / b;
+    return integer(n);
+  },
 };
+
+/** The truth value of the formula in the world the question gives. */
+function truthValue(prompt: string): Solution {
+  const [P, Q, f] = grab(
+    prompt,
+    /\$P\$ is (true|false) and \$Q\$ is (true|false)\. What is the truth value of \$(.+)\$\?/,
+  );
+  const value = evaluate(parseFormula(f), { P: P === "true", Q: Q === "true" });
+  return { kind: "choice", options: [value ? "True" : "False"] };
+}
 
 export const hasSolver = (templateId: string) => templateId in SOLVERS;
 

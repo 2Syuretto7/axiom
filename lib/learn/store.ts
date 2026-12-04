@@ -69,8 +69,17 @@ export type ItemKey = {
 };
 export type ItemPrompt = { text: string };
 
-/** The question as typed, for fingerprinting a row from before fingerprints were kept. */
+/** The question as typed, which its fingerprint is made from. */
 const writtenAnswer = (key: ItemKey) => key.typed ?? key.answer;
+
+/**
+ * A served question's fingerprint, made afresh from what was served rather
+ * than read from the row, so that rows from before fingerprints were kept,
+ * or from before they spoke a formula's operators, are still known and
+ * never served again.
+ */
+export const servedFingerprint = (row: { prompt: unknown; key: unknown }) =>
+  fingerprint((row.prompt as ItemPrompt).text, writtenAnswer(row.key as ItemKey));
 
 /**
  * The key and kind a chosen question is served with. A fluency question
@@ -370,11 +379,7 @@ export async function createPracticeSet(
       .groupBy(itemInstance.templateId),
     loadProgress(db, learnerId),
     db
-      .select({
-        fingerprint: itemInstance.fingerprint,
-        prompt: itemInstance.prompt,
-        key: itemInstance.key,
-      })
+      .select({ prompt: itemInstance.prompt, key: itemInstance.key })
       .from(itemInstance)
       .where(eq(itemInstance.learnerId, learnerId)),
     request.reviewsBesides ? loadRecallAnswers(db, learnerId) : Promise.resolve(new Map()),
@@ -391,14 +396,8 @@ export async function createPracticeSet(
     random: deps.random,
   });
   if (practice.length === 0) return null;
-  // Every question served so far, by fingerprint; older rows are fingerprinted here.
-  const servedPrints = new Set(
-    seen.map(
-      (r) =>
-        r.fingerprint ??
-        fingerprint((r.prompt as ItemPrompt).text, writtenAnswer(r.key as ItemKey)),
-    ),
-  );
+  // Every question served so far, by fingerprint.
+  const servedPrints = new Set(seen.map(servedFingerprint));
   const random = deps.random ?? Math.random;
 
   // The recall questions come first, before the lesson's own: the due and the
@@ -1072,11 +1071,7 @@ async function serveInPlaceOf(
 
   const [seen, pool, [{ last }]] = await Promise.all([
     tx
-      .select({
-        fingerprint: itemInstance.fingerprint,
-        prompt: itemInstance.prompt,
-        key: itemInstance.key,
-      })
+      .select({ prompt: itemInstance.prompt, key: itemInstance.key })
       .from(itemInstance)
       .where(eq(itemInstance.learnerId, learnerId)),
     candidates.length
@@ -1099,13 +1094,7 @@ async function serveInPlaceOf(
       .from(itemInstance)
       .where(eq(itemInstance.practiceSetId, instance.practiceSetId!)),
   ]);
-  const served = new Set(
-    seen.map(
-      (r) =>
-        r.fingerprint ??
-        fingerprint((r.prompt as ItemPrompt).text, writtenAnswer(r.key as ItemKey)),
-    ),
-  );
+  const served = new Set(seen.map(servedFingerprint));
   const random = deps?.random ?? Math.random;
   let chosen: ReturnType<typeof freshFor> | null = null;
   for (const c of candidates) {

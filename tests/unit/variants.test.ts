@@ -22,7 +22,14 @@ import {
   variantFits,
   type PoolVariant,
 } from "@/lib/assess/variants/fresh";
-import { GENERATORS, generate, hasGenerator } from "@/lib/assess/variants/generators";
+import { asServed, OPTIONS, servedAsChoice } from "@/lib/assess/choices";
+import {
+  FEWER_GENERATORS,
+  GENERATORS,
+  generate,
+  hasGenerator,
+  MIN_GENERATORS,
+} from "@/lib/assess/variants/generators";
 import { numberWord, seeded } from "@/lib/assess/variants/random";
 import { loadContent } from "@/lib/content/load";
 import { renderMarkdown } from "@/lib/math/markdown";
@@ -151,12 +158,26 @@ describe("code generators", () => {
     it("works the answer out in its solution, and keeps choices to the template's", () => {
       for (const v of variants) {
         if (v.answer.kind === "expression") {
-          expect(v.solution).toContain(v.answer.expected);
+          // Read as typeset: $1{,}200$ is 1200.
+          expect(v.solution.replace(/\{,\}/g, ""), v.prompt).toContain(v.answer.expected);
         }
         if (v.answer.kind === "choice" && t.answer.kind === "choice") {
           expect([...v.answer.options].sort()).toEqual([...t.answer.options].sort());
           expect(v.answer.correct).toHaveLength(t.answer.correct.length);
         }
+      }
+    });
+
+    it("can be served as a choice of four where its template is", () => {
+      if (!servedAsChoice(t.mode, t.answer)) return;
+      for (const v of variants) {
+        const served = asServed({
+          mode: t.mode,
+          answer: v.answer,
+          fingerprint: fingerprint(v.prompt, v.answer),
+        });
+        expect(served.answer.kind, v.prompt).toBe("choice");
+        if (served.answer.kind === "choice") expect(served.answer.options).toHaveLength(OPTIONS);
       }
     });
 
@@ -166,6 +187,34 @@ describe("code generators", () => {
       expect(prints.size).toBeGreaterThanOrEqual(40);
       expect(variants.filter((v) => v.prompt !== t.prompt).length).toBeGreaterThan(SEEDS * 0.9);
     });
+  });
+});
+
+describe("generator coverage", () => {
+  const content = loadContent();
+  const ideas = [...content.concepts.keys()];
+  /** Generators on each idea's quick questions, which are served as choices. */
+  const quick = new Map(ideas.map((id) => [id, [] as string[]]));
+  for (const id of Object.keys(GENERATORS)) {
+    const t = template(id);
+    if (t.mode === "fluency") quick.get(t.concept)?.push(id);
+  }
+
+  it.each(ideas)("%s has enough generators, or says why not", (idea) => {
+    const n = quick.get(idea)!.length;
+    if (idea in FEWER_GENERATORS) {
+      // The list stays honest: an idea that has caught up leaves it.
+      expect(n, `${idea} has ${n} now; take it off FEWER_GENERATORS`).toBeLessThan(MIN_GENERATORS);
+      expect(FEWER_GENERATORS[idea].length).toBeGreaterThan(30);
+    } else {
+      expect(n, `${idea} has ${n} generators on its quick questions`).toBeGreaterThanOrEqual(
+        MIN_GENERATORS,
+      );
+    }
+  });
+
+  it("names only ideas that exist", () => {
+    for (const idea of Object.keys(FEWER_GENERATORS)) expect(ideas, idea).toContain(idea);
   });
 });
 
@@ -187,6 +236,33 @@ describe("fingerprints", () => {
     const prompt = template("f1.counting.skip").prompt;
     const reordered = { ...choice, options: [...choice.options].reverse(), correct: [0] };
     expect(fingerprint(prompt, reordered)).toBe(fingerprint(prompt, choice));
+  });
+
+  it("tell apart questions that differ in a single operator, connective or bracket", () => {
+    const differ = (a: string, b: string) =>
+      expect(fingerprint(a, expression)).not.toBe(fingerprint(b, expression));
+    differ("What is $P \\land Q$?", "What is $P \\lor Q$?");
+    differ("What is $\\neg P \\land Q$?", "What is $P \\land \\neg Q$?");
+    differ("What is $\\neg(P \\land Q)$?", "What is $\\neg P \\land Q$?");
+    differ("What is $P \\to Q$?", "What is $P \\leftrightarrow Q$?");
+    differ("What is $3 + 4$?", "What is $3 \\times 4$?");
+    differ("What is $(2 + 3) \\times 4$?", "What is $2 + 3 \\times 4$?");
+    differ("What is $12 - 4$?", "What is $12 \\div 4$?");
+    differ("What is $2^5$?", "What is $25$?");
+    // A thousands separator and spacing are only typesetting.
+    expect(fingerprint("What is $1{,}200 \\times 0$?", expression)).toBe(
+      fingerprint("What is $1200 \\times 0$?", expression),
+    );
+    expect(words("Is $\\neg P$ true?")).toEqual(["is", "not", "p", "true"]);
+    expect(words("$x \\le 5$ and $\\left(x\\right)$")).toEqual([
+      "x",
+      "atmost",
+      "5",
+      "and",
+      "open",
+      "x",
+      "close",
+    ]);
   });
 
   it("tell apart questions that differ in a single number", () => {

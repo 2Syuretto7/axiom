@@ -5,7 +5,20 @@
 import { ADDITION, DIVISION, MULTIPLICATION, SUBTRACTION } from "./foundations-1/arithmetic";
 import { COUNTING } from "./foundations-1/counting";
 import { EVEN_ODD } from "./foundations-1/even-odd";
+import { LOGIC_1 } from "./foundations-1/logic";
 import { PLACE_VALUE } from "./foundations-1/place-value";
+import { DISTRIBUTIVE, LAWS, ORDER, POWERS_2, SQUARES, ZERO_ONE } from "./foundations-2/arithmetic";
+import { LOGIC_2 } from "./foundations-2/logic";
+import {
+  DIVISIBILITY,
+  EUCLID,
+  FACTORISATION,
+  FACTORS,
+  HCF,
+  LCM,
+  PRIMES,
+} from "./foundations-3/numbers";
+import { REASONING_3 } from "./foundations-3/reasoning";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -17,6 +30,56 @@ export const GENERATORS: Record<string, Generator> = {
   ...MULTIPLICATION,
   ...DIVISION,
   ...EVEN_ODD,
+  ...LOGIC_1,
+  ...LAWS,
+  ...DISTRIBUTIVE,
+  ...ORDER,
+  ...POWERS_2,
+  ...SQUARES,
+  ...ZERO_ONE,
+  ...LOGIC_2,
+  ...FACTORS,
+  ...PRIMES,
+  ...DIVISIBILITY,
+  ...FACTORISATION,
+  ...HCF,
+  ...LCM,
+  ...EUCLID,
+  ...REASONING_3,
+};
+
+/** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
+export const MIN_GENERATORS = 2;
+
+/**
+ * Ideas with fewer generators than that, and why. Their quick questions
+ * are about English passages, not numbers or formulas, so a fresh one needs
+ * fresh sentences: the nightly variants write those, and an independent
+ * pass checks each before it is served (lib/variants/).
+ */
+export const FEWER_GENERATORS: Record<string, string> = {
+  "f1.arguments":
+    "Picking out a premise or a conclusion is reading an English passage, and a fresh question needs a fresh passage.",
+  "f2.analogy": "Every quick question weighs an analogy written in English.",
+  "f2.best-explanation":
+    "Every quick question weighs rival explanations of a situation described in English.",
+  "f2.conditionals":
+    "One generator, for truth tables. The other quick questions turn English conditionals into converses, contrapositives and 'only if' forms.",
+  "f2.induction":
+    "One generator, for estimating from a sample. The other quick questions pick out an inductive argument, or what refuted one, from sentences about the world.",
+  "f2.soundness":
+    "Every quick question asks whether the premises of an English argument are true of the world.",
+  "f2.strength": "Every quick question weighs the evidence in an English argument.",
+  "f3.begging": "Every quick question finds the circle in an argument written in English.",
+  "f3.correlation":
+    "One generator, for rhythms that coincide. The other quick questions name the rival explanation of a claim about the world.",
+  "f3.equivocation":
+    "Every quick question finds the word that shifts meaning in an English argument.",
+  "f3.fallacies": "Every quick question names the flaw in an argument written in English.",
+  "f3.false-dilemma":
+    "One generator, for a dilemma that leaves out a remainder. The other quick questions sort English sentences into contraries and contradictories.",
+  "f3.source": "Every quick question weighs who said something and why, in English.",
+  "f3.straw-man": "Every quick question compares an argument with its English restatement.",
 };
 
 export const hasGenerator = (templateId: string) => templateId in GENERATORS;
