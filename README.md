@@ -394,3 +394,17 @@ works here, the Anthropic API accepts the key for every model in `lib/ai/models.
 setting in `REQUIRED_CONFIG` is present (`DATABASE_URL`, `ANTHROPIC_API_KEY`, `AUTH_SECRET`,
 `SETUP_TOKEN` and `CRON_SECRET`), with the commit and the environment. It never says why something
 failed, so no secret or error message can leak, and it answers 503 unless everything is true.
+
+## Migrations
+
+`scripts/migrate.mjs` applies migrations before every build, as Bedrock's does, and never prints a
+connection string, a host or an error message. Whether a build may change its database is decided
+in `lib/db/guard.mjs`: a production build records a fingerprint of its database host in the
+`axiom_meta` table and migrates; a local or CI build migrates its own database; a preview migrates
+only when the fingerprint it finds is not its own host, so it is on a database branch of its own.
+A preview that shares the production database, or finds no fingerprint, changes nothing, so no
+pull request can alter production before it merges. A preview's branch that recorded a branch's
+migration before it was renumbered after main's catches up first (`lib/db/catch-up.mjs`): it
+re-dates the rows drizzle would otherwise skip past and applies what was left out, so regenerate a
+migration after merging main rather than editing the old one. `tests/unit/migration-guard.test.ts`
+and `tests/unit/migration-catch-up.test.ts` check both.
