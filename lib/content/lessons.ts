@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadContent, splitFrontMatter, type Content, type LessonInfo } from "./load";
 import type { MDXContent } from "mdx/types";
+import { rootOf, withFreshInPlace, type Role } from "@/lib/learn/settle";
 import { compileLesson } from "./mdx";
 import { splitLesson } from "./sections";
 
@@ -65,18 +66,32 @@ export function inReadingOrder<T extends { templateId: string; position: number 
 /**
  * A lesson's practice set as the reader meets it: the spaced review questions
  * on earlier ideas first, as served, then the lesson's own questions in
- * reading order.
+ * reading order, each fresh question served in place of a shown solution
+ * straight after the one it replaces, in that one's section.
  */
 export function inLessonOrder<
-  T extends { templateId: string; position: number; key: { concept: string } },
->(lesson: LessonInfo, items: T[]): { reviews: T[]; own: T[] } {
-  const isReview = (i: T) => !lesson.teaches.includes(i.key.concept);
+  T extends {
+    instanceId: string;
+    templateId: string;
+    position: number;
+    role: Role;
+    replaces: string | null;
+  },
+>(lesson: LessonInfo, items: T[]): { reviews: T[]; own: T[]; sectionOf: Map<string, number> } {
+  const reviews = items.filter((i) => i.role === "recall");
+  const own = items.filter((i) => i.role === "own");
+  const firsts = own.filter((i) => !i.replaces || !own.some((o) => o.instanceId === i.replaces));
+  const ordered = withFreshInPlace(inReadingOrder(lesson, firsts), own);
+  const sectionOf = new Map(
+    ordered.map((i) => [
+      i.instanceId,
+      sectionIndex(lesson, (rootOf(own, i.instanceId) ?? i).templateId),
+    ]),
+  );
   return {
-    reviews: items.filter(isReview).sort((a, b) => a.position - b.position),
-    own: inReadingOrder(
-      lesson,
-      items.filter((i) => !isReview(i)),
-    ),
+    reviews: reviews.sort((a, b) => a.position - b.position),
+    own: ordered,
+    sectionOf,
   };
 }
 

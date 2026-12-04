@@ -27,6 +27,7 @@ import {
   peekItem,
   readSet,
   recordAppeal,
+  reopenLessonSet,
   recordDecision,
   reportProblem,
   revealHint,
@@ -35,6 +36,7 @@ import {
   startLesson,
   submitAnswer,
 } from "@/lib/learn/store";
+import { settledItems } from "@/lib/learn/settle";
 import { renderMarkdown } from "@/lib/math/markdown";
 import { gradingRefusal } from "./grading";
 
@@ -102,7 +104,8 @@ export async function learn(form: FormData) {
  * A lesson's questions: its practice set, served as written while the lesson
  * is being learnt, or a fresh set to deepen it once it is done. Either way it
  * belongs to the lesson, so its questions appear among the lesson's sections,
- * after three spaced review questions at the top of the page.
+ * after three spaced review questions at the top of the page. An Incomplete
+ * lesson picks up its own set where it was left, answers kept.
  */
 async function startLessonSet(
   learnerId: string,
@@ -110,7 +113,17 @@ async function startLessonSet(
   now = new Date(),
 ): Promise<string | null> {
   const done = (await lessonStatus(db(), learnerId, lesson.id)) === "completed";
-  if (!done) await startLesson(db(), learnerId, lesson, now);
+  if (!done) {
+    await startLesson(db(), learnerId, lesson, now);
+    const kept = await reopenLessonSet(
+      db(),
+      learnerId,
+      lesson.id,
+      { itemsByConcept: practiceItems() },
+      now,
+    );
+    if (kept) return kept;
+  }
   return createPracticeSet(
     db(),
     learnerId,
@@ -147,8 +160,9 @@ export async function practiseLesson(
   // The first question a reader meets, a spaced review if there is one, for the page to go to.
   const set = await readSet(db(), learnerId, setId);
   const ordered = set ? inLessonOrder(lesson, set.items) : null;
+  const settled = set ? settledItems(set, set.items) : null;
   const first = ordered
-    ? [...ordered.reviews, ...ordered.own].find((i) => !i.solved && !i.revealed)
+    ? [...ordered.reviews, ...ordered.own].find((i) => !settled?.get(i.instanceId))
     : null;
   return {
     ok: true,
@@ -338,10 +352,15 @@ export async function showPracticeHint(
   }
 }
 
-export async function showPracticeSolution(
-  instanceId: string,
-): Promise<
-  { ok: true; solutionHtml: string; setFinished: boolean } | { ok: false; message: string }
+export async function showPracticeSolution(instanceId: string): Promise<
+  | {
+      ok: true;
+      solutionHtml: string;
+      setFinished: boolean;
+      /** A fresh question now follows in its place, to be answered right. */
+      fresh: boolean;
+    }
+  | { ok: false; message: string }
 > {
   const learnerId = await requireLearnerId();
   try {
@@ -349,8 +368,16 @@ export async function showPracticeSolution(
     const peek = await peekItem(db(), learnerId, instanceId).catch(() => null);
     const allowUnanswered =
       peek?.key.answer.kind === "written" && (peek.attempts >= MAX_GRADINGS || !gradingAvailable());
-    const r = await revealSolution(db(), learnerId, instanceId, new Date(), { allowUnanswered });
-    return { ok: true, solutionHtml: renderMarkdown(r.solution), setFinished: r.setFinished };
+    const r = await revealSolution(db(), learnerId, instanceId, new Date(), {
+      allowUnanswered,
+      fresh: { itemsByConcept: practiceItems() },
+    });
+    return {
+      ok: true,
+      solutionHtml: renderMarkdown(r.solution),
+      setFinished: r.setFinished,
+      fresh: r.fresh !== null,
+    };
   } catch (e) {
     if (e instanceof NotAllowed)
       return { ok: false, message: "Answer once first; then the solution is yours." };

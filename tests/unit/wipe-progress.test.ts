@@ -2,7 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
-import { count } from "drizzle-orm";
+import { count, sql } from "drizzle-orm";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -75,22 +75,15 @@ describe("the progress wipe", () => {
         conceptIds: ["f1.counting"],
       })
       .returning();
-    const [item] = await db
-      .insert(schema.itemInstance)
-      .values({
-        learnerId: me.id,
-        templateId: "f1.counting.pairs",
-        conceptIds: ["f1.counting"],
-        mode: "fluency",
-        kind: "computation",
-        source: "template",
-        generatorVersion: "1",
-        prompt: { text: "How many?" },
-        key: { answer: 3 },
-        context: "lesson",
-        practiceSetId: set.id,
-      })
-      .returning();
+    // Written in SQL, with the columns of the time: the table has gained columns since.
+    const {
+      rows: [item],
+    } = await db.execute<{ id: string }>(sql`
+      insert into "item_instance" ("learner_id", "template_id", "concept_ids", "mode", "kind",
+        "source", "generator_version", "prompt", "key", "context", "practice_set_id")
+      values (${me.id}, 'f1.counting.pairs', array['f1.counting'], 'fluency', 'computation',
+        'template', '1', '{"text":"How many?"}'::jsonb, '{"answer":3}'::jsonb, 'lesson', ${set.id})
+      returning "id"`);
     await db.insert(schema.attempt).values({
       learnerId: me.id,
       itemInstanceId: item.id,

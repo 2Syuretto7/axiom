@@ -9,12 +9,10 @@ import { answerSchema } from "@/lib/assess/answers";
 import { toPublicItem } from "@/lib/assess/public-item";
 import { db } from "@/lib/db/client";
 import { conceptTitles } from "@/lib/learn/app";
+import { isMissedRecall, progressOf, solutionShown } from "@/lib/learn/settle";
 import { loadProgress, type SetItemState, type SetState } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
 import type { PracticeItem } from "./practice-item";
-
-/** Nothing more to do on it: solved, its solution shown, or set aside. */
-export const isDone = (i: SetItemState) => i.solved || i.revealed || i.voided;
 
 /**
  * What the browser needs to show one question of a set, as it stands. The
@@ -22,7 +20,18 @@ export const isDone = (i: SetItemState) => i.solved || i.revealed || i.voided;
  */
 export function questionProps(
   i: SetItemState,
-  { label, closed, tutor }: { label: string; closed: boolean; tutor: boolean },
+  {
+    label,
+    closed,
+    tutor,
+    freshFollows = false,
+  }: {
+    label: string;
+    closed: boolean;
+    tutor: boolean;
+    /** A fresh question has been served in its place, after its solution was shown. */
+    freshFollows?: boolean;
+  },
 ): ComponentProps<typeof PracticeItem> {
   const answer = answerSchema.safeParse(i.lastAnswer);
   return {
@@ -39,9 +48,11 @@ export function questionProps(
       solved: i.solved,
       revealed: i.revealed,
       voided: i.voided,
-      solutionHtml: (i.solved || i.revealed) && !i.voided ? renderMarkdown(i.key.solution) : null,
+      solutionHtml: solutionShown(i) ? renderMarkdown(i.key.solution) : null,
       answer: answer.success ? answer.data : null,
       rightFirstTime: i.firstScore !== null && i.firstScore >= 0.999,
+      missedRecall: isMissedRecall(i),
+      freshFollows,
     },
     closed,
     tutor,
@@ -59,16 +70,16 @@ export async function PracticeSummary({
   headingLevel?: 1 | 2;
 }) {
   const progress = await loadProgress(db(), learnerId);
-  // Questions reported as faulty do not count either way.
-  const counted = set.items.filter((i) => !i.voided);
-  const answered = counted.filter((i) => i.solved || i.revealed);
+  // Questions reported as faulty do not count either way, nor do fresh ones served after a solution.
+  const counted = set.items.filter((i) => !i.voided && !i.replaces);
+  const { total, done } = progressOf(set, set.items);
   const right = counted.filter((i) => i.firstScore !== null && i.firstScore >= 0.999).length;
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <section className="space-y-8" aria-labelledby={`summary-${set.id}`} data-testid="summary">
       <div>
         <Heading id={`summary-${set.id}`} className="text-h3 sm:text-h3-large">
-          {answered.length === counted.length ? "Practice done" : "Practice ended"}
+          {done === total ? "Practice done" : "Practice ended"}
         </Heading>
         <p className="mt-4 text-lead text-fg-secondary">
           {right} of {counted.length} right first time.

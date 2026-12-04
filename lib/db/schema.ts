@@ -23,6 +23,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -190,6 +191,21 @@ export const itemInstance = pgTable(
     }),
     /** Position within its practice set, from 0. */
     position: smallint("position"),
+    /**
+     * "recall" for the spaced recall questions on earlier ideas that open a
+     * set, which must be answered but need not be right; "own" for the set's
+     * own questions.
+     */
+    role: text("role", { enum: ["own", "recall"] })
+      .notNull()
+      .default("own"),
+    /**
+     * Set on a fresh question served in place of one whose worked solution
+     * was shown, in a lesson's own set: that one. It moves no estimate.
+     */
+    replaces: uuid("replaces").references((): AnyPgColumn => itemInstance.id, {
+      onDelete: "set null",
+    }),
     /** Hints shown so far. Each one used before the first answer takes 15 per cent off its credit. */
     hintsShown: smallint("hints_shown").notNull().default(0),
     /** The highest hint level the tutor has given on this item. It costs credit as hints do. */

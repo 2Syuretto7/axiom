@@ -5,11 +5,12 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { PageTutor } from "@/components/practice/page-tutor";
 import { PracticeItem } from "@/components/practice/practice-item";
-import { isDone, PracticeSummary, questionProps } from "@/components/practice/set-view";
+import { PracticeSummary, questionProps } from "@/components/practice/set-view";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireLearnerId } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
 import { conceptTitles } from "@/lib/learn/app";
+import { progressOf, settledItems } from "@/lib/learn/settle";
 import { tutorAvailable } from "@/lib/tutor/app";
 import { readSet, type SetState } from "@/lib/learn/store";
 import { cn } from "@/lib/cn";
@@ -51,8 +52,9 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
 
   const closed = set.completedAt !== null;
   const tutor = !closed && tutorAvailable();
-  const firstOpen = set.items.find((i) => !isDone(i));
-  const finished = set.items.filter(isDone).length;
+  const settled = settledItems(set, set.items);
+  const firstOpen = set.items.find((i) => !settled.get(i.instanceId));
+  const { done: finished } = progressOf(set, set.items);
   return (
     <div className="space-y-10">
       <header className="space-y-4">
