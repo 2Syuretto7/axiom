@@ -77,7 +77,7 @@ async function finishedTheOldWay(how: "shown" | "right" | "faulty") {
   await db.insert(schema.conceptState).values({
     learnerId: me.id,
     conceptId: "f1.counting",
-    masteredAt: new Date("2026-11-20T09:00:00Z"),
+    practisedAt: new Date("2026-11-20T09:00:00Z"),
     stability: 10,
     difficulty: 5,
     lastReviewedAt: new Date("2026-11-25T09:00:00Z"),

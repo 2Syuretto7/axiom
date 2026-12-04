@@ -27,11 +27,11 @@ import { decide } from "@/lib/learn/engine";
 import { MASTERY, targetSeconds, TIMING } from "@/lib/learn/mastery";
 import { REVIEWS_PER_LESSON } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
+import { loadStanding } from "@/lib/learn/standing";
 import {
   createPracticeSet,
   latestLessonSetId,
   loadSnapshot,
-  masteredCount,
   NotAllowed,
   NotFound,
   NotStarted,
@@ -442,7 +442,7 @@ describe("the Learn loop", () => {
     expect(lesson.status).toBe("completed");
   });
 
-  it("practises Counting until it is mastered, then moves on", async () => {
+  it("practises Counting until it passes Practice, then moves on", async () => {
     // Two slips in the lesson set: Learn asks for more practice before anything new.
     let s = await loadSnapshot(db, learnerId, t0);
     let d = decide(graph, s);
@@ -485,8 +485,11 @@ describe("the Learn loop", () => {
       s = await loadSnapshot(db, learnerId, t0);
       d = decide(graph, s);
     }
-    expect(s.progress.get("f1.counting")?.masteredAt).not.toBeNull();
-    expect(await masteredCount(db, learnerId)).toBe(1);
+    expect(s.progress.get("f1.counting")?.practisedAt).not.toBeNull();
+    // Practised, but not mastered: that waits for two spaced recalls and the mini-capstone.
+    const counting = (await loadStanding(db, learnerId, graph, s)).ideas.get("f1.counting");
+    expect(counting?.stages[1]).toMatchObject({ id: "practice", state: "passed" });
+    expect(counting?.mastered).toBe(false);
     // Nothing is left to practise, so Learn offers the next lesson that Counting unlocks.
     expect(d).toMatchObject({ action: "lesson", lessonId: "f1.statements" });
   });
@@ -710,7 +713,7 @@ describe("practice sets", () => {
           reasoningTheta: 3,
           fluencyAttempts: 6,
           reasoningAttempts: 3,
-          masteredAt: morning,
+          practisedAt: morning,
           stability: 30,
           difficulty: 5,
           lastReviewedAt: morning,
@@ -845,7 +848,7 @@ describe("spaced review", () => {
       await db.insert(conceptState).values({
         learnerId: id,
         conceptId,
-        masteredAt: at("2026-11-01T09:00:00Z"),
+        practisedAt: at("2026-11-01T09:00:00Z"),
         stability: 10,
         difficulty: 5,
         lastReviewedAt: new Date(t.getTime() - days * 86_400_000),
@@ -1009,7 +1012,7 @@ describe("completing a lesson", () => {
     await db.insert(conceptState).values({
       learnerId: id,
       conceptId: "f1.counting",
-      masteredAt: at("2026-11-01T09:00:00Z"),
+      practisedAt: at("2026-11-01T09:00:00Z"),
       stability: 10,
       difficulty: 5,
       lastReviewedAt: at("2026-11-25T09:00:00Z"),
@@ -1088,6 +1091,52 @@ describe("completing a lesson", () => {
       revealed: false,
       attempts: 1,
     });
+  });
+
+  it("passes Practice on a clean lesson: every own question right first time, quick and slow", async () => {
+    const { id, recall, own } = await startStatements();
+    expect(own.some((i) => i.mode === "fluency") && own.some((i) => i.mode === "reasoning")).toBe(
+      true,
+    );
+    // Statements made out to be far harder than it is, so the mastery model's bar is out of
+    // reach after one set: only the clean-lesson route can pass Practice here.
+    const hard = {
+      ...marking,
+      typical: new Map([...graph.typical, ["f1.statements", { fluency: 8, reasoning: 8 }]]),
+    };
+    for (const item of [...recall, ...own])
+      await submitAnswer(db, id, item.instanceId, rightAnswer(item.key.answer), 3000, hard, t);
+    expect(await status(id, "f1.statements")).toBe("completed");
+    const [row] = await db
+      .select()
+      .from(conceptState)
+      .where(and(eq(conceptState.learnerId, id), eq(conceptState.conceptId, "f1.statements")));
+    expect(row.practisedAt?.toISOString()).toBe(t.toISOString());
+    // Written under its old name too, for a rollback.
+    expect(row.masteredAt?.toISOString()).toBe(t.toISOString());
+    // Practised, not mastered: that waits for two spaced recalls and the mini-capstone.
+    const standing = await loadStanding(db, id, graph, await loadSnapshot(db, id, t));
+    expect(standing.ideas.get("f1.statements")).toMatchObject({ mastered: false });
+    expect(standing.lessons.get("f1.statements")).toBe("complete");
+  });
+
+  it("keeps whether each recall was due for review, and counts one recall a window", async () => {
+    const { id, recall, own } = await startStatements();
+    for (const item of [...recall, ...own]) await answer(id, item, true);
+    const rows = await db
+      .select({ role: itemInstance.role, reviewDue: itemInstance.reviewDue })
+      .from(itemInstance)
+      .where(eq(itemInstance.learnerId, id));
+    // Counting was last reviewed 15 days before, with 10 days' stability: its review was due.
+    expect(rows.filter((r) => r.role === "recall").map((r) => r.reviewDue)).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(rows.filter((r) => r.role === "own").every((r) => r.reviewDue === null)).toBe(true);
+    // Three right on one day: the first counts, and the next window opens seven days on.
+    const standing = await loadStanding(db, id, graph, await loadSnapshot(db, id, t));
+    expect(standing.ideas.get("f1.counting")?.facts.recall).toMatchObject({ passed: 1 });
   });
 
   it("brings no fresh question after a recall question's solution, nor outside a lesson's own set", async () => {

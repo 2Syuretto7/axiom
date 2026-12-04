@@ -555,9 +555,14 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   const seen = await answerSet(page, { firstSet: true, tutor });
   await expect(page.getByText(/\d of \d+ right first time\./)).toBeVisible();
   await expect(page).toHaveURL(/\/lessons\/f1\.counting/);
+  // A shown solution is not right first time, so Practice is not yet passed, but the lesson
+  // is Complete: every one of its own questions is right.
   await expect(
     page.getByTestId("summary").getByRole("listitem").filter({ hasText: "Counting" }),
-  ).toBeVisible();
+  ).toContainText("Not yet practised");
+  await page.reload();
+  await expect(page.getByTestId("lesson-state")).toHaveAttribute("data-state", "complete");
+  await expect(page.getByTestId("lesson-state")).toContainText("Complete");
   await noHorizontalOverflow(page);
 
   // One wrong answer is not mastery yet: Learn brings more practice before anything new,

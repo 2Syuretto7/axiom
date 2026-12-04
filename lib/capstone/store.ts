@@ -198,6 +198,8 @@ export async function gradedSubmissions(
 export type CapstoneProgress = {
   started: boolean;
   passed: boolean;
+  /** When the passing submission was graded, once it has passed. */
+  passedAt: Date | null;
   /** Submitted and being graded: nothing to do but wait. */
   waiting: boolean;
   restUntil: Date | null;
@@ -217,11 +219,15 @@ export async function capstoneProgress(
   return new Map(
     [...by].map(([id, subs]) => {
       const s = stateOf(subs, now);
+      const pass = subs
+        .filter((r) => r.status === "graded" && r.feedback.passed)
+        .sort((a, b) => a.draft - b.draft)[0];
       return [
         id,
         {
           started: true,
           passed: s.status === "passed",
+          passedAt: pass ? (pass.gradedAt ?? pass.createdAt) : null,
           waiting: s.status === "grading",
           restUntil: s.restUntil,
         },

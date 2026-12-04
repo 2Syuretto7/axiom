@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ConceptList } from "@/components/map/concept-list";
+import { StatusLabel } from "@/components/map/status";
+import { LessonList } from "@/components/map/lesson-list";
 import { Badge } from "@/components/ui/badge";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Check } from "@/components/ui/icons";
@@ -14,7 +16,7 @@ async function Batches() {
   const learnerId = await requireLearnerId();
   const batches = await loadMap(learnerId);
   const all = batches.flatMap((b) => b.concepts);
-  const mastered = all.filter((c) => c.status === "mastered" || c.status === "review").length;
+  const mastered = all.filter((c) => c.mastered).length;
 
   return (
     <>
@@ -37,10 +39,21 @@ async function Batches() {
           <h2 id={`batch-${b.id}`} className="mt-2 text-section-title">
             {b.title}
           </h2>
+          {b.mastered ? (
+            <div className="mt-3" data-testid="batch-mastered">
+              <StatusLabel status="mastered" />
+            </div>
+          ) : null}
           <p className="mt-2 max-w-measure text-small text-fg-secondary">{b.summary}</p>
           <div className="mt-6 max-w-reading">
             <ConceptList batch={b} />
           </div>
+          {b.lessons.length > 0 ? (
+            <div className="mt-8 max-w-reading">
+              <h3 className="mb-3 font-mono text-mono-section uppercase text-fg-faint">Lessons</h3>
+              <LessonList lessons={b.lessons} />
+            </div>
+          ) : null}
         </section>
       ))}
     </>

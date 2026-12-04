@@ -36,11 +36,15 @@ import {
   isOverTime,
   targetSeconds,
   dueAt,
+  firstMemory,
   freshProgress,
+  MASTERY,
+  memoryNow,
   withdrawAttempt,
   type ConceptProgress,
   type TypicalDifficulty,
 } from "./mastery";
+import { cleanPractice } from "./ladder";
 import { chooseReviewItems, reviewOrder } from "./review";
 import { chooseItems, type SetPurpose } from "./select";
 import { isClosed, isMissedRecall, isSettled, needingFreshQuestion, type Role } from "./settle";
@@ -128,7 +132,7 @@ function toProgress(row: ConceptRow): ConceptProgress {
             lastReviewedAt: row.lastReviewedAt,
           }
         : null,
-    masteredAt: row.masteredAt,
+    practisedAt: row.practisedAt,
   };
 }
 
@@ -143,7 +147,9 @@ function fromProgress(p: ConceptProgress, now: Date) {
     difficulty: p.memory?.difficulty ?? null,
     lastReviewedAt: p.memory?.lastReviewedAt ?? null,
     dueAt: p.memory ? dueAt(p.memory) : null,
-    masteredAt: p.masteredAt,
+    practisedAt: p.practisedAt,
+    // Under its old name too, so that a rollback to the code before the ladder still reads it.
+    masteredAt: p.practisedAt,
     updatedAt: now,
   };
 }
@@ -837,6 +843,14 @@ export async function submitAnswer(
         .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, key.concept)))
         .for("update");
       const progress = row ? toProgress(row) : freshProgress();
+      if (instance.role === "recall") {
+        // Whether the idea's spaced review was due: a due miss on an idea past Recall takes it away.
+        const due = !!progress.practisedAt && memoryNow(progress.memory, now) <= MASTERY.reviewAt;
+        await tx
+          .update(itemInstance)
+          .set({ reviewDue: due })
+          .where(eq(itemInstance.id, instanceId));
+      }
       const typical = deps.typical.get(key.concept) ?? { fluency: 0, reasoning: 0 };
       const next = applyAttempt(
         progress,
@@ -1239,7 +1253,7 @@ async function reviewWeakConcepts(
       .from(conceptState)
       .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, conceptId)))
       .for("update");
-    if (!row?.masteredAt) continue;
+    if (!row?.practisedAt) continue;
     await saveProgress(tx, learnerId, conceptId, applyReview(toProgress(row), 0, now), now);
   }
 }
@@ -1261,7 +1275,7 @@ export async function reviewConcepts(
         .from(conceptState)
         .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, conceptId)))
         .for("update");
-      if (!row?.masteredAt) continue;
+      if (!row?.practisedAt) continue;
       await saveProgress(tx, learnerId, conceptId, applyReview(toProgress(row), mean, now), now);
     }
   });
@@ -1419,6 +1433,7 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
     .select({
       id: itemInstance.id,
       key: itemInstance.key,
+      mode: itemInstance.mode,
       role: itemInstance.role,
       replaces: itemInstance.replaces,
       solvedAt: itemInstance.solvedAt,
@@ -1461,7 +1476,7 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
       .from(conceptState)
       .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, conceptId)))
       .for("update");
-    if (!row?.masteredAt || row.masteredAt >= set.createdAt) continue;
+    if (!row?.practisedAt || row.practisedAt >= set.createdAt) continue;
     // Items shown without an answer, because they could not be marked, say nothing about memory.
     // Nor do questions reported as faulty, or fresh ones served after a solution was seen.
     const scores = instances
@@ -1479,6 +1494,28 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
   }
 
   if (set.context === "lesson" && set.lessonId) {
+    // The clean-lesson route to Practice: every question on an idea in its
+    // lesson right first time, with at least one quick and one slow question.
+    for (const conceptId of set.conceptIds) {
+      const own = instances.filter(
+        (i) =>
+          i.role === "own" &&
+          i.replaces === null &&
+          !i.voidedAt &&
+          (i.key as ItemKey).concept === conceptId,
+      );
+      if (!own.every((i) => firstScore.has(i.id))) continue;
+      if (!cleanPractice(own.map((i) => ({ mode: i.mode, firstScore: firstScore.get(i.id)! }))))
+        continue;
+      const [row] = await tx
+        .select()
+        .from(conceptState)
+        .where(and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, conceptId)))
+        .for("update");
+      if (!row || row.practisedAt) continue;
+      const passed = { ...toProgress(row), practisedAt: now, memory: firstMemory(3, now) };
+      await saveProgress(tx, learnerId, conceptId, passed, now);
+    }
     await tx
       .update(lessonProgress)
       .set({ status: "completed", completedAt: now })
@@ -1491,13 +1528,4 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
       );
   }
   return true;
-}
-
-/** How many concepts are mastered, for the home page. */
-export async function masteredCount(db: AppDb, learnerId: string): Promise<number> {
-  const [row] = await db
-    .select({ n: count() })
-    .from(conceptState)
-    .where(and(eq(conceptState.learnerId, learnerId), isNotNull(conceptState.masteredAt)));
-  return row?.n ?? 0;
 }

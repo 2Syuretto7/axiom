@@ -207,7 +207,7 @@ describe("drafts and submissions", () => {
         difficulty: 5,
         lastReviewedAt: when,
         dueAt: new Date(when.getTime() + 30 * DAY),
-        masteredAt: when,
+        practisedAt: when,
         updatedAt: when,
       })),
     );

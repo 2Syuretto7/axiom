@@ -56,6 +56,8 @@ export type EngineGraph = {
 export type CapstoneStanding = {
   started: boolean;
   passed: boolean;
+  /** When it passed, if it has. */
+  passedAt?: Date | null;
   /** Submitted and being graded. */
   waiting: boolean;
   /** After a round falls short, a fresh round opens at this time. */
@@ -218,7 +220,7 @@ function readyCapstone(graph: EngineGraph, s: LearnerSnapshot): EngineCapstone |
       const st = s.capstones?.get(c.id);
       if (st?.passed || st?.waiting) return false;
       if (st?.restUntil && st.restUntil.getTime() > s.now.getTime()) return false;
-      return c.closes.every((id) => !!s.progress.get(id)?.masteredAt);
+      return c.closes.every((id) => !!s.progress.get(id)?.practisedAt);
     }) ?? null
   );
 }
@@ -300,7 +302,7 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
   // 3. A taught concept that is not yet mastered comes before anything new,
   //    unless it has already had several practice sets.
   const taught = graph.lessons.filter((l) => s.lessons.get(l.id)?.status === "completed");
-  const needsWork = taught.flatMap((l) => l.teaches).filter((c) => !s.progress.get(c)?.masteredAt);
+  const needsWork = taught.flatMap((l) => l.teaches).filter((c) => !s.progress.get(c)?.practisedAt);
   const stuckOn = needsWork.filter(
     (c) => (s.setsByConcept.get(c) ?? 0) < MAX_SETS_BEFORE_MOVING_ON,
   );
@@ -336,7 +338,7 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
       }
     }
 
-    const mastered = [...s.progress.entries()].filter(([, p]) => p.masteredAt);
+    const mastered = [...s.progress.entries()].filter(([, p]) => p.practisedAt);
     const bySubject = { mathematics: 0, philosophy: 0 };
     for (const [id] of mastered) {
       const c = graph.concepts.get(id);
@@ -372,7 +374,7 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
           l.teaches.includes(e.to) &&
           (() => {
             const p = s.progress.get(e.from);
-            return !!p?.masteredAt && s.now.getTime() - p.masteredAt.getTime() >= 7 * DAY;
+            return !!p?.practisedAt && s.now.getTime() - p.practisedAt.getTime() >= 7 * DAY;
           })(),
       )
         ? 1

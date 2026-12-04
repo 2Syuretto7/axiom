@@ -150,7 +150,7 @@ beforeAll(async () => {
     stability: 10,
     difficulty: 5,
     lastReviewedAt: new Date(t0.getTime() - 10 * DAY),
-    masteredAt: new Date(t0.getTime() - 10 * DAY),
+    practisedAt: new Date(t0.getTime() - 10 * DAY),
   });
 }, 60_000);
 afterAll(async () => close());
@@ -364,7 +364,7 @@ describe("the nightly job", () => {
       stability: 10,
       difficulty: 5,
       lastReviewedAt: new Date(at.getTime() - 10 * DAY),
-      masteredAt: new Date(at.getTime() - 10 * DAY),
+      practisedAt: new Date(at.getTime() - 10 * DAY),
     });
     const wanted = await runNightly(deps(at), { dryRun: true });
     const before = api.batches.length;

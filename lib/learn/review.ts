@@ -23,15 +23,15 @@ export function reviewOrder(
 ): string[] {
   const own = new Set(lessonConcepts);
   const earlier = [...progress.entries()].filter(
-    ([id, p]) => !own.has(id) && (p.masteredAt || p.fluencyAttempts + p.reasoningAttempts > 0),
+    ([id, p]) => !own.has(id) && (p.practisedAt || p.fluencyAttempts + p.reasoningAttempts > 0),
   );
   const mastered = earlier
-    .filter(([, p]) => p.masteredAt)
+    .filter(([, p]) => p.practisedAt)
     .sort(
       ([a, p], [b, q]) => memoryNow(p.memory, now) - memoryNow(q.memory, now) || a.localeCompare(b),
     );
   const learning = earlier
-    .filter(([, p]) => !p.masteredAt)
+    .filter(([, p]) => !p.practisedAt)
     .sort(
       ([a, p], [b, q]) =>
         Math.min(p.fluencyTheta, p.reasoningTheta) - Math.min(q.fluencyTheta, q.reasoningTheta) ||

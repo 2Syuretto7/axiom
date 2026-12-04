@@ -1,5 +1,6 @@
 /**
- * The mastery model: three numbers per concept.
+ * The model behind Practice, the second of an idea's five stages: three
+ * numbers per concept. Mastery itself takes the whole ladder (./ladder).
  *
  * Fluency (System One) and reasoning (System Two) are ability estimates θ,
  * updated after every graded attempt by an Elo-style rule:
@@ -11,8 +12,8 @@
  * typical item would be answered correctly three times in four, the fair
  * expectation for someone who has met every prerequisite and read the lesson.
  * With these values one clean practice set (five quick and four slow items)
- * reaches mastery, and after a slip about six right answers in a row restore
- * it, which is what 85 per cent means. The plan's first guess, K from 0.4,
+ * meets the bar for Practice, and after a slip about six right answers in a
+ * row restore it, which is what 85 per cent means. The plan's first guess, K from 0.4,
  * needed twenty or more perfect answers.
  *
  * Memory follows the FSRS forgetting curve, R(t) = (1 + 19/81 · t/S)^-0.5,
@@ -28,7 +29,7 @@ export const MASTERY = {
   minReasoningAttempts: 2,
   /** The last three attempts needed at most this hint level. */
   maxRecentHint: 1,
-  /** A mastered concept below this recall is shaky, and gates what builds on it. */
+  /** A practised concept below this recall is shaky, and gates what builds on it. */
   memoryFloor: 0.85,
   /** A review falls due when predicted recall drops to this. */
   reviewAt: 0.9,
@@ -185,7 +186,7 @@ export const dueAt = (memory: Memory) =>
   new Date(memory.lastReviewedAt.getTime() + memory.stability * DAY);
 
 // ---------------------------------------------------------------------------
-// Mastery
+// Practice
 
 export type ConceptProgress = {
   fluencyTheta: number;
@@ -195,7 +196,8 @@ export type ConceptProgress = {
   /** Hint levels of the most recent graded attempts, newest last. */
   recentHints: number[];
   memory: Memory | null;
-  masteredAt: Date | null;
+  /** When the concept passed Practice, or null. */
+  practisedAt: Date | null;
 };
 
 export const freshProgress = (): ConceptProgress => ({
@@ -205,13 +207,14 @@ export const freshProgress = (): ConceptProgress => ({
   reasoningAttempts: 0,
   recentHints: [],
   memory: null,
-  masteredAt: null,
+  practisedAt: null,
 });
 
 /** Typical item difficulty for a concept in each mode: the median of its items. */
 export type TypicalDifficulty = { fluency: number; reasoning: number };
 
-export function meetsMastery(p: ConceptProgress, typical: TypicalDifficulty): boolean {
+/** Today's Elo bar for Practice: 85 per cent in both systems, enough answers, light hints lately. */
+export function meetsPracticeBar(p: ConceptProgress, typical: TypicalDifficulty): boolean {
   const attempts = p.fluencyAttempts + p.reasoningAttempts;
   const recent = p.recentHints.slice(-3);
   return (
@@ -224,18 +227,18 @@ export function meetsMastery(p: ConceptProgress, typical: TypicalDifficulty): bo
   );
 }
 
-/** Mastered, and still remembered well enough to build on. */
+/** Past Practice, and still remembered well enough to build on. */
 export function isSolid(p: ConceptProgress | undefined, now: Date): boolean {
-  return !!p?.masteredAt && memoryNow(p.memory, now) >= MASTERY.memoryFloor;
+  return !!p?.practisedAt && memoryNow(p.memory, now) >= MASTERY.memoryFloor;
 }
 
-/** Mastered, but recall has slipped below the floor: a review comes first. */
+/** Past Practice, but recall has slipped below the floor: a review comes first. */
 export function isShaky(p: ConceptProgress | undefined, now: Date): boolean {
-  return !!p?.masteredAt && memoryNow(p.memory, now) < MASTERY.memoryFloor;
+  return !!p?.practisedAt && memoryNow(p.memory, now) < MASTERY.memoryFloor;
 }
 
 /**
- * Applies one graded attempt. Mastery, once reached, starts the concept's
+ * Applies one graded attempt. Practice, once passed, starts the concept's
  * memory; afterwards each new day's practice counts as a review.
  */
 export function applyAttempt(
@@ -263,8 +266,8 @@ export function applyAttempt(
     );
     next.reasoningAttempts = p.reasoningAttempts + 1;
   }
-  if (!next.masteredAt && meetsMastery(next, typical)) {
-    next.masteredAt = now;
+  if (!next.practisedAt && meetsPracticeBar(next, typical)) {
+    next.practisedAt = now;
     next.memory = firstMemory(3, now);
   }
   return next;
@@ -310,7 +313,7 @@ export function applyReview(p: ConceptProgress, meanScore: number, now: Date): C
 /**
  * Corrects an earlier attempt's effect when its score changes, as after an
  * appeal: ability moves by the step size times the change in score, at the
- * step size that attempt had. Mastery is checked again; it is never taken
+ * step size that attempt had. Practice is checked again; it is never taken
  * away here.
  */
 export function applyCorrection(
@@ -323,8 +326,8 @@ export function applyCorrection(
   const step = stepSize(change.attemptsBefore) * change.delta;
   if (change.mode === "fluency") next.fluencyTheta = p.fluencyTheta + step;
   else next.reasoningTheta = p.reasoningTheta + step;
-  if (!next.masteredAt && meetsMastery(next, typical)) {
-    next.masteredAt = now;
+  if (!next.practisedAt && meetsPracticeBar(next, typical)) {
+    next.practisedAt = now;
     next.memory = firstMemory(3, now);
   }
   return next;

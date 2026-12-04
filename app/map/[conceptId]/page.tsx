@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { StageList } from "@/components/map/stages";
 import { StatusLabel } from "@/components/map/status";
 import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -99,6 +100,14 @@ async function Concept({ params }: { params: Promise<{ conceptId: string }> }) {
           </Button>
         </div>
       ) : null}
+
+      <StageList
+        stages={c.stages}
+        masteredAt={c.masteredAt}
+        lostAt={c.lostAt}
+        timeZone={c.timeZone}
+        now={new Date()}
+      />
 
       <Memory c={c} />
 

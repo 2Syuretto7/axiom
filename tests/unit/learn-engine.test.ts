@@ -16,7 +16,15 @@ import {
   type LearnerSnapshot,
   type LessonState,
 } from "@/lib/learn/engine";
+import {
+  cleanPractice,
+  isRightFirstTime,
+  type LessonMastery,
+  type RecallAnswer,
+} from "@/lib/learn/ladder";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
+import { standingOf } from "@/lib/learn/standing";
+import { localDay } from "@/lib/learn/time";
 import {
   MASTERY,
   applyAttempt,
@@ -26,7 +34,7 @@ import {
   TIMING,
   firstMemory,
   freshProgress,
-  meetsMastery,
+  meetsPracticeBar,
   memoryNow,
   predictSuccess,
   retrievability,
@@ -185,13 +193,13 @@ describe("the mastery model", () => {
       reasoningAttempts: 2,
       recentHints: [0, 1, 0],
     };
-    expect(meetsMastery(strong, typical)).toBe(true);
-    expect(meetsMastery({ ...strong, reasoningTheta: 1.5 }, typical)).toBe(false);
-    expect(meetsMastery({ ...strong, fluencyAttempts: 3 }, typical)).toBe(false);
-    expect(meetsMastery({ ...strong, reasoningAttempts: 1, fluencyAttempts: 5 }, typical)).toBe(
+    expect(meetsPracticeBar(strong, typical)).toBe(true);
+    expect(meetsPracticeBar({ ...strong, reasoningTheta: 1.5 }, typical)).toBe(false);
+    expect(meetsPracticeBar({ ...strong, fluencyAttempts: 3 }, typical)).toBe(false);
+    expect(meetsPracticeBar({ ...strong, reasoningAttempts: 1, fluencyAttempts: 5 }, typical)).toBe(
       false,
     );
-    expect(meetsMastery({ ...strong, recentHints: [0, 2, 0] }, typical)).toBe(false);
+    expect(meetsPracticeBar({ ...strong, recentHints: [0, 2, 0] }, typical)).toBe(false);
     expect(predictSuccess(2, 0)).toBeGreaterThan(MASTERY.threshold);
   });
 
@@ -210,10 +218,10 @@ describe("the mastery model", () => {
       });
       return p;
     };
-    expect(set([1, 1, 1, 1, 1, 1, 1, 1, 1]).masteredAt).toEqual(T0);
-    expect(set([1, 0, 1, 1, 1, 1, 0, 1, 1]).masteredAt).toBeNull();
+    expect(set([1, 1, 1, 1, 1, 1, 1, 1, 1]).practisedAt).toEqual(T0);
+    expect(set([1, 0, 1, 1, 1, 1, 0, 1, 1]).practisedAt).toBeNull();
     const slipThenSteady = [1, 0, 1, 1, 1, 1, 0, 1, 1, ...Array<number>(18).fill(1)];
-    expect(set(slipThenSteady).masteredAt).toEqual(T0);
+    expect(set(slipThenSteady).practisedAt).toEqual(T0);
   });
 
   it("starts memory at mastery, and reviews change it", () => {
@@ -227,7 +235,7 @@ describe("the mastery model", () => {
         T0,
       );
     }
-    expect(p.masteredAt).toEqual(T0);
+    expect(p.practisedAt).toEqual(T0);
     expect(memoryNow(p.memory, T0)).toBeCloseTo(1);
     const week = new Date(T0.getTime() + 7 * DAY);
     expect(memoryNow(p.memory, week)).toBeLessThan(0.9);
@@ -269,14 +277,14 @@ function snapshot(over: Partial<LearnerSnapshot> = {}): LearnerSnapshot {
   };
 }
 
-const masteredAt = (when: Date, stability = 30): ConceptProgress => ({
+const practisedAt = (when: Date, stability = 30): ConceptProgress => ({
   ...freshProgress(),
   fluencyTheta: 3,
   reasoningTheta: 3,
   fluencyAttempts: 6,
   reasoningAttempts: 3,
   recentHints: [0, 0, 0],
-  masteredAt: when,
+  practisedAt: when,
   memory: { stability, difficulty: 5, lastReviewedAt: when },
 });
 
@@ -325,7 +333,7 @@ describe("the Learn engine", () => {
       lessonId: "l-a",
       conceptIds: ["a"],
     });
-    const progress = new Map([["a", masteredAt(T0)]]);
+    const progress = new Map([["a", practisedAt(T0)]]);
     const d = decide(g, snapshot({ lessons, progress }));
     expect(d).toMatchObject({ action: "lesson" });
     expect(["l-b", "l-p"]).toContain((d as { lessonId: string }).lessonId);
@@ -341,7 +349,7 @@ describe("the Learn engine", () => {
       lessonId: "l-p",
     });
     const pDone = new Map([...lessons, ["l-p", done()]]);
-    const progress = new Map([["p", masteredAt(T0)]]);
+    const progress = new Map([["p", practisedAt(T0)]]);
     expect(decide(g, snapshot({ lessons: pDone, progress, setsByConcept: sets }))).toMatchObject({
       action: "review",
       purpose: "deepen",
@@ -350,7 +358,7 @@ describe("the Learn engine", () => {
 
   it("has no warm-up: due reviews wait for the three questions that open the next lesson", () => {
     const old = new Date(T0.getTime() - 40 * DAY);
-    const progress = new Map([["a", masteredAt(old, 10)]]);
+    const progress = new Map([["a", practisedAt(old, 10)]]);
     const lessons = new Map([["l-a", done(old)]]);
     // A has faded, so B, which needs it, stays closed; P opens, and its first questions review A.
     expect(memoryNow(progress.get("a")!.memory, T0)).toBeLessThan(MASTERY.memoryFloor);
@@ -365,13 +373,13 @@ describe("the Learn engine", () => {
     // Three lessons done, and D waits on B, which has had its practice sets without mastery.
     const ids = ["a", "b", "c"];
     const flat = graphOf([...ids, "d"], [["b", "d"]]);
-    const progress = new Map(ids.map((id) => [id, masteredAt(T0)]));
+    const progress = new Map(ids.map((id) => [id, practisedAt(T0)]));
     // B is the weakest; it is alone in its lesson, so the practice is on B alone.
     progress.set("b", {
       ...progress.get("b")!,
       fluencyTheta: -2,
       reasoningTheta: -2,
-      masteredAt: null,
+      practisedAt: null,
       memory: null,
     });
     const setsByConcept = new Map([["b", MAX_SETS_BEFORE_MOVING_ON]]);
@@ -410,7 +418,7 @@ describe("the Learn engine", () => {
       const id = (d as { lessonId: string }).lessonId;
       taught.push(id);
       lessons.set(id, done());
-      for (const c of g.lessons.find((l) => l.id === id)!.teaches) progress.set(c, masteredAt(T0));
+      for (const c of g.lessons.find((l) => l.id === id)!.teaches) progress.set(c, practisedAt(T0));
     }
     expect(taught.sort()).toEqual(["l-a", "l-b", "l-c", "l-p"]);
   });
@@ -421,7 +429,7 @@ describe("the Learn engine", () => {
     const after = (id: string) =>
       snapshot({
         lessons: new Map([[`l-${id}`, done()]]),
-        progress: new Map([[id, masteredAt(T0)]]),
+        progress: new Map([[id, practisedAt(T0)]]),
       });
     expect(decide(g2, after("a"))).toMatchObject({ lessonId: "l-b", bridge: false });
     // After b, only x is left and it shares no edge with b.
@@ -431,8 +439,8 @@ describe("the Learn engine", () => {
         ["l-b", done()],
       ]),
       progress: new Map([
-        ["a", masteredAt(T0)],
-        ["b", masteredAt(T0)],
+        ["a", practisedAt(T0)],
+        ["b", practisedAt(T0)],
       ]),
     });
     expect(decide(g2, s)).toMatchObject({ lessonId: "l-x", bridge: true });
@@ -442,7 +450,7 @@ describe("the Learn engine", () => {
     const g3 = graphOf(["a"], []);
     const s = snapshot({
       lessons: new Map([["l-a", done()]]),
-      progress: new Map([["a", masteredAt(T0)]]),
+      progress: new Map([["a", practisedAt(T0)]]),
     });
     expect(decide(g3, s)).toMatchObject({ action: "rest" });
   });
@@ -467,8 +475,8 @@ describe("capstones in Learn", () => {
         ["l-b", done()],
       ]),
       progress: new Map([
-        ["a", masteredAt(T0)],
-        ["b", masteredAt(T0)],
+        ["a", practisedAt(T0)],
+        ["b", practisedAt(T0)],
       ]),
       ...over,
     });
@@ -480,7 +488,7 @@ describe("capstones in Learn", () => {
   });
 
   it("waits while a concept it closes is not yet mastered", () => {
-    const s = learnt({ progress: new Map([["a", masteredAt(T0)]]) });
+    const s = learnt({ progress: new Map([["a", practisedAt(T0)]]) });
     expect(decide(g(), s).action).not.toBe("milestone");
   });
 
@@ -489,8 +497,8 @@ describe("capstones in Learn", () => {
     const s = learnt({
       now: later,
       progress: new Map([
-        ["a", masteredAt(T0, 5)],
-        ["b", masteredAt(later)],
+        ["a", practisedAt(T0, 5)],
+        ["b", practisedAt(later)],
       ]),
     });
     expect(decide(g(), s)).toMatchObject({ action: "milestone" });
@@ -622,6 +630,12 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
   let now = new Date(T0);
   const s = snapshot();
   const violations: string[] = [];
+  // The ladder (lib/learn/ladder.ts): recall answers by idea, when each idea was first taught,
+  // and each lesson's state so far.
+  const recall = new Map<string, RecallAnswer[]>();
+  const taughtAt = new Map<string, Date>();
+  const lessonStates = new Map<string, LessonMastery>();
+  let mastered = 0;
   // Every set is on a lesson's page, and opens with three spaced review questions
   // on earlier concepts (lib/learn/review.ts), quick ones, before its own.
   const takeSet = (conceptIds: string[], size: number, lesson: EngineLesson) => {
@@ -630,6 +644,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       ? Array.from({ length: REVIEWS_PER_LESSON }, (_, i) => order[i % order.length])
       : [];
     const scores = new Map<string, number[]>();
+    const own = new Map<string, Array<{ mode: "fluency" | "reasoning"; firstScore: number }>>();
     for (let i = 0; i < reviews.length + size; i++) {
       const review = i < reviews.length;
       const c = review ? reviews[i] : conceptIds[(i - reviews.length) % conceptIds.length];
@@ -640,7 +655,14 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       const hintLevel = rand() < 0.15 ? 1 + Math.floor(rand() * 2) : 0;
       const score = creditedScore({ score: correct ? 1 : 0, hintLevel, mode });
       const before = s.progress.get(c) ?? freshProgress();
-      const wasMastered = !!before.masteredAt;
+      const wasMastered = !!before.practisedAt;
+      if (review) {
+        // Whether the idea's spaced review was due, as the store keeps it.
+        const due = wasMastered && memoryNow(before.memory, now) <= MASTERY.reviewAt;
+        recall.set(c, [...(recall.get(c) ?? []), { at: now, right: isRightFirstTime(score), due }]);
+      } else {
+        own.set(c, [...(own.get(c) ?? []), { mode, firstScore: score }]);
+      }
       s.progress.set(
         c,
         applyAttempt(before, { mode, difficulty: b, score, hintLevel }, typical, now),
@@ -654,6 +676,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       );
     }
     for (const c of conceptIds) s.setsByConcept.set(c, (s.setsByConcept.get(c) ?? 0) + 1);
+    return own;
   };
 
   let previous: EngineLesson | null = null;
@@ -672,9 +695,9 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
               p.memory.stability,
             )
           : 0;
-        if (!p?.masteredAt || recall < MASTERY.memoryFloor) {
+        if (!p?.practisedAt || recall < MASTERY.memoryFloor) {
           violations.push(
-            `${lesson.id} offered with ${e.from} not solid (mastered: ${!!p?.masteredAt}, recall ${recall.toFixed(3)})`,
+            `${lesson.id} offered with ${e.from} not solid (mastered: ${!!p?.practisedAt}, recall ${recall.toFixed(3)})`,
           );
         }
       }
@@ -700,10 +723,17 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
           violations.push(`${lesson.id} follows ${previous.id} without an edge or a bridge`);
       }
       previous = lesson;
+      for (const t of lesson.teaches) if (!taughtAt.has(t)) taughtAt.set(t, now);
       s.lessons.set(lesson.id, { status: "started", startedAt: now, completedAt: null });
     } else if (d.action === "resume" && d.kind === "lesson") {
       const lesson = graph.lessons.find((l) => l.id === d.lessonId)!;
-      takeSet(lesson.teaches, 9, lesson);
+      const own = takeSet(lesson.teaches, 9, lesson);
+      // The clean-lesson route to Practice, as the store takes it when the lesson is finished.
+      for (const [c, answers] of own) {
+        const p = s.progress.get(c)!;
+        if (!p.practisedAt && cleanPractice(answers))
+          s.progress.set(c, { ...p, practisedAt: now, memory: firstMemory(3, now) });
+      }
       s.lessons.set(lesson.id, {
         status: "completed",
         startedAt: s.lessons.get(lesson.id)!.startedAt,
@@ -723,7 +753,7 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
     } else if (d.action === "milestone") {
       const capstone = graph.capstones!.find((c) => c.id === d.capstoneId)!;
       for (const c of capstone.closes) {
-        if (!s.progress.get(c)?.masteredAt)
+        if (!s.progress.get(c)?.practisedAt)
           violations.push(`capstone ${capstone.id} offered with ${c} not mastered`);
       }
       // A round: pass, or rest three days before the next.
@@ -732,41 +762,67 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       s.capstones.set(capstone.id, {
         started: true,
         passed,
+        passedAt: passed ? now : null,
         waiting: false,
         restUntil: passed ? null : new Date(now.getTime() + 3 * DAY),
       });
+    }
+    // The ladder: no idea is mastered sooner than ten calendar days after it was first
+    // taught, and a lesson once Complete never drops below it.
+    const standing = standingOf({ graph, snapshot: s, recall, timeZone: "UTC" });
+    mastered = 0;
+    for (const [id, idea] of standing.ideas) {
+      if (!idea.mastered) continue;
+      mastered++;
+      const from = taughtAt.get(id);
+      const days = from ? localDay(idea.masteredAt!, "UTC") - localDay(from, "UTC") : -1;
+      if (days < 10) violations.push(`${id} mastered ${days} days after it was taught`);
+    }
+    for (const [id, state] of standing.lessons) {
+      const was = lessonStates.get(id);
+      if (was && was !== "incomplete" && state === "incomplete")
+        violations.push(`${id} dropped from ${was} to Incomplete`);
+      lessonStates.set(id, state);
     }
     // Time passes: usually hours, sometimes days or weeks away.
     const gap = rand() < 0.1 ? (1 + rand() * 30) * DAY : (1 + rand() * 6) * 3_600_000;
     now = new Date(now.getTime() + gap);
   }
-  return { violations, lessonsTaken: s.lessons.size };
+  return { violations, lessonsTaken: s.lessons.size, mastered };
 }
 
 describe("simulated learners (property)", () => {
   it("never receive a lesson with an unmastered or forgotten prerequisite, in 10,000 runs", () => {
     let lessonsTaken = 0;
+    let mastered = 0;
     fc.assert(
       fc.property(worldArb, learnerArb, (world, learner) => {
         const r = simulate(world, learner);
         lessonsTaken += r.lessonsTaken;
+        mastered += r.mastered;
         expect(r.violations).toEqual([]);
       }),
       { numRuns: 10_000 },
     );
     // The runs really do teach: on average more than one lesson each.
     expect(lessonsTaken).toBeGreaterThan(10_000);
+    // And some ideas really are mastered, so the ten-day check is not empty.
+    expect(mastered).toBeGreaterThan(0);
   }, 120_000);
 
   it("teach every lesson to a strong learner who keeps coming back", () => {
+    let mastered = 0;
     fc.assert(
       fc.property(worldArb, (world) => {
         const r = simulate(world, { ability: 4, seed: 7, steps: 400 });
+        mastered += r.mastered;
         expect(r.violations).toEqual([]);
         expect(r.lessonsTaken).toBe(world.graph.lessons.length);
       }),
       { numRuns: 300 },
     );
+    // Mastery comes, after ten days at the earliest (checked in every run).
+    expect(mastered).toBeGreaterThan(0);
   }, 120_000);
 
   it("check prerequisites the same way the engine does", () => {

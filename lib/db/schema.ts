@@ -100,6 +100,17 @@ export const conceptState = pgTable(
     difficulty: real("difficulty"),
     lastReviewedAt: at("last_reviewed_at"),
     dueAt: at("due_at"),
+    /**
+     * When the concept passed Practice, the second of its five stages: the
+     * mastery model's bar, or every question on it in its lesson right first
+     * time. Learn builds on this; mastery itself is worked out from the
+     * ladder (lib/learn/ladder.ts), never stored.
+     */
+    practisedAt: at("practised_at"),
+    /**
+     * The same moment under its old name, written with practised_at so that a
+     * rollback to the code before the ladder still reads it. Nothing reads it now.
+     */
     masteredAt: at("mastered_at"),
     /** Hint levels of the latest graded attempts, newest last: mastery needs the last three to be light. */
     recentHints: smallint("recent_hints")
@@ -206,6 +217,12 @@ export const itemInstance = pgTable(
     replaces: uuid("replaces").references((): AnyPgColumn => itemInstance.id, {
       onDelete: "set null",
     }),
+    /**
+     * For a recall question: whether the idea's spaced review was due when it
+     * was first answered (its memory at 90 per cent or less). A due miss on an
+     * idea past Recall sends it back to the start of Recall.
+     */
+    reviewDue: boolean("review_due"),
     /** Hints shown so far. Each one used before the first answer takes 15 per cent off its credit. */
     hintsShown: smallint("hints_shown").notNull().default(0),
     /** The highest hint level the tutor has given on this item. It costs credit as hints do. */

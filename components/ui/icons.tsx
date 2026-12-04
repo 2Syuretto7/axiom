@@ -51,6 +51,15 @@ export function Check(props: IconProps) {
   );
 }
 
+/** A flight of steps: an idea part of the way up to mastery. */
+export function Steps(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 13h3.5V9.5h3.5V6h3.5V2.5" />
+    </Icon>
+  );
+}
+
 export function Cross(props: IconProps) {
   return (
     <Icon {...props}>

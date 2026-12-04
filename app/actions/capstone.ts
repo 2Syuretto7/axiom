@@ -32,7 +32,7 @@ async function mayWrite(learnerId: string, capstone: CapstoneInfo): Promise<bool
   const state = await capstoneState(db(), learnerId, capstone.id);
   if (state.status !== "new") return true;
   const progress = await loadProgress(db(), learnerId);
-  return capstone.closes.every((id) => !!progress.get(id)?.masteredAt);
+  return capstone.closes.every((id) => !!progress.get(id)?.practisedAt);
 }
 
 function refused(e: unknown): { ok: false; message: string } {
