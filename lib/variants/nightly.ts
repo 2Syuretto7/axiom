@@ -29,6 +29,7 @@ import { recordUsage } from "@/lib/ai/usage";
 import { answerSpecSchema, type AnswerSpec, type WrittenSpec } from "@/lib/assess/answers";
 import { checkAnswer } from "@/lib/assess/check";
 import { fingerprint, tooClose } from "@/lib/assess/variants/fingerprint";
+import { variantFits } from "@/lib/assess/variants/fresh";
 import { hasGenerator } from "@/lib/assess/variants/generators";
 import type { ItemInfo } from "@/lib/content/load";
 import { conceptState, variant, variantBatch } from "@/lib/db/schema";
@@ -73,6 +74,8 @@ export type NightlyReport = {
     rejected: number;
   }>;
   stillRunning: number;
+  /** Variants retired because their question has since been rewritten. */
+  retired: number;
   /** Templates short of variants for the next three days of reviews, and how many each needs. */
   demand: Array<{ templateId: string; want: number }>;
   sent: {
@@ -174,6 +177,7 @@ export function toVariant(
   }
   const parsed = answerSpecSchema.safeParse(answer);
   if (!parsed.success) return `Its answer does not fit: ${parsed.error.issues[0]?.message}`;
+  if (!variantFits(item, parsed.data)) return "It does not meet its question's format.";
   return { prompt, answer: parsed.data, hints, solution };
 }
 
@@ -233,8 +237,14 @@ export async function demand(
       })
       .map((s) => s.conceptId),
   );
+  // A template whose variants could not be served in its format (a quick question that
+  // needs its own named mistakes for four options) gets none.
   const wanted = items.filter(
-    (i) => due.has(i.concept) && !hasGenerator(i.id) && AI_KINDS.has(i.answer.kind),
+    (i) =>
+      due.has(i.concept) &&
+      !hasGenerator(i.id) &&
+      AI_KINDS.has(i.answer.kind) &&
+      variantFits(i, i.answer),
   );
   if (wanted.length === 0) return [];
 
@@ -279,6 +289,28 @@ async function record(db: AppDb, m: BetaMessage, now: Date) {
     },
     now,
   );
+}
+
+/** Retires every waiting or ready variant that no longer fits its question, and counts them. */
+export async function retireStale(db: AppDb, items: ItemInfo[], dryRun = false): Promise<number> {
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const live = await db
+    .select({ id: variant.id, templateId: variant.templateId, answer: variant.answer })
+    .from(variant)
+    .where(inArray(variant.status, ["unverified", "ready"]));
+  const stale = live
+    .filter((v) => {
+      const item = byId.get(v.templateId);
+      return item && !variantFits(item, v.answer as AnswerSpec);
+    })
+    .map((v) => v.id);
+  if (stale.length && !dryRun) {
+    await db
+      .update(variant)
+      .set({ status: "retired", reason: "Its question was rewritten since it was written." })
+      .where(inArray(variant.id, stale));
+  }
+  return stale.length;
 }
 
 /** Reads an ended generate batch: each variant is checked for shape and closeness, then waits. */
@@ -377,6 +409,7 @@ export async function runNightly(
     dryRun,
     collected: [],
     stillRunning: 0,
+    retired: 0,
     demand: [],
     sent: { verify: { batchId: null, requests: 0 }, generate: { batchId: null, requests: 0 } },
   };
@@ -404,7 +437,10 @@ export async function runNightly(
     report.collected.push({ batchId: b.id, phase: b.phase, ...counts });
   }
 
-  // 2. Check every variant still waiting, independently.
+  // 2. Retire variants written for a question before it was rewritten: they are never served.
+  report.retired = await retireStale(db, items, dryRun);
+
+  // 3. Check every variant still waiting, independently.
   const waiting = await db
     .select()
     .from(variant)
@@ -444,7 +480,7 @@ export async function runNightly(
     report.sent.verify.batchId = batch.id;
   }
 
-  // 3. Ask for what the next three days of reviews will need.
+  // 4. Ask for what the next three days of reviews will need.
   report.demand = await demand(db, items, now);
   const byId = new Map(items.map((i) => [i.id, i]));
   const generateRequests = report.demand
