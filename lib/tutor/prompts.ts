@@ -58,6 +58,8 @@ export function describeKey(spec: AnswerSpec): string {
   switch (spec.kind) {
     case "expression":
       return `The answer is ${spec.expected}${spec.form !== "any" ? `, written as ${spec.form}` : ""}.`;
+    case "word":
+      return `The answer is the word or name "${spec.expected}"${spec.accept.length ? `, also accepted as ${spec.accept.map((a) => `"${a}"`).join(", ")}` : ""}.`;
     case "choice":
       return `Options:\n${spec.options
         .map((o, i) => `${i + 1}. ${o}${spec.correct.includes(i) ? " (correct)" : ""}`)
@@ -80,6 +82,8 @@ export function describeAnswer(spec: AnswerSpec, answer: Answer): string {
   switch (answer.kind) {
     case "expression":
       return `$${answer.latex}$`;
+    case "word":
+      return `"${answer.text}"`;
     case "choice":
       return spec.kind === "choice"
         ? answer.selected.map((i) => `"${spec.options[i] ?? i}"`).join(" and ")
@@ -104,6 +108,8 @@ export function describeAnswer(spec: AnswerSpec, answer: Answer): string {
 export type QuestionMaterial = {
   prompt: string;
   spec: AnswerSpec;
+  /** A System One question served as a choice: the typed answer it was written with. */
+  typed?: AnswerSpec;
   solution: string;
   hints: string[];
   mode: "fluency" | "reasoning";

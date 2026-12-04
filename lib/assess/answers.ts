@@ -60,6 +60,13 @@ export const answerSpecSchema = z.discriminatedUnion("kind", [
     tolerance: z.number().positive().optional(),
   }),
   z.object({
+    /** A word or a short name, such as a fallacy's: typed, and checked against accepted forms. */
+    kind: z.literal("word"),
+    expected: z.string().min(1),
+    /** Other ways of writing it that are just as right, such as "ad hominem" for "personal attack". */
+    accept: z.array(z.string().min(1)).default([]),
+  }),
+  z.object({
     kind: z.literal("choice"),
     options: z.array(z.string().min(1)).min(2),
     /** Indices of the correct options, from 0. More than one makes it a "choose all" item. */
@@ -95,6 +102,7 @@ const proofLineSchema = z.object({
 
 export const answerSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("expression"), latex: z.string().max(2000) }),
+  z.object({ kind: z.literal("word"), text: z.string().max(200) }),
   z.object({ kind: z.literal("choice"), selected: z.array(z.number().int().min(0)).max(20) }),
   z.object({ kind: z.literal("truth-table"), column: z.array(z.boolean()).max(4096) }),
   z.object({
@@ -123,4 +131,6 @@ export type CheckResult = {
 };
 
 export type WrittenSpec = Extract<AnswerSpec, { kind: "written" }>;
+/** An answer typed as a short value: what System One serves as a choice of four. */
+export type TypedSpec = Extract<AnswerSpec, { kind: "expression" | "word" }>;
 export type Anchor = z.infer<typeof anchorSchema>;

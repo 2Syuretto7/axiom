@@ -219,6 +219,35 @@ describe("the code half of the leak guard", () => {
     ).toBe("quotes the correct option");
   });
 
+  it("catches the answer of a quick question served as a choice, by its typed answer", () => {
+    const served: AnswerSpec = {
+      kind: "choice",
+      options: ["$4$", "$5$", "$6$", "$7$"],
+      correct: [1],
+    };
+    expect(codeLeak("So it must be 5.", { answer: served, typed: number, solution: "x" })).toMatch(
+      /states the answer/,
+    );
+    expect(
+      codeLeak("Count them again.", { answer: served, typed: number, solution: "x" }),
+    ).toBeNull();
+  });
+
+  it("catches a word answer, unless the question names it too", () => {
+    const word: AnswerSpec = {
+      kind: "word",
+      expected: "slippery slope",
+      accept: ["domino fallacy"],
+    };
+    const key = { answer: word, solution: "x" };
+    expect(codeLeak("This is a Slippery-slope, surely.", key)).toMatch(/states the answer/);
+    expect(codeLeak("Think of a domino fallacy.", key)).toMatch(/states the answer/);
+    expect(codeLeak("Which step in the chain is weakest?", key)).toBeNull();
+    expect(
+      codeLeak("Is it a slippery slope?", key, "Is this a slippery slope or a false dilemma?"),
+    ).toBeNull();
+  });
+
   it(`catches ${COPIED_RUN} words in a row copied from the worked solution`, () => {
     const words = flatten(question.solution).match(/[a-z0-9]+/g)!;
     // An answer the solution never mentions, so only the copying is caught.
@@ -609,7 +638,9 @@ describe("the tutor's records", () => {
       t0,
     ))!;
     const set = (await readSet(db, row.id, setId))!;
-    const item = set.items.find((i) => i.key.answer.kind === "expression")!;
+    // A quick question written with a typed answer, served as a choice of four.
+    const item = set.items.find((i) => i.key.typed?.kind === "expression")!;
+    expect(item.key.answer.kind).toBe("choice");
     // A quick question is covered until Start, and the tutor waits for it too.
     if (item.mode === "fluency") {
       await expect(questionForTutor(db, row.id, item.instanceId, deps())).rejects.toBeInstanceOf(
@@ -627,12 +658,23 @@ describe("the tutor's records", () => {
     now,
   });
 
-  const answerWith = (learnerId: string, instanceId: string, latex: string) =>
+  /** The option chosen: the right one, or the nth wrong one. */
+  const optionOf = (item: { key: { answer: AnswerSpec } }, pick: "right" | number) => {
+    const spec = item.key.answer;
+    if (spec.kind !== "choice") throw new Error("Served as a choice");
+    const wrong = spec.options.flatMap((_, i) => (spec.correct.includes(i) ? [] : [i]));
+    return pick === "right" ? spec.correct[0] : wrong[pick];
+  };
+  const answerWith = (
+    learnerId: string,
+    item: { instanceId: string; key: { answer: AnswerSpec } },
+    pick: "right" | number,
+  ) =>
     submitAnswer(
       db,
       learnerId,
-      instanceId,
-      { kind: "expression", latex },
+      item.instanceId,
+      { kind: "choice", selected: [optionOf(item, pick)] },
       // Well inside the time allowed, so only hints change the credit.
       2_000,
       { mark: exactMark, typical: graph.typical },
@@ -662,8 +704,7 @@ describe("the tutor's records", () => {
     const [i] = await db.select().from(itemInstance).where(eq(itemInstance.id, item.instanceId));
     expect(i.tutorHintLevel).toBe(2);
 
-    const expected = String((item.key.answer as { expected: string }).expected);
-    await answerWith(learnerId, item.instanceId, expected);
+    await answerWith(learnerId, item, "right");
     const [a] = await db.select().from(attempt).where(eq(attempt.itemInstanceId, item.instanceId));
     expect(a.hintLevel).toBe(2);
     expect(a.score).toBeCloseTo(1 - 2 * MASTERY.hintPenalty);
@@ -753,9 +794,10 @@ describe("the tutor's records", () => {
 
   it("let the tutor see every attempt, and know when the question is finished", async () => {
     const { learnerId, item } = await setUp();
-    await answerWith(learnerId, item.instanceId, "987");
+    await answerWith(learnerId, item, 0);
     const seen = await questionForTutor(db, learnerId, item.instanceId, deps());
-    expect(seen.attempts).toEqual(["$987$ (scored 0%)"]);
+    const chosen = (item.key.answer as { options: string[] }).options[optionOf(item, 0)];
+    expect(seen.attempts).toEqual([`"${chosen}" (scored 0%)`]);
     expect(seen.ladder.scores).toEqual([0]);
     await revealSolution(db, learnerId, item.instanceId, t0);
     expect((await questionForTutor(db, learnerId, item.instanceId, deps())).finished).toBe(true);
@@ -771,13 +813,13 @@ describe("the tutor's records", () => {
 
   it("open a worked example after three different attempts, once, from a sibling", async () => {
     const { learnerId, set, item } = await setUp();
-    await answerWith(learnerId, item.instanceId, "987");
-    await answerWith(learnerId, item.instanceId, "987");
-    await answerWith(learnerId, item.instanceId, "986");
+    await answerWith(learnerId, item, 0);
+    await answerWith(learnerId, item, 0);
+    await answerWith(learnerId, item, 1);
     const ask = () =>
       workedExample(db, learnerId, item.instanceId, { itemsByConcept: byConcept }, t0);
     await expect(ask()).rejects.toThrow(NotAllowed);
-    await answerWith(learnerId, item.instanceId, "985");
+    await answerWith(learnerId, item, 2);
 
     const example = await ask();
     const others = set.items.filter((i) => i.instanceId !== item.instanceId);

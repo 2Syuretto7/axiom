@@ -10,6 +10,7 @@ import { lessonComponents } from "@/components/lesson/mdx-components";
 import { loadContent, splitFrontMatter } from "@/lib/content/load";
 import { compileLesson } from "@/lib/content/mdx";
 import { splitLesson } from "@/lib/content/sections";
+import { FORMATS_ENFORCED, formatBreaches } from "@/lib/content/formats";
 import { validateContent } from "@/lib/content/validate";
 import { checkAnswer } from "@/lib/assess/check";
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
@@ -26,6 +27,32 @@ describe("content", () => {
 
   it("obeys every graph rule", () => {
     expect(validateContent(content)).toEqual([]);
+  });
+
+  /**
+   * Questions not yet in their format (four options for System One, typed
+   * answers for System Two), in batches still to be rewritten. A rewrite
+   * lowers its batch's count and then enforces the formats there; nothing
+   * may raise one.
+   */
+  const NOT_YET_IN_FORMAT: Record<string, number> = {
+    "foundations-1": 83,
+    "foundations-2": 86,
+    "foundations-3": 114,
+  };
+
+  it("adds no question outside its System One or System Two format", () => {
+    const counts: Record<string, number> = {};
+    for (const b of formatBreaches(content)) {
+      const batch = b.batch ?? "";
+      counts[batch] = (counts[batch] ?? 0) + 1;
+    }
+    for (const [batch, n] of Object.entries(counts)) {
+      expect(FORMATS_ENFORCED.has(batch), `${batch} is held to the formats`).toBe(false);
+      expect(n, `questions in ${batch} not yet in their format`).toBeLessThanOrEqual(
+        NOT_YET_IN_FORMAT[batch] ?? 0,
+      );
+    }
   });
 
   describe.each(content.lessons.map((l) => [l.id, l] as const))("lesson %s", (_id, lesson) => {
@@ -89,6 +116,11 @@ describe("content", () => {
       expect(pub.promptHtml).not.toContain("katex-error");
       expect(JSON.stringify(pub)).not.toContain('"correct"');
       expect(JSON.stringify(pub)).not.toContain('"expected"');
+      // An option that is a formula is named in plain text, since typeset maths alone has no name.
+      if (pub.kind === "choice")
+        pub.optionsLabel.forEach((label, i) => {
+          if (label !== null) expect(label.trim(), pub.optionsHtml[i]).not.toBe("");
+        });
       for (const text of [...item.hints, item.solution]) {
         expect(text).not.toMatch(/\$\$|<[a-z]/);
       }
@@ -137,6 +169,8 @@ function keyAnswer(spec: AnswerSpec): Answer | null {
   switch (spec.kind) {
     case "expression":
       return { kind: "expression", latex: spec.expected };
+    case "word":
+      return { kind: "word", text: spec.expected };
     case "choice":
       return { kind: "choice", selected: spec.correct };
     default:

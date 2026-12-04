@@ -6,12 +6,15 @@ import { cn } from "@/lib/cn";
 export function ChoiceInput({
   name,
   optionsHtml,
+  optionsLabel,
   multiple,
   value,
   onChange,
 }: {
   name: string;
   optionsHtml: string[];
+  /** Plain names for options that hold formulas, which typeset maths alone cannot give. */
+  optionsLabel?: Array<string | null>;
   multiple: boolean;
   value: number[];
   onChange: (value: number[]) => void;
@@ -37,6 +40,7 @@ export function ChoiceInput({
             <input
               type={multiple ? "checkbox" : "radio"}
               name={name}
+              aria-label={optionsLabel?.[i] ?? undefined}
               checked={checked}
               onChange={() =>
                 onChange(multiple ? (checked ? value.filter((x) => x !== i) : [...value, i]) : [i])

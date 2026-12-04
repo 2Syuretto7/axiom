@@ -94,6 +94,14 @@ export const itemSchema = z
     seconds: z.number().int().min(5).max(300).optional(),
     prompt: z.string().min(10),
     answer: answerSpecSchema,
+    /**
+     * A System One item with a typed answer (an expression or a word) is
+     * served as a choice of four. These are its wrong options: the mistakes
+     * a learner makes, typed as they would type them. Each must be marked
+     * wrong by the item's own marker. Where fewer than three are named,
+     * near misses worked out from the answer fill the rest.
+     */
+    wrong: z.array(z.string().min(1)).min(1).max(6).optional(),
     /** Up to three hints, each giving a little more. Never the answer. */
     hints: z.array(z.string().min(5)).max(3).default([]),
     /** Shown once the item is solved. */

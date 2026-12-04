@@ -16,6 +16,7 @@ import {
 } from "@/lib/content/load";
 import { capstoneFileSchema, itemSchema, type Edge } from "@/lib/content/schema";
 import { lessonSections, splitLesson } from "@/lib/content/sections";
+import { formatWarnings } from "@/lib/content/formats";
 import { MIN_ITEMS_PER_CONCEPT, validateContent } from "@/lib/content/validate";
 
 type Overrides = {
@@ -337,6 +338,113 @@ describe("item rules", () => {
     expect(itemSchema.safeParse({ ...fluency, seconds: 15, explainBack: true }).success).toBe(
       false,
     );
+  });
+
+  it("check word answers: a term, each accepted form once", () => {
+    const word = (expected: string, accept: string[] = []) =>
+      problems({
+        items: [
+          ...defaultItems(["a", "b", "c"]),
+          item({
+            id: "a.word",
+            concept: "a",
+            mode: "reasoning",
+            seconds: undefined,
+            answer: { kind: "word", expected, accept },
+          }),
+        ],
+      });
+    expect(word("slippery slope", ["slippery-slope argument"])).toEqual([]);
+    expect(word("...")).toEqual([expect.stringMatching(/empty word/)]);
+    expect(word("one two three four five six seven")).toEqual([
+      expect.stringMatching(/more than 6 words/),
+    ]);
+    expect(word("straw man", ["The straw-man."])).toEqual([
+      expect.stringMatching(/same word twice/),
+    ]);
+  });
+
+  it("keep named wrong answers to System One typed items, each marked wrong", () => {
+    const named = (o: Partial<ItemInfo>) =>
+      problems({
+        items: [...defaultItems(["a", "b", "c"]), item({ id: "a.named", concept: "a", ...o })],
+      });
+    expect(named({ wrong: ["4", "6", "23"] })).toEqual([]);
+    // A sum left unworked is a mistake where a worked-out number is asked for.
+    expect(named({ wrong: ["2+3"] })).toEqual([]);
+    expect(named({ wrong: ["05"] })).toEqual([
+      expect.stringMatching(/names "05" as wrong, but its marker accepts it/),
+    ]);
+    expect(named({ wrong: ["\\frac{"] })).toEqual([expect.stringMatching(/cannot read it/)]);
+    expect(named({ wrong: ["4", "4"] })).toEqual([expect.stringMatching(/wrong answer twice/)]);
+    expect(named({ wrong: ["4"], mode: "reasoning", seconds: undefined })).toEqual([
+      expect.stringMatching(/only a System One expression or word item/),
+    ]);
+    expect(
+      named({
+        wrong: ["b"],
+        answer: { kind: "choice", options: ["a", "b", "c", "d"], correct: [0] },
+      }),
+    ).toEqual([expect.stringMatching(/only a System One expression or word item/)]);
+  });
+
+  it("hold a rewritten batch to the question formats, and only warn elsewhere", () => {
+    const breaking = [
+      item({
+        id: "a.three",
+        concept: "a",
+        answer: { kind: "choice", options: ["1", "2", "3"], correct: [0] },
+      }),
+      item({
+        id: "a.two-right",
+        concept: "a",
+        answer: { kind: "choice", options: ["1", "2", "3", "4"], correct: [0, 1] },
+      }),
+      item({
+        id: "a.table",
+        concept: "a",
+        answer: { kind: "truth-table", formula: "P \\land Q" },
+      }),
+      item({
+        id: "a.slow-choice",
+        concept: "a",
+        mode: "reasoning",
+        seconds: undefined,
+        answer: { kind: "choice", options: ["1", "2", "3", "4"], correct: [0] },
+      }),
+      item({
+        id: "a.odd-word",
+        concept: "a",
+        answer: { kind: "word", expected: "zugzwang", accept: [] },
+      }),
+    ];
+    const content = build({ items: [...defaultItems(["a", "b", "c"]), ...breaking] });
+    const messages = [
+      /a\.three .* needs 4 options and one right answer \(it has 3 and 1\)/,
+      /a\.two-right .* needs 4 options and one right answer \(it has 4 and 2\)/,
+      /a\.table .* not a truth-table question/,
+      /a\.slow-choice .* never a choice/,
+      /a\.odd-word .* cannot make 4 options .* wrong/,
+    ].map((m) => expect.stringMatching(m));
+
+    expect(validateContent(content, new Set())).toEqual([]);
+    expect(formatWarnings(content, new Set())).toEqual(messages);
+    expect(validateContent(content, new Set(["b1"]))).toEqual(messages);
+    expect(formatWarnings(content, new Set(["b1"]))).toEqual([]);
+
+    // A word with three named mistakes makes its four options.
+    const named = build({
+      items: [
+        ...defaultItems(["a", "b", "c"]),
+        item({
+          id: "a.odd-word",
+          concept: "a",
+          answer: { kind: "word", expected: "zugzwang", accept: [] },
+          wrong: ["stalemate", "checkmate", "zwischenzug"],
+        }),
+      ],
+    });
+    expect(validateContent(named, new Set(["b1"]))).toEqual([]);
   });
 
   describe("written items", () => {

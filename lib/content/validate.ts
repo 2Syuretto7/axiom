@@ -4,9 +4,12 @@
  * strictly on what has been learnt, and on the lesson before it.
  */
 import type { WrittenSpec } from "@/lib/assess/answers";
+import { isTyped, isWrong } from "@/lib/assess/choices";
+import { MAX_WORDS, normaliseWord } from "@/lib/assess/word";
 import { CRITERIA, numberLines, rubricVerdict } from "@/lib/assess/rubric";
 import { tryParseFormula } from "@/lib/assess/logic/formula";
 import type { Content, ItemInfo, LessonInfo } from "./load";
+import { FORMATS_ENFORCED, formatBreaches } from "./formats";
 import { HEADING_MARKUP } from "./sections";
 
 /** Items a published batch needs for each concept, across both modes. */
@@ -16,7 +19,11 @@ export const MIN_ITEMS_PER_CONCEPT = 12;
 const BACK_PROMPT =
   /\b(?:explain|teach|summari[sz]e|retell)\b[^.?!]*\bback\b|\bin your own words\b/i;
 
-export function validateContent(content: Content): string[] {
+export function validateContent(
+  content: Content,
+  /** Batches held to the question formats (./formats): elsewhere they are warnings. */
+  formatsEnforced: ReadonlySet<string> = FORMATS_ENFORCED,
+): string[] {
   const problems = [...content.problems];
   const { batches, concepts, edges, lessons } = content;
   const batchOrder = new Map(batches.map((b) => [b.id, b.order]));
@@ -163,6 +170,11 @@ export function validateContent(content: Content): string[] {
   }
 
   problems.push(...validateItems(content, requires));
+  problems.push(
+    ...formatBreaches(content)
+      .filter((b) => b.batch && formatsEnforced.has(b.batch))
+      .map((b) => b.message),
+  );
   problems.push(...validateCapstones(content, requires));
   problems.push(...uniqueAnchors(content));
   return problems;
@@ -327,11 +339,40 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
         }
         break;
       }
+      case "word": {
+        const forms = [spec.expected, ...spec.accept].map(normaliseWord);
+        if (forms.some((f) => f === "")) problems.push(`${at} has an empty word as an answer`);
+        if (forms.some((f) => f.split(" ").length > MAX_WORDS))
+          problems.push(`${at} expects more than ${MAX_WORDS} words; a word answer is a term`);
+        if (new Set(forms).size !== forms.length)
+          problems.push(`${at} accepts the same word twice`);
+        break;
+      }
       case "expression":
         break;
       case "written":
         problems.push(...validateWritten(at, item, spec, before));
         break;
+    }
+
+    // Named mistakes belong to a System One typed answer, and each must be marked wrong.
+    if (item.wrong) {
+      if (item.mode !== "fluency" || !isTyped(spec)) {
+        problems.push(
+          `${at} names wrong answers, which only a System One expression or word item has`,
+        );
+      } else {
+        for (const w of item.wrong) {
+          if (!isWrong(spec, w, true))
+            problems.push(
+              `${at} names "${w}" as wrong, but its marker accepts it or cannot read it`,
+            );
+        }
+        const seen = item.wrong.map((w) =>
+          spec.kind === "word" ? normaliseWord(w) : w.replace(/\s+/g, ""),
+        );
+        if (new Set(seen).size !== seen.length) problems.push(`${at} names a wrong answer twice`);
+      }
     }
   }
 

@@ -228,6 +228,37 @@ describe("the Learn loop", () => {
     expect(decide(graph, s)).toMatchObject({ action: "resume", kind: "practice", setId });
   });
 
+  it("serves each quick question with a typed answer as a choice of four, and the rest as written", async () => {
+    const set = (await readSet(db, learnerId, setId))!;
+    const rows = await db.select().from(itemInstance).where(eq(itemInstance.practiceSetId, setId));
+    const kindOf = new Map(rows.map((r) => [r.id, r.kind]));
+    let served = 0;
+    for (const i of set.items) {
+      const template = content.items.find((t) => t.id === i.templateId)!;
+      const typed = i.mode === "fluency" && template.answer.kind === "expression";
+      if (!typed) {
+        expect(i.key.typed).toBeUndefined();
+        expect(i.key.answer.kind).toBe(template.answer.kind);
+        continue;
+      }
+      served++;
+      const choice = i.key.answer;
+      if (choice.kind !== "choice") throw new Error(`${i.templateId} is not a choice`);
+      expect(choice.options).toHaveLength(4);
+      expect(choice.correct).toHaveLength(1);
+      expect(i.key.typed?.kind).toBe("expression");
+      expect(choice.options[choice.correct[0]]).toBe(
+        `$${(i.key.typed as { expected: string }).expected}$`,
+      );
+      expect(kindOf.get(i.instanceId)).toBe("choice");
+      // The question is still told apart by its typed form, so it is never served twice.
+      expect(rows.find((r) => r.id === i.instanceId)!.fingerprint).toBe(
+        fingerprint(i.prompt.text, i.key.typed!),
+      );
+    }
+    expect(served).toBeGreaterThan(0);
+  });
+
   it("refuses another learner's items", async () => {
     const other = await newLearner();
     const set = (await readSet(db, learnerId, setId))!;
