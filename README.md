@@ -205,7 +205,7 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   three hints and a worked solution. The graph rules
   also check items: they practise a real concept, bring back only earlier ones, never ask for an
   explanation or lesson to be given back, and a published batch has at least 12 per concept in both
-  modes.
+  modes, with at least one long answer (System Two) among them.
 - `lib/learn/mastery.ts` is the mastery model: an Elo-style ability for each mode, and FSRS-5
   memory once a concept is mastered. `lib/learn/engine.ts` is the Learn button, a pure function
   tested on 10,000 simulated learners. `lib/learn/store.ts` keeps progress, practice sets and
