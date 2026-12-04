@@ -71,10 +71,11 @@ export const lessonFrontMatterSchema = z.object({
 });
 
 /**
- * A practice item. Fluency items are short and timed; reasoning items are
- * slow, with no clock. Every kind here is marked exactly by code; written
- * proofs and arguments join when the rubric grader does. There is no
- * explain-it-back or teach-it-back kind, by design.
+ * A practice item, in one of the two Systems (./formats). System One is
+ * quick and timed: a fluency item, served as a choice of four, or a short
+ * typed reasoning answer. System Two is slow, with no clock: a long
+ * reasoning answer, a proof or a written argument graded against its
+ * rubric. There is no explain-it-back or teach-it-back kind, by design.
  */
 export const itemSchema = z
   .object({
@@ -90,12 +91,16 @@ export const itemSchema = z
     mode: z.enum(["fluency", "reasoning"]),
     /** On the same scale as ability: about -2 easy, 0 typical, 2 hard. */
     difficulty: z.number().min(-3).max(3),
-    /** Fluency items: the time allowed, 15 to 45 seconds. A right answer over it counts half. */
+    /**
+     * System One's time allowed: 15 to 45 seconds for a choice, 45 to 210 for
+     * a short typed answer. A right answer over it counts half. A long
+     * answer has none (./formats).
+     */
     seconds: z.number().int().min(5).max(300).optional(),
     prompt: z.string().min(10),
     answer: answerSpecSchema,
     /**
-     * A System One item with a typed answer (an expression or a word) is
+     * A fluency item with a typed answer (an expression or a word) is
      * served as a choice of four. These are its wrong options: the mistakes
      * a learner makes, typed as they would type them. Each must be marked
      * wrong by the item's own marker. Where fewer than three are named,
@@ -116,9 +121,9 @@ export const itemSchema = z
     (i) =>
       i.mode === "reasoning" ||
       i.seconds === undefined ||
-      (i.seconds >= TIMING.minSeconds && i.seconds <= TIMING.maxSeconds),
+      (i.seconds >= TIMING.choice.minSeconds && i.seconds <= TIMING.choice.maxSeconds),
     {
-      message: `a fluency item allows ${TIMING.minSeconds} to ${TIMING.maxSeconds} seconds`,
+      message: `a fluency item allows ${TIMING.choice.minSeconds} to ${TIMING.choice.maxSeconds} seconds`,
       path: ["seconds"],
     },
   );

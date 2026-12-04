@@ -6,7 +6,7 @@
  */
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Answer, AnswerSpec } from "@/lib/assess/answers";
+import { isLongAnswer, type Answer, type AnswerSpec } from "@/lib/assess/answers";
 import { fingerprint } from "@/lib/assess/variants/fingerprint";
 import { generate, hasGenerator } from "@/lib/assess/variants/generators";
 import { seeded } from "@/lib/assess/variants/random";
@@ -886,13 +886,19 @@ describe("quick questions", () => {
     const items = (await readSet(db, id, setId))!.items;
     const quick = items.filter((i) => i.mode === "fluency");
     expect(quick.length).toBeGreaterThan(1);
-    return { id, setId, quick, slow: items.find((i) => i.mode === "reasoning")! };
+    // System One's short typed answers are timed too; System Two's long answer, one a set, is not.
+    const short = items.filter((i) => i.mode === "reasoning" && !isLongAnswer(i.key.answer));
+    const long = items.filter((i) => isLongAnswer(i.key.answer));
+    expect(short.length).toBeGreaterThan(1);
+    expect(long).toHaveLength(1);
+    return { id, setId, quick, short, slow: long[0] };
   }
 
   it("stay covered until Start: nothing but Start can be done with one", async () => {
-    const { id, setId, quick, slow } = await quickOne();
+    const { id, setId, quick, short, slow } = await quickOne();
     const [q] = quick;
     expect(q).toMatchObject({ covered: true, startedAt: null });
+    expect(short[0]).toMatchObject({ covered: true, startedAt: null });
     expect(slow).toMatchObject({ covered: false });
     await expect(
       submit(db, id, q.instanceId, rightAnswer(q.key.answer), 1000, marking, t),
@@ -960,6 +966,51 @@ describe("quick questions", () => {
       .from(attempt)
       .where(eq(attempt.itemInstanceId, inTime.instanceId));
     expect(row.durationMs).toBe(allowed(inTime) + TIMING.graceMs);
+  });
+
+  it("time a short typed answer against its own target, and one served untimed stays so", async () => {
+    const { id, short } = await quickOne();
+    const [first, second] = short;
+    expect(first.key.seconds).toBeGreaterThanOrEqual(TIMING.short.minSeconds);
+    expect(first.key.seconds).toBeLessThanOrEqual(TIMING.short.maxSeconds);
+    const allowed = targetSeconds(first.key.seconds, "reasoning") * 1000;
+    expect(allowed).toBe(first.key.seconds! * 1000);
+
+    // Typed, not a choice, and over its time it counts half, as a choice does.
+    expect(first.key.answer.kind).not.toBe("choice");
+    await startItem(db, id, first.instanceId, t);
+    const late = await submit(
+      db,
+      id,
+      first.instanceId,
+      rightAnswer(first.key.answer),
+      1_000,
+      marking,
+      later(allowed + TIMING.graceMs + 1_000),
+    );
+    expect(late).toMatchObject({
+      solved: true,
+      timing: { seconds: first.key.seconds, overTime: true },
+    });
+    expect(late.result.score).toBe(TIMING.overtimeCredit);
+
+    // A short answer served before short answers were timed carries no target: no Start, no clock.
+    await db
+      .update(itemInstance)
+      .set({ key: { ...second.key, seconds: null } })
+      .where(eq(itemInstance.id, second.instanceId));
+    await expect(startItem(db, id, second.instanceId, t)).rejects.toBeInstanceOf(NotAllowed);
+    const untimed = await submit(
+      db,
+      id,
+      second.instanceId,
+      rightAnswer(second.key.answer),
+      600_000,
+      marking,
+      later(600_000),
+    );
+    expect(untimed).toMatchObject({ solved: true, timing: null });
+    expect(untimed.result.score).toBe(1);
   });
 
   it("stay answerable at zero, and time only the first answer", async () => {

@@ -131,6 +131,15 @@ export type CheckResult = {
 };
 
 export type WrittenSpec = Extract<AnswerSpec, { kind: "written" }>;
-/** An answer typed as a short value: what System One serves as a choice of four. */
+
+/**
+ * A long answer, System Two, with no clock: a proof or a written argument
+ * graded against its rubric, or a Fitch proof. Every other kind is short,
+ * System One and timed: a choice, or a short typed answer.
+ */
+export const isLongAnswer = (spec: { kind: string }): boolean =>
+  spec.kind === "written" || spec.kind === "fitch";
+
+/** An answer typed as a short value: what a fluency question serves as a choice of four. */
 export type TypedSpec = Extract<AnswerSpec, { kind: "expression" | "word" }>;
 export type Anchor = z.infer<typeof anchorSchema>;

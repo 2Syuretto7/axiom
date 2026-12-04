@@ -1,8 +1,9 @@
 /**
- * System One questions are multiple choice, and System Two questions typed,
- * as Arnav set. A System One item is written with a typed answer (an
- * expression or a word) and served as a choice of four: its own answer and
- * three wrong ones.
+ * A fluency question is multiple choice, as Arnav set: System One, timed.
+ * One may be written with a typed answer (an expression or a word) and
+ * served as a choice of four: its own answer and three wrong ones. A
+ * reasoning question is never a choice: a short typed answer, also System
+ * One and timed, or a long one, System Two (lib/content/formats.ts).
  *
  * Wrong options are the mistakes a learner makes. An item can name its own
  * (`wrong`, typed as a learner would type them), and the rest are near
@@ -20,7 +21,7 @@ import { checkExpression } from "./expression";
 import { seeded, type Rng } from "./variants/random";
 import { checkWord, normaliseWord } from "./word";
 
-/** Options in a System One question: the right one and three wrong. */
+/** Options in a choice: the right one and three wrong. */
 export const OPTIONS = 4;
 
 type ChoiceSpec = Extract<AnswerSpec, { kind: "choice" }>;
@@ -175,7 +176,7 @@ export function optionText(spec: TypedSpec, text: string): string {
 }
 
 /**
- * The question as System One serves it: a choice of four, the typed answer's
+ * A fluency question as it is served: a choice of four, the typed answer's
  * own among them, in an order fixed by the seed. Null when the item cannot
  * make four options; the content validator reports such items.
  */
@@ -194,7 +195,7 @@ export function asChoice(spec: TypedSpec, named: readonly string[], rng: Rng): C
 export const seedOf = (fingerprint: string) => parseInt(fingerprint.slice(0, 8), 16) || 1;
 
 /**
- * What a question is served as. A System One question with a typed answer
+ * What a question is served as. A fluency question with a typed answer
  * becomes a choice of four, shuffled by its fingerprint, and keeps its typed
  * answer beside it. Anything else is served as it is.
  */

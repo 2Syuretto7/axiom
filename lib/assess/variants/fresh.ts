@@ -39,7 +39,7 @@ export type PoolVariant = {
  * written for the question in its present form (the same kind of answer),
  * and, where the item meets the formats, meeting them too as a variant is
  * served, with no named mistakes of its own. A variant written before its
- * question was rewritten, say as a choice of three or for a System Two
+ * question was rewritten, say as a choice of three or for a reasoning
  * question that was then a choice, fits neither and is never served.
  */
 export function variantFits(item: ItemInfo, answer: AnswerSpec): boolean {

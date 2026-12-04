@@ -2,8 +2,10 @@
  * The model behind Practice, the second of an idea's five stages: three
  * numbers per concept. Mastery itself takes the whole ladder (./ladder).
  *
- * Fluency (System One) and reasoning (System Two) are ability estimates θ,
- * updated after every graded attempt by an Elo-style rule:
+ * Fluency and reasoning are ability estimates θ, updated after every
+ * graded attempt by an Elo-style rule. Fluency is measured by System One's
+ * choices; reasoning by its short typed answers and by System Two's long
+ * ones, proofs and written arguments:
  *
  *   p = 1 / (1 + e^-(θ - b)),   θ ← θ + K (s - p)
  *
@@ -11,7 +13,7 @@
  * from 1 to 0.1 as attempts build up. A concept's ability starts where a
  * typical item would be answered correctly three times in four, the fair
  * expectation for someone who has met every prerequisite and read the lesson.
- * With these values one clean practice set (five quick and four slow items)
+ * With these values one clean practice set (five fluency and four reasoning items)
  * meets the bar for Practice, and after a slip about six right answers in a
  * row restore it, which is what 85 per cent means. The plan's first guess, K from 0.4,
  * needed twenty or more perfect answers.
@@ -59,48 +61,64 @@ export function updateTheta(
 }
 
 /**
- * A quick (System One) question is timed: covered until the learner presses
- * Start, then timed on the server from that press to the first answer. A
- * right answer over its time still solves the question, and counts half.
+ * System One is timed, as Arnav set: a choice of four, or a short typed
+ * answer. Each stays covered until the learner presses Start, then is timed
+ * on the server from that press to the first answer. A right answer over its
+ * time still solves the question, and counts half. System Two, a long
+ * answer (a proof or a written argument), has no clock.
  */
 export const TIMING = {
   /** Allowed for the network between the press of Start and the answer reaching Axiom. */
   graceMs: 2_000,
   /** What a first answer over time is worth, as a share of its credit. */
   overtimeCredit: 0.5,
-  /** Every quick question allows 15 to 45 seconds, 20 when its item names none. */
-  minSeconds: 15,
-  maxSeconds: 45,
-  defaultSeconds: 20,
+  /** A choice (fluency) allows 15 to 45 seconds, 20 when its item names none. */
+  choice: { minSeconds: 15, maxSeconds: 45, defaultSeconds: 20 },
+  /**
+   * A short typed answer (reasoning) allows 45 seconds to three and a half
+   * minutes, as it is worked out and then typed: each item names its own.
+   */
+  short: { minSeconds: 45, maxSeconds: 210, defaultSeconds: 60 },
 } as const;
 
-/** The time a quick question allows, kept within the band. */
-export const targetSeconds = (seconds: number | null | undefined) =>
-  Math.min(TIMING.maxSeconds, Math.max(TIMING.minSeconds, seconds ?? TIMING.defaultSeconds));
+/** The band a timed question of this mode keeps within: a choice, or a short answer. */
+export const timeBand = (mode: Mode) => (mode === "fluency" ? TIMING.choice : TIMING.short);
+
+/** The time a timed question allows, kept within its band. */
+export const targetSeconds = (seconds: number | null | undefined, mode: Mode = "fluency") => {
+  const band = timeBand(mode);
+  return Math.min(band.maxSeconds, Math.max(band.minSeconds, seconds ?? band.defaultSeconds));
+};
 
 /** Over the time allowed, with the network's grace. */
-export const isOverTime = (durationMs: number, seconds: number | null | undefined) =>
-  durationMs > targetSeconds(seconds) * 1000 + TIMING.graceMs;
+export const isOverTime = (
+  durationMs: number,
+  seconds: number | null | undefined,
+  mode: Mode = "fluency",
+) => durationMs > targetSeconds(seconds, mode) * 1000 + TIMING.graceMs;
 
 /**
- * The score that counts: each hint level used takes off 15 per cent, and in
- * fluency mode an answer over its time counts half.
+ * The score that counts: each hint level used takes off 15 per cent, and a
+ * timed answer (System One) over its time counts half.
  */
 export function creditedScore({
   score,
   hintLevel,
   mode,
+  timed,
   durationMs,
   targetSeconds: seconds,
 }: {
   score: number;
   hintLevel: number;
   mode: Mode;
+  /** Served with a clock: a choice, or a short answer with a target. */
+  timed: boolean;
   durationMs?: number | null;
   targetSeconds?: number | null;
 }): number {
   let s = score * (1 - MASTERY.hintPenalty * Math.max(0, Math.min(3, hintLevel)));
-  if (mode === "fluency" && durationMs != null && isOverTime(durationMs, seconds)) {
+  if (timed && durationMs != null && isOverTime(durationMs, seconds, mode)) {
     s *= TIMING.overtimeCredit;
   }
   return Math.max(0, Math.min(1, s));

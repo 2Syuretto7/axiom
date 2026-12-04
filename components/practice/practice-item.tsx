@@ -17,6 +17,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
 import type { PublicItem } from "@/lib/assess/public-item";
+import { clockShort, clockWords } from "@/lib/learn/clock-words";
 import type { Timing } from "@/lib/learn/store";
 import { activateQuestion, forgetQuestion, reportQuestion } from "./active-question";
 import { AnswerBox, CheckRefused } from "./answer-box";
@@ -47,10 +48,22 @@ export type QuestionStart = {
 
 /** "Right in 14 s", or over the time allowed, "Right in 31 s, over the 20 s, so it counts half". */
 export function timingLine(t: Timing): string {
-  const s = Math.max(1, Math.round(t.durationMs / 1000));
+  const took = clockShort(Math.max(1, Math.round(t.durationMs / 1000)));
   return t.overTime
-    ? `Right in ${s} s, over the ${t.seconds} s, so it counts half.`
-    : `Right in ${s} s.`;
+    ? `Right in ${took}, over the ${clockShort(t.seconds)}, so it counts half.`
+    : `Right in ${took}.`;
+}
+
+/**
+ * What a question's label says of its System: quick and timed (a choice or a
+ * short answer), or slow (a long answer, with no clock). A short answer
+ * served before short answers were timed keeps the pace it was served with.
+ */
+function paceLine(clock: { seconds: number } | null, item: PublicItem | null): string {
+  if (clock) return `Quick · ${clockShort(clock.seconds)}`;
+  // A long answer, as isLongAnswer in lib/assess/answers.ts says.
+  if (item?.kind === "written" || item?.kind === "fitch") return "Slow · take your time";
+  return "Short answer · no clock";
 }
 
 /**
@@ -74,7 +87,7 @@ function Countdown({ seconds, elapsedMs }: { seconds: number; elapsedMs: number 
       className="font-mono text-mono-label uppercase text-fg-secondary"
       data-testid="countdown"
     >
-      {left > 0 ? `${left} s left` : "Time is up: a right answer now counts half"}
+      {left > 0 ? `${clockShort(left)} left` : "Time is up: a right answer now counts half"}
     </p>
   );
 }
@@ -310,15 +323,15 @@ export function PracticeItem({
           {label}
         </Heading>
         <Eyebrow as="span" className="text-fg-secondary">
-          {clock ? `Quick · ${clock.seconds} s` : "Slow · take your time"}
+          {paceLine(clock, item)}
         </Eyebrow>
       </div>
 
       {covered && !closed ? (
         <div className="space-y-4" data-testid="covered">
           <p className="max-w-measure text-body text-fg-secondary">
-            The question shows when you press Start, and its {clock?.seconds ?? 20} seconds begin. A
-            right answer after that still counts, for half.
+            The question shows when you press Start, and its {clockWords(clock?.seconds ?? 20)}{" "}
+            begin. A right answer after that still counts, for half.
           </p>
           <Button type="button" onClick={begin} disabled={pending}>
             Start

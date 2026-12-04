@@ -8,7 +8,7 @@
  *  1. Theory: its lesson is Complete, every one of the lesson's own questions
  *     right.
  *  2. Practice: every question on it in its lesson right first time, with at
- *     least one quick and one slow question, or the mastery model's bar
+ *     least one choice and one typed answer, or the mastery model's bar
  *     (./mastery `meetsPracticeBar`). Kept as `practisedAt`. Learn builds on
  *     this stage, so mastery over weeks never holds new learning up.
  *  3. Recall: two recalls in a row, each right first time inside its window.
@@ -42,8 +42,9 @@ export const RECALL = {
 } as const;
 
 /**
- * Right first time: the first answer right, with no hint, and a quick one
- * inside its time. The credited score is 1 exactly then.
+ * Right first time: the first answer right, with no hint, and a timed one
+ * (System One, a choice or a short answer) inside its time. The credited
+ * score is 1 exactly then.
  */
 export const isRightFirstTime = (firstScore: number) => firstScore >= 1 - 1e-9;
 
@@ -212,7 +213,8 @@ export function groupMastered(
 
 /**
  * The clean-lesson route to Practice: every question on the idea in its
- * lesson right first time, with at least one quick and one slow question.
+ * lesson right first time, with at least one choice (fluency) and one typed
+ * answer (reasoning, short or long).
  * `answers` are the idea's own questions as first served in the lesson, by
  * their first answer.
  */

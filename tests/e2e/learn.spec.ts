@@ -260,6 +260,16 @@ async function answer(page: Page, question: Locator, given: Key, right: boolean,
   await expect(question.getByTestId("result")).toContainText(right ? "Correct" : "Not yet");
 }
 
+/** A timed question's time: "45 s", "1 min" or "1 min 30 s", and in a sentence, "1 minute 30 seconds". */
+const CLOCK = String.raw`(?:\d+ min(?: \d+ s)?|\d+ s)`;
+const CLOCK_WORDS = String.raw`(?:\d+ minutes?(?: \d+ seconds)?|\d+ seconds)`;
+
+/** The seconds a countdown shows as left. */
+const secondsLeft = (text: string | null) => {
+  const m = (text ?? "").match(/^(?:(\d+) min)? ?(?:(\d+) s)? left$/);
+  return Number(m?.[1] ?? 0) * 60 + Number(m?.[2] ?? 0);
+};
+
 /**
  * A quick question is covered until Start: only its label, its time and the
  * button. Pressed, it shows the question and a countdown. Returns whether it
@@ -269,14 +279,14 @@ async function pressStart(question: Locator): Promise<boolean> {
   const start = question.getByRole("button", { name: "Start", exact: true });
   if ((await start.count()) === 0) return false;
   await expect(question.getByTestId("covered")).toContainText(
-    /The question shows when you press Start, and its \d+ seconds begin\./,
+    new RegExp(`The question shows when you press Start, and its ${CLOCK_WORDS} begin\\.`),
   );
   await expect(question.getByTestId("prompt")).toHaveCount(0);
   await expect(question.getByRole("button", { name: "Hint" })).toHaveCount(0);
   await expect(question.getByRole("button", { name: "Report a problem" })).toHaveCount(0);
   await start.click();
   await expect(question.getByTestId("prompt")).toBeVisible();
-  await expect(question.getByTestId("countdown")).toHaveText(/^\d+ s left$/);
+  await expect(question.getByTestId("countdown")).toHaveText(new RegExp(`^${CLOCK} left$`));
   return true;
 }
 
@@ -286,7 +296,7 @@ async function pressStart(question: Locator): Promise<boolean> {
  */
 async function clockSurvivesReload(page: Page, question: Locator) {
   const countdown = question.getByTestId("countdown");
-  const before = Number((await countdown.textContent())?.match(/\d+/)?.[0]);
+  const before = secondsLeft(await countdown.textContent());
   await page.waitForTimeout(2_500);
   const id = await question.getAttribute("id");
   await page.reload();
@@ -294,7 +304,7 @@ async function clockSurvivesReload(page: Page, question: Locator) {
   await again.scrollIntoViewIfNeeded();
   await expect(again.getByRole("button", { name: "Start", exact: true })).toHaveCount(0);
   await expect(again.getByTestId("prompt")).toBeVisible();
-  const after = Number((await again.getByTestId("countdown").textContent())?.match(/\d+/)?.[0]);
+  const after = secondsLeft(await again.getByTestId("countdown").textContent());
   expect(after, "the clock ran on through the reload").toBeLessThanOrEqual(before - 2);
 }
 
@@ -388,7 +398,7 @@ async function answerSet(
       // A quick question's first answer, right, says how long it took from Start.
       if (quick && key!.kind !== "written")
         await expect(question.getByTestId("timing")).toHaveText(
-          /^Right in \d+ s(\.|, over the \d+ s, so it counts half\.)$/,
+          new RegExp(`^Right in ${CLOCK}(\\.|, over the ${CLOCK}, so it counts half\\.)$`),
         );
     }
     await expect(question.getByTestId("solution")).toBeVisible();
@@ -585,7 +595,7 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   // Counting is the first idea, so there is nothing earlier to review.
   await expect(page.getByTestId("spaced-review")).toHaveCount(0);
 
-  // Its four slow questions come from the five not yet served, so a written proof is among them.
+  // Every set carries one long answer, System Two, when its idea has any: here a written proof.
   const again = await answerSet(page, { firstSet: false, tutor });
   seen.push(...again);
   expect(seen.some((id) => keys.get(id)?.kind === "written")).toBe(true);

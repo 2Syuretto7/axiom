@@ -55,13 +55,14 @@ const MAX_DURATION_MS = 30 * 60 * 1000;
 
 /** What an item instance keeps on the server: never sent to the browser as is. */
 export type ItemKey = {
-  /** What the learner answers: for System One, a choice of four. */
+  /** What the learner answers: for a fluency question, a choice of four. */
   answer: AnswerSpec;
-  /** A System One question served as a choice: the typed answer it was written with. */
+  /** A fluency question served as a choice: the typed answer it was written with. */
   typed?: TypedSpec;
   hints: string[];
   solution: string;
   difficulty: number;
+  /** A quick question's target time: every choice and short answer has one, a long answer none. */
   seconds: number | null;
   concept: string;
 };
@@ -71,7 +72,7 @@ export type ItemPrompt = { text: string };
 const writtenAnswer = (key: ItemKey) => key.typed ?? key.answer;
 
 /**
- * The key and kind a chosen question is served with. A System One question
+ * The key and kind a chosen question is served with. A fluency question
  * with a typed answer is served as a choice of four (lib/assess/choices.ts);
  * the item's named mistakes fit only the question as written, not a variant.
  */
@@ -613,15 +614,21 @@ const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedA
     voided: i.voidedAt !== null,
   });
 
-/** A quick (System One) question is timed, and covered until Start. */
-export const isTimed = (i: { mode: "fluency" | "reasoning" }) => i.mode === "fluency";
+/**
+ * A quick (System One) question is timed, and covered until Start: a choice,
+ * or a short typed answer, which carries its target. A long answer (System
+ * Two) has none. A short answer served before short answers were timed
+ * carries none either, and keeps the pace it was served with: untimed.
+ */
+export const isTimed = (i: { mode: "fluency" | "reasoning"; key: unknown }) =>
+  i.mode === "fluency" || (i.key as ItemKey).seconds != null;
 
 /**
  * Still covered: a quick question whose Start has not been pressed. One
  * answered before questions had a Start button is not, since it was seen.
  */
 export const isCovered = (
-  i: { mode: "fluency" | "reasoning"; startedAt: Date | null },
+  i: { mode: "fluency" | "reasoning"; key: unknown; startedAt: Date | null },
   attempts: number,
 ) => isTimed(i) && i.startedAt === null && attempts === 0;
 
@@ -651,7 +658,7 @@ export async function startItem(
     const key = instance.key as ItemKey;
     if (!isTimed(instance)) throw new NotAllowed("Only a quick question is timed");
     if (isFinished(instance)) throw new NotAllowed("This question is finished");
-    const seconds = targetSeconds(key.seconds);
+    const seconds = targetSeconds(key.seconds, instance.mode);
     const prompt = instance.prompt as ItemPrompt;
     if (instance.startedAt) return { startedAt: instance.startedAt, seconds, prompt, key };
     await tx.update(itemInstance).set({ startedAt: now }).where(eq(itemInstance.id, instanceId));
@@ -771,8 +778,8 @@ const timingOf = (
   const seconds = (i.key as ItemKey).seconds;
   return {
     durationMs,
-    seconds: targetSeconds(seconds),
-    overTime: isOverTime(durationMs, seconds),
+    seconds: targetSeconds(seconds, i.mode),
+    overTime: isOverTime(durationMs, seconds, i.mode),
   };
 };
 
@@ -817,6 +824,7 @@ export async function submitAnswer(
       score: result.score,
       hintLevel,
       mode: instance.mode,
+      timed: isTimed(instance),
       durationMs: duration,
       targetSeconds: key.seconds,
     });
@@ -1350,6 +1358,7 @@ export async function recordAppeal(
       score: appeal.grade.score,
       hintLevel: target.hintLevel,
       mode: instance.mode,
+      timed: isTimed(instance),
       durationMs: target.durationMs,
       targetSeconds: key.seconds,
     });
@@ -1495,7 +1504,7 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
 
   if (set.context === "lesson" && set.lessonId) {
     // The clean-lesson route to Practice: every question on an idea in its
-    // lesson right first time, with at least one quick and one slow question.
+    // lesson right first time, with at least one choice and one typed answer.
     for (const conceptId of set.conceptIds) {
       const own = instances.filter(
         (i) =>

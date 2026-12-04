@@ -2,16 +2,24 @@
  * Which items a practice set serves, and in what order. Pure, so it can be
  * tested without a database.
  *
- * A set mixes quick fluency items (System One) with slow reasoning items
- * (System Two), interleaved. Items the learner has seen least come first;
- * among those, the ones nearest the right difficulty.
+ * A set mixes fluency items, System One's choices, with reasoning items:
+ * System One's short typed answers and System Two's long ones, proofs and
+ * written arguments. The two are interleaved. Items the learner has seen
+ * least come first; among those, the ones nearest the right difficulty. A
+ * set with room for reasoning carries exactly one long answer when its
+ * ideas have any, and never more, since each takes a while to write and to
+ * grade; a recall set carries none.
  */
+import { isLongAnswer } from "@/lib/assess/answers";
 import type { ItemInfo } from "@/lib/content/load";
 import { STARTING_MARGIN, type ConceptProgress, type TypicalDifficulty } from "./mastery";
 
 export type SetPurpose = "lesson" | "recall" | "mastery" | "deepen";
 
-/** Items per concept in each mode. A lesson set is five quick and four slow. */
+/** Long answers a set carries: one where there is room for reasoning, none in a recall set. */
+const LONG: Record<SetPurpose, number> = { lesson: 1, mastery: 1, deepen: 1, recall: 0 };
+
+/** Items per concept in each mode. A lesson set on one idea is five fluency and four reasoning. */
 export function setShape(
   purpose: SetPurpose,
   concepts: number,
@@ -73,6 +81,7 @@ export function chooseItems({
 }): ItemInfo[] {
   const shape = setShape(purpose, conceptIds.length);
   const byMode: Record<"fluency" | "reasoning", ItemInfo[][]> = { fluency: [], reasoning: [] };
+  const longs: Array<Pick & { at: number; target: number }> = [];
 
   for (const c of conceptIds) {
     const items = itemsByConcept.get(c) ?? [];
@@ -86,8 +95,12 @@ export function chooseItems({
         purpose === "lesson" || purpose === "recall" || attempts === 0
           ? t[mode]
           : theta - STARTING_MARGIN;
+      if (mode === "reasoning") {
+        for (const item of items.filter((i) => i.mode === mode && isLongAnswer(i.answer)))
+          longs.push({ item, order: random(), at: byMode.reasoning.length, target });
+      }
       const picks: Pick[] = items
-        .filter((i) => i.mode === mode)
+        .filter((i) => i.mode === mode && !isLongAnswer(i.answer))
         .map((item) => ({ item, order: random() }))
         .sort(
           (a, b) =>
@@ -103,6 +116,19 @@ export function chooseItems({
           .sort((a, b) => a.difficulty - b.difficulty),
       );
     }
+  }
+
+  // The long answer seen least, nearest its idea's target, takes the place of that idea's last
+  // reasoning pick, the hardest.
+  const long = longs.sort(
+    (a, b) =>
+      (served.get(a.item.id) ?? 0) - (served.get(b.item.id) ?? 0) ||
+      Math.abs(a.item.difficulty - a.target) - Math.abs(b.item.difficulty - b.target) ||
+      a.order - b.order,
+  )[0];
+  if (LONG[purpose] > 0 && long) {
+    const mine = byMode.reasoning[long.at];
+    mine.splice(Math.max(0, Math.min(mine.length, shape.reasoning) - 1), 1, long.item);
   }
 
   return interleave(roundRobin(byMode.fluency), roundRobin(byMode.reasoning));

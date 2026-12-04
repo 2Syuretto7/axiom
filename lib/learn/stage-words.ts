@@ -96,7 +96,7 @@ export function stageWords(stage: Stage, w: When): { state: string; detail: stri
   const needs: Record<Exclude<StageId, "recall">, string> = {
     theory: "Get every question in its lesson right.",
     practice:
-      "Every question on it in its lesson right first time, with at least one quick and one slow, or more practice until it is secure.",
+      "Every question on it in its lesson right first time, with at least one choice and one typed answer, or more practice until it is secure.",
     mini: "Pass the mini-capstone that closes its batch. It opens once every idea it brings together has passed Practice.",
     capstone: "Pass the capstone that closes its stage.",
   };

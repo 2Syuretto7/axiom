@@ -16,7 +16,7 @@ import {
 } from "@/lib/content/load";
 import { capstoneFileSchema, itemSchema, type Edge } from "@/lib/content/schema";
 import { lessonSections, splitLesson } from "@/lib/content/sections";
-import { formatWarnings } from "@/lib/content/formats";
+import { formatProblem, formatWarnings } from "@/lib/content/formats";
 import { MIN_ITEMS_PER_CONCEPT, validateContent } from "@/lib/content/validate";
 
 type Overrides = {
@@ -53,7 +53,8 @@ const defaultItems = (concepts: string[]) =>
         id: `${c}.i${i}`,
         concept: c,
         mode: i % 2 === 0 ? "fluency" : "reasoning",
-        seconds: i % 2 === 0 ? 20 : undefined,
+        // A choice allows 15 to 45 s, a short typed answer 45 to 210 s.
+        seconds: i % 2 === 0 ? 20 : 60,
       }),
     ),
   );
@@ -375,7 +376,7 @@ describe("item rules", () => {
     ]);
   });
 
-  it("keep named wrong answers to System One typed items, each marked wrong", () => {
+  it("keep named wrong answers to fluency typed items, each marked wrong", () => {
     const named = (o: Partial<ItemInfo>) =>
       problems({
         items: [...defaultItems(["a", "b", "c"]), item({ id: "a.named", concept: "a", ...o })],
@@ -389,14 +390,14 @@ describe("item rules", () => {
     expect(named({ wrong: ["\\frac{"] })).toEqual([expect.stringMatching(/cannot read it/)]);
     expect(named({ wrong: ["4", "4"] })).toEqual([expect.stringMatching(/wrong answer twice/)]);
     expect(named({ wrong: ["4"], mode: "reasoning", seconds: undefined })).toEqual([
-      expect.stringMatching(/only a System One expression or word item/),
+      expect.stringMatching(/only a fluency expression or word item/),
     ]);
     expect(
       named({
         wrong: ["b"],
         answer: { kind: "choice", options: ["a", "b", "c", "d"], correct: [0] },
       }),
-    ).toEqual([expect.stringMatching(/only a System One expression or word item/)]);
+    ).toEqual([expect.stringMatching(/only a fluency expression or word item/)]);
   });
 
   it("hold a rewritten batch to the question formats, and only warn elsewhere", () => {
@@ -507,6 +508,26 @@ describe("item rules", () => {
 
     it("accept a rubric of shared criteria with anchors from right to wrong", () => {
       expect(withItem(written())).toEqual([]);
+    });
+
+    it("are long answers, System Two, with no clock, where short answers are timed", () => {
+      // A short typed answer is System One: timed, 45 seconds to three and a half minutes.
+      const short = item({ id: "a.short", concept: "a", mode: "reasoning", seconds: 90 });
+      expect(formatProblem(short)).toBeNull();
+      expect(formatProblem({ ...short, seconds: 45 })).toBeNull();
+      expect(formatProblem({ ...short, seconds: 210 })).toBeNull();
+      expect(formatProblem({ ...short, seconds: undefined })).toMatch(
+        /is a short answer, System One, so it is timed: give it seconds, 45 to 210$/,
+      );
+      expect(formatProblem({ ...short, seconds: 30 })).toMatch(
+        /so it allows 45 to 210 seconds, not 30$/,
+      );
+      expect(formatProblem({ ...short, seconds: 240 })).toMatch(/not 240$/);
+      // A long answer is System Two: no clock at all.
+      expect(formatProblem(written())).toBeNull();
+      expect(formatProblem({ ...written(), seconds: 120 })).toBe(
+        "is a long answer, System Two, so it has no clock: leave out seconds",
+      );
     });
 
     it("use only the genre's shared criteria, once each", () => {
