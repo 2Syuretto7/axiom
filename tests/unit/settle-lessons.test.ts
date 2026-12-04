@@ -58,6 +58,7 @@ async function settleAsTheMigrationDoes() {
 
 function rightAnswer(spec: AnswerSpec): Answer {
   if (spec.kind === "expression") return { kind: "expression", latex: spec.expected };
+  if (spec.kind === "word") return { kind: "word", text: spec.expected };
   if (spec.kind === "choice") return { kind: "choice", selected: spec.correct };
   throw new Error(`No key answer for ${spec.kind}`);
 }

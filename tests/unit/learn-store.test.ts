@@ -77,6 +77,7 @@ async function newLearner() {
 
 function rightAnswer(spec: AnswerSpec): Answer {
   if (spec.kind === "expression") return { kind: "expression", latex: spec.expected };
+  if (spec.kind === "word") return { kind: "word", text: spec.expected };
   if (spec.kind === "choice") return { kind: "choice", selected: spec.correct };
   if (spec.kind === "written") return { kind: "written", text: anchorAnswers(spec).right };
   throw new Error(`No key answer for ${spec.kind}`);
@@ -84,6 +85,7 @@ function rightAnswer(spec: AnswerSpec): Answer {
 
 function wrongAnswer(spec: AnswerSpec): Answer {
   if (spec.kind === "expression") return { kind: "expression", latex: "123456" };
+  if (spec.kind === "word") return { kind: "word", text: "not the word" };
   if (spec.kind === "choice")
     return {
       kind: "choice",
@@ -774,7 +776,7 @@ describe("fresh questions", () => {
   it("uses checked AI variants for templates without a generator, and marks them served", async () => {
     const id = await newLearner();
     const t = at("2026-12-01T09:00:00Z");
-    const pooled = items.filter((i) => !hasGenerator(i.id) && i.answer.kind === "choice");
+    const pooled = items.filter((i) => !hasGenerator(i.id) && i.answer.kind !== "written");
     const rows = await db
       .insert(variant)
       .values(
@@ -1226,7 +1228,7 @@ describe("reporting a problem", () => {
   it("retires a reported AI variant for good", async () => {
     const id = await newLearner();
     const item = [...byConcept.get("f1.counting")!].find(
-      (i) => !hasGenerator(i.id) && i.answer.kind === "choice",
+      (i) => !hasGenerator(i.id) && i.answer.kind === "word",
     )!;
     const prompt = `Reported soon: a variant of ${item.id}.`;
     const [v] = await db

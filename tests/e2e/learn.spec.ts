@@ -32,6 +32,7 @@ import {
 
 type Key =
   | { kind: "expression"; expected: string }
+  | { kind: "word"; expected: string }
   | { kind: "choice"; correct: number[]; options: string[] }
   | { kind: "written"; anchors: Array<{ answer: string; failsAt?: number | null }> };
 type ItemFile = { items: Array<{ id: string; prompt: string; after: string; answer: Key }> };
@@ -190,9 +191,10 @@ const REAL_GRADER = Boolean(process.env.BASE_URL);
  * TeX, and the one that is the typed answer is the right one.
  */
 async function asShown(question: Locator, key: Key): Promise<Key> {
-  if (key.kind !== "expression") return key;
-  await question.locator("math-field, input[type=radio]").first().waitFor();
-  if ((await question.locator("math-field").count()) > 0) return key;
+  if (key.kind !== "expression" && key.kind !== "word") return key;
+  const typed = key.kind === "expression" ? "math-field" : "input[type=text], input:not([type])";
+  await question.locator(`${typed}, input[type=radio]`).first().waitFor();
+  if ((await question.locator(typed).count()) > 0) return key;
   const options = await question
     .locator("label:has(input)")
     .evaluateAll((labels) =>
@@ -205,7 +207,10 @@ async function asShown(question: Locator, key: Key): Promise<Key> {
       ),
     );
   expect(options, "a quick question is a choice of four").toHaveLength(4);
-  const correct = options.indexOf(key.expected);
+  // A word is shown with a capital, and compared as the marker compares it.
+  const same = (a: string, b: string) =>
+    key.kind === "word" ? a.toLowerCase() === b.toLowerCase() : a === b;
+  const correct = options.findIndex((o) => same(o, key.expected));
   expect(correct, `the typed answer among ${options.join(" | ")}`).toBeGreaterThanOrEqual(0);
   return { kind: "choice", options, correct: [correct] };
 }
@@ -241,6 +246,10 @@ async function answer(page: Page, question: Locator, given: Key, right: boolean,
       w.mathVirtualKeyboard?.hide();
     });
     await page.keyboard.type(right ? key.expected : String(987 - nthWrong));
+  } else if (key.kind === "word") {
+    await question
+      .getByRole("textbox", { name: "Your answer" })
+      .fill(right ? key.expected : `zzz${nthWrong}`);
   } else if (key.kind === "choice") {
     const inputs = question.locator("input[type=radio], input[type=checkbox]");
     const wrong = key.options.flatMap((_, i) => (key.correct.includes(i) ? [] : [i]));

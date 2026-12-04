@@ -63,6 +63,7 @@ function writerOutput(item: ItemInfo, n: number): Record<string, unknown> {
   };
   const spec = item.answer;
   if (spec.kind === "expression") return { ...base, expected: "3" };
+  if (spec.kind === "word") return { ...base, expected: "tally", accept: ["tally mark"] };
   if (spec.kind === "choice")
     return {
       ...base,
@@ -108,6 +109,8 @@ function respond(request: SentRequest): Outcome {
   expect(content).toContain(prompt);
   if (spec.kind === "expression")
     return { json: { working: "Count them.", answer_latex: right ? "3" : "4" } };
+  if (spec.kind === "word")
+    return { json: { working: "Name it.", answer_text: right ? "Tally" : "abacus" } };
   if (spec.kind === "choice") {
     const wrong = spec.options.findIndex((_, i) => !spec.correct.includes(i));
     return {
@@ -155,7 +158,7 @@ describe("the parts of the nightly job", () => {
   });
 
   it("reads a writer's variant, and says why one cannot be used", () => {
-    const choice = byId.get("f1.counting.saucers")!;
+    const choice = byId.get("f1.addition.which-law")!;
     const good = writerOutput(choice, 2);
     const made = toVariant(choice, good);
     expect(typeof made).toBe("object");
@@ -313,8 +316,8 @@ describe("the nightly job", () => {
       "f1.counting.disagree",
       "f1.counting.prove-through-fingers",
     ]);
-    expect(rejected.find((v) => v.templateId === "f1.counting.disagree")!.reason).toMatch(
-      /independent solution chose/,
+    expect(rejected.find((v) => v.templateId === "f1.counting.disagree")!.reason).toBe(
+      "The independent solution gave 4, not 3.",
     );
     expect(rejected.find((v) => v.templateId === "f1.counting.prove-through-fingers")!.reason).toBe(
       "Step 2 does not follow.",

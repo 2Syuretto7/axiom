@@ -275,8 +275,19 @@ describe("item rules", () => {
     expect(problems({ items: few })).toEqual(
       expect.arrayContaining([
         `concept b has 1 items; a published batch needs ${MIN_ITEMS_PER_CONCEPT}`,
-        "concept b has no reasoning items",
+        "concept b has 0 reasoning items; a published batch needs 4",
       ]),
+    );
+    // Twelve items, but only four of them quick: System One needs five.
+    const lopsided = base.map((i, n) =>
+      i.concept === "b" && i.mode === "fluency" && n % 6 < 4
+        ? { ...i, mode: "reasoning" as const, seconds: undefined }
+        : i,
+    );
+    const quick = lopsided.filter((i) => i.concept === "b" && i.mode === "fluency").length;
+    expect(quick).toBeLessThan(5);
+    expect(problems({ items: lopsided })).toContainEqual(
+      `concept b has ${quick} fluency items; a published batch needs 5`,
     );
     // A draft batch can be written a lesson at a time.
     expect(problems({ items: few.filter((i) => i.concept !== "d") })).not.toContainEqual(
