@@ -22,6 +22,8 @@ import {
   applyAttempt,
   applyReview,
   creditedScore,
+  targetSeconds,
+  TIMING,
   firstMemory,
   freshProgress,
   meetsMastery,
@@ -58,36 +60,35 @@ describe("the mastery model", () => {
     );
   });
 
-  it("takes 15 per cent per hint level, and part credit for slow fluency answers", () => {
+  it("takes 15 per cent per hint level, and half for a quick answer over its time", () => {
     expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning" })).toBe(1);
     expect(creditedScore({ score: 1, hintLevel: 2, mode: "reasoning" })).toBeCloseTo(0.7);
+    const quick = (durationMs: number, seconds: number | null = 20) =>
+      creditedScore({ score: 1, hintLevel: 0, mode: "fluency", durationMs, targetSeconds: seconds });
+    // Inside the 20 seconds, or the 2 seconds of grace for the network: full credit.
+    expect(quick(5_000)).toBe(1);
+    expect(quick(20_000 + TIMING.graceMs)).toBe(1);
+    // Over it, by a little or a lot: half.
+    expect(quick(20_000 + TIMING.graceMs + 1)).toBe(0.5);
+    expect(quick(600_000)).toBe(0.5);
+    // A hint and over time: both.
     expect(
       creditedScore({
         score: 1,
-        hintLevel: 0,
+        hintLevel: 1,
         mode: "fluency",
-        durationMs: 20_000,
-        targetSeconds: 10,
+        durationMs: 60_000,
+        targetSeconds: 20,
       }),
-    ).toBeCloseTo(0.5);
-    expect(
-      creditedScore({
-        score: 1,
-        hintLevel: 0,
-        mode: "fluency",
-        durationMs: 12_500,
-        targetSeconds: 10,
-      }),
-    ).toBeCloseTo(0.8);
-    expect(
-      creditedScore({
-        score: 1,
-        hintLevel: 0,
-        mode: "fluency",
-        durationMs: 5_000,
-        targetSeconds: 10,
-      }),
-    ).toBe(1);
+    ).toBeCloseTo(0.425);
+    // Times outside the band are kept within it, and none means 20 seconds.
+    expect(targetSeconds(10)).toBe(15);
+    expect(targetSeconds(60)).toBe(45);
+    expect(targetSeconds(null)).toBe(20);
+    expect(quick(16_000, 10)).toBe(1);
+    expect(quick(21_000, null)).toBe(1);
+    expect(quick(47_001 + 1_000, 60)).toBe(0.5);
+    // A slow question is never timed.
     expect(
       creditedScore({
         score: 1,

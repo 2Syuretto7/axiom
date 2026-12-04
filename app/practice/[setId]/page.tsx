@@ -52,6 +52,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
 
   const closed = set.completedAt !== null;
   const tutor = !closed && tutorAvailable();
+  const now = new Date();
   const settled = settledItems(set, set.items);
   const firstOpen = set.items.find((i) => !settled.get(i.instanceId));
   const { done: finished } = progressOf(set, set.items);
@@ -76,6 +77,7 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
               label: `Question ${n + 1} of ${set.items.length}`,
               closed,
               tutor,
+              now,
             })}
           />
         ))}

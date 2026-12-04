@@ -8,6 +8,7 @@ import {
   reportPracticeProblem,
   showPracticeHint,
   showPracticeSolution,
+  startPracticeItem,
   type PracticeOutcome,
 } from "@/app/actions/learn";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { Answer, CheckResult } from "@/lib/assess/answers";
 import type { PublicItem } from "@/lib/assess/public-item";
+import type { Timing } from "@/lib/learn/store";
 import { activateQuestion, forgetQuestion, reportQuestion } from "./active-question";
 import { AnswerBox, CheckRefused } from "./answer-box";
 
@@ -39,7 +41,43 @@ export type QuestionStart = {
   missedRecall: boolean;
   /** A fresh question has been served in its place, after its solution was shown. */
   freshFollows: boolean;
+  /** A quick question's first answer, right: how long it took from Start. */
+  timing: Timing | null;
 };
+
+/** "Right in 14 s", or over the time allowed, "Right in 31 s, over the 20 s, so it counts half". */
+export function timingLine(t: Timing): string {
+  const s = Math.max(1, Math.round(t.durationMs / 1000));
+  return t.overTime
+    ? `Right in ${s} s, over the ${t.seconds} s, so it counts half.`
+    : `Right in ${s} s.`;
+}
+
+/**
+ * The time left on a started quick question, counted down from the server's
+ * press of Start: a reload carries on from where the clock stands. At zero
+ * the question can still be answered, for half.
+ */
+function Countdown({ seconds, elapsedMs }: { seconds: number; elapsedMs: number }) {
+  const [left, setLeft] = useState(() => Math.ceil((seconds * 1000 - elapsedMs) / 1000));
+  useEffect(() => {
+    const from = performance.now();
+    const tick = setInterval(
+      () => setLeft(Math.ceil((seconds * 1000 - elapsedMs - (performance.now() - from)) / 1000)),
+      250,
+    );
+    return () => clearInterval(tick);
+  }, [seconds, elapsedMs]);
+  return (
+    <p
+      role="timer"
+      className="font-mono text-mono-label uppercase text-fg-secondary"
+      data-testid="countdown"
+    >
+      {left > 0 ? `${left} s left` : "Time is up: a right answer now counts half"}
+    </p>
+  );
+}
 
 /**
  * Counts the time a question is on screen, so a quick question is timed from
@@ -109,10 +147,9 @@ function useNearScreen(ref: RefObject<HTMLElement | null>) {
 export function PracticeItem({
   instanceId,
   templateId,
-  item,
+  item: initialItem,
   label,
-  mode,
-  seconds,
+  clock,
   hintsHtml: initialHints,
   hintsTotal,
   attempts: initialAttempts,
@@ -124,11 +161,13 @@ export function PracticeItem({
   instanceId: string;
   /** Which question this is: shown to tests, never the answer. */
   templateId: string;
-  item: PublicItem;
+  /** Null while a quick question is covered: its prompt comes with Start. */
+  item: PublicItem | null;
   /** "Question 3 of 9". */
   label: string;
   mode: "fluency" | "reasoning";
-  seconds: number | null;
+  /** A quick question's time, and how much of it had gone when the page was drawn, if started. */
+  clock: { seconds: number; elapsedMs: number | null } | null;
   hintsHtml: string[];
   hintsTotal: number;
   /** Answers recorded so far. */
@@ -152,6 +191,9 @@ export function PracticeItem({
   const [solved, setSolved] = useState(start.solved);
   const [shown, setShown] = useState(start.revealed);
   const [fresh, setFresh] = useState(start.freshFollows);
+  const [item, setItem] = useState(initialItem);
+  const [elapsedAtStart, setElapsedAtStart] = useState(clock?.elapsedMs ?? null);
+  const [timing, setTiming] = useState(start.timing);
   // Answered before the page was drawn: say how it went, since the result is not on show.
   const [earlier] = useState(start.solved || start.revealed || start.voided || start.missedRecall);
   const [notice, setNotice] = useState<string | null>(null);
@@ -161,6 +203,8 @@ export function PracticeItem({
   const [pending, startTransition] = useTransition();
   const done = solved || shown || voided;
   const over = done || closed;
+  // A quick question not yet started: only its label, its time and Start.
+  const covered = item === null;
   const elapsed = useTimeOnScreen(frame, !over);
   const near = useNearScreen(frame);
 
@@ -182,6 +226,7 @@ export function PracticeItem({
     }
     setAttempted(true);
     if (newAttempt) setAttempts((n) => n + 1);
+    if (r.timing && r.result.correct) setTiming(r.timing);
     if (r.solved) {
       setSolved(true);
       setSolution(r.solutionHtml ?? "");
@@ -199,6 +244,18 @@ export function PracticeItem({
 
   const appeal = async (_id: string, _answer: Answer, note: string): Promise<CheckResult> =>
     settle(await appealPracticeItem(instanceId, note), false);
+
+  const begin = () =>
+    startTransition(async () => {
+      const r = await startPracticeItem(instanceId);
+      if (r.ok) {
+        setElapsedAtStart(r.elapsedMs);
+        setItem(r.item);
+      } else {
+        setNotice(r.message);
+        router.refresh();
+      }
+    });
 
   const hint = () =>
     startTransition(async () => {
@@ -253,36 +310,60 @@ export function PracticeItem({
           {label}
         </Heading>
         <Eyebrow as="span" className="text-fg-secondary">
-          {mode === "fluency" ? `Quick · about ${seconds ?? 30} s` : "Slow · take your time"}
+          {clock ? `Quick · ${clock.seconds} s` : "Slow · take your time"}
         </Eyebrow>
       </div>
 
-      <AnswerBox
-        item={item}
-        check={check}
-        appeal={appeal}
-        locked={over}
-        initialAnswer={start.answer}
-        ready={near}
-        actions={
-          over ? null : (
-            <>
-              {hints.length < hintsTotal ? (
-                <Button type="button" variant="secondary" onClick={hint} disabled={pending}>
-                  {hints.length === 0
-                    ? "Hint"
-                    : `Another hint (${hints.length + 1} of ${hintsTotal})`}
-                </Button>
-              ) : null}
-              {attempted && solution === null ? (
-                <Button type="button" variant="secondary" onClick={reveal} disabled={pending}>
-                  Show solution
-                </Button>
-              ) : null}
-            </>
-          )
-        }
-      />
+      {covered && !closed ? (
+        <div className="space-y-4" data-testid="covered">
+          <p className="max-w-measure text-body text-fg-secondary">
+            The question shows when you press Start, and its {clock?.seconds ?? 20} seconds begin. A
+            right answer after that still counts, for half.
+          </p>
+          <Button type="button" onClick={begin} disabled={pending}>
+            Start
+          </Button>
+        </div>
+      ) : null}
+
+      {!covered && clock && elapsedAtStart !== null && attempts === 0 && !over ? (
+        <Countdown seconds={clock.seconds} elapsedMs={elapsedAtStart} />
+      ) : null}
+
+      {covered ? null : (
+        <AnswerBox
+          item={item}
+          check={check}
+          appeal={appeal}
+          locked={over}
+          initialAnswer={start.answer}
+          ready={near}
+          actions={
+            over ? null : (
+              <>
+                {hints.length < hintsTotal ? (
+                  <Button type="button" variant="secondary" onClick={hint} disabled={pending}>
+                    {hints.length === 0
+                      ? "Hint"
+                      : `Another hint (${hints.length + 1} of ${hintsTotal})`}
+                  </Button>
+                ) : null}
+                {attempted && solution === null ? (
+                  <Button type="button" variant="secondary" onClick={reveal} disabled={pending}>
+                    Show solution
+                  </Button>
+                ) : null}
+              </>
+            )
+          }
+        />
+      )}
+
+      {timing ? (
+        <p className="text-small text-fg-secondary" data-testid="timing">
+          {timingLine(timing)}
+        </p>
+      ) : null}
 
       {notice ? (
         <p role="status" className="text-small text-fg-secondary">
@@ -389,7 +470,7 @@ export function PracticeItem({
         </form>
       ) : null}
 
-      {(tutor && !voided) || (!over && !reporting) ? (
+      {!covered && ((tutor && !voided) || (!over && !reporting)) ? (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           {tutor && !voided ? (
             <button type="button" onClick={askTutor} className={QUIET}>

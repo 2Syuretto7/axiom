@@ -315,7 +315,7 @@ describe("item rules", () => {
     );
   });
 
-  it("need a target time on fluency items, and refuse unknown fields", () => {
+  it("need a target time of 15 to 45 s on fluency items, and refuse unknown fields", () => {
     const fluency = {
       id: "x",
       concept: "a",
@@ -327,6 +327,13 @@ describe("item rules", () => {
     };
     expect(itemSchema.safeParse(fluency).success).toBe(false);
     expect(itemSchema.safeParse({ ...fluency, seconds: 15 }).success).toBe(true);
+    // Every quick question allows 15 to 45 seconds: neither very short nor very long.
+    expect(itemSchema.safeParse({ ...fluency, seconds: 45 }).success).toBe(true);
+    expect(itemSchema.safeParse({ ...fluency, seconds: 10 }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...fluency, seconds: 60 }).success).toBe(false);
+    expect(itemSchema.safeParse({ ...fluency, mode: "reasoning", seconds: 120 }).success).toBe(
+      true,
+    );
     expect(itemSchema.safeParse({ ...fluency, seconds: 15, explainBack: true }).success).toBe(
       false,
     );

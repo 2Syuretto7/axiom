@@ -32,6 +32,8 @@ import {
   applyCorrection,
   applyReview,
   creditedScore,
+  isOverTime,
+  targetSeconds,
   dueAt,
   freshProgress,
   withdrawAttempt,
@@ -59,6 +61,8 @@ export type ItemPrompt = { text: string };
 
 export class NotFound extends Error {}
 export class NotAllowed extends Error {}
+/** A quick question asked about before its Start was pressed. */
+export class NotStarted extends NotAllowed {}
 
 /** A marked answer, by code or by the rubric grader. */
 export type Marked = {
@@ -456,6 +460,14 @@ export type SetItemState = {
   attempts: number;
   /** The credited score of the first answer, once there is one. */
   firstScore: number | null;
+  /** The first answer was right, whatever its credit. */
+  firstCorrect: boolean | null;
+  /** How long the first answer took: for a quick question, from its Start, on the server. */
+  firstDurationMs: number | null;
+  /** When Start was pressed on a quick question. */
+  startedAt: Date | null;
+  /** A quick question not yet started: its prompt is not the learner's to see. */
+  covered: boolean;
   /** The latest answer, as sent, so a finished question can show it again. */
   lastAnswer: unknown;
   solved: boolean;
@@ -510,6 +522,8 @@ export async function readSet(
           itemInstanceId: attempt.itemInstanceId,
           score: attempt.score,
           answer: attempt.answer,
+          durationMs: attempt.durationMs,
+          outcome: attempt.outcome,
           submittedAt: attempt.submittedAt,
         })
         .from(attempt)
@@ -542,6 +556,10 @@ export async function readSet(
         hintsShown: i.hintsShown,
         attempts: mine.length,
         firstScore: mine[0]?.score ?? null,
+        firstCorrect: mine[0] ? mine[0].outcome === "correct" : null,
+        firstDurationMs: mine[0]?.durationMs ?? null,
+        startedAt: i.startedAt,
+        covered: isCovered(i, mine.length),
         lastAnswer: mine.at(-1)?.answer ?? null,
         solved: i.solvedAt !== null,
         revealed: i.revealedAt !== null,
@@ -560,6 +578,52 @@ const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedA
     revealed: i.revealedAt !== null,
     voided: i.voidedAt !== null,
   });
+
+/** A quick (System One) question is timed, and covered until Start. */
+export const isTimed = (i: { mode: "fluency" | "reasoning" }) => i.mode === "fluency";
+
+/**
+ * Still covered: a quick question whose Start has not been pressed. One
+ * answered before questions had a Start button is not, since it was seen.
+ */
+export const isCovered = (
+  i: { mode: "fluency" | "reasoning"; startedAt: Date | null },
+  attempts: number,
+) => isTimed(i) && i.startedAt === null && attempts === 0;
+
+/** Refuses anything but Start on a covered question: hints, the solution or a report would uncover it. */
+async function requireStarted(tx: Tx, instance: InstanceRow) {
+  if (!isTimed(instance) || instance.startedAt !== null) return;
+  const [{ n }] = await tx
+    .select({ n: count() })
+    .from(attempt)
+    .where(eq(attempt.itemInstanceId, instance.id));
+  if (isCovered(instance, n)) throw new NotStarted("Press Start first");
+}
+
+/**
+ * Start, on a quick question: uncovers it and starts its clock, once.
+ * Pressed again, as after a reload, it keeps the first press, so leaving
+ * the page never stops the clock or starts it afresh.
+ */
+export async function startItem(
+  db: AppDb,
+  learnerId: string,
+  instanceId: string,
+  now = new Date(),
+): Promise<{ startedAt: Date; seconds: number; prompt: ItemPrompt; key: ItemKey }> {
+  return db.transaction(async (tx) => {
+    const instance = await lockOpenItem(tx, learnerId, instanceId);
+    const key = instance.key as ItemKey;
+    if (!isTimed(instance)) throw new NotAllowed("Only a quick question is timed");
+    if (isFinished(instance)) throw new NotAllowed("This question is finished");
+    const seconds = targetSeconds(key.seconds);
+    const prompt = instance.prompt as ItemPrompt;
+    if (instance.startedAt) return { startedAt: instance.startedAt, seconds, prompt, key };
+    await tx.update(itemInstance).set({ startedAt: now }).where(eq(itemInstance.id, instanceId));
+    return { startedAt: now, seconds, prompt, key };
+  });
+}
 
 /** Locks an item of an open set for this learner, or refuses. */
 async function lockOpenItem(tx: Tx, learnerId: string, instanceId: string) {
@@ -638,6 +702,7 @@ export async function revealHint(
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
     if (isFinished(instance)) return key.hints.slice(0, instance.hintsShown);
+    await requireStarted(tx, instance);
     const shown = Math.min(key.hints.length, instance.hintsShown + 1);
     if (shown !== instance.hintsShown) {
       await tx
@@ -653,10 +718,28 @@ export type Submission = {
   result: CheckResult;
   /** True when this was the first answer, the one that counts. */
   first: boolean;
+  /** A quick question's first answer: how long it took from Start, against the time allowed. */
+  timing: Timing | null;
   solved: boolean;
   /** Shown once the item is solved, and at once when a recall question is answered wrong. */
   solution: string | null;
   setFinished: boolean;
+};
+
+/** How long a quick question's first answer took, from Start, and the time it allowed. */
+export type Timing = { durationMs: number; seconds: number; overTime: boolean };
+
+const timingOf = (
+  i: { mode: "fluency" | "reasoning"; key: unknown },
+  durationMs: number | null,
+): Timing | null => {
+  if (!isTimed(i) || durationMs === null) return null;
+  const seconds = (i.key as ItemKey).seconds;
+  return {
+    durationMs,
+    seconds: targetSeconds(seconds),
+    overTime: isOverTime(durationMs, seconds),
+  };
 };
 
 export async function submitAnswer(
@@ -676,6 +759,7 @@ export async function submitAnswer(
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
     if (isFinished(instance)) throw new NotAllowed("This item is finished");
+    await requireStarted(tx, instance);
 
     const marked = deps.mark(key, answer);
     const result = marked.result;
@@ -686,9 +770,14 @@ export async function submitAnswer(
       .from(attempt)
       .where(eq(attempt.itemInstanceId, instanceId));
     const first = before === 0;
+    // A quick question is timed here, from the press of Start: never by the browser's word.
+    const measured =
+      isTimed(instance) && instance.startedAt
+        ? now.getTime() - instance.startedAt.getTime()
+        : durationMs;
     const duration =
-      durationMs !== null && Number.isFinite(durationMs)
-        ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, durationMs)))
+      measured !== null && Number.isFinite(measured)
+        ? Math.round(Math.max(0, Math.min(MAX_DURATION_MS, measured)))
         : null;
     const score = creditedScore({
       score: result.score,
@@ -751,6 +840,7 @@ export async function submitAnswer(
     return {
       result: { ...result, score },
       first,
+      timing: first && instance.startedAt ? timingOf(instance, duration) : null,
       solved: result.correct,
       solution: result.correct || missedRecall ? key.solution : null,
       setFinished,
@@ -776,6 +866,7 @@ export async function reportProblem(
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     if (instance.voidedAt) return { setFinished: false };
+    await requireStarted(tx, instance);
     const key = instance.key as ItemKey;
 
     await tx.update(itemInstance).set({ voidedAt: now }).where(eq(itemInstance.id, instanceId));
@@ -854,6 +945,7 @@ export async function revealSolution(
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
     if (isFinished(instance)) return { solution: key.solution, setFinished: false, fresh: null };
+    await requireStarted(tx, instance);
     const [{ n }] = await tx
       .select({ n: count() })
       .from(attempt)

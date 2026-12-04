@@ -2,7 +2,7 @@ import { z } from "zod";
 import { aiClient } from "@/lib/ai/client";
 import { getCurrentLearnerId } from "@/lib/auth/session";
 import { db } from "@/lib/db/client";
-import { NotFound } from "@/lib/learn/store";
+import { NotFound, NotStarted } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
 import { MESSAGE_LIMIT, type TutorEvent } from "@/lib/tutor/events";
 import { placeTutor, tutorAvailable, tutorRefusal, TutorNotFound } from "@/lib/tutor/app";
@@ -57,6 +57,8 @@ export async function POST(request: Request) {
   } catch (e) {
     if (e instanceof NotFound || e instanceof TutorNotFound)
       return refuse(404, "No such question.");
+    if (e instanceof NotStarted)
+      return refuse(409, "Press Start on this question first, then ask about it.");
     throw e;
   }
   const history = await loadThread(db(), learnerId, scope);

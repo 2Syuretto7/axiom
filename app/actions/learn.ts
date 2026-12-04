@@ -23,6 +23,7 @@ import {
   loadSnapshot,
   NotAllowed,
   NotFound,
+  NotStarted,
   openSet,
   peekItem,
   readSet,
@@ -33,9 +34,12 @@ import {
   revealHint,
   revealSolution,
   saveTimeZone,
+  startItem,
   startLesson,
   submitAnswer,
+  type Timing,
 } from "@/lib/learn/store";
+import { toPublicItem, type PublicItem } from "@/lib/assess/public-item";
 import { settledItems } from "@/lib/learn/settle";
 import { renderMarkdown } from "@/lib/math/markdown";
 import { gradingRefusal } from "./grading";
@@ -178,6 +182,8 @@ export type PracticeOutcome =
       solved: boolean;
       solutionHtml: string | null;
       setFinished: boolean;
+      /** A quick question's first answer: how long it took from Start. */
+      timing: Timing | null;
     }
   | {
       ok: false;
@@ -191,6 +197,7 @@ const FINISHED = "This question is already finished. Go on to the next one.";
 function refusal(e: unknown): { ok: false; message: string } {
   if (e instanceof NotFound)
     return { ok: false, message: "This question is not part of your practice." };
+  if (e instanceof NotStarted) return { ok: false, message: "Press Start first." };
   if (e instanceof NotAllowed) return { ok: false, message: FINISHED };
   throw e;
 }
@@ -200,6 +207,7 @@ function outcome(r: {
   solved: boolean;
   solution: string | null;
   setFinished: boolean;
+  timing?: Timing | null;
 }): PracticeOutcome {
   return {
     ok: true,
@@ -207,7 +215,34 @@ function outcome(r: {
     solved: r.solved,
     solutionHtml: r.solution ? renderMarkdown(r.solution) : null,
     setFinished: r.setFinished,
+    timing: r.timing ?? null,
   };
+}
+
+/**
+ * Start, on a quick question: its prompt, sent only now, and how much of its
+ * time is left. Pressed again, as after a reload, the clock runs on from the
+ * first press.
+ */
+export async function startPracticeItem(
+  instanceId: string,
+): Promise<
+  | { ok: true; item: PublicItem; seconds: number; elapsedMs: number }
+  | { ok: false; message: string }
+> {
+  const learnerId = await requireLearnerId();
+  try {
+    const now = new Date();
+    const s = await startItem(db(), learnerId, instanceId, now);
+    return {
+      ok: true,
+      item: toPublicItem(instanceId, s.prompt.text, s.key.answer),
+      seconds: s.seconds,
+      elapsedMs: Math.max(0, now.getTime() - s.startedAt.getTime()),
+    };
+  } catch (e) {
+    return refusal(e);
+  }
 }
 
 export async function answerPracticeItem(
@@ -379,7 +414,7 @@ export async function showPracticeSolution(instanceId: string): Promise<
       fresh: r.fresh !== null,
     };
   } catch (e) {
-    if (e instanceof NotAllowed)
+    if (e instanceof NotAllowed && !(e instanceof NotStarted))
       return { ok: false, message: "Answer once first; then the solution is yours." };
     return refusal(e);
   }
