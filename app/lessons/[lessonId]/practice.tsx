@@ -101,11 +101,13 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
   const labels = questionLabels(ordered);
   const settled = settledItems(set, set.items);
   const replaced = new Set(set.items.flatMap((i) => (i.replaces ? [i.replaces] : [])));
+  const now = new Date();
   const props = (item: (typeof ordered)[number]) =>
     questionProps(item, {
       label: labels.get(item.instanceId)!,
       closed,
       tutor,
+      now,
       freshFollows: replaced.has(item.instanceId),
     });
   const reviews = reviewItems.map(props);

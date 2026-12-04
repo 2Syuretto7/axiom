@@ -8,7 +8,14 @@ import { attempt, itemInstance, practiceSet, tutorMessage } from "@/lib/db/schem
 import type { AppDb } from "@/lib/db/types";
 import { isSolid, type ConceptProgress } from "@/lib/learn/mastery";
 import type { ItemInfo } from "@/lib/content/load";
-import { NotAllowed, NotFound, type ItemKey, type ItemPrompt } from "@/lib/learn/store";
+import {
+  isCovered,
+  NotAllowed,
+  NotFound,
+  NotStarted,
+  type ItemKey,
+  type ItemPrompt,
+} from "@/lib/learn/store";
 import { WORKED_EXAMPLE_AFTER, type HintLevel, type LadderState } from "./ladder";
 import { describeAnswer, type Intent } from "./prompts";
 import type { TutorScope } from "./events";
@@ -67,6 +74,8 @@ export async function questionForTutor(
         ),
       ),
   ]);
+  // A quick question still covered is not the learner's to see yet, nor the tutor's to talk about.
+  if (isCovered(i, tries.length)) throw new NotStarted("Press Start first");
 
   return {
     instanceId,

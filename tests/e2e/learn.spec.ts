@@ -224,6 +224,44 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean, w
 }
 
 /**
+ * A quick question is covered until Start: only its label, its time and the
+ * button. Pressed, it shows the question and a countdown. Returns whether it
+ * was covered.
+ */
+async function pressStart(question: Locator): Promise<boolean> {
+  const start = question.getByRole("button", { name: "Start", exact: true });
+  if ((await start.count()) === 0) return false;
+  await expect(question.getByTestId("covered")).toContainText(
+    /The question shows when you press Start, and its \d+ seconds begin\./,
+  );
+  await expect(question.getByTestId("prompt")).toHaveCount(0);
+  await expect(question.getByRole("button", { name: "Hint" })).toHaveCount(0);
+  await expect(question.getByRole("button", { name: "Report a problem" })).toHaveCount(0);
+  await start.click();
+  await expect(question.getByTestId("prompt")).toBeVisible();
+  await expect(question.getByTestId("countdown")).toHaveText(/^\d+ s left$/);
+  return true;
+}
+
+/**
+ * A reload, or leaving the page, never stops a started question's clock or
+ * starts it afresh: it carries on from the press of Start.
+ */
+async function clockSurvivesReload(page: Page, question: Locator) {
+  const countdown = question.getByTestId("countdown");
+  const before = Number((await countdown.textContent())?.match(/\d+/)?.[0]);
+  await page.waitForTimeout(2_500);
+  const id = await question.getAttribute("id");
+  await page.reload();
+  const again = page.locator(`#${id}`);
+  await again.scrollIntoViewIfNeeded();
+  await expect(again.getByRole("button", { name: "Start", exact: true })).toHaveCount(0);
+  await expect(again.getByTestId("prompt")).toBeVisible();
+  const after = Number((await again.getByTestId("countdown").textContent())?.match(/\d+/)?.[0]);
+  expect(after, "the clock ran on through the reload").toBeLessThanOrEqual(before - 2);
+}
+
+/**
  * In a lesson's own set, a shown solution brings a fresh question in its
  * place, straight after it, labelled as the same question again. Each is
  * answered right. Returns how many there were.
@@ -234,6 +272,7 @@ async function answerFresh(page: Page, questions: Locator, at: number, n: number
     q = questions.nth(at + served + 1);
     await expect(q.getByRole("heading")).toHaveText(`Question ${n + 1} again`);
     await q.scrollIntoViewIfNeeded();
+    await pressStart(q);
     const id = (await q.getAttribute("data-template")) ?? "";
     const key = await keyFor(q, id);
     expect(key, `answer key for ${id}`).toBeTruthy();
@@ -263,11 +302,17 @@ async function answerSet(
   expect(total).toBeGreaterThan(0);
   // Fresh questions served in place of shown solutions, so far.
   let extra = 0;
+  let reloaded = false;
   for (let n = 0; n < total; n++) {
     await page.setViewportSize(SIZES[Math.min(2, Math.floor(n / 3))]);
     const question = questions.nth(n + extra);
     await question.scrollIntoViewIfNeeded();
     await expect(question.getByRole("heading")).toHaveText(`Question ${n + 1} of ${total}`);
+    const quick = await pressStart(question);
+    if (quick && firstSet && !reloaded) {
+      await clockSurvivesReload(page, question);
+      reloaded = true;
+    }
     const id = await question.getAttribute("data-template");
     seen.push(id ?? "");
     const key = await keyFor(question, id ?? "");
@@ -303,6 +348,11 @@ async function answerSet(
       await answer(page, question, key!, true);
     } else {
       await answer(page, question, key!, true);
+      // A quick question's first answer, right, says how long it took from Start.
+      if (quick && key!.kind !== "written")
+        await expect(question.getByTestId("timing")).toHaveText(
+          /^Right in \d+ s(\.|, over the \d+ s, so it counts half\.)$/,
+        );
     }
     await expect(question.getByTestId("solution")).toBeVisible();
     if (tutor && firstSet && n === 1) await tutorOpensUp(page, `Question 2 of ${total}`);

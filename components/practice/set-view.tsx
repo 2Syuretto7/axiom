@@ -9,6 +9,7 @@ import { answerSchema } from "@/lib/assess/answers";
 import { toPublicItem } from "@/lib/assess/public-item";
 import { db } from "@/lib/db/client";
 import { conceptTitles } from "@/lib/learn/app";
+import { isOverTime, targetSeconds } from "@/lib/learn/mastery";
 import { isMissedRecall, progressOf, solutionShown } from "@/lib/learn/settle";
 import { loadProgress, type SetItemState, type SetState } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
@@ -24,23 +25,34 @@ export function questionProps(
     label,
     closed,
     tutor,
+    now,
     freshFollows = false,
   }: {
     label: string;
     closed: boolean;
     tutor: boolean;
+    /** When the page is drawn, to say how much of a started question's time is left. */
+    now: Date;
     /** A fresh question has been served in its place, after its solution was shown. */
     freshFollows?: boolean;
   },
 ): ComponentProps<typeof PracticeItem> {
   const answer = answerSchema.safeParse(i.lastAnswer);
+  const quick = i.mode === "fluency";
+  const seconds = targetSeconds(i.key.seconds);
   return {
     instanceId: i.instanceId,
     templateId: i.templateId,
-    item: toPublicItem(i.instanceId, i.prompt.text, i.key.answer),
+    // A quick question still covered keeps its prompt on the server until Start.
+    item: i.covered ? null : toPublicItem(i.instanceId, i.prompt.text, i.key.answer),
     label,
     mode: i.mode,
-    seconds: i.key.seconds,
+    clock: quick
+      ? {
+          seconds,
+          elapsedMs: i.startedAt ? Math.max(0, now.getTime() - i.startedAt.getTime()) : null,
+        }
+      : null,
     hintsHtml: i.key.hints.slice(0, i.hintsShown).map((h) => renderMarkdown(h)),
     hintsTotal: i.key.hints.length,
     attempts: i.attempts,
@@ -53,6 +65,14 @@ export function questionProps(
       rightFirstTime: i.firstScore !== null && i.firstScore >= 0.999,
       missedRecall: isMissedRecall(i),
       freshFollows,
+      timing:
+        quick && i.startedAt && i.firstDurationMs !== null && i.firstCorrect
+          ? {
+              durationMs: i.firstDurationMs,
+              seconds,
+              overTime: isOverTime(i.firstDurationMs, i.key.seconds),
+            }
+          : null,
     },
     closed,
     tutor,

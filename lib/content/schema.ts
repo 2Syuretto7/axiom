@@ -4,6 +4,7 @@
  * pull request (tests/content).
  */
 import { z } from "zod";
+import { TIMING } from "@/lib/learn/mastery";
 import { answerSpecSchema, writtenSpecSchema } from "@/lib/assess/answers";
 
 export const ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
@@ -89,7 +90,7 @@ export const itemSchema = z
     mode: z.enum(["fluency", "reasoning"]),
     /** On the same scale as ability: about -2 easy, 0 typical, 2 hard. */
     difficulty: z.number().min(-3).max(3),
-    /** Fluency items: the target time. Slower correct answers earn part credit. */
+    /** Fluency items: the time allowed, 15 to 45 seconds. A right answer over it counts half. */
     seconds: z.number().int().min(5).max(300).optional(),
     prompt: z.string().min(10),
     answer: answerSpecSchema,
@@ -102,7 +103,17 @@ export const itemSchema = z
   .refine((i) => i.mode === "reasoning" || i.seconds !== undefined, {
     message: "a fluency item needs a target time in seconds",
     path: ["seconds"],
-  });
+  })
+  .refine(
+    (i) =>
+      i.mode === "reasoning" ||
+      i.seconds === undefined ||
+      (i.seconds >= TIMING.minSeconds && i.seconds <= TIMING.maxSeconds),
+    {
+      message: `a fluency item allows ${TIMING.minSeconds} to ${TIMING.maxSeconds} seconds`,
+      path: ["seconds"],
+    },
+  );
 
 export const itemFileSchema = z.object({ items: z.array(itemSchema).min(1) }).strict();
 

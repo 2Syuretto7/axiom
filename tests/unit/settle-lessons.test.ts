@@ -1,8 +1,6 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -11,18 +9,29 @@ import { loadContent } from "@/lib/content/load";
 import * as schema from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, itemsByConcept } from "@/lib/learn/content-graph";
-import { createPracticeSet, readSet, reopenLessonSet, submitAnswer } from "@/lib/learn/store";
+import {
+  createPracticeSet,
+  readSet,
+  reopenLessonSet,
+  startItem,
+  submitAnswer,
+} from "@/lib/learn/store";
 import { markByAnchors } from "../support/anchor-grader";
 
 /**
  * Migration 0007 settles lessons again, once, under the rule that a lesson is
- * complete only when every one of its own questions is right. A database
- * holding lessons completed under the old rule is migrated forward: questions
- * get their roles, and a lesson completed with a shown solution on one of its
- * own questions is Incomplete again, to be picked up with a fresh question in
- * that one's place.
+ * complete only when every one of its own questions is right. Lessons
+ * completed under the old rule are written as it left them, and the
+ * migration's statements are run over them: questions get their roles, and a
+ * lesson completed with a shown solution on one of its own questions is
+ * Incomplete again, to be picked up with a fresh question in that one's
+ * place. (Written with today's schema, so that columns added later do not
+ * break it; the migrator itself runs each migration once.)
  */
-const SETTLE = "0007_settle_lessons";
+const SETTLE = readFileSync("lib/db/migrations/0007_settle_lessons.sql", "utf8")
+  .split("--> statement-breakpoint")
+  .map((statement) => statement.trim())
+  .filter(Boolean);
 const content = loadContent();
 const graph = buildEngineGraph(content, { drafts: true });
 const deps = { itemsByConcept: itemsByConcept(content), typical: graph.typical, random: () => 0.5 };
@@ -30,28 +39,22 @@ const t = new Date("2026-12-03T09:00:00Z");
 
 let client: PGlite;
 let db: AppDb;
-let before: string;
 
 beforeAll(async () => {
-  // The migrations as they stood before the settling.
-  before = mkdtempSync(join(tmpdir(), "axiom-migrations-"));
-  cpSync("lib/db/migrations", before, { recursive: true });
-  const journal = JSON.parse(readFileSync(join(before, "meta/_journal.json"), "utf8"));
-  const at = journal.entries.findIndex((e: { tag: string }) => e.tag === SETTLE);
-  expect(at).toBeGreaterThan(0);
-  journal.entries = journal.entries.slice(0, at);
-  writeFileSync(join(before, "meta/_journal.json"), JSON.stringify(journal));
-
   client = new PGlite();
   const d = drizzle({ client, schema });
-  await migrate(d, { migrationsFolder: before });
+  await migrate(d, { migrationsFolder: "lib/db/migrations" });
   db = d as unknown as AppDb;
 }, 60_000);
 
 afterAll(async () => {
   await client.close();
-  rmSync(before, { recursive: true, force: true });
 });
+
+/** Runs migration 0007's statements, as the migrator did once on each database. */
+async function settleAsTheMigrationDoes() {
+  for (const statement of SETTLE) await db.execute(sql.raw(statement));
+}
 
 function rightAnswer(spec: AnswerSpec): Answer {
   if (spec.kind === "expression") return { kind: "expression", latex: spec.expected };
@@ -150,7 +153,7 @@ describe("settling lessons again", () => {
     shown = await finishedTheOldWay("shown");
     right = await finishedTheOldWay("right");
     faulty = await finishedTheOldWay("faulty");
-    await migrate(drizzle({ client, schema }), { migrationsFolder: "lib/db/migrations" });
+    await settleAsTheMigrationDoes();
 
     expect(await statusOf(shown.learnerId)).toMatchObject({ status: "started", completedAt: null });
     expect((await statusOf(right.learnerId))?.status).toBe("completed");
@@ -180,6 +183,7 @@ describe("settling lessons again", () => {
     await reopenLessonSet(db, shown.learnerId, "f1.statements", deps, now);
     expect((await readSet(db, shown.learnerId, shown.setId))!.items).toHaveLength(set.items.length);
 
+    if (fresh[0].mode === "fluency") await startItem(db, shown.learnerId, fresh[0].instanceId, now);
     const r = await submitAnswer(
       db,
       shown.learnerId,

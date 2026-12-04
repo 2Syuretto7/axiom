@@ -58,16 +58,39 @@ export function updateTheta(
 }
 
 /**
+ * A quick (System One) question is timed: covered until the learner presses
+ * Start, then timed on the server from that press to the first answer. A
+ * right answer over its time still solves the question, and counts half.
+ */
+export const TIMING = {
+  /** Allowed for the network between the press of Start and the answer reaching Axiom. */
+  graceMs: 2_000,
+  /** What a first answer over time is worth, as a share of its credit. */
+  overtimeCredit: 0.5,
+  /** Every quick question allows 15 to 45 seconds, 20 when its item names none. */
+  minSeconds: 15,
+  maxSeconds: 45,
+  defaultSeconds: 20,
+} as const;
+
+/** The time a quick question allows, kept within the band. */
+export const targetSeconds = (seconds: number | null | undefined) =>
+  Math.min(TIMING.maxSeconds, Math.max(TIMING.minSeconds, seconds ?? TIMING.defaultSeconds));
+
+/** Over the time allowed, with the network's grace. */
+export const isOverTime = (durationMs: number, seconds: number | null | undefined) =>
+  durationMs > targetSeconds(seconds) * 1000 + TIMING.graceMs;
+
+/**
  * The score that counts: each hint level used takes off 15 per cent, and in
- * fluency mode a correct answer slower than the target earns only part credit,
- * never less than half.
+ * fluency mode an answer over its time counts half.
  */
 export function creditedScore({
   score,
   hintLevel,
   mode,
   durationMs,
-  targetSeconds,
+  targetSeconds: seconds,
 }: {
   score: number;
   hintLevel: number;
@@ -76,8 +99,8 @@ export function creditedScore({
   targetSeconds?: number | null;
 }): number {
   let s = score * (1 - MASTERY.hintPenalty * Math.max(0, Math.min(3, hintLevel)));
-  if (mode === "fluency" && targetSeconds && durationMs && durationMs > targetSeconds * 1000) {
-    s *= Math.max(0.5, (targetSeconds * 1000) / durationMs);
+  if (mode === "fluency" && durationMs != null && isOverTime(durationMs, seconds)) {
+    s *= TIMING.overtimeCredit;
   }
   return Math.max(0, Math.min(1, s));
 }

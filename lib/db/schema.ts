@@ -212,6 +212,11 @@ export const itemInstance = pgTable(
     tutorHintLevel: smallint("tutor_hint_level").notNull().default(0),
     createdAt: createdAt(),
     servedAt: at("served_at"),
+    /**
+     * A quick (System One) question stays covered until Start is pressed:
+     * this is that press, and its first answer is timed from it, on the server.
+     */
+    startedAt: at("started_at"),
     solvedAt: at("solved_at"),
     /** When the worked solution was shown without the item being solved. */
     revealedAt: at("revealed_at"),

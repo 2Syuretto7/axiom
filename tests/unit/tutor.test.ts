@@ -14,8 +14,10 @@ import { MASTERY } from "@/lib/learn/mastery";
 import {
   createPracticeSet,
   NotAllowed,
+  NotStarted,
   readSet,
   revealSolution,
+  startItem,
   submitAnswer,
 } from "@/lib/learn/store";
 import { exactMark } from "@/lib/assess/check";
@@ -608,6 +610,13 @@ describe("the tutor's records", () => {
     ))!;
     const set = (await readSet(db, row.id, setId))!;
     const item = set.items.find((i) => i.key.answer.kind === "expression")!;
+    // A quick question is covered until Start, and the tutor waits for it too.
+    if (item.mode === "fluency") {
+      await expect(questionForTutor(db, row.id, item.instanceId, deps())).rejects.toBeInstanceOf(
+        NotStarted,
+      );
+      await startItem(db, row.id, item.instanceId, t0);
+    }
     return { learnerId: row.id, set, item };
   }
 

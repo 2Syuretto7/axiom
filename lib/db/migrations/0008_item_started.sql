@@ -1,0 +1,1 @@
+ALTER TABLE "item_instance" ADD COLUMN "started_at" timestamp with time zone;

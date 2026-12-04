@@ -24,7 +24,7 @@ import {
 import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "@/lib/learn/content-graph";
 import { decide } from "@/lib/learn/engine";
-import { MASTERY } from "@/lib/learn/mastery";
+import { MASTERY, targetSeconds, TIMING } from "@/lib/learn/mastery";
 import { REVIEWS_PER_LESSON } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
 import {
@@ -34,16 +34,18 @@ import {
   masteredCount,
   NotAllowed,
   NotFound,
+  NotStarted,
   readSet,
   recordDecision,
   reopenLessonSet,
-  reportProblem,
-  revealHint,
-  revealSolution,
+  reportProblem as report,
+  revealHint as hint,
+  revealSolution as reveal,
   learnerSettings,
   saveTimeZone,
+  startItem,
   startLesson,
-  submitAnswer,
+  submitAnswer as submit,
   type ItemPrompt,
   type SetItemState,
 } from "@/lib/learn/store";
@@ -92,6 +94,36 @@ function wrongAnswer(spec: AnswerSpec): Answer {
 }
 
 const at = (iso: string) => new Date(iso);
+
+/**
+ * A quick question stays covered until Start (see "quick questions" below
+ * for the cover itself). Elsewhere the learner is taken to have pressed it,
+ * at the moment they act, as the page has them do: these press it first.
+ */
+async function pressStart(learnerId: string, instanceId: string, now?: Date) {
+  try {
+    await startItem(db, learnerId, instanceId, now);
+  } catch (e) {
+    // A slow question, a finished one or a closed set: the store says so when it is used.
+    if (!(e instanceof NotAllowed || e instanceof NotFound)) throw e;
+  }
+}
+const submitAnswer = async (...a: Parameters<typeof submit>) => {
+  await pressStart(a[1], a[2], a[6]);
+  return submit(...a);
+};
+const revealHint = async (...a: Parameters<typeof hint>) => {
+  await pressStart(a[1], a[2]);
+  return hint(...a);
+};
+const revealSolution = async (...a: Parameters<typeof reveal>) => {
+  await pressStart(a[1], a[2], a[3]);
+  return reveal(...a);
+};
+const reportProblem = async (...a: Parameters<typeof report>) => {
+  await pressStart(a[1], a[2], a[4]);
+  return report(...a);
+};
 
 describe("content graph", () => {
   it("opens Counting, which has practice in both modes", () => {
@@ -803,6 +835,124 @@ describe("spaced review", () => {
   });
 });
 
+describe("quick questions", () => {
+  const t = at("2026-12-01T09:00:00Z");
+  const later = (ms: number) => new Date(t.getTime() + ms);
+  const req = {
+    context: "review" as const,
+    purpose: "deepen" as const,
+    lessonId: null,
+    conceptIds: ["f1.counting"],
+  };
+  async function quickOne() {
+    const id = await newLearner();
+    const setId = (await createPracticeSet(db, id, req, deps, t))!;
+    const items = (await readSet(db, id, setId))!.items;
+    const quick = items.filter((i) => i.mode === "fluency");
+    expect(quick.length).toBeGreaterThan(1);
+    return { id, setId, quick, slow: items.find((i) => i.mode === "reasoning")! };
+  }
+
+  it("stay covered until Start: nothing but Start can be done with one", async () => {
+    const { id, setId, quick, slow } = await quickOne();
+    const [q] = quick;
+    expect(q).toMatchObject({ covered: true, startedAt: null });
+    expect(slow).toMatchObject({ covered: false });
+    await expect(
+      submit(db, id, q.instanceId, rightAnswer(q.key.answer), 1000, marking, t),
+    ).rejects.toBeInstanceOf(NotStarted);
+    await expect(hint(db, id, q.instanceId)).rejects.toBeInstanceOf(NotStarted);
+    await expect(reveal(db, id, q.instanceId, t)).rejects.toBeInstanceOf(NotStarted);
+    await expect(report(db, id, q.instanceId, null, t)).rejects.toBeInstanceOf(NotStarted);
+    // Only a quick question has a Start.
+    await expect(startItem(db, id, slow.instanceId, t)).rejects.toBeInstanceOf(NotAllowed);
+
+    const first = await startItem(db, id, q.instanceId, t);
+    expect(first.startedAt.toISOString()).toBe(t.toISOString());
+    expect(first.prompt).toEqual(q.prompt);
+    // Pressed again, as after a reload, the clock runs on from the first press.
+    const again = await startItem(db, id, q.instanceId, later(9_000));
+    expect(again.startedAt.toISOString()).toBe(t.toISOString());
+    const after = (await readSet(db, id, setId))!.items.find((i) => i.instanceId === q.instanceId)!;
+    expect(after).toMatchObject({ covered: false });
+  });
+
+  it("are timed on the server from Start, whatever the browser says", async () => {
+    const { id, setId, quick } = await quickOne();
+    const [inTime, overTime] = quick;
+    const allowed = (i: SetItemState) => targetSeconds(i.key.seconds) * 1000;
+
+    await startItem(db, id, inTime.instanceId, t);
+    // The browser claims an hour; the server counts from Start, within the grace.
+    const quickly = await submit(
+      db,
+      id,
+      inTime.instanceId,
+      rightAnswer(inTime.key.answer),
+      3_600_000,
+      marking,
+      later(allowed(inTime) + TIMING.graceMs),
+    );
+    expect(quickly.result.score).toBe(1);
+    expect(quickly.timing).toEqual({
+      durationMs: allowed(inTime) + TIMING.graceMs,
+      seconds: targetSeconds(inTime.key.seconds),
+      overTime: false,
+    });
+
+    await startItem(db, id, overTime.instanceId, t);
+    // The browser claims a second; the server counts past the time allowed. Right, for half.
+    const slowly = await submit(
+      db,
+      id,
+      overTime.instanceId,
+      rightAnswer(overTime.key.answer),
+      1_000,
+      marking,
+      later(allowed(overTime) + TIMING.graceMs + 1_000),
+    );
+    expect(slowly).toMatchObject({ solved: true, timing: { overTime: true } });
+    expect(slowly.result.score).toBe(TIMING.overtimeCredit);
+
+    const items = (await readSet(db, id, setId))!.items;
+    const late = items.find((i) => i.instanceId === overTime.instanceId)!;
+    // Never "right first time" over time, though the answer was right.
+    expect(late).toMatchObject({ firstScore: 0.5, firstCorrect: true, solved: true });
+    expect(late.firstDurationMs).toBe(allowed(overTime) + TIMING.graceMs + 1_000);
+    const [row] = await db
+      .select({ durationMs: attempt.durationMs })
+      .from(attempt)
+      .where(eq(attempt.itemInstanceId, inTime.instanceId));
+    expect(row.durationMs).toBe(allowed(inTime) + TIMING.graceMs);
+  });
+
+  it("stay answerable at zero, and time only the first answer", async () => {
+    const { id, quick } = await quickOne();
+    const [q] = quick;
+    await startItem(db, id, q.instanceId, t);
+    const wrong = await submit(
+      db,
+      id,
+      q.instanceId,
+      wrongAnswer(q.key.answer),
+      null,
+      marking,
+      later(600_000),
+    );
+    expect(wrong).toMatchObject({ solved: false, timing: { overTime: true } });
+    const right = await submit(
+      db,
+      id,
+      q.instanceId,
+      rightAnswer(q.key.answer),
+      null,
+      marking,
+      later(700_000),
+    );
+    expect(right).toMatchObject({ solved: true, first: false, timing: null });
+  });
+});
+
 describe("completing a lesson", () => {
   const t = at("2026-12-10T09:00:00Z");
   const lessonSet = (lesson: string) => ({
@@ -863,7 +1013,7 @@ describe("completing a lesson", () => {
   });
 
   it("keeps a wrong answer open until it is right", async () => {
-    const { id, setId, recall, own } = await startStatements();
+    const { id, recall, own } = await startStatements();
     for (const r of recall) await answer(id, r, true);
     const [slip, ...rest] = own;
     expect(await answer(id, slip, false)).toMatchObject({ solved: false, solution: null });
