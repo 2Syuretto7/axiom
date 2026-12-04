@@ -68,46 +68,70 @@ describe("the mastery model", () => {
     );
   });
 
-  it("takes 15 per cent per hint level, and half for a quick answer over its time", () => {
-    expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning" })).toBe(1);
-    expect(creditedScore({ score: 1, hintLevel: 2, mode: "reasoning" })).toBeCloseTo(0.7);
-    const quick = (durationMs: number, seconds: number | null = 20) =>
+  it("takes 15 per cent per hint level, and half for a timed answer over its time", () => {
+    const untimed = (hintLevel: number) =>
+      creditedScore({ score: 1, hintLevel, mode: "reasoning", timed: false });
+    expect(untimed(0)).toBe(1);
+    expect(untimed(2)).toBeCloseTo(0.7);
+    const choice = (durationMs: number, seconds: number | null = 20) =>
       creditedScore({
         score: 1,
         hintLevel: 0,
         mode: "fluency",
+        timed: true,
         durationMs,
         targetSeconds: seconds,
       });
     // Inside the 20 seconds, or the 2 seconds of grace for the network: full credit.
-    expect(quick(5_000)).toBe(1);
-    expect(quick(20_000 + TIMING.graceMs)).toBe(1);
+    expect(choice(5_000)).toBe(1);
+    expect(choice(20_000 + TIMING.graceMs)).toBe(1);
     // Over it, by a little or a lot: half.
-    expect(quick(20_000 + TIMING.graceMs + 1)).toBe(0.5);
-    expect(quick(600_000)).toBe(0.5);
+    expect(choice(20_000 + TIMING.graceMs + 1)).toBe(0.5);
+    expect(choice(600_000)).toBe(0.5);
     // A hint and over time: both.
     expect(
       creditedScore({
         score: 1,
         hintLevel: 1,
         mode: "fluency",
+        timed: true,
         durationMs: 60_000,
         targetSeconds: 20,
       }),
     ).toBeCloseTo(0.425);
-    // Times outside the band are kept within it, and none means 20 seconds.
+    // A choice's time is kept within 15 to 45 seconds, and none means 20.
     expect(targetSeconds(10)).toBe(15);
     expect(targetSeconds(60)).toBe(45);
     expect(targetSeconds(null)).toBe(20);
-    expect(quick(16_000, 10)).toBe(1);
-    expect(quick(21_000, null)).toBe(1);
-    expect(quick(47_001 + 1_000, 60)).toBe(0.5);
-    // A slow question is never timed.
+    expect(choice(16_000, 10)).toBe(1);
+    expect(choice(21_000, null)).toBe(1);
+    expect(choice(47_001 + 1_000, 60)).toBe(0.5);
+
+    // A short typed answer is System One too: timed, within 45 seconds to three and a half minutes.
+    const short = (durationMs: number, seconds: number | null) =>
+      creditedScore({
+        score: 1,
+        hintLevel: 0,
+        mode: "reasoning",
+        timed: true,
+        durationMs,
+        targetSeconds: seconds,
+      });
+    expect(targetSeconds(90, "reasoning")).toBe(90);
+    expect(targetSeconds(30, "reasoning")).toBe(45);
+    expect(targetSeconds(300, "reasoning")).toBe(210);
+    expect(short(90_000 + TIMING.graceMs, 90)).toBe(1);
+    expect(short(90_000 + TIMING.graceMs + 1, 90)).toBe(0.5);
+    expect(short(200_000, 210)).toBe(1);
+    expect(short(215_000, 300)).toBe(0.5);
+
+    // A long answer (System Two), or a short one served before short answers were timed: no clock.
     expect(
       creditedScore({
         score: 1,
         hintLevel: 0,
         mode: "reasoning",
+        timed: false,
         durationMs: 600_000,
         targetSeconds: 10,
       }),
@@ -653,7 +677,8 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       const b = (mode === "fluency" ? typical.fluency : typical.reasoning) + (rand() - 0.5);
       const correct = rand() < predictSuccess(learner.ability, b);
       const hintLevel = rand() < 0.15 ? 1 + Math.floor(rand() * 2) : 0;
-      const score = creditedScore({ score: correct ? 1 : 0, hintLevel, mode });
+      // No time is simulated: every answer here is inside its time.
+      const score = creditedScore({ score: correct ? 1 : 0, hintLevel, mode, timed: false });
       const before = s.progress.get(c) ?? freshProgress();
       const wasMastered = !!before.practisedAt;
       if (review) {

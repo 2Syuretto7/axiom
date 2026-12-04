@@ -14,7 +14,7 @@ import { HEADING_MARKUP } from "./sections";
 
 /** Items a published batch needs for each concept, across both modes. */
 export const MIN_ITEMS_PER_CONCEPT = 12;
-/** Of those, at least this many quick (System One) and slow (System Two) items. */
+/** Of those, at least this many fluency (choices) and reasoning (typed, short or long) items. */
 export const MIN_BY_MODE = { fluency: 5, reasoning: 4 } as const;
 
 /** Practice never asks the learner to explain or teach a lesson back. */
@@ -357,11 +357,11 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
         break;
     }
 
-    // Named mistakes belong to a System One typed answer, and each must be marked wrong.
+    // Named mistakes belong to a fluency typed answer, served as a choice, and each must be marked wrong.
     if (item.wrong) {
       if (item.mode !== "fluency" || !isTyped(spec)) {
         problems.push(
-          `${at} names wrong answers, which only a System One expression or word item has`,
+          `${at} names wrong answers, which only a fluency expression or word item has`,
         );
       } else {
         for (const w of item.wrong) {

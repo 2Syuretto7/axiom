@@ -16,6 +16,7 @@ import { PractiseLessonButton } from "@/components/practice/practise-lesson-butt
 import { PracticeSummary, questionProps } from "@/components/practice/set-view";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
+import { isLongAnswer } from "@/lib/assess/answers";
 import { getCurrentLearnerId } from "@/lib/auth/session";
 import { findLesson, inLessonOrder } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
@@ -85,13 +86,16 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
   if (!set || set.items.length === 0) {
     const shape = setShape(lessonDone ? "deepen" : "lesson", lesson.teaches.length);
     const n = lesson.teaches.length;
+    // A set carries one long answer, System Two, when the lesson's ideas have any (lib/learn/select.ts).
+    const items = lesson.teaches.flatMap((c) => learning().itemsByConcept.get(c) ?? []);
+    const slow = items.some((i) => isLongAnswer(i.answer)) ? 1 : 0;
     const earlier = reviewOrder(await loadProgress(db(), learnerId), lesson.teaches, new Date());
     return {
       kind: "start",
       tutor,
       reviews: earlier.length > 0 ? REVIEWS_PER_LESSON : 0,
       done: lessonDone,
-      count: { quick: shape.fluency * n, slow: shape.reasoning * n },
+      count: { quick: (shape.fluency + shape.reasoning) * n - slow, slow },
     };
   }
 
@@ -177,7 +181,7 @@ export async function SectionPractice({
         <p className="mt-5">
           {p.done
             ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its sections again."
-            : `${Say(p.count.quick + p.count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(p.count.quick)} quick and ${say(p.count.slow)} slow. Only your first answer to each one counts, and the lesson is complete once every one is right.`}
+            : `${Say(p.count.quick + p.count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(p.count.quick)} quick${p.count.slow ? ` and ${say(p.count.slow)} slow` : ""}. Each quick one, a choice of four or a short typed answer, is timed: it stays covered until you press Start, and its clock starts as it shows.${p.count.slow ? " The slow one is a proof or a written argument, with no clock." : ""} Only your first answer to each one counts, and the lesson is complete once every one is right.`}
           {p.reviews > 0
             ? ` ${Say(p.reviews)} spaced review questions on earlier ideas open them, at the top of the page.`
             : null}

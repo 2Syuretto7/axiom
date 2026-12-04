@@ -13,7 +13,7 @@ import { isOverTime, targetSeconds } from "@/lib/learn/mastery";
 import { isMissedRecall, progressOf, solutionShown } from "@/lib/learn/settle";
 import { ideaLine } from "@/lib/learn/stage-words";
 import { loadStanding } from "@/lib/learn/standing";
-import { loadSnapshot, type SetItemState, type SetState } from "@/lib/learn/store";
+import { isTimed, loadSnapshot, type SetItemState, type SetState } from "@/lib/learn/store";
 import { renderMarkdown } from "@/lib/math/markdown";
 import type { PracticeItem } from "./practice-item";
 
@@ -40,8 +40,8 @@ export function questionProps(
   },
 ): ComponentProps<typeof PracticeItem> {
   const answer = answerSchema.safeParse(i.lastAnswer);
-  const quick = i.mode === "fluency";
-  const seconds = targetSeconds(i.key.seconds);
+  const quick = isTimed(i);
+  const seconds = targetSeconds(i.key.seconds, i.mode);
   return {
     instanceId: i.instanceId,
     templateId: i.templateId,
@@ -72,7 +72,7 @@ export function questionProps(
           ? {
               durationMs: i.firstDurationMs,
               seconds,
-              overTime: isOverTime(i.firstDurationMs, i.key.seconds),
+              overTime: isOverTime(i.firstDurationMs, i.key.seconds, i.mode),
             }
           : null,
     },

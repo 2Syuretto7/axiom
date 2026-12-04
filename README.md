@@ -58,7 +58,8 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - Formulas are typeset at build time. A LaTeX error fails `check:content`, never the page. Shared
   macros (`\N`, `\set{...}`, `\card{A}`) live in `lib/content/katex-macros.ts`.
 - `content/items/<batch>/<concept>.yaml` holds a concept's practice. A published batch needs at
-  least 12 items for every concept, in both modes: fluency (short, timed) and reasoning (slow).
+  least 12 items for every concept, in both modes: fluency (choices, timed) and reasoning (typed,
+  short and timed, or long with no clock).
   Every item of a published batch names, in `after`, the section of its lesson that it follows,
   by the heading as written; it may not follow the last section (the summary). Section headings
   are plain text, each used once in a lesson.
@@ -179,22 +180,29 @@ marked; a preview uses the real API, so those runs grade a written answer or two
 - A quick question (System One) stays covered, its prompt on the server, until the learner presses
   Start, which records `started_at` and shows it with a countdown. Its first answer is timed on the
   server from that press, with two seconds' grace for the network; a reload never stops or restarts
-  the clock. Each allows 15 to 45 s (20 by default); a right answer over time still solves it but
-  counts half (`TIMING` in `lib/learn/mastery.ts`). Hints, the solution, a report and the tutor all
-  wait for Start.
-- System One is multiple choice and System Two is typed, as Arnav set (`lib/assess/choices.ts`). A
-  quick question is a choice of four with one right answer, or is written with a typed answer (an
-  expression or a word) and served as a choice of four: its own answer and three wrong ones. An
+  the clock. A choice allows 15 to 45 s (20 by default), a short typed answer 45 s to 3 min 30 s,
+  each its own; a right answer over time still solves it but counts half (`TIMING` in
+  `lib/learn/mastery.ts`). Hints, the solution, a report and the tutor all wait for Start. A short
+  answer served before short answers were timed carries no target and stays untimed.
+- System One is a choice or a short typed answer, both timed, and System Two is a long answer, a
+  proof or a written argument with no clock, as Arnav set (`lib/content/formats.ts`). The mode says
+  which ability a question measures: a fluency question is a choice, and a reasoning question is
+  typed, short or long, never a choice. A fluency question is a choice of four with one right
+  answer, or is written with a typed answer (an expression or a word) and served as a choice of
+  four (`lib/assess/choices.ts`): its own answer and three wrong ones. An
   item names its mistakes in `wrong`, typed as a learner would type them, and near misses worked
   out from the answer fill the rest (a number one or two out, a power of ten or a sign wrong, a
   fraction upside down, a term from the same family). Every wrong option is marked wrong by the
   typed answer's own marker, and the same question always shows the same options in the same
-  order, shuffled by its fingerprint. A slow question is never a choice. These format rules are
+  order, shuffled by its fingerprint. A reasoning question is never a choice, and never a typed
+  yes or no. A set with room for reasoning carries exactly one long answer when its ideas have any
+  (`lib/learn/select.ts`), and a recall set none. These format rules are
   errors for the batches in `FORMATS_ENFORCED` (`lib/content/formats.ts`) and warnings elsewhere,
   until each batch is rewritten; `tests/unit/lessons.test.ts` lets no batch add to its count.
 
-- Practice items live in `content/items/<batch>/<concept>.yaml`: quick fluency items with a target
-  time, and slow reasoning items, each with up to three hints and a worked solution. The graph rules
+- Practice items live in `content/items/<batch>/<concept>.yaml`: fluency items (choices) and short
+  reasoning items, each with a target time, and long reasoning items with none, each with up to
+  three hints and a worked solution. The graph rules
   also check items: they practise a real concept, bring back only earlier ones, never ask for an
   explanation or lesson to be given back, and a published batch has at least 12 per concept in both
   modes.
