@@ -4,21 +4,24 @@
  * simulated learners.
  *
  *  1. Finish what is open: a practice set, then an unfinished lesson.
- *  2. (Spaced review has no step of its own: three review questions open
- *     every lesson's questions, on the lesson's page. See ./review.)
- *  2½. Mark milestones: a mini-capstone or capstone whose concepts are all
- *     mastered comes next, until it is passed. Lessons beyond a cluster
- *     wait for the capstone that closes it.
- *  3. Practise a taught concept that is not yet mastered, before anything
- *     new, for up to three sets.
- *  4. Teach: a new lesson whose every prerequisite is mastered and still
- *     remembered (the hard gate), preferring one that shares an edge with
- *     the previous lesson (the strong rule). There is no daily limit, as in
- *     Bedrock: however many lessons were started today, an open lesson is
- *     taught, never held back for deeper practice on a finished one.
+ *  2. (Recall has no step of its own: five recall questions open every set
+ *     of questions on a lesson's page. See ./review.)
+ *  2½. Mark milestones: a mini-capstone or capstone whose concepts have all
+ *     passed Practice comes next, until it is passed. Lessons beyond a
+ *     cluster wait for the capstone that closes it.
+ *  3. (Dropped, as in Bedrock: no more practice sets on a taught concept
+ *     before anything new. The recall questions work on weak ideas.)
+ *  4. Teach: a new lesson whose every prerequisite has passed Practice and
+ *     is still remembered (the hard gate), preferring one that shares an
+ *     edge with the previous lesson (the strong rule). There is no daily
+ *     limit, as in Bedrock: however many lessons were started today, an
+ *     open lesson is taught, never held back for deeper practice.
  *  5. Otherwise, when no new lesson can open, deeper practice on the
  *     weakest concepts. Practice is always on the page of the lesson that
  *     teaches it, so a lesson is one page and never spills onto another.
+ *  5½. When recalls are due and nothing else is offered, Practise again on
+ *     a finished lesson, so that its five recall questions come: recall
+ *     never stalls.
  *  6. Rest, when nothing is left.
  */
 import {
@@ -84,6 +87,8 @@ export type LearnerSnapshot = {
   setsByConcept: Map<string, number>;
   /** Capstones the learner has begun. */
   capstones?: Map<string, CapstoneStanding>;
+  /** Ideas whose recall is wanted now, the most overdue first (./review `recallLanes`). */
+  recallDue?: string[];
 };
 
 export type Decision =
@@ -94,7 +99,7 @@ export type Decision =
       action: "review";
       lessonId: string;
       conceptIds: string[];
-      purpose: "mastery" | "deepen";
+      purpose: "deepen";
       reason: string;
       line: string;
     }
@@ -109,9 +114,6 @@ export type Decision =
     }
   | { action: "milestone"; capstoneId: string; resume: boolean; reason: string; line: string }
   | { action: "rest"; reason: string; line: string };
-
-/** After this many practice sets without mastery, Learn lets the learner move on elsewhere. */
-export const MAX_SETS_BEFORE_MOVING_ON = 3;
 
 export const WEIGHTS = {
   link: 0.35,
@@ -299,24 +301,9 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     };
   }
 
-  // 3. A taught concept that is not yet mastered comes before anything new,
-  //    unless it has already had several practice sets.
+  // 3. (Dropped: the five recall questions work on taught ideas not yet past Practice.)
   const taught = graph.lessons.filter((l) => s.lessons.get(l.id)?.status === "completed");
   const needsWork = taught.flatMap((l) => l.teaches).filter((c) => !s.progress.get(c)?.practisedAt);
-  const stuckOn = needsWork.filter(
-    (c) => (s.setsByConcept.get(c) ?? 0) < MAX_SETS_BEFORE_MOVING_ON,
-  );
-  if (stuckOn.length > 0) {
-    const c = stuckOn[stuckOn.length - 1];
-    return {
-      action: "review",
-      lessonId: taught.find((l) => l.teaches.includes(c))!.id,
-      conceptIds: [c],
-      purpose: "mastery",
-      reason: `${title(graph, c)} is taught but not yet mastered.`,
-      line: `${title(graph, c)}: a little more practice to make it solid`,
-    };
-  }
 
   // 4. Teach a new lesson.
   const prev = lastLesson(graph, s);
@@ -453,6 +440,32 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
       reason: "Nothing new opens until these are stronger.",
       line: `${names}: deeper practice`,
     };
+  }
+
+  // 5½. Recalls are due and nothing else is offered: Practise again on a finished
+  //     lesson, whose set opens with them. A lesson never recalls its own ideas, so
+  //     the lesson is one that does not teach the most overdue idea, the latest
+  //     finished first; only when every finished lesson teaches it, that idea's own.
+  const overdue = (s.recallDue ?? []).find((c) => graph.concepts.has(c));
+  if (overdue) {
+    const finished = [...taught].sort(
+      (a, b) =>
+        (s.lessons.get(b.id)?.completedAt?.getTime() ?? 0) -
+        (s.lessons.get(a.id)?.completedAt?.getTime() ?? 0),
+    );
+    const lesson =
+      finished.find((l) => !l.teaches.includes(overdue)) ??
+      finished.find((l) => l.teaches.includes(overdue));
+    if (lesson) {
+      return {
+        action: "review",
+        lessonId: lesson.id,
+        conceptIds: lesson.teaches,
+        purpose: "deepen",
+        reason: `Recall is due on ${title(graph, overdue)}, and nothing new is open.`,
+        line: `${lesson.title}: practise again, with recall on ${title(graph, overdue)}`,
+      };
+    }
   }
 
   const remaining = graph.lessons.filter((l) => !s.lessons.has(l.id)).length;

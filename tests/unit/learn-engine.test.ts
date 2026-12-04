@@ -6,7 +6,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  MAX_SETS_BEFORE_MOVING_ON,
   decide,
   gateHolds,
   prerequisitesOf,
@@ -22,7 +21,13 @@ import {
   type LessonMastery,
   type RecallAnswer,
 } from "@/lib/learn/ladder";
-import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
+import {
+  DUE_SLOTS,
+  RECALLS_PER_SET,
+  recallLanes,
+  recallMode,
+  recallRound,
+} from "@/lib/learn/review";
 import { standingOf } from "@/lib/learn/standing";
 import { localDay } from "@/lib/learn/time";
 import {
@@ -348,39 +353,42 @@ describe("the Learn engine", () => {
     });
   });
 
-  it("practises a just-taught concept until mastered, then moves on", () => {
+  it("moves straight on from a taught concept short of Practice, but never past the gate", () => {
     const lessons = new Map([["l-a", done()]]);
-    // On A's own lesson page: a lesson never spills onto another page.
-    expect(decide(g, snapshot({ lessons }))).toMatchObject({
+    // No more practice sets on A first: P is a root, so it opens; B still waits for A.
+    expect(decide(g, snapshot({ lessons }))).toMatchObject({ action: "lesson", lessonId: "l-p" });
+    // With nothing else open, A gets deeper practice on its own lesson's page.
+    const pDone = new Map([...lessons, ["l-p", done()]]);
+    const progress = new Map([["p", practisedAt(T0)]]);
+    expect(decide(g, snapshot({ lessons: pDone, progress }))).toMatchObject({
       action: "review",
-      purpose: "mastery",
+      purpose: "deepen",
       lessonId: "l-a",
-      conceptIds: ["a"],
     });
-    const progress = new Map([["a", practisedAt(T0)]]);
-    const d = decide(g, snapshot({ lessons, progress }));
+    // Once A has passed Practice, B opens.
+    const d = decide(g, snapshot({ lessons, progress: new Map([["a", practisedAt(T0)]]) }));
     expect(d).toMatchObject({ action: "lesson" });
     expect(["l-b", "l-p"]).toContain((d as { lessonId: string }).lessonId);
     expect(d.line).toMatch(/builds on A/);
   });
 
-  it("moves on after several practice sets without mastery, but never past the gate", () => {
-    const lessons = new Map([["l-a", done()]]);
-    const sets = new Map([["a", MAX_SETS_BEFORE_MOVING_ON]]);
-    // P is a root, so it opens; B still waits for A.
-    expect(decide(g, snapshot({ lessons, setsByConcept: sets }))).toMatchObject({
-      action: "lesson",
-      lessonId: "l-p",
-    });
-    const pDone = new Map([...lessons, ["l-p", done()]]);
-    const progress = new Map([["p", practisedAt(T0)]]);
-    expect(decide(g, snapshot({ lessons: pDone, progress, setsByConcept: sets }))).toMatchObject({
+  it("opens Practise again when recalls are due and nothing else is offered", () => {
+    const all = new Map(
+      g.lessons.map((l, i) => [l.id, done(new Date(T0.getTime() - (10 - i) * DAY))]),
+    );
+    const progress = new Map([...g.concepts.keys()].map((c) => [c, practisedAt(T0)]));
+    expect(decide(g, snapshot({ lessons: all, progress }))).toMatchObject({ action: "rest" });
+    // A is due: the latest finished lesson that does not teach A, so its set recalls A.
+    const latest = g.lessons.filter((l) => !l.teaches.includes("a")).at(-1)!;
+    expect(decide(g, snapshot({ lessons: all, progress, recallDue: ["a"] }))).toMatchObject({
       action: "review",
       purpose: "deepen",
+      lessonId: latest.id,
+      conceptIds: latest.teaches,
     });
   });
 
-  it("has no warm-up: due reviews wait for the three questions that open the next lesson", () => {
+  it("has no warm-up: due recalls wait for the five questions that open the next lesson", () => {
     const old = new Date(T0.getTime() - 40 * DAY);
     const progress = new Map([["a", practisedAt(old, 10)]]);
     const lessons = new Map([["l-a", done(old)]]);
@@ -390,7 +398,15 @@ describe("the Learn engine", () => {
       action: "lesson",
       lessonId: "l-p",
     });
-    expect(reviewOrder(progress, ["p"], T0)).toEqual(["a"]);
+    const lanes = recallLanes({
+      progress,
+      recall: new Map(),
+      timeZone: "UTC",
+      lessonConcepts: ["p"],
+      typical: g.typical,
+      now: T0,
+    });
+    expect(lanes.due).toEqual(["a"]);
   });
 
   it("gives deeper practice on one lesson's page, on its weakest concepts", () => {
@@ -406,9 +422,8 @@ describe("the Learn engine", () => {
       practisedAt: null,
       memory: null,
     });
-    const setsByConcept = new Map([["b", MAX_SETS_BEFORE_MOVING_ON]]);
     const lessons = new Map(ids.map((id) => [`l-${id}`, done()]));
-    expect(decide(flat, snapshot({ lessons, progress, setsByConcept }))).toMatchObject({
+    expect(decide(flat, snapshot({ lessons, progress }))).toMatchObject({
       action: "review",
       purpose: "deepen",
       lessonId: "l-b",
@@ -427,7 +442,7 @@ describe("the Learn engine", () => {
       ["l-ab", done()],
       ["l-c", done()],
     ]);
-    const d = decide(paired, snapshot({ lessons: pairedLessons, progress, setsByConcept }));
+    const d = decide(paired, snapshot({ lessons: pairedLessons, progress }));
     expect(d).toMatchObject({ action: "review", purpose: "deepen", lessonId: "l-ab" });
     expect((d as { conceptIds: string[] }).conceptIds).toEqual(["b", "a"]);
   });
@@ -660,20 +675,49 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
   const taughtAt = new Map<string, Date>();
   const lessonStates = new Map<string, LessonMastery>();
   let mastered = 0;
-  // Every set is on a lesson's page, and opens with three spaced review questions
-  // on earlier concepts (lib/learn/review.ts), quick ones, before its own.
+  // How many sets each due idea has waited since it came among the nine most overdue.
+  const waited = new Map<string, number>();
+  const lanesNow = (own: string[]) =>
+    recallLanes({
+      progress: s.progress,
+      recall,
+      timeZone: "UTC",
+      lessonConcepts: own,
+      typical: graph.typical,
+      now,
+    });
+  // Every set is on a lesson's page, and opens with five recall questions on earlier
+  // ideas (lib/learn/review.ts), from the due and the weak lanes, before its own.
   const takeSet = (conceptIds: string[], size: number, lesson: EngineLesson) => {
-    const order = reviewOrder(s.progress, lesson.teaches, now);
-    const reviews = order.length
-      ? Array.from({ length: REVIEWS_PER_LESSON }, (_, i) => order[i % order.length])
+    const lanes = lanesNow(lesson.teaches);
+    const round = recallRound(lanes);
+    const reviews = round.length
+      ? Array.from({ length: RECALLS_PER_SET }, (_, i) => round[i % round.length])
       : [];
+    // No due idea waits more than three sets once it is among the nine most overdue.
+    const asked = new Set(round);
+    for (const id of [...waited.keys()])
+      if (!lanes.due.includes(id) && !lesson.teaches.includes(id)) waited.delete(id);
+    for (const id of lanes.due.slice(0, 3 * DUE_SLOTS)) {
+      if (asked.has(id)) {
+        waited.delete(id);
+        continue;
+      }
+      waited.set(id, (waited.get(id) ?? 0) + 1);
+      if (waited.get(id)! > 3) violations.push(`${id} was due and waited ${waited.get(id)} sets`);
+    }
     const scores = new Map<string, number[]>();
     const own = new Map<string, Array<{ mode: "fluency" | "reasoning"; firstScore: number }>>();
     for (let i = 0; i < reviews.length + size; i++) {
       const review = i < reviews.length;
       const c = review ? reviews[i] : conceptIds[(i - reviews.length) % conceptIds.length];
       const typical = graph.typical.get(c)!;
-      const mode = !review && (i - reviews.length) % 3 === 2 ? "reasoning" : "fluency";
+      // A recall question is System One, of the kind ./review gives the idea.
+      const mode = review
+        ? recallMode(s.progress.get(c), typical)
+        : (i - reviews.length) % 3 === 2
+          ? "reasoning"
+          : "fluency";
       const b = (mode === "fluency" ? typical.fluency : typical.reasoning) + (rand() - 0.5);
       const correct = rand() < predictSuccess(learner.ability, b);
       const hintLevel = rand() < 0.15 ? 1 + Math.floor(rand() * 2) : 0;
@@ -707,7 +751,11 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
   let previous: EngineLesson | null = null;
   for (let step = 0; step < learner.steps; step++) {
     s.now = now;
+    s.recallDue = lanesNow([]).due;
     const d = decide(graph, s);
+    // Recall never stalls: while a recall is due, Learn offers a set rather than rest.
+    if (d.action === "rest" && s.recallDue.length > 0)
+      violations.push(`rested while recall was due on ${s.recallDue.join(", ")}`);
     if (d.action === "lesson") {
       const lesson = graph.lessons.find((l) => l.id === d.lessonId)!;
       // The gate, checked independently of the engine's own helpers.

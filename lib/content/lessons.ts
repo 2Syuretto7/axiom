@@ -64,7 +64,7 @@ export function inReadingOrder<T extends { templateId: string; position: number 
 }
 
 /**
- * A lesson's practice set as the reader meets it: the spaced review questions
+ * A lesson's practice set as the reader meets it: the recall questions
  * on earlier ideas first, as served, then the lesson's own questions in
  * reading order, each fresh question served in place of a shown solution
  * straight after the one it replaces, in that one's section.

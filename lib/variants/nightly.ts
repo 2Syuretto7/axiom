@@ -32,9 +32,12 @@ import { fingerprint, tooClose } from "@/lib/assess/variants/fingerprint";
 import { variantFits } from "@/lib/assess/variants/fresh";
 import { hasGenerator } from "@/lib/assess/variants/generators";
 import type { ItemInfo } from "@/lib/content/load";
-import { conceptState, variant, variantBatch } from "@/lib/db/schema";
+import { conceptState, learner, variant, variantBatch } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
+import { RECALL, recallState } from "@/lib/learn/ladder";
 import { MASTERY, memoryNow, type Memory } from "@/lib/learn/mastery";
+import { loadRecallAnswers } from "@/lib/learn/recall-answers";
+import { DEFAULT_TIME_ZONE, isTimeZone } from "@/lib/learn/time";
 import {
   AI_KINDS,
   PROOF_CHECK_INSTRUCTIONS,
@@ -215,23 +218,55 @@ export function agrees(
   return { ok: false, why: "Variants of this kind come from code." };
 }
 
-/** Templates whose concept comes up for review within the pool window, without a generator. */
+/**
+ * Templates without a generator on ideas whose recall comes within the pool
+ * window: a recall window (lib/learn/ladder.ts) that is open or opens in the
+ * next three days, or, past Recall, a spaced review that falls due by then.
+ * Every recall question is fresh, so these are the ideas that need new ones.
+ */
 export async function demand(
   db: AppDb,
   items: ItemInfo[],
   now: Date,
 ): Promise<Array<{ templateId: string; want: number }>> {
   const horizon = new Date(now.getTime() + POOL_DAYS * DAY);
-  const states = await db.select().from(conceptState);
-  // The same test the plan uses for "due", applied at the far end of the window.
+  const states = (await db.select().from(conceptState)).filter((s) => s.practisedAt);
+  const learners = [...new Set(states.map((s) => s.learnerId))];
+  const [zones, answers] = await Promise.all([
+    learners.length
+      ? db
+          .select({ id: learner.id, settings: learner.settings })
+          .from(learner)
+          .where(inArray(learner.id, learners))
+      : Promise.resolve([]),
+    Promise.all(learners.map(async (id) => [id, await loadRecallAnswers(db, id)] as const)),
+  ]);
+  const zoneOf = new Map(
+    zones.map((z) => [
+      z.id,
+      z.settings?.timeZone && isTimeZone(z.settings.timeZone)
+        ? z.settings.timeZone
+        : DEFAULT_TIME_ZONE,
+    ]),
+  );
+  const recallOf = new Map(answers);
   const due = new Set(
     states
-      .filter((s) => s.practisedAt && s.lastReviewedAt && s.stability !== null)
       .filter((s) => {
+        const recall = recallState(
+          s.practisedAt,
+          recallOf.get(s.learnerId)?.get(s.conceptId) ?? [],
+          zoneOf.get(s.learnerId) ?? DEFAULT_TIME_ZONE,
+        );
+        if (recall.passed < RECALL.needed) {
+          return !!recall.nextFrom && recall.nextFrom.getTime() <= horizon.getTime();
+        }
+        // Past Recall: the same test the plan uses for "due", at the far end of the window.
+        if (!s.lastReviewedAt || s.stability === null) return false;
         const memory: Memory = {
-          stability: s.stability!,
+          stability: s.stability,
           difficulty: s.difficulty ?? 5,
-          lastReviewedAt: s.lastReviewedAt!,
+          lastReviewedAt: s.lastReviewedAt,
         };
         return memoryNow(memory, horizon) <= MASTERY.reviewAt;
       })

@@ -9,6 +9,7 @@ import { loadContent } from "@/lib/content/load";
 import * as schema from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, itemsByConcept } from "@/lib/learn/content-graph";
+import { RECALLS_PER_SET } from "@/lib/learn/review";
 import {
   createPracticeSet,
   readSet,
@@ -161,11 +162,9 @@ describe("settling lessons again", () => {
     expect((await statusOf(faulty.learnerId))?.status).toBe("completed");
 
     const items = (await readSet(db, shown.learnerId, shown.setId))!.items;
-    expect(items.filter((i) => i.role === "recall").map((i) => i.key.concept)).toEqual([
-      "f1.counting",
-      "f1.counting",
-      "f1.counting",
-    ]);
+    expect(items.filter((i) => i.role === "recall").map((i) => i.key.concept)).toEqual(
+      Array(RECALLS_PER_SET).fill("f1.counting"),
+    );
     expect(
       items.filter((i) => i.role === "own").every((i) => i.key.concept === "f1.statements"),
     ).toBe(true);

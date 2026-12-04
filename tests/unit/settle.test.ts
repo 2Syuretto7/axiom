@@ -86,7 +86,7 @@ describe("a set on the page", () => {
       items.find((i) => i.instanceId === id)!,
     );
     expect(Object.fromEntries(questionLabels(ordered))).toEqual({
-      r1: "Review 1 of 1",
+      r1: "Recall 1 of 1",
       q1: "Question 1 of 2",
       q1b: "Question 1 again",
       q1c: "Question 1 again",

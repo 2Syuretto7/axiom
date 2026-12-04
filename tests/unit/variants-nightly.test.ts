@@ -143,7 +143,8 @@ beforeAll(async () => {
     .insert(learner)
     .values({ passphraseHash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA" })
     .returning();
-  // Mastered ten days ago with ten days' stability: it falls due within three days.
+  // Past Practice ten days ago, with no recall yet: its first recall window, three days
+  // after Practice, is open, so its recall questions need fresh variants.
   await db.insert(conceptState).values({
     learnerId: row.id,
     conceptId: "f1.counting",
@@ -156,11 +157,11 @@ beforeAll(async () => {
 afterAll(async () => close());
 
 describe("the parts of the nightly job", () => {
-  it("asks only for templates without a generator whose concept falls due within three days", async () => {
+  it("asks only for templates without a generator on ideas whose recall comes within three days", async () => {
     const wanted = await demand(db, counting, t0);
     expect(wanted.map((d) => d.templateId).sort()).toEqual([...AI_TEMPLATES].sort());
     expect(wanted.every((d) => d.want === PER_TEMPLATE)).toBe(true);
-    // A week before it was mastered, nothing was due.
+    // Weeks before it passed Practice, no recall was near.
     expect(await demand(db, counting, new Date(t0.getTime() - 30 * DAY))).toEqual([]);
   });
 

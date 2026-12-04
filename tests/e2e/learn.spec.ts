@@ -21,10 +21,10 @@ import {
  * place that must be answered right) at laptop, tablet and phone widths,
  * and the lesson ends with a summary and the way on. The practice that
  * follows is a fresh set on the same lesson page, and the next lesson opens
- * with exactly three spaced review questions on Counting at its top. The tutor is used along the way at
- * every size: asked for the answer outright, asked for a hint, opened up
- * once a question is finished, and asked for a worked example after three
- * wrong attempts.
+ * with exactly five recall questions on Counting at its top. The tutor is
+ * used along the way at every size: asked for the answer outright, asked
+ * for a hint, opened up once a question is finished, and asked for a worked
+ * example after three wrong attempts.
  *
  * Axiom has one learner, so this runs once, in the laptop project, and
  * changes the window size as it goes instead of running three times at once.
@@ -592,8 +592,8 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   const secondSet = await questions.evaluateAll((els) => els.map((el) => el.id));
   expect(secondSet.filter((id) => firstSet.includes(id))).toEqual([]);
   await expectQuestionsInPlace(page, secondSet.length);
-  // Counting is the first idea, so there is nothing earlier to review.
-  await expect(page.getByTestId("spaced-review")).toHaveCount(0);
+  // Counting is the first idea, so there is nothing earlier to recall.
+  await expect(page.getByTestId("recall")).toHaveCount(0);
 
   // Every set carries one long answer, System Two, when its idea has any: here a written proof.
   const again = await answerSet(page, { firstSet: false, tutor });
@@ -616,40 +616,43 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
     page.getByRole("heading", { name: "Practice done" }).filter({ visible: true }),
   ).toBeVisible();
 
-  // The next lesson opens with exactly three spaced review questions, on Counting,
-  // at the top of the page, before its own questions among its sections.
+  // The next lesson opens with exactly five recall questions, on Counting, at the top
+  // of the page, before its own questions among its sections.
   await page.goto("/lessons/f1.statements");
   const start = page.getByTestId("start-questions");
   await expect(start).toContainText(
-    "Three spaced review questions on earlier ideas open them, at the top of the page.",
+    "Five recall questions on earlier ideas open them, at the top of the page.",
   );
   await start.getByRole("button", { name: "Start the questions" }).click();
-  const review = page.getByTestId("spaced-review");
-  await expect(review.getByRole("heading", { name: "Spaced review" })).toBeVisible();
-  const reviews = review.locator("section[data-template]");
-  await expect(reviews).toHaveCount(3);
-  await expect(reviews.getByRole("heading")).toHaveText([
-    "Review 1 of 3",
-    "Review 2 of 3",
-    "Review 3 of 3",
+  const recall = page.getByTestId("recall");
+  await expect(recall.getByRole("heading", { name: "Recall", exact: true })).toBeVisible();
+  const recalls = recall.locator("section[data-template]");
+  await expect(recalls).toHaveCount(5);
+  await expect(recalls.getByRole("heading")).toHaveText([
+    "Recall 1 of 5",
+    "Recall 2 of 5",
+    "Recall 3 of 5",
+    "Recall 4 of 5",
+    "Recall 5 of 5",
   ]);
-  const reviewed = await reviews.evaluateAll((els) =>
+  const recalled = await recalls.evaluateAll((els) =>
     els.map((el) => el.getAttribute("data-template") ?? ""),
   );
-  expect(new Set(reviewed).size).toBe(3);
-  for (const id of reviewed) expect(id).toMatch(/^f1\.counting\./);
+  // Five different questions, all on Counting.
+  expect(new Set(recalled).size).toBe(5);
+  for (const id of recalled) expect(id).toMatch(/^f1\.counting\./);
   // The page goes up to the first of them.
-  await expect(reviews.first()).toBeInViewport();
+  await expect(recalls.first()).toBeInViewport();
   // They sit above the lesson's text, and the lesson's own questions follow its sections.
   const order = await page.evaluate(() => {
-    const top = document.querySelector("[data-testid=spaced-review]")!;
+    const top = document.querySelector("[data-testid=recall]")!;
     const body = document.querySelector(".lesson-body")!;
     return Boolean(top.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
-  expect(order, "the spaced review comes before the lesson").toBe(true);
-  const own = (await page.locator("section[data-template]").count()) - 3;
+  expect(order, "the recall questions come before the lesson").toBe(true);
+  const own = (await page.locator("section[data-template]").count()) - 5;
   await expect(page.getByTestId("practice-note")).toHaveText(
-    `Three spaced review questions open this lesson, and ${NUMBERS[own]} more sit in it, each just after the part it asks about. Only your first answer to each one counts, and the lesson is complete once its own are all right.`,
+    `Five recall questions open this lesson, and ${NUMBERS[own]} more sit in it, each just after the part it asks about. Only your first answer to each one counts, and the lesson is complete once its own are all right.`,
   );
   await noHorizontalOverflow(page);
 });

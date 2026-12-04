@@ -36,6 +36,8 @@ export function isTimeZone(tz: unknown): tz is string {
 
 /** The zone's offset from UTC at an instant, in milliseconds (positive east of Greenwich). */
 function offsetAt(at: Date, timeZone: string): number {
+  // UTC has no offset, and reading one is the slow part of every day count.
+  if (timeZone === "UTC") return 0;
   const parts = formatterFor(timeZone).formatToParts(at);
   const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   const asUtc = Date.UTC(

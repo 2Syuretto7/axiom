@@ -111,13 +111,13 @@ export function withFreshInPlace<T extends Pick<SettlingItem, "instanceId" | "re
 
 /**
  * How the page names each question, given in the order the page shows them:
- * "Review 2 of 3" or "Question 5 of 9", counting the questions first
+ * "Recall 2 of 5" or "Question 5 of 9", counting the questions first
  * served, and "Question 5 again" for a fresh question in place of one whose
  * solution was shown.
  */
 export function questionLabels<T extends Pick<SettlingItem, "instanceId" | "replaces" | "role">>(
   items: T[],
-  words: { recall: string; own: string } = { recall: "Review", own: "Question" },
+  words: { recall: string; own: string } = { recall: "Recall", own: "Question" },
 ): Map<string, string> {
   const labels = new Map<string, string>();
   for (const role of ["recall", "own"] as const) {
