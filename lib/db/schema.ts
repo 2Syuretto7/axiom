@@ -34,6 +34,14 @@ export const learner = pgTable("learner", {
   id: uuid("id").primaryKey().defaultRandom(),
   /** Argon2id hash in PHC string format. The passphrase itself is never stored. */
   passphraseHash: text("passphrase_hash").notNull(),
+  /**
+   * How the passphrase is compared (lib/auth/passphrase-rules.ts): "words"
+   * in any case and with any separators, or "exact". Every passphrase Axiom
+   * made before there was a choice is "words".
+   */
+  passphraseForm: text("passphrase_form", { enum: ["words", "exact"] })
+    .notNull()
+    .default("words"),
   passphraseSetAt: at("passphrase_set_at").notNull().defaultNow(),
   settings: jsonb("settings").$type<LearnerSettings>().notNull().default({}),
   createdAt: createdAt(),
@@ -66,18 +74,35 @@ export const session = pgTable(
   ],
 );
 
-/** Sign-in and setup attempts, for rate limiting. IPs are stored hashed. */
+/**
+ * Sign-in, setup and passphrase-change attempts: a record of each, and the
+ * count of failures from everywhere together, Axiom's backstop beside the
+ * per-network throttle. IPs are stored hashed.
+ */
 export const authAttempt = pgTable(
   "auth_attempt",
   {
     id: bigserial("id", { mode: "number" }).primaryKey(),
-    kind: text("kind", { enum: ["sign_in", "setup", "reset"] }).notNull(),
+    kind: text("kind", { enum: ["sign_in", "setup", "reset", "change"] }).notNull(),
     ipHash: text("ip_hash").notNull(),
     succeeded: boolean("succeeded").notNull(),
     createdAt: createdAt(),
   },
   (t) => [index("auth_attempt_ip_time_idx").on(t.ipHash, t.createdAt)],
 );
+
+/**
+ * The growing sign-in throttle, as Bedrock's: one row per network (a keyed
+ * hash of its IPv4 address or IPv6 /64), the failures in its current run,
+ * and how long it is locked out (lib/auth/throttle.ts).
+ */
+export const authThrottle = pgTable("auth_throttle", {
+  networkHash: text("network_hash").primaryKey(),
+  failures: integer("failures").notNull(),
+  windowStart: at("window_start").notNull(),
+  lastFailureAt: at("last_failure_at").notNull(),
+  lockedUntil: at("locked_until"),
+});
 
 /**
  * What the learner knows about one concept: an Elo-style ability for fast

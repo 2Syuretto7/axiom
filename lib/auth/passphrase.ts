@@ -1,51 +1,44 @@
-import { randomInt } from "node:crypto";
 import { hash, verify, type Options } from "@node-rs/argon2";
-import { WORDS } from "./wordlist";
+import {
+  inForm,
+  MAX_PASSPHRASE_LENGTH,
+  passphraseForm,
+  type PassphraseForm,
+} from "./passphrase-rules";
 
-/** Six words from 7,776 gives log2(7776^6) = 77.5 bits of entropy. */
-export const PASSPHRASE_WORDS = 6;
-export const PASSPHRASE_BITS = PASSPHRASE_WORDS * Math.log2(WORDS.length);
-
-/**
- * Argon2id with the OWASP recommended minimum: 19 MiB of memory, two
- * iterations, one lane. Each check takes a few tens of milliseconds, which
- * is nothing for one learner and ruinous for anyone guessing.
- */
 /** Argon2id is variant 2 in @node-rs/argon2's (const) Algorithm enum. */
 const ARGON2ID = 2;
 
+/**
+ * Argon2id with Bedrock's settings: 64 MiB of memory, three passes, one
+ * lane. A check takes a fraction of a second, which is nothing for one
+ * learner and ruinous for anyone guessing. A hash made with Axiom's earlier
+ * settings (19 MiB, two passes) carries them in its PHC string, so it still
+ * verifies.
+ */
 const ARGON2: Options = {
   algorithm: ARGON2ID as Options["algorithm"],
-  memoryCost: 19_456,
-  timeCost: 2,
+  memoryCost: 65_536,
+  timeCost: 3,
   parallelism: 1,
 };
 
-/** A fresh passphrase of six random words joined by hyphens. */
-export function generatePassphrase(words = PASSPHRASE_WORDS): string {
-  return Array.from({ length: words }, () => WORDS[randomInt(WORDS.length)]).join("-");
+/** Hashes a passphrase in the form it calls for (lib/auth/passphrase-rules.ts). */
+export async function hashPassphrase(
+  passphrase: string,
+): Promise<{ hash: string; form: PassphraseForm }> {
+  const form = passphraseForm(passphrase);
+  return { hash: await hash(inForm(form, passphrase), ARGON2), form };
 }
 
-/**
- * Accepts a passphrase however it was pasted: any case, words separated by
- * hyphens, spaces, dots or underscores, with stray whitespace around it.
- */
-export function normalisePassphrase(input: string): string {
-  return input
-    .trim()
-    .toLowerCase()
-    .split(/[\s\-_.,]+/)
-    .filter(Boolean)
-    .join("-");
-}
-
-export function hashPassphrase(passphrase: string): Promise<string> {
-  return hash(normalisePassphrase(passphrase), ARGON2);
-}
-
-export async function verifyPassphrase(storedHash: string, input: string): Promise<boolean> {
-  const candidate = normalisePassphrase(input);
-  if (candidate.length === 0 || candidate.length > 200) return false;
+/** Whether what was typed matches the stored hash, compared in the stored form. */
+export async function verifyPassphrase(
+  storedHash: string,
+  form: PassphraseForm,
+  input: string,
+): Promise<boolean> {
+  const candidate = inForm(form, input);
+  if (candidate.length === 0 || candidate.length > MAX_PASSPHRASE_LENGTH) return false;
   try {
     return await verify(storedHash, candidate);
   } catch {

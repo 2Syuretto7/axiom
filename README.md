@@ -281,6 +281,16 @@ are marked.
 - Themes: dark by default, light, or Match device, which follows the device's setting as it
   changes. `lib/design/theme.ts` applies the choice before the first paint, and
   `components/theme/theme-sync.tsx` keeps the browser's own colour in step.
+- Sign-in is a passphrase, as in Bedrock. The one-time setup link (`SETUP_TOKEN`) protects first
+  setup, where the learner takes the suggested passphrase of seven words or types their own of
+  eight characters or more (`lib/auth/passphrase-rules.ts`). Settings changes it, given the current
+  one, and signs every other device out; it lists every signed-in device with Sign out for each,
+  and offers Sign out everywhere. A network that keeps failing waits longer each time, from 30
+  seconds after five failures in a row (`lib/auth/throttle.ts`).
+- `ALLOW_PASSPHRASE_RESET=true` lets the setup link replace a lost passphrase and sign every device
+  out. It stays because changing the passphrase in Settings needs a signed-in device and the
+  current passphrase, and the reset is the way back in when the passphrase is lost and no device
+  is signed in. It is off unless set.
 
 ## Budgets
 
@@ -403,9 +413,11 @@ commit, and `--merge` squash-merges once they all pass:
   `BASE_URL=<preview> VERCEL_AUTOMATION_BYPASS_SECRET=<secret> npx playwright test` runs the same
   checks from anywhere that can. Every local and CI run holds them too, so the list stays true.
 
-CI runs the browser tests on four machines at once, each with its own Postgres and its own learner
-(`npx playwright test --shard=<n>/4`; `tests/e2e/support/parts.ts`), and one check,
-`Build and end-to-end`, is green only when all four pass. A squash merge whose code is exactly
+CI runs the browser tests on five machines at once, each with its own Postgres and its own learner
+(`tests/e2e/support/parts.ts`): the page tests on four (`E2E_PART=pages`,
+`npx playwright test --shard=<n>/4`), and the tests that change the account itself on a fifth
+(`E2E_PART=account`), so no other test loses its session. One check, `Build and end-to-end`, is
+green only when all five pass. A squash merge whose code is exactly
 what its pull request tested skips the run on main (`scripts/already-tested.mjs`).
 
 ## Secrets

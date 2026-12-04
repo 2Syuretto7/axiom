@@ -42,24 +42,27 @@ afterAll(async () => {
 
 describe("the progress wipe", () => {
   it("clears every kind of progress and keeps the account", async () => {
-    const [me] = await db
-      .insert(schema.learner)
-      .values({
-        passphraseHash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA",
-        settings: { theme: "light", timeZone: "Asia/Kolkata" },
-      })
-      .returning();
+    // Written in SQL, with the columns of the time: later migrations add to the learner.
+    const me = {
+      passphraseHash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA",
+      settings: { theme: "light", timeZone: "Asia/Kolkata" },
+    };
+    const inserted = await db.execute<{ id: string }>(sql`
+      insert into "learner" ("passphrase_hash", "settings")
+      values (${me.passphraseHash}, ${JSON.stringify(me.settings)}::jsonb)
+      returning "id"`);
+    const id = inserted.rows[0].id;
     await db.insert(schema.session).values({
-      learnerId: me.id,
+      learnerId: id,
       tokenHash: "device",
       expiresAt: new Date(Date.now() + 1e9),
     });
     // Written in SQL, with the columns of the time: mastered_at became practised_at later.
     await db.execute(sql`
       insert into "concept_state" ("learner_id", "concept_id", "mastered_at")
-      values (${me.id}, 'f1.counting', now())`);
+      values (${id}, 'f1.counting', now())`);
     await db.insert(schema.lessonProgress).values({
-      learnerId: me.id,
+      learnerId: id,
       lessonId: "f1.counting",
       contentVersion: "1",
       status: "completed",
@@ -67,7 +70,7 @@ describe("the progress wipe", () => {
     const [set] = await db
       .insert(schema.practiceSet)
       .values({
-        learnerId: me.id,
+        learnerId: id,
         context: "lesson",
         purpose: "lesson",
         lessonId: "f1.counting",
@@ -80,11 +83,11 @@ describe("the progress wipe", () => {
     } = await db.execute<{ id: string }>(sql`
       insert into "item_instance" ("learner_id", "template_id", "concept_ids", "mode", "kind",
         "source", "generator_version", "prompt", "key", "context", "practice_set_id")
-      values (${me.id}, 'f1.counting.pairs', array['f1.counting'], 'fluency', 'computation',
+      values (${id}, 'f1.counting.pairs', array['f1.counting'], 'fluency', 'computation',
         'template', '1', '{"text":"How many?"}'::jsonb, '{"answer":3}'::jsonb, 'lesson', ${set.id})
       returning "id"`);
     await db.insert(schema.attempt).values({
-      learnerId: me.id,
+      learnerId: id,
       itemInstanceId: item.id,
       answer: { value: 3 },
       score: 1,
@@ -92,26 +95,26 @@ describe("the progress wipe", () => {
       grader: "exact",
     });
     await db.insert(schema.tutorMessage).values({
-      learnerId: me.id,
+      learnerId: id,
       itemInstanceId: item.id,
       role: "learner",
       content: "Where do I start?",
     });
     await db.insert(schema.capstoneSubmission).values({
-      learnerId: me.id,
+      learnerId: id,
       capstoneId: "f1.mini-1",
       draft: 1,
       body: "A draft.",
       status: "draft",
     });
     await db.insert(schema.learnDecision).values({
-      learnerId: me.id,
+      learnerId: id,
       action: "lesson",
       lessonId: "f1.counting",
       reason: "The first lesson.",
     });
     await db.insert(schema.aiUsage).values({
-      learnerId: me.id,
+      learnerId: id,
       purpose: "tutor",
       model: "claude-sonnet-5-5",
       costUsd: "0.01",
@@ -136,7 +139,7 @@ describe("the progress wipe", () => {
       expect(await size(table)).toBe(0);
     }
     const [kept] = await db.select().from(schema.learner);
-    expect(kept.id).toBe(me.id);
+    expect(kept.id).toBe(id);
     expect(kept.passphraseHash).toBe(me.passphraseHash);
     expect(kept.settings).toEqual(me.settings);
     expect(await size(schema.session)).toBe(1);

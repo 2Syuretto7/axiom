@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import { signOut, signOutEverywhere } from "@/app/actions/auth";
 import { AppShell } from "@/components/layout/app-shell";
+import { ChangePassphraseForm } from "@/components/settings/change-passphrase-form";
+import { Devices } from "@/components/settings/devices";
 import { Spending } from "@/components/settings/spending";
 import { InstallApp } from "@/components/settings/install-app";
 import { ThemeSwitch } from "@/components/settings/theme-switch";
-import { Button } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { requireLearnerId } from "@/lib/auth/session";
-import { liveSessionCount } from "@/lib/auth/store";
 import { hasAi } from "@/lib/ai/client";
 import { spendByPurpose, spentThisMonth } from "@/lib/ai/usage";
 import { db } from "@/lib/db/client";
@@ -21,30 +20,6 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
       <h2 className="font-mono text-mono-section uppercase text-fg-faint">{label}</h2>
       <div className="mt-5">{children}</div>
     </section>
-  );
-}
-
-async function Devices() {
-  const learnerId = await requireLearnerId();
-  const n = await liveSessionCount(db(), learnerId);
-  return (
-    <>
-      <p className="text-body text-fg-secondary">
-        Signed in on {n} {n === 1 ? "device" : "devices"}.
-      </p>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <form action={signOut}>
-          <Button type="submit" variant="secondary">
-            Sign out
-          </Button>
-        </form>
-        <form action={signOutEverywhere}>
-          <Button type="submit" variant="secondary">
-            Sign out everywhere
-          </Button>
-        </form>
-      </div>
-    </>
   );
 }
 
@@ -80,6 +55,12 @@ export default function SettingsPage() {
             <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
               <Devices />
             </Suspense>
+          </Section>
+          <Section label="Passphrase">
+            <p className="text-body text-fg-secondary">Changing it signs out every other device.</p>
+            <div className="mt-5">
+              <ChangePassphraseForm />
+            </div>
           </Section>
         </div>
       </main>

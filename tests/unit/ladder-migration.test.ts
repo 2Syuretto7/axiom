@@ -41,10 +41,12 @@ afterAll(async () => {
 
 describe("the ladder migration", () => {
   it("carries mastered_at over to practised_at, and keeps it", async () => {
-    const [me] = await db
-      .insert(schema.learner)
-      .values({ passphraseHash: "$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA" })
-      .returning();
+    // Written in SQL, with the columns of the time, as the rows below are.
+    const inserted = await db.execute<{ id: string }>(sql`
+      insert into "learner" ("passphrase_hash")
+      values ('$argon2id$v=19$m=19456,t=2,p=1$c2FsdA$aGFzaA')
+      returning "id"`);
+    const me = { id: inserted.rows[0].id };
     const practised = new Date("2026-12-03T10:00:00Z");
     // Written in SQL, with the columns of the time.
     await db.execute(sql`

@@ -26,7 +26,6 @@ export function SignInForm() {
         autoCorrect="off"
         spellCheck={false}
         required
-        placeholder="six-words-joined-by-hyphens"
         aria-invalid={state.error ? true : undefined}
         aria-describedby={state.error ? "sign-in-error" : undefined}
         className="mt-2"

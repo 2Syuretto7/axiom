@@ -79,9 +79,11 @@ jobs:
 
   # The browser tests, split between machines that run at once, as in
   # Bedrock. Each has its own local Postgres, never a Neon branch, and sets
-  # Axiom up for its own learner (tests/e2e/support/parts.ts).
+  # Axiom up for its own learner (tests/e2e/support/parts.ts): the page
+  # tests are divided four ways, and the tests that change the account
+  # itself run on a fifth.
   e2e:
-    name: End-to-end (pages ${{ matrix.shard }} of 4)
+    name: End-to-end (${{ matrix.name }})
     needs: already-tested
     if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
@@ -90,7 +92,12 @@ jobs:
       # Let every machine finish, so one run shows every failure.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { name: "pages 1 of 4", part: pages, shard: 1/4, save-cache: true }
+          - { name: "pages 2 of 4", part: pages, shard: 2/4 }
+          - { name: "pages 3 of 4", part: pages, shard: 3/4 }
+          - { name: "pages 4 of 4", part: pages, shard: 4/4 }
+          - { name: "account", part: account, shard: "" }
     services:
       postgres:
         image: postgres:17
@@ -111,7 +118,7 @@ jobs:
       AUTH_SECRET: ci-only-auth-secret
       # Open draft batches too, so the end-to-end tests can learn from work in progress.
       AXIOM_CONTENT: all
-      E2E_PART: pages
+      E2E_PART: ${{ matrix.part }}
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v5
@@ -151,20 +158,20 @@ jobs:
       - name: Migrations on Postgres 17, production build and client-bundle secret check
         run: npm run build
 
-      - if: matrix.shard == 1
+      - if: matrix.save-cache
         uses: actions/cache/save@v4
         with:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
 
-      - name: Smoke tests at phone, tablet and laptop sizes, part ${{ matrix.shard }} of 4
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+      - name: End-to-end tests (${{ matrix.name }})
+        run: npx playwright test ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
 
       - name: Keep the Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ strategy.job-index }}
           path: |
             playwright-report
             test-results
