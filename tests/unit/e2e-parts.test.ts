@@ -5,9 +5,10 @@ import { forPart, partFor } from "@/tests/e2e/support/parts";
 const PROJECTS: Project[] = [
   { name: "preview" },
   { name: "setup" },
-  { name: "phone", dependencies: ["setup"] },
-  { name: "tablet", dependencies: ["setup"] },
-  { name: "laptop", dependencies: ["setup"] },
+  { name: "fresh", dependencies: ["setup"] },
+  { name: "phone", dependencies: ["fresh"] },
+  { name: "tablet", dependencies: ["fresh"] },
+  { name: "laptop", dependencies: ["fresh"] },
   { name: "account", dependencies: ["phone", "tablet", "laptop"] },
 ];
 
@@ -23,9 +24,10 @@ describe("end-to-end parts", () => {
     expect(shape(forPart(PROJECTS, "pages"))).toEqual({
       preview: [],
       setup: [],
-      phone: ["setup"],
-      tablet: ["setup"],
-      laptop: ["setup"],
+      fresh: ["setup"],
+      phone: ["fresh"],
+      tablet: ["fresh"],
+      laptop: ["fresh"],
     });
   });
 

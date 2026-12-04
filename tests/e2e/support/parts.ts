@@ -6,9 +6,10 @@ import type { Project } from "@playwright/test";
  * database of its own (.github/workflows/ci.yml), so no machine waits on
  * another's learner.
  *
- * - `pages`: the setup and the three screen sizes, with the signed-out
- *   preview checks. CI divides these between machines with `--shard`; every
- *   machine sets Axiom up first, since the page tests build on that.
+ * - `pages`: the setup, the new learner's look (tests/e2e/fresh.spec.ts)
+ *   and the three screen sizes, with the signed-out preview checks. CI
+ *   divides these between machines with `--shard`; every machine sets Axiom
+ *   up and measures its look first, since the page tests build on that.
  * - `account`: the setup, then the tests that change the account itself
  *   (signing devices out, changing the passphrase, the sign-in throttle),
  *   on a machine of their own, so no other test loses its session or is
@@ -20,7 +21,7 @@ import type { Project } from "@playwright/test";
  * With no part, every project runs, in order, as locally.
  */
 export const PART_PROJECTS = {
-  pages: ["preview", "setup", "phone", "tablet", "laptop"],
+  pages: ["preview", "setup", "fresh", "phone", "tablet", "laptop"],
   account: ["setup", "account"],
   preview: ["preview"],
 } as const;

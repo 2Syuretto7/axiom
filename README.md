@@ -39,7 +39,18 @@ are marked.
 - Corners are 2px on controls and square everywhere else. Round shapes (status dots) carry a
   `design-allow: round` comment.
 - There are no focus indicators or focus rings anywhere: nothing is drawn around whatever has
-  focus, and the browser's own ring is turned off (`app/globals.css`).
+  focus, and the browser's own ring is turned off (`app/globals.css`). As in Bedrock,
+  `tests/e2e/focus.spec.ts` tabs through the key pages at every size and checks that no ring
+  appears and that a control looks the same focused as at rest.
+- Axiom's look is held still by a snapshot of its computed styles: every kind of element on every
+  page (type, spacing, borders, fills, colours and the gaps between them), at the three sizes and
+  in a short laptop window, measured exactly as Bedrock measures Axiom for its parity baseline
+  (`tests/e2e/parity/parity.mjs`). `tests/e2e/fresh.spec.ts` compares Axiom with the snapshot in
+  `tests/e2e/parity/axiom-baseline.json` as a new learner meets it, before any other page test,
+  so an accidental change fails until the snapshot is refreshed on purpose, on a fresh database:
+  `STYLE_SNAPSHOT=update npx playwright test --project=fresh`. Bedrock compares itself with the
+  same file, so a pull request that refreshes it says that Bedrock's baseline needs refreshing
+  too.
 - Status always pairs an icon with a word. Green means correct or mastered and nothing else.
 - Every animation has a reduced-motion fallback where the end state simply appears.
 - `/design` shows every token and component; check it whenever the design layer changes.
