@@ -37,6 +37,7 @@ import {
   NotStarted,
   readSet,
   recordDecision,
+  servedFingerprint,
   reopenLessonSet,
   reportProblem as report,
   revealHint as hint,
@@ -254,9 +255,11 @@ describe("the Learn loop", () => {
       );
       expect(kindOf.get(i.instanceId)).toBe("choice");
       // The question is still told apart by its typed form, so it is never served twice.
-      expect(rows.find((r) => r.id === i.instanceId)!.fingerprint).toBe(
-        fingerprint(i.prompt.text, i.key.typed!),
-      );
+      const row = rows.find((r) => r.id === i.instanceId)!;
+      expect(row.fingerprint).toBe(fingerprint(i.prompt.text, i.key.typed!));
+      // And it is known again from what was served, whatever its row once recorded.
+      const stale = { ...row, fingerprint: "made another way" };
+      expect(servedFingerprint(stale)).toBe(row.fingerprint);
     }
     expect(served).toBeGreaterThan(0);
   });

@@ -6,10 +6,42 @@
 import { createHash } from "node:crypto";
 import type { AnswerSpec } from "@/lib/assess/answers";
 
+/**
+ * What a formula says, read aloud: its operators and connectives become
+ * words, so $P \land Q$ and $P \lor Q$, or $(2 + 3) \times 4$ and
+ * $2 + 3 \times 4$, are different questions. Spacing and sizing commands
+ * say nothing and are dropped with the rest of the typesetting.
+ */
+const SPOKEN: Array<[RegExp, string]> = [
+  [/\\(land|wedge)(?![a-zA-Z])/g, " and "],
+  [/\\(lor|vee)(?![a-zA-Z])/g, " or "],
+  [/\\(neg|lnot)(?![a-zA-Z])/g, " not "],
+  [/\\(to|rightarrow|implies)(?![a-zA-Z])/g, " implies "],
+  [/\\(leftrightarrow|iff)(?![a-zA-Z])/g, " iff "],
+  [/\\(times|cdot)(?![a-zA-Z])/g, " times "],
+  [/\\div(?![a-zA-Z])/g, " over "],
+  [/\\(le|leq)(?![a-zA-Z])/g, " atmost "],
+  [/\\(ge|geq)(?![a-zA-Z])/g, " atleast "],
+  [/\\mid(?![a-zA-Z])/g, " divides "],
+  [/\+/g, " plus "],
+  [/-/g, " minus "],
+  [/=/g, " equals "],
+  [/</g, " less "],
+  [/>/g, " greater "],
+  [/\^/g, " power "],
+  [/\(/g, " open "],
+  [/\)/g, " close "],
+];
+
+const spoken = (formula: string) => SPOKEN.reduce((s, [from, to]) => s.replace(from, to), formula);
+
 /** The words and numbers of a question, without its typesetting. */
 export function words(text: string): string[] {
   return (
     text
+      // A thousands separator is typesetting: $1{,}200$ is 1200.
+      .replace(/\{,\}/g, "")
+      .replace(/\$([^$]*)\$/g, (_, formula: string) => ` ${spoken(formula)} `)
       .toLowerCase()
       .replace(/\\[a-z]+/g, " ")
       .match(/[a-z0-9]+/g) ?? []

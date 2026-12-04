@@ -12,6 +12,13 @@ export const integer = (n: number): AnswerSpec => ({
 
 export const math = (x: number | string) => `$${x}$`;
 
+/** A number as the lessons typeset it: $1{,}200$ from a thousand up. */
+export const big = (n: number): string =>
+  Math.abs(n) < 1000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "{,}");
+
+/** Capitalised, for the start of a sentence. */
+export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** Each as its own formula, so a line can break between them on a narrow screen. */
 export const each = (xs: Array<number | string>) =>
   xs.length === 1 ? math(xs[0]) : `${xs.slice(0, -1).map(math).join(", ")} and ${math(xs.at(-1)!)}`;

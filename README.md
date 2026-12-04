@@ -295,15 +295,20 @@ compressed. A change that needs more raises the cap there and says why.
   learner has never seen: from a code generator where the template has one
   (`lib/assess/variants/`), else a checked AI-written variant from the pool, else the template as
   written. Only when all are used up does a question repeat.
-- Every served question is fingerprinted (its words and numbers without typesetting, with options
-  in any order), so none is served twice. An AI-written variant whose three-word runs overlap an
+- Every served question is fingerprinted (its words and numbers without typesetting, a formula's
+  operators read aloud, with options in any order), so none is served twice. Questions already
+  served are fingerprinted afresh from what was served, so a change to the fingerprint never lets
+  one back in. An AI-written variant whose three-word runs overlap an
   existing one by 70 per cent or more is turned away as a near copy.
 - Generators compute the answer and worked solution from the numbers they choose, and the seed is
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
-  end-to-end test also uses to answer recall questions it has never seen. Foundations 1 has
-  generators for its number facts: counting, addition, place value, subtraction, multiplication,
-  division, and even and odd (`lib/assess/variants/foundations-1/`).
+  end-to-end test also uses to answer recall questions it has never seen. Every lesson of
+  Foundations 1, 2 and 3 has generators (`lib/assess/variants/foundations-<n>/`), and every idea
+  has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
+  `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
+  naming a fallacy, is left to the nightly variants. `tests/unit/variants.test.ts` fails when an
+  idea has fewer.
 - Proofs, concepts and philosophy get variants written each night (`lib/variants/nightly.ts`,
   `GET /api/cron/variants`, 03:00 India time). Claude Sonnet 5.5 writes them through the Message
   Batches API at half price, for templates on ideas whose recall comes in the next three days, two per
