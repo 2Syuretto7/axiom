@@ -40,7 +40,7 @@ export const WATCHED = {
     /^tests\/eval\/grader\./,
     ...SHARED,
   ],
-  tutor: [/^lib\/tutor\//, /^tests\/eval\/tutor-/, ...SHARED],
+  tutor: [/^lib\/tutor\//, /^tests\/eval\/(tutor-|questions\.ts$)/, ...SHARED],
 };
 
 /** Files changed since the base, or null when there is no usable base. */

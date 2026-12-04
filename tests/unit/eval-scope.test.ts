@@ -57,6 +57,7 @@ describe("the evals' scope", () => {
       "lib/tutor/guard.ts",
       "lib/tutor/prompts.ts",
       "tests/eval/tutor-intent.eval.ts",
+      "tests/eval/questions.ts",
     ]) {
       expect(scope("tutor", [f], read), f).toMatchObject({ needed: true, all: true });
     }
