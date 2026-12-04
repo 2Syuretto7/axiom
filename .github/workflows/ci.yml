@@ -6,37 +6,42 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Checks, tests and build
+  # A squash merge whose code is exactly what its pull request tested has
+  # nothing new to check, so main skips the run instead of repeating it, as
+  # in Bedrock (scripts/already-tested.mjs).
+  already-tested:
+    name: Already tested
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
-    services:
-      postgres:
-        image: postgres:17
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      skip: ${{ steps.compare.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - id: compare
         env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: axiom
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      # A throwaway database and test-only values; nothing here is a real secret.
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/axiom
-      SETUP_TOKEN: ci-only-setup-token-0123456789abcdefghijklmnopqrstuvwxyz
-      AUTH_SECRET: ci-only-auth-secret
-      # Open draft batches too, so the end-to-end tests can learn from work in progress.
-      AXIOM_CONTENT: all
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/already-tested.mjs "${{ github.repository }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Lint, types and unit tests
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
@@ -72,27 +77,125 @@ jobs:
       - name: Schema and migrations in step
         run: npm run db:drift
 
+  # The browser tests, split between machines that run at once, as in
+  # Bedrock. Each has its own local Postgres, never a Neon branch, and sets
+  # Axiom up for its own learner (tests/e2e/support/parts.ts).
+  e2e:
+    name: End-to-end (pages ${{ matrix.shard }} of 4)
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      # Let every machine finish, so one run shows every failure.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: axiom
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # A throwaway database and test-only values; nothing here is a real secret.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/axiom
+      SETUP_TOKEN: ci-only-setup-token-0123456789abcdefghijklmnopqrstuvwxyz
+      AUTH_SECRET: ci-only-auth-secret
+      # Open draft batches too, so the end-to-end tests can learn from work in progress.
+      AXIOM_CONTENT: all
+      E2E_PART: pages
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # The browser is kept between runs; only its system libraries install each time.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install browser
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install the browser's system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # Turbopack keeps its work in .next/cache, so a build after a small
+      # change reuses most of the last one. The first machine saves it.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
       - name: Migrations on Postgres 17, production build and client-bundle secret check
         run: npm run build
 
-      - name: Install browser
-        run: npx playwright install --with-deps chromium
+      - if: matrix.shard == 1
+        uses: actions/cache/save@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
 
-      - name: Smoke tests at phone, tablet and laptop sizes
-        run: npm run test:e2e
+      - name: Smoke tests at phone, tablet and laptop sizes, part ${{ matrix.shard }} of 4
+        run: npx playwright test --shard=${{ matrix.shard }}/4
 
       - name: Keep the Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
           retention-days: 7
 
+  # The one check the merge gate reads (scripts/merge-gate.mjs): green only
+  # when every end-to-end machine passed.
+  e2e-result:
+    name: Build and end-to-end
+    needs: [already-tested, e2e]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          TESTED: ${{ needs.already-tested.outputs.skip }}
+          RESULT: ${{ needs.e2e.result }}
+        run: |
+          if [ "$TESTED" = "true" ]; then
+            echo "Main's code is exactly what its pull request tested: nothing new to run."
+          elif [ "$RESULT" = "success" ]; then
+            echo "Every end-to-end machine passed."
+          else
+            echo "::error::The end-to-end tests did not all pass ($RESULT)."
+            exit 1
+          fi
+
   grader-eval:
     name: Grader agrees with the anchored answers
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -134,6 +237,8 @@ jobs:
 
   tutor-eval:
     name: Tutor leaks nothing and reads intent
+    needs: already-tested
+    if: ${{ !cancelled() && needs.already-tested.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

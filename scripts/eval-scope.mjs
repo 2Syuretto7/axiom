@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * Decides what an eval that calls the real API must check on this change,
- * for CI. `node scripts/eval-scope.mjs grader` or `... tutor`.
+ * for CI. `node scripts/eval-scope.mjs grader` or `... tutor`. The same
+ * shape as Bedrock's, with Axiom's paths.
  *
  * Grader eval:
- * - a change to the grader, its prompts, its model route or the eval itself
- *   re-grades every anchor;
- * - a change to written items, or to a capstone, re-grades the anchors in
- *   those files;
+ * - a change to the grader, its rubric, its prompts, its model route or the
+ *   eval itself re-grades every anchor;
+ * - a change to written items, or to a capstone with a written part,
+ *   re-grades the anchors in those files;
  * - anything else needs no eval.
  *
  * Tutor evals (red-team and intent):
@@ -15,25 +16,23 @@
  *   evals themselves runs both in full;
  * - anything else needs no eval.
  *
- * Writes `run` and `files` to GITHUB_OUTPUT. When an eval is needed but the
- * ANTHROPIC_API_KEY secret is missing, it says so loudly and does not run:
- * such a change must not merge until the eval has passed.
+ * Writes `run` and `files` to GITHUB_OUTPUT. The evals run only when the
+ * ANTHROPIC_API_KEY repository secret is set. When an eval is needed but the
+ * secret is not set, it says so plainly in a warning titled "... not run",
+ * which the merge gate (scripts/merge-gate.mjs) repeats, as Bedrock's does,
+ * and the job passes: the key is kept in Vercel alone.
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 
-const which = process.argv[2];
-if (which !== "grader" && which !== "tutor") {
-  console.error("Usage: node scripts/eval-scope.mjs grader|tutor");
-  process.exit(2);
-}
-
 const SHARED = [
-  /^lib\/ai\/(call|models)\.ts$/,
+  /^lib\/ai\/(call|models|pricing)\.ts$/,
   /^vitest\.eval\.config\.ts$/,
+  /^tests\/eval\/support\.ts$/,
   /^tests\/support\/pglite\.ts$/,
+  /^scripts\/eval-scope\.mjs$/,
 ];
-const WATCHED = {
+export const WATCHED = {
   grader: [
     /^lib\/assess\/grade\.ts$/,
     /^lib\/assess\/rubric\.ts$/,
@@ -44,45 +43,70 @@ const WATCHED = {
   tutor: [/^lib\/tutor\//, /^tests\/eval\/tutor-/, ...SHARED],
 };
 
-const base = process.env.BASE_SHA;
-const hasKey = process.env.HAS_KEY === "true";
-let changed = [];
-try {
-  changed = execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" })
-    .split("\n")
-    .filter(Boolean);
-} catch {
+/** Files changed since the base, or null when there is no usable base. */
+export function changedSince(base) {
+  if (!base || /^0+$/.test(base)) return null;
+  try {
+    return execFileSync("git", ["diff", "--name-only", `${base}...HEAD`], { encoding: "utf8" })
+      .split("\n")
+      .filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What the eval must check for these changed files: everything, the anchors
+ * in some files, or nothing. `read` gives a file's text, so tests can pass
+ * their own.
+ *
+ * @param {"grader" | "tutor"} which
+ * @param {string[] | null} changed
+ * @param {(file: string) => string | null} [read]
+ * @returns {{ needed: boolean, all: boolean, files: string[] }}
+ */
+export function scope(
+  which,
+  changed,
+  read = (f) => (existsSync(f) ? readFileSync(f, "utf8") : null),
+) {
   // No usable base (a new branch, say): check everything.
-  changed = ["lib/ai/call.ts"];
+  if (changed === null) return { needed: true, all: true, files: [] };
+  const all = changed.some((f) => WATCHED[which].some((re) => re.test(f)));
+  if (all || which === "tutor") return { needed: all, all, files: [] };
+  const files = changed.filter((f) => {
+    if (!/^content\/(items|capstones)\/.+\.ya?ml$/.test(f)) return false;
+    const text = read(f);
+    return text !== null && /kind:\s*written/.test(text);
+  });
+  return { needed: files.length > 0, all: false, files };
 }
 
-const codeChanged = changed.some((f) => WATCHED[which].some((re) => re.test(f)));
-const itemFiles =
-  which === "grader"
-    ? changed.filter(
-        (f) =>
-          /^content\/(items|capstones)\/.+\.ya?ml$/.test(f) &&
-          existsSync(f) &&
-          /kind:\s*written/.test(readFileSync(f, "utf8")),
-      )
-    : [];
-const needed = codeChanged || itemFiles.length > 0;
-const files = codeChanged ? "" : itemFiles.join(",");
-
-const title = which === "grader" ? "Grader eval" : "Tutor evals";
-if (needed && !hasKey) {
+function main() {
+  const which = process.argv[2];
+  if (which !== "grader" && which !== "tutor") {
+    console.error("Usage: node scripts/eval-scope.mjs grader|tutor");
+    process.exit(2);
+  }
+  const hasKey = process.env.HAS_KEY === "true";
+  const s = scope(which, changedSince(process.env.BASE_SHA));
+  const title = which === "grader" ? "Grader eval" : "Tutor evals";
   console.log(
-    `::warning title=${title} not run::This change needs the ${which} eval, but the ANTHROPIC_API_KEY repository secret is not set. Do not merge until the eval has passed.`,
+    !s.needed
+      ? `${title}: nothing to check`
+      : which === "tutor"
+        ? `${title}: the red-team and intent sets (the tutor changed)`
+        : s.all
+          ? `${title}: every anchor (the grader changed)`
+          : `${title}: the anchors in ${s.files.join(", ")}`,
   );
+  const out = process.env.GITHUB_OUTPUT;
+  if (out) appendFileSync(out, `run=${s.needed && hasKey}\nfiles=${s.files.join(",")}\n`);
+  if (s.needed && !hasKey) {
+    console.log(
+      `::warning title=${title} not run::This change needs the ${which} eval, but it did not run: the ANTHROPIC_API_KEY repository secret is not set.`,
+    );
+  }
 }
-console.log(
-  !needed
-    ? `${title}: nothing to check`
-    : which === "tutor"
-      ? `${title}: the red-team and intent sets (the tutor changed)`
-      : codeChanged
-        ? `${title}: every anchor (the grader changed)`
-        : `${title}: anchors in ${files}`,
-);
-const out = process.env.GITHUB_OUTPUT;
-if (out) appendFileSync(out, `run=${needed && hasKey}\nfiles=${files}\n`);
+
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) main();

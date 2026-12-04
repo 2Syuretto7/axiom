@@ -1,13 +1,18 @@
 import { defineConfig, devices } from "@playwright/test";
 import { STORAGE_STATE, TEST_CRON_SECRET } from "./tests/e2e/paths";
+import { forPart, partFor } from "./tests/e2e/support/parts";
 
 /**
  * Smoke tests at the three sizes Axiom must work beautifully on.
  *
  * Locally and in CI they run against `next start` and a disposable Postgres
- * (DATABASE_URL), starting with the real first-time setup (SETUP_TOKEN).
+ * (DATABASE_URL), starting with the real first-time setup (SETUP_TOKEN). CI
+ * divides them between machines, each with its own Postgres
+ * (tests/e2e/support/parts.ts).
  * To test a Vercel preview, set BASE_URL to the preview URL and
- * VERCEL_AUTOMATION_BYPASS_SECRET so the requests pass deployment protection.
+ * VERCEL_AUTOMATION_BYPASS_SECRET so the requests pass deployment protection:
+ * only the signed-out preview checks run, as the preview's learner is
+ * Arnav's own.
  *
  * Locally the AI is a stand-in (tests/support/mock-anthropic.mjs) that marks
  * written answers as their anchors are marked; a preview uses the real API.
@@ -34,44 +39,55 @@ export default defineConfig({
       : undefined,
     ...(channel ? { channel } : {}),
   },
-  projects: [
-    {
-      name: "setup",
-      testMatch: /auth\.setup\.ts/,
-      use: { ...devices["Desktop Chrome"], ...(channel ? { channel } : {}) },
-    },
-    {
-      name: "phone",
-      dependencies: ["setup"],
-      use: {
-        ...signedIn,
-        ...devices["Pixel 7"],
-        viewport: { width: 375, height: 812 },
-        ...(channel ? { channel } : {}),
+  projects: forPart(
+    [
+      {
+        name: "preview",
+        testMatch: /preview\.spec\.ts/,
+        use: { ...devices["Desktop Chrome"], ...(channel ? { channel } : {}) },
       },
-    },
-    {
-      name: "tablet",
-      dependencies: ["setup"],
-      use: {
-        ...signedIn,
-        ...devices["Desktop Chrome"],
-        viewport: { width: 768, height: 1024 },
-        hasTouch: true,
-        ...(channel ? { channel } : {}),
+      {
+        name: "setup",
+        testMatch: /auth\.setup\.ts/,
+        use: { ...devices["Desktop Chrome"], ...(channel ? { channel } : {}) },
       },
-    },
-    {
-      name: "laptop",
-      dependencies: ["setup"],
-      use: {
-        ...signedIn,
-        ...devices["Desktop Chrome"],
-        viewport: { width: 1440, height: 900 },
-        ...(channel ? { channel } : {}),
+      {
+        name: "phone",
+        dependencies: ["setup"],
+        testIgnore: /preview\.spec\.ts/,
+        use: {
+          ...signedIn,
+          ...devices["Pixel 7"],
+          viewport: { width: 375, height: 812 },
+          ...(channel ? { channel } : {}),
+        },
       },
-    },
-  ],
+      {
+        name: "tablet",
+        dependencies: ["setup"],
+        testIgnore: /preview\.spec\.ts/,
+        use: {
+          ...signedIn,
+          ...devices["Desktop Chrome"],
+          viewport: { width: 768, height: 1024 },
+          hasTouch: true,
+          ...(channel ? { channel } : {}),
+        },
+      },
+      {
+        name: "laptop",
+        dependencies: ["setup"],
+        testIgnore: /preview\.spec\.ts/,
+        use: {
+          ...signedIn,
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          ...(channel ? { channel } : {}),
+        },
+      },
+    ],
+    partFor(process.env),
+  ),
   webServer: process.env.BASE_URL
     ? undefined
     : [
