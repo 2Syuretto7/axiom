@@ -19,6 +19,7 @@ import {
   freshFor,
   fromGenerator,
   fromPool,
+  variantFits,
   type PoolVariant,
 } from "@/lib/assess/variants/fresh";
 import { GENERATORS, generate, hasGenerator } from "@/lib/assess/variants/generators";
@@ -265,6 +266,35 @@ describe("choosing a fresh question", () => {
     const c = freshFor(item, { served, pool, random: counter(1) });
     expect(c).toMatchObject({ source: "ai_variant", variantId: pool[1].id, repeat: false });
     expect(c.fingerprint).toBe(fromPool(item, pool[1]).fingerprint);
+  });
+
+  it("never serves a variant written before its question was rewritten", () => {
+    // A System Two question that is now a typed word: a variant written when it was a choice.
+    const word = template("f1.counting.saucers");
+    const [fits] = poolFor(word.id, 1);
+    const old: PoolVariant = {
+      ...fits,
+      id: "old-choice",
+      answer: { kind: "choice", options: ["Cups", "Saucers", "Neither"], correct: [1] },
+      fingerprint: "old-choice-print",
+    };
+    expect(variantFits(word, old.answer)).toBe(false);
+    expect(variantFits(word, fits.answer)).toBe(true);
+    const c = freshFor(word, { served: new Set(), pool: [old, fits], random: counter(1) });
+    expect(c).toMatchObject({ source: "ai_variant", variantId: fits.id });
+    // With only the old one, the question is served as written.
+    const alone = freshFor(word, { served: new Set(), pool: [old], random: counter(1) });
+    expect(alone).toMatchObject({ source: "template", variantId: null });
+
+    // A System One choice of four: a variant with three options, or two right, does not fit.
+    const choice = template("f1.addition.which-law");
+    expect(choice.answer.kind).toBe("choice");
+    if (choice.answer.kind !== "choice") return;
+    expect(variantFits(choice, choice.answer)).toBe(true);
+    expect(
+      variantFits(choice, { ...choice.answer, options: choice.answer.options.slice(0, 3) }),
+    ).toBe(false);
+    expect(variantFits(choice, { ...choice.answer, correct: [0, 1] })).toBe(false);
   });
 
   it("falls back to the template as written, then says when it must repeat", () => {

@@ -17,7 +17,14 @@ import {
   SOLVER_INSTRUCTIONS,
   WRITER_INSTRUCTIONS,
 } from "@/lib/variants/prompts";
-import { agrees, demand, PER_TEMPLATE, runNightly, toVariant } from "@/lib/variants/nightly";
+import {
+  agrees,
+  demand,
+  PER_TEMPLATE,
+  retireStale,
+  runNightly,
+  toVariant,
+} from "@/lib/variants/nightly";
 import { FakeBatches, type Outcome, type SentRequest } from "../support/fake-batches";
 import { freshDatabase } from "../support/pglite";
 
@@ -170,6 +177,10 @@ describe("the parts of the nightly job", () => {
     );
     expect(toVariant(choice, { ...good, correct: [] })).toBe(
       "Its correct options are out of range.",
+    );
+    // A choice of four with one right answer stays one.
+    expect(toVariant(choice, { ...good, correct: [0, 1] })).toBe(
+      "It does not meet its question's format.",
     );
     expect(toVariant(choice, { ...good, hints: ["a", "b", "c", "d"] })).toBe(
       "It has more than three hints.",
@@ -363,5 +374,39 @@ describe("the nightly job", () => {
     expect(report.sent.generate.requests).toBe(wanted.sent.generate.requests);
     expect(report.sent.verify.requests).toBe(wanted.sent.verify.requests);
     expect(api.batches.length).toBeGreaterThan(before);
+  });
+
+  it("retires variants written before their question was rewritten, and never checks them", async () => {
+    const at = new Date(t0.getTime() + 3 * DAY);
+    const readyBefore = (await statusCounts()).ready;
+    // Written when Saucers, now a typed word, was a choice of three.
+    const old = {
+      templateId: "f1.counting.saucers",
+      concept: "f1.counting",
+      answer: { kind: "choice", options: ["Cups", "Saucers", "Neither"], correct: [1] },
+      hints: [],
+      solution: "There are more saucers: one is left over.",
+      model: MODELS.sonnet,
+      createdAt: t0,
+    };
+    await db.insert(variant).values([
+      { ...old, prompt: "Old ready variant.", fingerprint: "old-ready", status: "ready" },
+      { ...old, prompt: "Old waiting variant.", fingerprint: "old-waiting", status: "unverified" },
+    ]);
+    // A dry run counts them and changes nothing.
+    expect(await retireStale(db, items, true)).toBe(2);
+    expect((await statusCounts()).ready).toBe(readyBefore + 1);
+
+    const report = await runNightly(deps(at));
+    expect(report.retired).toBe(2);
+    const rows = await db
+      .select()
+      .from(variant)
+      .where(eq(variant.templateId, "f1.counting.saucers"));
+    const stale = rows.filter((r) => r.fingerprint.startsWith("old-"));
+    expect(stale.map((r) => r.status)).toEqual(["retired", "retired"]);
+    expect(stale.every((r) => r.verifyBatchId === null)).toBe(true);
+    // Variants written for the question as it is now stay ready.
+    expect((await statusCounts()).ready).toBe(readyBefore);
   });
 });

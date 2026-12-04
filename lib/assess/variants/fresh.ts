@@ -4,6 +4,7 @@
  * so it is tested without a database.
  */
 import type { AnswerSpec } from "@/lib/assess/answers";
+import { formatProblem } from "@/lib/content/formats";
 import type { ItemInfo } from "@/lib/content/load";
 import { fingerprint } from "./fingerprint";
 import { GENERATORS, generate } from "./generators";
@@ -32,6 +33,20 @@ export type PoolVariant = {
   fingerprint: string;
   model: string;
 };
+
+/**
+ * Whether a checked AI variant with this answer can be served for the item:
+ * written for the question in its present form (the same kind of answer),
+ * and, where the item meets the formats, meeting them too as a variant is
+ * served, with no named mistakes of its own. A variant written before its
+ * question was rewritten, say as a choice of three or for a System Two
+ * question that was then a choice, fits neither and is never served.
+ */
+export function variantFits(item: ItemInfo, answer: AnswerSpec): boolean {
+  if (answer.kind !== item.answer.kind) return false;
+  if (formatProblem(item) !== null) return true;
+  return formatProblem({ ...item, answer, wrong: undefined }) === null;
+}
 
 export function asWritten(item: ItemInfo): Concrete {
   return {
@@ -98,7 +113,9 @@ export function freshFor(
       if (!ctx.served.has(c.fingerprint)) return { ...c, repeat: false };
     }
   }
-  const unused = ctx.pool.find((v) => !ctx.served.has(v.fingerprint));
+  const unused = ctx.pool.find(
+    (v) => !ctx.served.has(v.fingerprint) && variantFits(item, v.answer),
+  );
   if (unused) return { ...fromPool(item, unused), repeat: false };
   const written = asWritten(item);
   return { ...written, repeat: ctx.served.has(written.fingerprint) };
