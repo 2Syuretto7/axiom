@@ -64,7 +64,13 @@ describe("the mastery model", () => {
     expect(creditedScore({ score: 1, hintLevel: 0, mode: "reasoning" })).toBe(1);
     expect(creditedScore({ score: 1, hintLevel: 2, mode: "reasoning" })).toBeCloseTo(0.7);
     const quick = (durationMs: number, seconds: number | null = 20) =>
-      creditedScore({ score: 1, hintLevel: 0, mode: "fluency", durationMs, targetSeconds: seconds });
+      creditedScore({
+        score: 1,
+        hintLevel: 0,
+        mode: "fluency",
+        durationMs,
+        targetSeconds: seconds,
+      });
     // Inside the 20 seconds, or the 2 seconds of grace for the network: full credit.
     expect(quick(5_000)).toBe(1);
     expect(quick(20_000 + TIMING.graceMs)).toBe(1);
