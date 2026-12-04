@@ -17,7 +17,8 @@ import {
  * The whole Learn loop in a real browser: Learn opens Counting with its
  * questions already in place, each just after the section it asks about;
  * every question is answered where it stands (with a hint, a wrong answer
- * and a shown solution along the way) at laptop, tablet and phone widths,
+ * and a shown solution along the way, which brings a fresh question in its
+ * place that must be answered right) at laptop, tablet and phone widths,
  * and the lesson ends with a summary and the way on. The practice that
  * follows is a fresh set on the same lesson page, and the next lesson opens
  * with exactly three spaced review questions on Counting at its top. The tutor is used along the way at
@@ -223,9 +224,30 @@ async function answer(page: Page, question: Locator, key: Key, right: boolean, w
 }
 
 /**
+ * In a lesson's own set, a shown solution brings a fresh question in its
+ * place, straight after it, labelled as the same question again. Each is
+ * answered right. Returns how many there were.
+ */
+async function answerFresh(page: Page, questions: Locator, at: number, n: number) {
+  let served = 0;
+  for (let q = questions.nth(at); (await q.getByTestId("fresh-follows").count()) > 0; served++) {
+    q = questions.nth(at + served + 1);
+    await expect(q.getByRole("heading")).toHaveText(`Question ${n + 1} again`);
+    await q.scrollIntoViewIfNeeded();
+    const id = (await q.getAttribute("data-template")) ?? "";
+    const key = await keyFor(q, id);
+    expect(key, `answer key for ${id}`).toBeTruthy();
+    await answer(page, q, key, true);
+    await expect(q.getByTestId("solution")).toBeVisible();
+  }
+  return served;
+}
+
+/**
  * Answers every question on the page, in reading order, changing the window
  * size as it goes. In the first set: a hint on the first question, and a
- * wrong answer then the worked solution on the second. Returns the questions seen.
+ * wrong answer then the worked solution on the second, so a fresh question
+ * follows it. Returns the questions seen.
  */
 async function answerSet(
   page: Page,
@@ -239,9 +261,11 @@ async function answerSet(
   await expect(questions.first()).toBeVisible();
   const total = await questions.count();
   expect(total).toBeGreaterThan(0);
+  // Fresh questions served in place of shown solutions, so far.
+  let extra = 0;
   for (let n = 0; n < total; n++) {
     await page.setViewportSize(SIZES[Math.min(2, Math.floor(n / 3))]);
-    const question = questions.nth(n);
+    const question = questions.nth(n + extra);
     await question.scrollIntoViewIfNeeded();
     await expect(question.getByRole("heading")).toHaveText(`Question ${n + 1} of ${total}`);
     const id = await question.getAttribute("data-template");
@@ -270,6 +294,9 @@ async function answerSet(
     if (firstSet && n === 1) {
       await answer(page, question, key!, false);
       await question.getByRole("button", { name: "Show solution" }).click();
+      await expect(question.getByTestId("fresh-follows")).toHaveText(
+        "A fresh question on the same idea follows, just below. The lesson is complete once it is right.",
+      );
     } else if (tutor && !firstSet && !workedExample && key!.kind === "expression") {
       await tutorWorkedExample(page, question, key!);
       workedExample = true;
@@ -280,8 +307,13 @@ async function answerSet(
     await expect(question.getByTestId("solution")).toBeVisible();
     if (tutor && firstSet && n === 1) await tutorOpensUp(page, `Question 2 of ${total}`);
     await expect(question.getByRole("button", { name: "Check" })).toHaveCount(0);
+    if (firstSet) {
+      const served = await answerFresh(page, questions, n + extra, n);
+      if (n === 1) expect(served, "a fresh question after the shown solution").toBe(1);
+      extra += served;
+    }
     // Nothing moves on by itself: the next question is already there, below.
-    await expect(questions).toHaveCount(total);
+    await expect(questions).toHaveCount(total + extra);
     await noHorizontalOverflow(page);
   }
 
@@ -427,7 +459,7 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   await page.waitForURL(/\/lessons\/f1\.counting/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Counting");
   await expect(page.getByTestId("practice-note")).toHaveText(
-    "Nine questions sit in this lesson, each just after the part it asks about. Only your first answer to each one counts.",
+    "Nine questions sit in this lesson, each just after the part it asks about. Only your first answer to each one counts, and the lesson is complete once every one is right.",
   );
   await expectQuestionsInPlace(page);
 
@@ -514,7 +546,7 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   expect(order, "the spaced review comes before the lesson").toBe(true);
   const own = (await page.locator("section[data-template]").count()) - 3;
   await expect(page.getByTestId("practice-note")).toHaveText(
-    `Three spaced review questions open this lesson, and ${NUMBERS[own]} more sit in it, each just after the part it asks about. Only your first answer to each one counts.`,
+    `Three spaced review questions open this lesson, and ${NUMBERS[own]} more sit in it, each just after the part it asks about. Only your first answer to each one counts, and the lesson is complete once its own are all right.`,
   );
   await noHorizontalOverflow(page);
 });

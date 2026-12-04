@@ -12,15 +12,16 @@ import { cache, type ComponentProps } from "react";
 import { PageTutor } from "@/components/practice/page-tutor";
 import { PracticeItem } from "@/components/practice/practice-item";
 import { PractiseLessonButton } from "@/components/practice/practise-lesson-button";
-import { isDone, PracticeSummary, questionProps } from "@/components/practice/set-view";
+import { PracticeSummary, questionProps } from "@/components/practice/set-view";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { TextLink } from "@/components/ui/text-link";
 import { getCurrentLearnerId } from "@/lib/auth/session";
-import { findLesson, inLessonOrder, sectionIndex } from "@/lib/content/lessons";
+import { findLesson, inLessonOrder } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { isOpenLesson } from "@/lib/learn/app";
 import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
+import { progressOf, questionLabels, settledItems } from "@/lib/learn/settle";
 import {
   latestLessonSetId,
   lessonStatus,
@@ -92,24 +93,29 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
   }
 
   // The spaced reviews on earlier ideas come first; then the lesson's own, by
-  // the section each question follows, then as the set was served.
-  const { reviews: reviewItems, own } = inLessonOrder(lesson, set.items);
+  // the section each question follows, then as the set was served, with any
+  // fresh question in place of a shown solution straight after it.
+  const { reviews: reviewItems, own, sectionOf } = inLessonOrder(lesson, set.items);
   const ordered = [...reviewItems, ...own];
   const closed = set.completedAt !== null;
-  const labels = new Map<string, string>();
-  const reviews = reviewItems.map((item, n) => {
-    const label = `Review ${n + 1} of ${reviewItems.length}`;
-    labels.set(item.instanceId, label);
-    return questionProps(item, { label, closed, tutor });
-  });
+  const labels = questionLabels(ordered);
+  const settled = settledItems(set, set.items);
+  const replaced = new Set(set.items.flatMap((i) => (i.replaces ? [i.replaces] : [])));
+  const props = (item: (typeof ordered)[number]) =>
+    questionProps(item, {
+      label: labels.get(item.instanceId)!,
+      closed,
+      tutor,
+      freshFollows: replaced.has(item.instanceId),
+    });
+  const reviews = reviewItems.map(props);
   const bySection = new Map<number, Question[]>();
-  own.forEach((item, n) => {
-    const label = `Question ${n + 1} of ${own.length}`;
-    labels.set(item.instanceId, label);
-    const s = sectionIndex(lesson, item.templateId);
-    bySection.set(s, [...(bySection.get(s) ?? []), questionProps(item, { label, closed, tutor })]);
-  });
-  const next = closed ? undefined : ordered.find((i) => !isDone(i));
+  for (const item of own) {
+    const s = sectionOf.get(item.instanceId)!;
+    bySection.set(s, [...(bySection.get(s) ?? []), props(item)]);
+  }
+  const next = closed ? undefined : ordered.find((i) => !settled.get(i.instanceId));
+  const { total, done } = progressOf(set, set.items);
   return {
     kind: "set",
     tutor,
@@ -118,8 +124,8 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
     lessonDone,
     reviews,
     bySection,
-    total: ordered.length,
-    finished: ordered.filter(isDone).length,
+    total,
+    finished: done,
     next: next ? { instanceId: next.instanceId, label: labels.get(next.instanceId)! } : null,
   };
 });
@@ -138,7 +144,8 @@ export async function OpeningReview({ lessonId }: { lessonId: string }) {
       </h2>
       <p className="mt-3 text-body text-fg-secondary">
         {Say(p.reviews.length)} questions on earlier ideas, the ones most due for review, before the
-        lesson begins.
+        lesson begins. Each needs an answer, not a right one: a wrong answer shows its worked
+        solution at once, and never holds the lesson back.
       </p>
       {p.reviews.map((q) => (
         <PracticeItem key={q.instanceId} {...q} />
@@ -165,7 +172,7 @@ export async function SectionPractice({
         <p className="mt-5">
           {p.done
             ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its sections again."
-            : `${Say(p.count.quick + p.count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(p.count.quick)} quick and ${say(p.count.slow)} slow. Only your first answer to each one counts.`}
+            : `${Say(p.count.quick + p.count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(p.count.quick)} quick and ${say(p.count.slow)} slow. Only your first answer to each one counts, and the lesson is complete once every one is right.`}
           {p.reviews > 0
             ? ` ${Say(p.reviews)} spaced review questions on earlier ideas open them, at the top of the page.`
             : null}
@@ -182,6 +189,10 @@ export async function SectionPractice({
   return (p.bySection.get(section) ?? []).map((q) => <PracticeItem key={q.instanceId} {...q} />);
 }
 
+/** While the lesson is being learnt, what completes it. */
+const completes = (p: { set: SetState }, which: string) =>
+  p.set.context === "lesson" ? `, and the lesson is complete once ${which} right` : "";
+
 /** Under the lesson's title: how many questions the lesson holds, and where to pick up. */
 export async function PracticeNote({ lessonId }: { lessonId: string }) {
   const p = await lessonPractice(lessonId);
@@ -193,12 +204,13 @@ export async function PracticeNote({ lessonId }: { lessonId: string }) {
           <>
             {Say(p.reviews.length)} spaced review questions open this lesson, and{" "}
             {say(p.total - p.reviews.length)} more sit in it, each just after the part it asks
-            about. Only your first answer to each one counts.
+            about. Only your first answer to each one counts
+            {completes(p, "its own are all")}.
           </>
         ) : (
           <>
             {Say(p.total)} questions sit in this lesson, each just after the part it asks about.
-            Only your first answer to each one counts.
+            Only your first answer to each one counts{completes(p, "every one is")}.
           </>
         )
       ) : (
@@ -262,11 +274,11 @@ export async function LessonEnd({ lessonId }: { lessonId: string }) {
             ) : (
               <div className="space-y-4">
                 <p className="max-w-measure text-body text-fg-secondary">
-                  This practice ended before every question was answered. A new set of questions
-                  will finish the lesson.
+                  This practice was set aside before every question was right. Your answers are
+                  kept, and the lesson is complete once the rest are right.
                 </p>
-                <PractiseLessonButton lessonId={lessonId} busy="Starting" goToFirst>
-                  Start the questions again
+                <PractiseLessonButton lessonId={lessonId} busy="Opening" goToFirst>
+                  Pick up the questions
                 </PractiseLessonButton>
               </div>
             )}

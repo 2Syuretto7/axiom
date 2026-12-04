@@ -29,12 +29,16 @@ export type QuestionStart = {
   solved: boolean;
   revealed: boolean;
   voided: boolean;
-  /** The worked solution, once it is the learner's: solved or shown. */
+  /** The worked solution, once it is the learner's: solved, shown, or a recall question missed. */
   solutionHtml: string | null;
   /** The answer last given, kept on show. */
   answer: Answer | null;
   /** Its first answer was right. */
   rightFirstTime: boolean;
+  /** A recall question answered wrong: its solution is on show, and it may be tried again. */
+  missedRecall: boolean;
+  /** A fresh question has been served in its place, after its solution was shown. */
+  freshFollows: boolean;
 };
 
 /**
@@ -146,14 +150,16 @@ export function PracticeItem({
   const [attempted, setAttempted] = useState(initialAttempts > 0);
   const [solution, setSolution] = useState<string | null>(start.solutionHtml);
   const [solved, setSolved] = useState(start.solved);
-  // Finished before the page was drawn: say how it went, since the result is not on show.
-  const [earlier] = useState(start.solved || start.revealed || start.voided);
+  const [shown, setShown] = useState(start.revealed);
+  const [fresh, setFresh] = useState(start.freshFollows);
+  // Answered before the page was drawn: say how it went, since the result is not on show.
+  const [earlier] = useState(start.solved || start.revealed || start.voided || start.missedRecall);
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [report, setReport] = useState("");
   const [voided, setVoided] = useState(start.voided);
   const [pending, startTransition] = useTransition();
-  const done = solution !== null || voided;
+  const done = solved || shown || voided;
   const over = done || closed;
   const elapsed = useTimeOnScreen(frame, !over);
   const near = useNearScreen(frame);
@@ -180,6 +186,10 @@ export function PracticeItem({
       setSolved(true);
       setSolution(r.solutionHtml ?? "");
       finished();
+    } else if (r.solutionHtml !== null && solution === null) {
+      // A recall question answered wrong: its solution at once, and it counts as answered.
+      setSolution(r.solutionHtml);
+      finished();
     }
     return r.result;
   };
@@ -202,6 +212,8 @@ export function PracticeItem({
       const r = await showPracticeSolution(instanceId);
       if (r.ok) {
         setSolution(r.solutionHtml);
+        setShown(true);
+        setFresh(r.fresh);
         finished();
       } else setNotice(r.message);
     });
@@ -262,7 +274,7 @@ export function PracticeItem({
                     : `Another hint (${hints.length + 1} of ${hintsTotal})`}
                 </Button>
               ) : null}
-              {attempted ? (
+              {attempted && solution === null ? (
                 <Button type="button" variant="secondary" onClick={reveal} disabled={pending}>
                   Show solution
                 </Button>
@@ -302,21 +314,38 @@ export function PracticeItem({
         >
           Thank you. This question is set aside, and your answers to it no longer count.
         </p>
-      ) : done ? (
+      ) : solution !== null ? (
         <div className="space-y-3 border-t border-accent-500 pt-5" data-testid="solution">
           <div className="flex flex-wrap items-center gap-3">
             <Eyebrow>{solved ? "Solution" : "Worked solution"}</Eyebrow>
             {earlier ? (
               <StatusTag status={solved ? "success" : "idle"}>
-                {solved ? (start.rightFirstTime ? "Right first time" : "Solved") : "Solution shown"}
+                {solved
+                  ? start.rightFirstTime
+                    ? "Right first time"
+                    : "Solved"
+                  : shown
+                    ? "Solution shown"
+                    : "Missed"}
               </StatusTag>
             ) : null}
           </div>
           {/* Important, to outrank KaTeX's unlayered display margin (see components/lesson/blocks.tsx). */}
           <Html
-            html={solution ?? ""}
+            html={solution}
             className="text-body text-fg [&_p]:my-2 [&>*:first-child]:mt-0! [&>*:last-child]:mb-0!"
           />
+          {shown && fresh ? (
+            <p className="text-body text-fg-secondary" data-testid="fresh-follows">
+              A fresh question on the same idea follows, just below. The lesson is complete once it
+              is right.
+            </p>
+          ) : !done && !closed ? (
+            <p className="text-body text-fg-secondary" data-testid="missed-recall">
+              A recall question needs an answer, not a right one, so this one is done. Try it again
+              if you like.
+            </p>
+          ) : null}
         </div>
       ) : closed ? (
         <p

@@ -40,6 +40,7 @@ import {
 } from "./mastery";
 import { chooseReviewItems, reviewOrder } from "./review";
 import { chooseItems, type SetPurpose } from "./select";
+import { isClosed, isMissedRecall, isSettled, needingFreshQuestion, type Role } from "./settle";
 import { isTimeZone } from "./time";
 
 /** Longest time an answer is credited with: beyond this the learner had stepped away. */
@@ -424,6 +425,7 @@ export async function createPracticeSet(
           lessonId: request.lessonId,
           practiceSetId: set.id,
           position,
+          role: (position < reviews.length ? "recall" : "own") as Role,
           createdAt: now,
         };
       }),
@@ -443,6 +445,10 @@ export type SetItemState = {
   instanceId: string;
   templateId: string;
   position: number;
+  /** A recall question on an earlier idea, or one of the set's own. */
+  role: Role;
+  /** Served in place of this question, after its solution was shown. */
+  replaces: string | null;
   mode: "fluency" | "reasoning";
   prompt: ItemPrompt;
   key: ItemKey;
@@ -528,6 +534,8 @@ export async function readSet(
         instanceId: i.id,
         templateId: i.templateId,
         position: i.position ?? 0,
+        role: i.role,
+        replaces: i.replaces,
         mode: i.mode,
         prompt: i.prompt as ItemPrompt,
         key: i.key as ItemKey,
@@ -545,9 +553,13 @@ export async function readSet(
 
 type Tx = Parameters<Parameters<AppDb["transaction"]>[0]>[0];
 
-/** Solved, shown, or set aside as faulty: nothing more to do on it. */
+/** Solved, shown, or set aside as faulty: it takes no more answers. */
 const isFinished = (i: { solvedAt: Date | null; revealedAt: Date | null; voidedAt: Date | null }) =>
-  i.solvedAt !== null || i.revealedAt !== null || i.voidedAt !== null;
+  isClosed({
+    solved: i.solvedAt !== null,
+    revealed: i.revealedAt !== null,
+    voided: i.voidedAt !== null,
+  });
 
 /** Locks an item of an open set for this learner, or refuses. */
 async function lockOpenItem(tx: Tx, learnerId: string, instanceId: string) {
@@ -642,7 +654,7 @@ export type Submission = {
   /** True when this was the first answer, the one that counts. */
   first: boolean;
   solved: boolean;
-  /** Shown once the item is solved. */
+  /** Shown once the item is solved, and at once when a recall question is answered wrong. */
   solution: string | null;
   setFinished: boolean;
 };
@@ -700,7 +712,8 @@ export async function submitAnswer(
       submittedAt: now,
     });
 
-    if (first) {
+    // A fresh question in place of a shown solution comes after the answer was seen: it moves nothing.
+    if (first && instance.replaces === null) {
       const [row] = await tx
         .select()
         .from(conceptState)
@@ -722,12 +735,24 @@ export async function submitAnswer(
     if (result.correct) {
       await tx.update(itemInstance).set({ solvedAt: now }).where(eq(itemInstance.id, instanceId));
       setFinished = await finishIfDone(tx, learnerId, instance.practiceSetId!, now);
+    } else if (first && instance.role === "recall") {
+      // A recall question needs an answer, not a right one: this may finish the set.
+      setFinished = await finishIfDone(tx, learnerId, instance.practiceSetId!, now);
     }
+    const missedRecall = isMissedRecall({
+      instanceId,
+      role: instance.role,
+      replaces: instance.replaces,
+      attempts: 1,
+      solved: result.correct,
+      revealed: false,
+      voided: false,
+    });
     return {
       result: { ...result, score },
       first,
       solved: result.correct,
-      solution: result.correct ? key.solution : null,
+      solution: result.correct || missedRecall ? key.solution : null,
       setFinished,
     };
   });
@@ -778,7 +803,7 @@ export async function reportProblem(
       .where(eq(attempt.itemInstanceId, instanceId))
       .orderBy(asc(attempt.submittedAt))
       .limit(1);
-    if (first) {
+    if (first && instance.replaces === null) {
       const [row] = await tx
         .select()
         .from(conceptState)
@@ -801,19 +826,34 @@ export async function reportProblem(
   });
 }
 
-/** After at least one answer, the worked solution can be shown, and the item is closed. */
+/** Where a fresh question in place of a shown solution comes from: the practice the app serves. */
+export type FreshDeps = {
+  itemsByConcept: Map<string, ItemInfo[]>;
+  random?: () => number;
+};
+
+/**
+ * After at least one answer, the worked solution can be shown, and the item
+ * is closed. In a lesson's own set, one of its own questions then has a fresh
+ * question served in its place, straight after it, which must be answered
+ * right before the lesson is complete.
+ */
 export async function revealSolution(
   db: AppDb,
   learnerId: string,
   instanceId: string,
   now = new Date(),
-  /** When the answer cannot be marked at all, such as a written answer with no grader. */
-  opts: { allowUnanswered?: boolean } = {},
-): Promise<{ solution: string; setFinished: boolean }> {
+  opts: {
+    /** When the answer cannot be marked at all, such as a written answer with no grader. */
+    allowUnanswered?: boolean;
+    /** To make the fresh question from. Without it, the question is served again as it was. */
+    fresh?: FreshDeps;
+  } = {},
+): Promise<{ solution: string; setFinished: boolean; fresh: string | null }> {
   return db.transaction(async (tx) => {
     const instance = await lockOpenItem(tx, learnerId, instanceId);
     const key = instance.key as ItemKey;
-    if (isFinished(instance)) return { solution: key.solution, setFinished: false };
+    if (isFinished(instance)) return { solution: key.solution, setFinished: false, fresh: null };
     const [{ n }] = await tx
       .select({ n: count() })
       .from(attempt)
@@ -821,9 +861,250 @@ export async function revealSolution(
     if (n === 0 && !opts.allowUnanswered)
       throw new NotAllowed("Answer once before seeing the solution");
     await tx.update(itemInstance).set({ revealedAt: now }).where(eq(itemInstance.id, instanceId));
+    const [set] = await tx
+      .select({ context: practiceSet.context })
+      .from(practiceSet)
+      .where(eq(practiceSet.id, instance.practiceSetId!));
+    const fresh =
+      set?.context === "lesson" && instance.role === "own"
+        ? await serveInPlaceOf(tx, learnerId, instance, opts.fresh, now)
+        : null;
     const setFinished = await finishIfDone(tx, learnerId, instance.practiceSetId!, now);
-    return { solution: key.solution, setFinished };
+    return { solution: key.solution, setFinished, fresh };
   });
+}
+
+type InstanceRow = typeof itemInstance.$inferSelect;
+
+/**
+ * Serves a fresh question in place of one of a lesson's own questions whose
+ * solution was shown, at the end of its set (the page shows it straight
+ * after). It is the same question in a version new to the learner where one
+ * can be made, otherwise one they have not met on the same idea, in the same
+ * mode, after the same section if there is one. Only when neither exists is
+ * the question served again as written.
+ */
+async function serveInPlaceOf(
+  tx: Tx,
+  learnerId: string,
+  instance: InstanceRow,
+  deps: FreshDeps | undefined,
+  now: Date,
+): Promise<string> {
+  const key = instance.key as ItemKey;
+  const items = deps?.itemsByConcept.get(key.concept) ?? [];
+  const template = items.find((t) => t.id === instance.templateId);
+  const after = template?.after ?? null;
+  const siblings = items
+    .filter((t) => t.id !== instance.templateId && t.mode === instance.mode)
+    .sort((a, b) => Number(b.after === after) - Number(a.after === after));
+  const candidates = [...(template ? [template] : []), ...siblings];
+
+  const [seen, pool, [{ last }]] = await Promise.all([
+    tx
+      .select({
+        fingerprint: itemInstance.fingerprint,
+        prompt: itemInstance.prompt,
+        key: itemInstance.key,
+      })
+      .from(itemInstance)
+      .where(eq(itemInstance.learnerId, learnerId)),
+    candidates.length
+      ? tx
+          .select()
+          .from(variant)
+          .where(
+            and(
+              inArray(
+                variant.templateId,
+                candidates.map((c) => c.id),
+              ),
+              eq(variant.status, "ready"),
+            ),
+          )
+          .orderBy(asc(variant.createdAt))
+      : Promise.resolve([]),
+    tx
+      .select({ last: sql<number>`coalesce(max(${itemInstance.position}), 0)::int` })
+      .from(itemInstance)
+      .where(eq(itemInstance.practiceSetId, instance.practiceSetId!)),
+  ]);
+  const served = new Set(
+    seen.map(
+      (r) => r.fingerprint ?? fingerprint((r.prompt as ItemPrompt).text, (r.key as ItemKey).answer),
+    ),
+  );
+  const random = deps?.random ?? Math.random;
+  let chosen: ReturnType<typeof freshFor> | null = null;
+  for (const c of candidates) {
+    const f = freshFor(c, {
+      served,
+      pool: pool
+        .filter((v) => v.templateId === c.id)
+        .map((v) => ({ ...v, answer: v.answer as AnswerSpec })),
+      random,
+    });
+    if (!f.repeat) {
+      chosen = f;
+      break;
+    }
+  }
+  chosen ??= template ? { ...asWritten(template), repeat: true } : null;
+
+  const base = {
+    learnerId,
+    context: instance.context,
+    lessonId: instance.lessonId,
+    practiceSetId: instance.practiceSetId,
+    position: Number(last) + 1,
+    role: "own" as const,
+    replaces: instance.id,
+    createdAt: now,
+  };
+  const [row] = await tx
+    .insert(itemInstance)
+    .values(
+      chosen
+        ? {
+            ...base,
+            templateId: chosen.item.id,
+            conceptIds: [chosen.item.concept, ...chosen.item.also],
+            mode: chosen.item.mode,
+            kind: chosen.answer.kind,
+            source: chosen.source,
+            generatorVersion: chosen.generatorVersion,
+            variantSeed: chosen.variantSeed,
+            variantId: chosen.variantId,
+            fingerprint: chosen.fingerprint,
+            prompt: { text: chosen.prompt } satisfies ItemPrompt,
+            key: {
+              answer: chosen.answer,
+              hints: chosen.hints,
+              solution: chosen.solution,
+              difficulty: chosen.item.difficulty,
+              seconds: chosen.item.seconds ?? null,
+              concept: chosen.item.concept,
+            } satisfies ItemKey,
+          }
+        : {
+            // The question is no longer in the practice on offer: it is served again as it was.
+            ...base,
+            templateId: instance.templateId,
+            conceptIds: instance.conceptIds,
+            mode: instance.mode,
+            kind: instance.kind,
+            source: instance.source,
+            generatorVersion: instance.generatorVersion,
+            variantSeed: instance.variantSeed,
+            variantId: instance.variantId,
+            fingerprint: instance.fingerprint,
+            prompt: instance.prompt,
+            key: instance.key,
+          },
+    )
+    .returning({ id: itemInstance.id });
+  if (chosen?.variantId) {
+    await tx
+      .update(variant)
+      .set({ status: "served", servedAt: now })
+      .where(eq(variant.id, chosen.variantId));
+  }
+  return row.id;
+}
+
+/**
+ * Brings the learner back to an Incomplete lesson. Its newest set of its own,
+ * if that was closed before every question was settled (another set was
+ * opened, or the lesson was settled again under today's rule), opens again
+ * with the answers kept, and a fresh question in place of any shown solution
+ * that has none. Any other open set is closed, as Axiom keeps one set open at
+ * a time. Returns the set, or null when there is none to pick up.
+ */
+export async function reopenLessonSet(
+  db: AppDb,
+  learnerId: string,
+  lessonId: string,
+  fresh: FreshDeps,
+  now = new Date(),
+): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const [lesson] = await tx
+      .select({ status: lessonProgress.status })
+      .from(lessonProgress)
+      .where(and(eq(lessonProgress.learnerId, learnerId), eq(lessonProgress.lessonId, lessonId)));
+    if (lesson?.status !== "started") return null;
+    const [set] = await tx
+      .select()
+      .from(practiceSet)
+      .where(
+        and(
+          eq(practiceSet.learnerId, learnerId),
+          eq(practiceSet.lessonId, lessonId),
+          eq(practiceSet.context, "lesson"),
+        ),
+      )
+      .orderBy(desc(practiceSet.createdAt))
+      .limit(1)
+      .for("update");
+    if (!set) return null;
+    if (set.completedAt === null) return set.id;
+
+    const rows = await tx
+      .select()
+      .from(itemInstance)
+      .where(eq(itemInstance.practiceSetId, set.id))
+      .orderBy(asc(itemInstance.position));
+    if (rows.length === 0) return null;
+    const items = await settlingState(tx, rows);
+    for (const i of needingFreshQuestion(set, items))
+      await serveInPlaceOf(
+        tx,
+        learnerId,
+        rows.find((r) => r.id === i.instanceId)!,
+        fresh,
+        now,
+      );
+
+    await tx
+      .update(practiceSet)
+      .set({ completedAt: now })
+      .where(and(eq(practiceSet.learnerId, learnerId), isNull(practiceSet.completedAt)));
+    await tx.update(practiceSet).set({ completedAt: null }).where(eq(practiceSet.id, set.id));
+    // Settled after all, as only a database from before today's rule could leave it: it completes.
+    await finishIfDone(tx, learnerId, set.id, now);
+    return set.id;
+  });
+}
+
+/** Each question of a set with what decides whether it is settled (./settle). */
+async function settlingState(
+  tx: Tx,
+  rows: Array<
+    Pick<InstanceRow, "id" | "role" | "replaces" | "solvedAt" | "revealedAt" | "voidedAt">
+  >,
+) {
+  const counts = rows.length
+    ? await tx
+        .select({ id: attempt.itemInstanceId, n: count() })
+        .from(attempt)
+        .where(
+          inArray(
+            attempt.itemInstanceId,
+            rows.map((r) => r.id),
+          ),
+        )
+        .groupBy(attempt.itemInstanceId)
+    : [];
+  const answers = new Map(counts.map((c) => [c.id, c.n]));
+  return rows.map((r) => ({
+    instanceId: r.id,
+    role: r.role,
+    replaces: r.replaces,
+    attempts: answers.get(r.id) ?? 0,
+    solved: r.solvedAt !== null,
+    revealed: r.revealedAt !== null,
+    voided: r.voidedAt !== null,
+  }));
 }
 
 /**
@@ -961,7 +1242,7 @@ export async function recordAppeal(
       })
       .where(eq(attempt.id, attemptId));
 
-    if (attempts[0]?.id === attemptId) {
+    if (attempts[0]?.id === attemptId && instance.replaces === null) {
       const [row] = await tx
         .select()
         .from(conceptState)
@@ -1007,23 +1288,32 @@ export async function recordAppeal(
 }
 
 /**
- * Closes a set once every item is solved or revealed. Concepts that were
- * already mastered when the set began, the ones its spaced review questions
- * asked about included, count it as a review of memory, once, from the mean
- * of their first answers; a lesson's set completes the lesson.
+ * Closes a set once every question is settled (./settle): in a lesson's own
+ * set, every one of its own questions right, and every recall question
+ * answered. Concepts that were already mastered when the set began, the
+ * ones its spaced review questions asked about included, count it as a
+ * review of memory, once, from the mean of their first answers; a lesson's
+ * set completes the lesson.
  */
 async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date): Promise<boolean> {
+  const [open] = await tx
+    .select({ context: practiceSet.context })
+    .from(practiceSet)
+    .where(and(eq(practiceSet.id, setId), isNull(practiceSet.completedAt)));
+  if (!open) return false;
   const instances = await tx
     .select({
       id: itemInstance.id,
       key: itemInstance.key,
+      role: itemInstance.role,
+      replaces: itemInstance.replaces,
       solvedAt: itemInstance.solvedAt,
       revealedAt: itemInstance.revealedAt,
       voidedAt: itemInstance.voidedAt,
     })
     .from(itemInstance)
     .where(eq(itemInstance.practiceSetId, setId));
-  if (instances.some((i) => !isFinished(i))) return false;
+  if (!isSettled(open, await settlingState(tx, instances))) return false;
 
   const [set] = await tx
     .update(practiceSet)
@@ -1059,10 +1349,14 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
       .for("update");
     if (!row?.masteredAt || row.masteredAt >= set.createdAt) continue;
     // Items shown without an answer, because they could not be marked, say nothing about memory.
-    // Nor do questions reported as faulty.
+    // Nor do questions reported as faulty, or fresh ones served after a solution was seen.
     const scores = instances
       .filter(
-        (i) => (i.key as ItemKey).concept === conceptId && firstScore.has(i.id) && !i.voidedAt,
+        (i) =>
+          (i.key as ItemKey).concept === conceptId &&
+          firstScore.has(i.id) &&
+          !i.voidedAt &&
+          i.replaces === null,
       )
       .map((i) => firstScore.get(i.id)!);
     if (scores.length === 0) continue;

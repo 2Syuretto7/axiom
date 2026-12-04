@@ -36,6 +36,7 @@ import {
   NotFound,
   readSet,
   recordDecision,
+  reopenLessonSet,
   reportProblem,
   revealHint,
   revealSolution,
@@ -44,6 +45,7 @@ import {
   startLesson,
   submitAnswer,
   type ItemPrompt,
+  type SetItemState,
 } from "@/lib/learn/store";
 import { startOfDay } from "@/lib/learn/time";
 import { anchorAnswers, markByAnchors } from "../support/anchor-grader";
@@ -267,7 +269,7 @@ describe("the Learn loop", () => {
     ).rejects.toBeInstanceOf(NotAllowed);
   });
 
-  it("shows the worked solution only after an answer", async () => {
+  it("shows the worked solution only after an answer, then a fresh question in its place", async () => {
     const set = (await readSet(db, learnerId, setId))!;
     const open = set.items.filter((i) => !i.solved && !i.revealed);
     const item = open[0];
@@ -283,16 +285,42 @@ describe("the Learn loop", () => {
       marking,
       t0,
     );
-    const shown = await revealSolution(db, learnerId, item.instanceId, t0);
-    expect(shown).toEqual({ solution: item.key.solution, setFinished: false });
+    const shown = await revealSolution(db, learnerId, item.instanceId, t0, { fresh: deps });
+    expect(shown).toMatchObject({ solution: item.key.solution, setFinished: false });
+    expect(shown.fresh).toEqual(expect.any(String));
+
+    // The fresh question is one of the lesson's own, on the same idea, in the same mode, never
+    // met before, and served last; the page shows it straight after the one it replaces.
+    const after = (await readSet(db, learnerId, setId))!;
+    const fresh = after.items.find((i) => i.instanceId === shown.fresh)!;
+    expect(fresh).toMatchObject({
+      role: "own",
+      replaces: item.instanceId,
+      mode: item.mode,
+      solved: false,
+      revealed: false,
+      attempts: 0,
+    });
+    expect(fresh.key.concept).toBe(item.key.concept);
+    expect(fresh.position).toBe(Math.max(...set.items.map((i) => i.position)) + 1);
+    const prints = await db
+      .select({ id: itemInstance.id, fingerprint: itemInstance.fingerprint })
+      .from(itemInstance)
+      .where(eq(itemInstance.learnerId, learnerId));
+    const mine = prints.find((p) => p.id === fresh.instanceId)!.fingerprint;
+    expect(prints.filter((p) => p.fingerprint === mine)).toHaveLength(1);
+    // Shown again, nothing more is served.
+    expect((await revealSolution(db, learnerId, item.instanceId, t0, { fresh: deps })).fresh).toBe(
+      null,
+    );
+    expect((await readSet(db, learnerId, setId))!.items).toHaveLength(after.items.length);
   });
 
-  it("completes the lesson when the last item is done", async () => {
+  it("completes the lesson only once the fresh question is right too, which moves nothing", async () => {
     const set = (await readSet(db, learnerId, setId))!;
-    const open = set.items.filter((i) => !i.solved && !i.revealed);
-    let last = null;
-    for (const item of open) {
-      last = await submitAnswer(
+    const fresh = set.items.find((i) => i.replaces !== null)!;
+    for (const item of set.items.filter((i) => !i.solved && !i.revealed && i !== fresh)) {
+      const r = await submitAnswer(
         db,
         learnerId,
         item.instanceId,
@@ -301,8 +329,45 @@ describe("the Learn loop", () => {
         marking,
         t0,
       );
+      expect(r.setFinished).toBe(false);
     }
-    expect(last?.setFinished).toBe(true);
+    const state = async () =>
+      (
+        await db
+          .select()
+          .from(conceptState)
+          .where(
+            and(eq(conceptState.learnerId, learnerId), eq(conceptState.conceptId, "f1.counting")),
+          )
+      )[0];
+    const before = await state();
+    const wrong = await submitAnswer(
+      db,
+      learnerId,
+      fresh.instanceId,
+      wrongAnswer(fresh.key.answer),
+      3000,
+      marking,
+      t0,
+    );
+    expect(wrong).toMatchObject({ first: true, solved: false, solution: null, setFinished: false });
+    expect((await readSet(db, learnerId, setId))!.completedAt).toBeNull();
+    const last = await submitAnswer(
+      db,
+      learnerId,
+      fresh.instanceId,
+      rightAnswer(fresh.key.answer),
+      3000,
+      marking,
+      t0,
+    );
+    expect(last.setFinished).toBe(true);
+    const moved = await state();
+    expect(moved.fluencyAttempts + moved.reasoningAttempts).toBe(
+      before.fluencyAttempts + before.reasoningAttempts,
+    );
+    expect(moved.fluencyTheta).toBe(before.fluencyTheta);
+    expect(moved.reasoningTheta).toBe(before.reasoningTheta);
     const done = (await readSet(db, learnerId, setId))!;
     expect(done.completedAt).not.toBeNull();
     const [lesson] = await db
@@ -735,6 +800,167 @@ describe("spaced review", () => {
     const again = (await createPracticeSet(db, id, lessonSet("f1.connectives"), deps, t))!;
     const reviews = (await readSet(db, id, again))!.items.slice(0, 3).map((i) => i.key.concept);
     expect(reviews).toEqual(["f1.statements", "f1.addition", "f1.counting"]);
+  });
+});
+
+describe("completing a lesson", () => {
+  const t = at("2026-12-10T09:00:00Z");
+  const lessonSet = (lesson: string) => ({
+    context: "lesson" as const,
+    purpose: "lesson" as const,
+    lessonId: lesson,
+    conceptIds: [lesson],
+    reviewsBesides: [lesson],
+  });
+  const status = async (learnerId: string, lessonId: string) =>
+    (
+      await db
+        .select()
+        .from(lessonProgress)
+        .where(and(eq(lessonProgress.learnerId, learnerId), eq(lessonProgress.lessonId, lessonId)))
+    )[0]?.status;
+
+  /** A learner with Counting mastered a while ago, starting Statements. */
+  async function startStatements() {
+    const id = await newLearner();
+    await db.insert(conceptState).values({
+      learnerId: id,
+      conceptId: "f1.counting",
+      masteredAt: at("2026-11-01T09:00:00Z"),
+      stability: 10,
+      difficulty: 5,
+      lastReviewedAt: at("2026-11-25T09:00:00Z"),
+      dueAt: at("2026-12-05T09:00:00Z"),
+    });
+    await startLesson(db, id, { id: "f1.statements", version: 1 }, t);
+    const setId = (await createPracticeSet(db, id, lessonSet("f1.statements"), deps, t))!;
+    const set = (await readSet(db, id, setId))!;
+    return {
+      id,
+      setId,
+      recall: set.items.filter((i) => i.role === "recall"),
+      own: set.items.filter((i) => i.role === "own"),
+    };
+  }
+
+  const answer = (id: string, item: SetItemState, right: boolean) =>
+    submitAnswer(
+      db,
+      id,
+      item.instanceId,
+      right ? rightAnswer(item.key.answer) : wrongAnswer(item.key.answer),
+      3000,
+      marking,
+      t,
+    );
+
+  it("marks the recall questions on earlier ideas apart from the lesson's own", async () => {
+    const { recall, own } = await startStatements();
+    expect(recall).toHaveLength(REVIEWS_PER_LESSON);
+    expect(recall.every((i) => i.key.concept === "f1.counting")).toBe(true);
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.every((i) => i.key.concept === "f1.statements" && i.replaces === null)).toBe(true);
+  });
+
+  it("keeps a wrong answer open until it is right", async () => {
+    const { id, setId, recall, own } = await startStatements();
+    for (const r of recall) await answer(id, r, true);
+    const [slip, ...rest] = own;
+    expect(await answer(id, slip, false)).toMatchObject({ solved: false, solution: null });
+    for (const item of rest) expect((await answer(id, item, true)).setFinished).toBe(false);
+    expect(await status(id, "f1.statements")).toBe("started");
+    expect((await answer(id, slip, true)).setFinished).toBe(true);
+    expect(await status(id, "f1.statements")).toBe("completed");
+  });
+
+  it("never holds a lesson back for a wrong recall answer, though each must be answered", async () => {
+    const { id, setId, recall, own } = await startStatements();
+    for (const item of own) expect((await answer(id, item, true)).setFinished).toBe(false);
+    // Every own question is right, but the recall questions have no answers yet.
+    expect(await status(id, "f1.statements")).toBe("started");
+
+    // A wrong recall answer shows the worked solution at once, and may be tried again.
+    const [first, second, third] = recall;
+    const missed = await answer(id, first, false);
+    expect(missed).toMatchObject({ solved: false, setFinished: false });
+    expect(missed.solution).toBe(first.key.solution);
+    const again = await answer(id, first, true);
+    expect(again).toMatchObject({ first: false, solved: true });
+
+    expect((await answer(id, second, true)).setFinished).toBe(false);
+    // The last recall question answered wrong finishes the set, and the lesson is complete.
+    const last = await answer(id, third, false);
+    expect(last).toMatchObject({ solved: false, setFinished: true });
+    expect(last.solution).toBe(third.key.solution);
+    expect(await status(id, "f1.statements")).toBe("completed");
+    // It counts as a review of Counting from first answers: one right of three.
+    const [row] = await db
+      .select()
+      .from(conceptState)
+      .where(and(eq(conceptState.learnerId, id), eq(conceptState.conceptId, "f1.counting")));
+    expect(row.lastReviewedAt?.toISOString()).toBe(t.toISOString());
+    const set = (await readSet(db, id, setId))!;
+    expect(set.items.find((i) => i.instanceId === third.instanceId)).toMatchObject({
+      solved: false,
+      revealed: false,
+      attempts: 1,
+    });
+  });
+
+  it("brings no fresh question after a recall question's solution, nor outside a lesson's own set", async () => {
+    const { id, recall } = await startStatements();
+    await answer(id, recall[0], false);
+    expect(
+      (await revealSolution(db, id, recall[0].instanceId, t, { fresh: deps })).fresh,
+    ).toBeNull();
+
+    const deeper = (await createPracticeSet(
+      db,
+      id,
+      {
+        context: "review",
+        purpose: "deepen",
+        lessonId: "f1.counting",
+        conceptIds: ["f1.counting"],
+      },
+      deps,
+      t,
+    ))!;
+    const [item] = (await readSet(db, id, deeper))!.items;
+    await answer(id, item, false);
+    expect((await revealSolution(db, id, item.instanceId, t, { fresh: deps })).fresh).toBeNull();
+    expect((await readSet(db, id, deeper))!.items.every((i) => i.replaces === null)).toBe(true);
+  });
+
+  it("picks an Incomplete lesson up where it was left, answers kept", async () => {
+    const { id, setId, recall, own } = await startStatements();
+    for (const r of recall) await answer(id, r, true);
+    await answer(id, own[0], true);
+    // Another set opens, which closes the lesson's set before it is done.
+    const other = (await createPracticeSet(
+      db,
+      id,
+      { context: "review", purpose: "deepen", lessonId: null, conceptIds: ["f1.counting"] },
+      deps,
+      at("2026-12-10T09:30:00Z"),
+    ))!;
+    expect((await readSet(db, id, setId))!.completedAt).not.toBeNull();
+    expect(await status(id, "f1.statements")).toBe("started");
+
+    const later = at("2026-12-11T09:00:00Z");
+    expect(await reopenLessonSet(db, id, "f1.statements", deps, later)).toBe(setId);
+    const kept = (await readSet(db, id, setId))!;
+    expect(kept.completedAt).toBeNull();
+    expect(kept.items.find((i) => i.instanceId === own[0].instanceId)?.solved).toBe(true);
+    expect((await readSet(db, id, other))!.completedAt?.toISOString()).toBe(later.toISOString());
+    const s = await loadSnapshot(db, id, later);
+    expect(decide(graph, s)).toMatchObject({ action: "resume", kind: "practice", setId });
+
+    // Open already, it is simply the set; a completed lesson has none to pick up.
+    expect(await reopenLessonSet(db, id, "f1.statements", deps, later)).toBe(setId);
+    for (const item of own.slice(1)) await answer(id, item, true);
+    expect(await status(id, "f1.statements")).toBe("completed");
+    expect(await reopenLessonSet(db, id, "f1.statements", deps, later)).toBeNull();
   });
 });
 
