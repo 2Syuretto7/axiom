@@ -59,6 +59,7 @@ describe("migrations", () => {
       "ai_usage",
       "attempt",
       "auth_attempt",
+      "auth_throttle",
       "capstone_submission",
       "concept_state",
       "item_instance",

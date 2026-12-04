@@ -4,19 +4,33 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { db } from "@/lib/db/client";
+import { clientAddress, networkOf } from "./network";
 import { createSession, findSession, revokeSession, SESSION_DAYS } from "./store";
 import { hashIp } from "./tokens";
 import { SECURE_COOKIES as secure, SESSION_COOKIE } from "./cookie";
 
-/** Reads and checks the session once per request. */
-export const getCurrentLearnerId = cache(async (): Promise<string | null> => {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!token) return null;
-  // Checking expiry depends on the current time, so this always runs per request.
-  await connection();
-  const found = await findSession(db(), token);
-  return found?.learnerId ?? null;
-});
+/** Reads and checks the session once per request: whose it is, and which device's. */
+export const getCurrentSession = cache(
+  async (): Promise<{ learnerId: string; sessionId: string } | null> => {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (!token) return null;
+    // Checking expiry depends on the current time, so this always runs per request.
+    await connection();
+    return findSession(db(), token);
+  },
+);
+
+/** The signed-in learner, or null. */
+export async function getCurrentLearnerId(): Promise<string | null> {
+  return (await getCurrentSession())?.learnerId ?? null;
+}
+
+/** For actions that need to know this device's session, such as changing the passphrase. */
+export async function requireSession(): Promise<{ learnerId: string; sessionId: string }> {
+  const found = await getCurrentSession();
+  if (!found) redirect("/sign-in");
+  return found;
+}
 
 /** For pages and actions that need a signed-in learner. */
 export async function requireLearnerId(): Promise<string> {
@@ -47,13 +61,16 @@ export async function endSession() {
   jar.delete(SESSION_COOKIE);
 }
 
-/** A keyed hash of the caller's address, for rate limiting. */
-export async function callerIpHash(): Promise<string> {
-  const h = await headers();
-  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+/**
+ * A keyed hash of the caller's network, for the sign-in throttle: its IPv4
+ * address, or its IPv6 /64, as Bedrock counts them (lib/auth/network.ts).
+ * The address itself is never stored.
+ */
+export async function callerNetworkHash(): Promise<string> {
+  const network = networkOf(clientAddress(await headers()));
   const secret = process.env.AUTH_SECRET;
   if (!secret && secure) throw new Error("AUTH_SECRET is not set");
-  return hashIp(ip, secret ?? "local-development-only");
+  return hashIp(network, secret ?? "local-development-only");
 }
 
 /** A short, human label for the device, such as "Safari on iPhone". */

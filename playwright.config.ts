@@ -54,7 +54,7 @@ export default defineConfig({
       {
         name: "phone",
         dependencies: ["setup"],
-        testIgnore: /preview\.spec\.ts/,
+        testIgnore: /(preview|account)\.spec\.ts/,
         use: {
           ...signedIn,
           ...devices["Pixel 7"],
@@ -65,7 +65,7 @@ export default defineConfig({
       {
         name: "tablet",
         dependencies: ["setup"],
-        testIgnore: /preview\.spec\.ts/,
+        testIgnore: /(preview|account)\.spec\.ts/,
         use: {
           ...signedIn,
           ...devices["Desktop Chrome"],
@@ -77,9 +77,21 @@ export default defineConfig({
       {
         name: "laptop",
         dependencies: ["setup"],
-        testIgnore: /preview\.spec\.ts/,
+        testIgnore: /(preview|account)\.spec\.ts/,
         use: {
           ...signedIn,
+          ...devices["Desktop Chrome"],
+          viewport: { width: 1440, height: 900 },
+          ...(channel ? { channel } : {}),
+        },
+      },
+      {
+        // Tests that change the account itself, after every page test, or on a
+        // machine of their own in CI (tests/e2e/support/parts.ts).
+        name: "account",
+        testMatch: /account\.spec\.ts/,
+        dependencies: ["phone", "tablet", "laptop"],
+        use: {
           ...devices["Desktop Chrome"],
           viewport: { width: 1440, height: 900 },
           ...(channel ? { channel } : {}),
