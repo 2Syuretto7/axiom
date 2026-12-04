@@ -46,22 +46,32 @@ export default function SettingsPage() {
           <Section label="On this device">
             <InstallApp />
           </Section>
-          <Section label="AI spending">
-            <Suspense fallback={<p className="text-body text-fg-faint">Adding up this month…</p>}>
+          {/* Spending and devices are read when the page is asked for, and the
+              passphrase comes after them, so all three arrive together: nothing
+              already on screen moves when they do, however long the list of
+              devices (the layout-shift budget in tests/e2e/budgets.spec.ts). */}
+          <Suspense
+            fallback={
+              <Section label="AI spending">
+                <p className="text-body text-fg-faint">Adding up this month…</p>
+              </Section>
+            }
+          >
+            <Section label="AI spending">
               <AiSpending />
-            </Suspense>
-          </Section>
-          <Section label="Devices">
-            <Suspense fallback={<p className="text-body text-fg-faint">Checking devices…</p>}>
+            </Section>
+            <Section label="Devices">
               <Devices />
-            </Suspense>
-          </Section>
-          <Section label="Passphrase">
-            <p className="text-body text-fg-secondary">Changing it signs out every other device.</p>
-            <div className="mt-5">
-              <ChangePassphraseForm />
-            </div>
-          </Section>
+            </Section>
+            <Section label="Passphrase">
+              <p className="text-body text-fg-secondary">
+                Changing it signs out every other device.
+              </p>
+              <div className="mt-5">
+                <ChangePassphraseForm />
+              </div>
+            </Section>
+          </Suspense>
         </div>
       </main>
     </AppShell>
