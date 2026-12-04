@@ -52,9 +52,17 @@ export default defineConfig({
         use: { ...devices["Desktop Chrome"], ...(channel ? { channel } : {}) },
       },
       {
-        name: "phone",
+        // Axiom as a new learner meets it, measured against its style snapshot
+        // before any other page test has learnt anything (tests/e2e/fresh.spec.ts).
+        name: "fresh",
         dependencies: ["setup"],
-        testIgnore: /(preview|account)\.spec\.ts/,
+        testMatch: /fresh\.spec\.ts/,
+        use: { ...devices["Desktop Chrome"], ...(channel ? { channel } : {}) },
+      },
+      {
+        name: "phone",
+        dependencies: ["fresh"],
+        testIgnore: /(preview|account|fresh)\.spec\.ts/,
         use: {
           ...signedIn,
           ...devices["Pixel 7"],
@@ -64,8 +72,8 @@ export default defineConfig({
       },
       {
         name: "tablet",
-        dependencies: ["setup"],
-        testIgnore: /(preview|account)\.spec\.ts/,
+        dependencies: ["fresh"],
+        testIgnore: /(preview|account|fresh)\.spec\.ts/,
         use: {
           ...signedIn,
           ...devices["Desktop Chrome"],
@@ -76,8 +84,8 @@ export default defineConfig({
       },
       {
         name: "laptop",
-        dependencies: ["setup"],
-        testIgnore: /(preview|account)\.spec\.ts/,
+        dependencies: ["fresh"],
+        testIgnore: /(preview|account|fresh)\.spec\.ts/,
         use: {
           ...signedIn,
           ...devices["Desktop Chrome"],
