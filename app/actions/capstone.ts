@@ -16,23 +16,26 @@ import {
 } from "@/lib/capstone/store";
 import type { CapstoneInfo } from "@/lib/content/load";
 import { db } from "@/lib/db/client";
-import { gradingAvailable, openCapstone } from "@/lib/learn/app";
-import { loadProgress, NotAllowed } from "@/lib/learn/store";
+import { gradingAvailable, learning, openCapstone } from "@/lib/learn/app";
+import { capstoneMayBegin } from "@/lib/learn/engine";
+import { loadSnapshot, NotAllowed } from "@/lib/learn/store";
 
 export type CapstoneOutcome = { ok: true; savedAt: string } | { ok: false; message: string };
 
 const NOT_OPEN = "This capstone is not open yet.";
-const LOCKED = "This capstone opens once every idea it brings together is mastered.";
+const LOCKED =
+  "This capstone opens once every idea it brings together has passed Practice, three days after the last lesson it closes.";
 
 /**
- * A capstone can be started once every concept it closes is mastered; one
- * already started stays open, whatever has faded since.
+ * A capstone can be started once every concept it closes has passed
+ * Practice and its last lesson is three days old, or sooner when no new
+ * lesson can come first (lib/learn/engine.ts); one already started stays
+ * open, whatever has faded since.
  */
 async function mayWrite(learnerId: string, capstone: CapstoneInfo): Promise<boolean> {
   const state = await capstoneState(db(), learnerId, capstone.id);
   if (state.status !== "new") return true;
-  const progress = await loadProgress(db(), learnerId);
-  return capstone.closes.every((id) => !!progress.get(id)?.practisedAt);
+  return capstoneMayBegin(learning().graph, await loadSnapshot(db(), learnerId), capstone.id);
 }
 
 function refused(e: unknown): { ok: false; message: string } {
