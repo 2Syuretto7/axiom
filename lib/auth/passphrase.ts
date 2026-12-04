@@ -52,3 +52,18 @@ export async function verifyPassphrase(storedHash: string, input: string): Promi
     return false;
   }
 }
+
+/**
+ * Resolves when Argon2 loads and runs in this deployment, for the health
+ * report. Uses tiny parameters so the check costs next to nothing; rejects
+ * when the native module is missing or a hash does not verify.
+ */
+export async function hashingWorks(): Promise<void> {
+  const probe = await hash("axiom health", {
+    algorithm: ARGON2ID as Options["algorithm"],
+    memoryCost: 1024,
+    timeCost: 1,
+    parallelism: 1,
+  });
+  if (!(await verify(probe, "axiom health"))) throw new Error("hashing failed");
+}

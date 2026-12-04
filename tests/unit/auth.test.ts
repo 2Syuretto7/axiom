@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { isPublicPath, safeNextPath } from "@/lib/auth/cookie";
 import {
   generatePassphrase,
+  hashingWorks,
   hashPassphrase,
   normalisePassphrase,
   PASSPHRASE_BITS,
@@ -78,6 +79,10 @@ describe("passphrases", () => {
     expect(await verifyPassphrase(h, generatePassphrase())).toBe(false);
     expect(await verifyPassphrase(h, "")).toBe(false);
     expect(await verifyPassphrase("not-a-hash", p)).toBe(false);
+  });
+
+  it("can show the health report that hashing works here", async () => {
+    await expect(hashingWorks()).resolves.toBeUndefined();
   });
 });
 

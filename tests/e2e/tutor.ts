@@ -15,11 +15,11 @@ export const MOCK = {
   declined: "I won't hand you the answer",
 };
 
-/** A preview without the AI key has no tutor to test. */
+/** A preview whose AI key the API does not accept has no tutor to test. */
 export async function tutorConfigured(page: Page): Promise<boolean> {
   if (!REAL_AI) return true;
   const health = await page.request.get("/api/health");
-  return ((await health.json()) as { ai?: string }).ai === "configured";
+  return ((await health.json()) as { ai?: boolean }).ai === true;
 }
 
 export function tutorPanel(page: Page): Locator {

@@ -379,4 +379,18 @@ smoke tests pass against that preview, and its key pages have been opened and ch
 ## Secrets
 
 Secrets live only in Vercel environment variables, marked Sensitive. They never appear in the
-repository, and the build fails if one reaches the client bundle.
+repository, and the build fails if one reaches the browser. `scripts/check-secrets.mjs`, as
+Bedrock's, scans every tracked file for the shapes of Axiom's keys, and after a build looks for
+the value of every setting in `lib/health.ts` `REQUIRED_CONFIG`, and the few other secrets beside
+them, in everything the browser can fetch: the client bundle, the pages built ahead of time and
+`public/`. It names a secret it finds, never its value. A line that holds a made-up value on
+purpose, such as a test's pretend database URL, says `secret-check: made up` and is left out.
+
+## Health
+
+`/api/health` answers at request time, as Bedrock's does (`lib/health.ts`), with true or false
+only: the database answers, every migration this build ships has been applied, passphrase hashing
+works here, the Anthropic API accepts the key for every model in `lib/ai/models.ts`, and every
+setting in `REQUIRED_CONFIG` is present (`DATABASE_URL`, `ANTHROPIC_API_KEY`, `AUTH_SECRET`,
+`SETUP_TOKEN` and `CRON_SECRET`), with the commit and the environment. It never says why something
+failed, so no secret or error message can leak, and it answers 503 unless everything is true.

@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { drizzle, type PgliteDatabase } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { LATEST_MIGRATION_AT } from "@/lib/db/latest-migration";
 import * as schema from "@/lib/db/schema";
 
 /**
@@ -71,6 +72,14 @@ describe("migrations", () => {
       "variant",
       "variant_batch",
     ]);
+  });
+
+  it("record the newest migration as the health report expects to find it", async () => {
+    const result = await db.execute<{ latest: string | null }>(
+      sql`select max(created_at)::text as latest from drizzle.__drizzle_migrations`,
+    );
+    expect(Number(result.rows[0]?.latest)).toBe(LATEST_MIGRATION_AT);
+    expect(LATEST_MIGRATION_AT).toBeGreaterThan(0);
   });
 
   it("are idempotent when run again", async () => {
