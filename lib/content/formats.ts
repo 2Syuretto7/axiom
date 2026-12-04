@@ -16,6 +16,7 @@ import type { Content, ItemInfo } from "./load";
 export const FORMATS_ENFORCED: ReadonlySet<string> = new Set<string>([
   "foundations-1",
   "foundations-2",
+  "foundations-3",
 ]);
 
 /** Why an item breaks the formats, or null when it meets them. */
