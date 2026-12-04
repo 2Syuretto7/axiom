@@ -3,6 +3,7 @@
  * and its five stages on its own page. Pure, so the wording is tested.
  */
 import { RECALL, type Stage, type StageId } from "./ladder";
+import { MASTERY } from "./mastery";
 import type { IdeaStanding } from "./standing";
 
 export const STAGE_NAME: Record<StageId, string> = {
@@ -27,7 +28,7 @@ export function dayWords(at: Date, timeZone: string, now: Date): string {
 
 type When = { now: Date; timeZone: string };
 
-/** When the next recall window opens: "open now", or "next from 9 December". */
+/** When the next recall date is: "open now", or "next from 9 December". */
 const windowWords = (from: Date, w: When) =>
   from.getTime() <= w.now.getTime() ? "open now" : `next from ${dayWords(from, w.timeZone, w.now)}`;
 
@@ -72,36 +73,60 @@ export function ideaLine(
   return { text: justNow ? "Practised just now" : "Practised", mastered: false };
 }
 
-/** What one stage says on the idea's page: passed and when, or what it still needs. */
+/** Small numbers as words, for the recall rule below. */
+const NUMBER_WORDS = [
+  "no",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+];
+const days = (n: number) => (n === 7 ? "a week" : `at least ${NUMBER_WORDS[n] ?? n} days`);
+
+/**
+ * What each stage asks, in Bedrock's words (its idea page's STAGE_ASKS), with
+ * Axiom's batch and stage where Bedrock has a module and a track. The numbers
+ * come from the rules themselves, so the words cannot drift from them.
+ */
+export const STAGE_ASKS: Record<StageId, string> = {
+  theory: "Every question in its lesson right.",
+  practice: `Every question on it in its lesson right first time, with at least one choice and one typed answer, or the mastery bar of ${Math.round(MASTERY.threshold * 100)} per cent.`,
+  recall: `${NUMBER_WORDS[RECALL.needed].replace(/^./, (c) => c.toUpperCase())} recall questions right first time, each on or after its recall date: the first ${days(RECALL.firstAfterDays)} after Practice, the next ${days(RECALL.nextAfterDays)} after that. An answer before the date neither counts nor restarts the count.`,
+  mini: "The mini-capstone that closes its batch.",
+  capstone: "The capstone that closes its stage.",
+};
+
+/**
+ * What one stage says on the idea's page, as Bedrock's does: passed and when,
+ * or what it asks, and for a recall under way when the next one comes.
+ */
 export function stageWords(stage: Stage, w: When): { state: string; detail: string } {
-  const on = (at: Date | null) => (at ? `Passed on ${dayWords(at, w.timeZone, w.now)}` : "Passed");
-  if (stage.state === "passed") return { state: "Passed", detail: on(stage.at) };
-  if (stage.state === "unwritten")
-    return { state: "Not yet written", detail: "Its capstone is still being written." };
-  if (stage.id === "recall") {
-    if (stage.state === "climbing") {
-      const open = stage.from.getTime() <= w.now.getTime();
+  const asks = STAGE_ASKS[stage.id];
+  switch (stage.state) {
+    case "passed":
+      return {
+        state: "Passed",
+        detail: stage.at ? `Passed on ${dayWords(stage.at, w.timeZone, w.now)}.` : asks,
+      };
+    case "climbing":
       return {
         state: `${stage.passed} of ${RECALL.needed}`,
-        detail: open
-          ? "The window for the next recall is open: it comes with your next set of questions."
-          : `The window for the next recall opens on ${dayWords(stage.from, w.timeZone, w.now)}.`,
+        detail:
+          stage.from.getTime() <= w.now.getTime()
+            ? `${asks} Its recall date has come: the next recall comes with the recall questions that open your next lesson.`
+            : `${asks} The next recall date is ${dayWords(stage.from, w.timeZone, w.now)}.`,
       };
-    }
-    return {
-      state: "Not yet",
-      detail: `The first window opens ${RECALL.firstAfterDays} days after Practice, the second ${RECALL.nextAfterDays} days after the first recall.`,
-    };
+    case "open":
+      return { state: "Open", detail: asks };
+    case "waiting":
+      return { state: "Waiting", detail: asks };
+    case "unwritten":
+      return { state: "Not written yet", detail: asks };
   }
-  const needs: Record<Exclude<StageId, "recall">, string> = {
-    theory: "Get every question in its lesson right.",
-    practice:
-      "Every question on it in its lesson right first time, with at least one choice and one typed answer, or more practice until it is secure.",
-    mini: "Pass the mini-capstone that closes its batch. It opens once every idea it brings together has passed Practice.",
-    capstone: "Pass the capstone that closes its stage.",
-  };
-  return {
-    state: stage.state === "open" ? "Open" : "Waiting",
-    detail: needs[stage.id as Exclude<StageId, "recall">],
-  };
 }

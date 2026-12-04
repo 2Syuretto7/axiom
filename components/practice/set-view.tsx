@@ -81,7 +81,10 @@ export function questionProps(
   };
 }
 
-/** The end of a set: how it went, where each concept stands, and the way on. */
+/**
+ * The end of a set: how it went, where each concept stands, and the way on,
+ * in Bedrock's words: "Lesson complete" when a lesson's own set is done.
+ */
 export async function PracticeSummary({
   set,
   learnerId,
@@ -99,22 +102,31 @@ export async function PracticeSummary({
   const { total, done } = progressOf(set, set.items);
   const right = counted.filter((i) => i.firstScore !== null && i.firstScore >= 0.999).length;
   const Heading = headingLevel === 1 ? "h1" : "h2";
+  const lines = set.conceptIds.map((id) => {
+    const idea = standing.ideas.get(id);
+    return {
+      id,
+      line: idea
+        ? ideaLine(idea, { since: set.createdAt, now, timeZone: standing.timeZone })
+        : { text: "Not yet practised", mastered: false },
+    };
+  });
   return (
     <section className="space-y-8" aria-labelledby={`summary-${set.id}`} data-testid="summary">
       <div>
         <Heading id={`summary-${set.id}`} className="text-h3 sm:text-h3-large">
-          {done === total ? "Practice done" : "Practice ended"}
+          {done !== total
+            ? "Practice ended"
+            : set.context === "lesson"
+              ? "Lesson complete"
+              : "Practice done"}
         </Heading>
         <p className="mt-4 text-lead text-fg-secondary">
           {right} of {counted.length} right first time.
         </p>
       </div>
       <ul className="divide-y divide-line border-y border-line">
-        {set.conceptIds.map((id) => {
-          const idea = standing.ideas.get(id);
-          const line = idea
-            ? ideaLine(idea, { since: set.createdAt, now, timeZone: standing.timeZone })
-            : { text: "Not yet practised", mastered: false };
+        {lines.map(({ id, line }) => {
           return (
             <li
               key={id}
@@ -128,9 +140,11 @@ export async function PracticeSummary({
         })}
       </ul>
       <p className="max-w-measure text-body text-fg-secondary">
-        {set.conceptIds.every((id) => snapshot.progress.get(id)?.practisedAt)
-          ? "Recall questions will bring these back on spaced days. An idea is mastered after two recalls in a row and its batch's mini-capstone."
-          : "Learn will bring a little more practice before anything builds on this."}
+        {lines.every(({ line }) => line.mastered)
+          ? "Learn will bring these back just before you would start to forget them."
+          : set.conceptIds.every((id) => snapshot.progress.get(id)?.practisedAt)
+            ? "Recall questions will bring these back on spaced days. An idea is mastered after two recalls in a row and its batch's mini-capstone."
+            : "Learn will bring a little more practice in the recall questions that open your next lessons."}
       </p>
       <form action={learn} className="flex flex-wrap items-center gap-4">
         <TimeZoneField />

@@ -11,7 +11,7 @@ import {
   type IdeaFacts,
   type RecallAnswer,
 } from "@/lib/learn/ladder";
-import { dayWords, ideaLine, stageWords } from "@/lib/learn/stage-words";
+import { dayWords, ideaLine, STAGE_ASKS, stageWords } from "@/lib/learn/stage-words";
 
 const DAY = 86_400_000;
 const TZ = "Asia/Kolkata";
@@ -81,26 +81,41 @@ describe("an idea's page", () => {
   it("dates a passed stage, and gives the year only when it is not this one", () => {
     expect(stageWords({ id: "theory", state: "passed", at: P }, { now: P, timeZone: TZ })).toEqual({
       state: "Passed",
-      detail: "Passed on 4 December",
+      detail: "Passed on 4 December.",
     });
     expect(dayWords(P, TZ, new Date("2027-02-01T00:00:00Z"))).toBe("4 December 2026");
   });
 
-  it("says when the next recall window opens, or that it is open", () => {
+  it("says what Recall asks, and when the next recall date is or that it has come", () => {
     const [, , recall] = stages(idea({ recall: recallState(P, [right(3)], TZ) }).facts);
     expect(stageWords(recall, { now: after(5), timeZone: TZ })).toEqual({
       state: "1 of 2",
-      detail: "The window for the next recall opens on 14 December.",
+      detail: `${STAGE_ASKS.recall} The next recall date is 14 December.`,
     });
-    expect(stageWords(recall, { now: after(12), timeZone: TZ }).detail).toMatch(/is open/);
+    expect(stageWords(recall, { now: after(12), timeZone: TZ }).detail).toBe(
+      `${STAGE_ASKS.recall} Its recall date has come: the next recall comes with the recall questions that open your next lesson.`,
+    );
   });
 
-  it("says what a stage still needs, and that a capstone not yet written is to come", () => {
+  it("asks what Bedrock's idea page asks, word for word, with a batch and a stage for its module and track", () => {
+    expect(STAGE_ASKS).toEqual({
+      theory: "Every question in its lesson right.",
+      practice:
+        "Every question on it in its lesson right first time, with at least one choice and one typed answer, or the mastery bar of 85 per cent.",
+      recall:
+        "Two recall questions right first time, each on or after its recall date: the first at least three days after Practice, the next a week after that. An answer before the date neither counts nor restarts the count.",
+      mini: "The mini-capstone that closes its batch.",
+      capstone: "The capstone that closes its stage.",
+    });
+  });
+
+  it("names each state as Bedrock does, and gives what the stage asks", () => {
     const s = stages(
       idea({ theoryAt: null, practisedAt: null, recall: recallState(null, [], TZ) }).facts,
     );
-    expect(stageWords(s[0], { now: P, timeZone: TZ }).detail).toMatch(/every question/);
-    expect(stageWords(s[2], { now: P, timeZone: TZ }).state).toBe("Not yet");
-    expect(stageWords(s[4], { now: P, timeZone: TZ }).state).toBe("Not yet written");
+    const w = { now: P, timeZone: TZ };
+    expect(stageWords(s[0], w)).toEqual({ state: "Open", detail: STAGE_ASKS.theory });
+    expect(stageWords(s[2], w)).toEqual({ state: "Waiting", detail: STAGE_ASKS.recall });
+    expect(stageWords(s[4], w)).toEqual({ state: "Not written yet", detail: STAGE_ASKS.capstone });
   });
 });

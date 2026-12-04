@@ -17,7 +17,7 @@ export const STATUS_LABEL: Record<ConceptStatus, string> = {
   learning: "Learning",
   ready: "Ready to learn",
   locked: "Needs earlier ideas",
-  unwritten: "Not yet written",
+  unwritten: "Not written yet",
 };
 
 export const STATUS_ORDER: ConceptStatus[] = [
