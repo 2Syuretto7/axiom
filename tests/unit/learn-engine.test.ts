@@ -6,6 +6,9 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  CAPSTONE_AFTER_DAYS,
+  capstoneMayBegin,
+  capstoneSettlesAt,
   decide,
   gateHolds,
   prerequisitesOf,
@@ -520,13 +523,60 @@ describe("capstones in Learn", () => {
       ...over,
     });
 
-  it("comes next once every concept it closes is mastered, and says so", () => {
+  it("comes next once every concept it closes has passed Practice, and says so", () => {
     const d = decide(g(), learnt());
     expect(d).toMatchObject({ action: "milestone", capstoneId: "m1", resume: false });
     expect(d.line).toBe("Cluster: the mini-capstone has unlocked, about 1.5 hours");
   });
 
-  it("waits while a concept it closes is not yet mastered", () => {
+  it("waits three days after the last lesson it closes while another lesson can come first", () => {
+    // x is a root outside the cluster, so a lesson can come first.
+    const withRoot = (): EngineGraph => {
+      const graph = g();
+      return {
+        ...graph,
+        concepts: new Map([...graph.concepts, ["x", concept("x")]]),
+        lessons: [...graph.lessons, { id: "l-x", title: "X", teaches: ["x"] }],
+        typical: new Map([...graph.typical, ["x", { fluency: 0, reasoning: 0 }]]),
+      };
+    };
+    const at = (days: number) => new Date(T0.getTime() + days * DAY);
+    expect(CAPSTONE_AFTER_DAYS).toBe(3);
+    // The cluster's last lesson was finished a day after its first.
+    const lessons = new Map([
+      ["l-a", done()],
+      ["l-b", done(at(1))],
+    ]);
+    const s = (days: number) => learnt({ lessons, now: at(days) });
+    expect(capstoneSettlesAt(withRoot(), s(1), withRoot().capstones![0])).toEqual(at(4));
+    // Within three days of it: another lesson first.
+    expect(decide(withRoot(), s(1))).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    expect(decide(withRoot(), s(3.9))).toMatchObject({ action: "lesson", lessonId: "l-x" });
+    expect(capstoneMayBegin(withRoot(), s(3.9), "m1")).toBe(false);
+    // Three days on, the mini-capstone, before anything new.
+    const d = decide(withRoot(), s(4));
+    expect(d).toMatchObject({ action: "milestone", capstoneId: "m1", resume: false });
+    expect(d.reason).toMatch(/its last lesson is 3 days old/);
+    expect(capstoneMayBegin(withRoot(), s(4), "m1")).toBe(true);
+  });
+
+  it("comes at once when no new lesson can come first, and may be begun then", () => {
+    // c waits for the capstone, so nothing new can come first.
+    const d = decide(g(), learnt({ now: new Date(T0.getTime() + DAY) }));
+    expect(d).toMatchObject({ action: "milestone", capstoneId: "m1", resume: false });
+    expect(d.reason).toMatch(/no new lesson can come first/);
+    expect(capstoneMayBegin(g(), learnt(), "m1")).toBe(true);
+    // Never before every idea it closes has passed Practice.
+    const half = learnt({ progress: new Map([["a", practisedAt(T0)]]) });
+    expect(capstoneMayBegin(g(), half, "m1")).toBe(false);
+    // One already begun stays open.
+    const begun = new Map([
+      ["m1", { started: true, passed: false, waiting: false, restUntil: null }],
+    ]);
+    expect(capstoneMayBegin(g(), { ...half, capstones: begun }, "m1")).toBe(true);
+  });
+
+  it("waits while a concept it closes has not yet passed Practice", () => {
     const s = learnt({ progress: new Map([["a", practisedAt(T0)]]) });
     expect(decide(g(), s).action).not.toBe("milestone");
   });
@@ -827,8 +877,15 @@ function simulate(world: World, learner: { ability: number; seed: number; steps:
       const capstone = graph.capstones!.find((c) => c.id === d.capstoneId)!;
       for (const c of capstone.closes) {
         if (!s.progress.get(c)?.practisedAt)
-          violations.push(`capstone ${capstone.id} offered with ${c} not mastered`);
+          violations.push(`capstone ${capstone.id} offered with ${c} not past Practice`);
       }
+      // Within three days of its last lesson only when no new lesson could come first.
+      const settles = capstoneSettlesAt(graph, s, capstone);
+      const lessonOpen = graph.lessons.some(
+        (l) => !s.lessons.has(l.id) && gateHolds(graph, s, l.id),
+      );
+      if (!d.resume && settles && settles > now && lessonOpen)
+        violations.push(`capstone ${capstone.id} offered before ${settles.toISOString()}`);
       // A round: pass, or rest three days before the next.
       const passed = rand() < predictSuccess(learner.ability, 0.5);
       s.capstones ??= new Map();

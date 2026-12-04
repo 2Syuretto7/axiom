@@ -81,11 +81,11 @@ test.describe("mini-capstone 1", () => {
     test.setTimeout(240_000);
     await withDatabase((db) => db.query("delete from capstone_submission"));
 
-    // Closed at first: the ideas are not all mastered.
+    // Closed at first: the ideas have not all passed Practice.
     await page.setViewportSize(SIZES.laptop);
     await page.goto(PATH);
     await expect(page.getByTestId("brief")).toContainText("every criterion must score at least 1");
-    await expect(page.getByTestId("capstone-locked")).toContainText("Still to master");
+    await expect(page.getByTestId("capstone-locked")).toContainText("Still to practise");
     await expect(page.getByRole("textbox", { name: /Your answer/ })).toHaveCount(0);
 
     // Opened, as a first save would.

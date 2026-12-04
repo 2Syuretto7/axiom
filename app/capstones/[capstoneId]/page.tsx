@@ -12,8 +12,9 @@ import { partFeedback } from "@/lib/capstone/grade";
 import { capstoneState } from "@/lib/capstone/store";
 import { batchTitle } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
-import { conceptTitles, openCapstone } from "@/lib/learn/app";
-import { learnerSettings, loadProgress } from "@/lib/learn/store";
+import { conceptTitles, learning, openCapstone } from "@/lib/learn/app";
+import { capstoneMayBegin, capstoneSettlesAt } from "@/lib/learn/engine";
+import { learnerSettings, loadSnapshot } from "@/lib/learn/store";
 import { DEFAULT_TIME_ZONE } from "@/lib/learn/time";
 import { renderMarkdown } from "@/lib/math/markdown";
 import { tutorAvailable } from "@/lib/tutor/app";
@@ -40,21 +41,37 @@ async function Capstone({ params }: { params: Promise<{ capstoneId: string }> })
   const capstone = openCapstone(capstoneId);
   if (!capstone) notFound();
   const learnerId = await requireLearnerId();
-  const [state, progress, settings] = await Promise.all([
+  const [state, snapshot, settings] = await Promise.all([
     capstoneState(db(), learnerId, capstone.id),
-    loadProgress(db(), learnerId),
+    loadSnapshot(db(), learnerId),
     learnerSettings(db(), learnerId),
   ]);
+  const timeZone = settings.timeZone ?? DEFAULT_TIME_ZONE;
   const restUntil = state.restUntil
     ? new Intl.DateTimeFormat("en-IN", {
         weekday: "long",
         day: "numeric",
         month: "long",
-        timeZone: settings.timeZone ?? DEFAULT_TIME_ZONE,
+        timeZone,
       }).format(state.restUntil)
     : null;
-  const notYet = capstone.closes.filter((id) => !progress.get(id)?.practisedAt);
-  const locked = state.status === "new" && notYet.length > 0;
+  // It opens once its ideas have all passed Practice, three days after the last lesson it
+  // closes, or sooner when no new lesson can come first (lib/learn/engine.ts).
+  const { graph } = learning();
+  const notYet = capstone.closes.filter((id) => !snapshot.progress.get(id)?.practisedAt);
+  const locked = state.status === "new" && !capstoneMayBegin(graph, snapshot, capstone.id);
+  const engineCapstone = graph.capstones?.find((c) => c.id === capstone.id);
+  const settles = engineCapstone ? capstoneSettlesAt(graph, snapshot, engineCapstone) : null;
+  const opensOn = settles
+    ? new Intl.DateTimeFormat("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone,
+      }).format(settles)
+    : null;
   const writing = state.status === "new" || state.status === "writing";
   const tutor = writing && !locked && tutorAvailable();
   const kind = capstone.kind === "mini" ? "Mini-capstone" : "Capstone";
@@ -124,10 +141,21 @@ async function Capstone({ params }: { params: Promise<{ capstoneId: string }> })
       {locked ? (
         <section className="space-y-4 border-t border-line pt-8" data-testid="capstone-locked">
           <h2 className="text-section-title">Not open yet</h2>
-          <p className="max-w-measure text-body text-fg-secondary">
-            It opens once every idea it brings together is mastered. Still to master:{" "}
-            {conceptTitles(notYet)}. Learn brings you here as soon as it opens.
-          </p>
+          {notYet.length > 0 ? (
+            <p className="max-w-measure text-body text-fg-secondary">
+              It opens once every idea it brings together has passed Practice, and three days after
+              the last lesson it closes, so that it asks what you have kept rather than what you
+              have just read. Still to practise: {conceptTitles(notYet)}. Learn brings you here as
+              soon as it opens.
+            </p>
+          ) : (
+            <p className="max-w-measure text-body text-fg-secondary">
+              Every idea it brings together has passed Practice. It opens
+              {opensOn ? ` on ${opensOn}` : ""}, three days after the last lesson it closes, so that
+              it asks what you have kept rather than what you have just read; sooner if no new
+              lesson can come first. Learn brings you here as soon as it opens.
+            </p>
+          )}
           <TextLink href="/">Back to Learn</TextLink>
         </section>
       ) : (

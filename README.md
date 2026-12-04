@@ -237,9 +237,14 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   proved from place value, a fact about squares proved with Euclid's lemma, an either-or put in
   standard form and found to be a false dilemma, and a reply diagnosed as a straw man and an ad
   hominem, then answered properly.
-- Learn offers a capstone as soon as every concept it closes is mastered, and
-  lessons beyond the cluster wait until it is passed (`waitingFor` in `lib/learn/engine.ts`).
-  Lessons inside the cluster never wait for it.
+- A capstone opens once every concept it closes has passed Practice and the last lesson it closes
+  was finished at least three days earlier (`CAPSTONE_AFTER_DAYS` in `lib/learn/engine.ts`), so it
+  asks what was kept rather than what was just read. Until then Learn teaches any other lesson that
+  can come first; when none can, the capstone comes at once. Its page says when it opens, and a
+  draft cannot be saved before (`capstoneMayBegin`). A capstone already begun stays open. Lessons
+  beyond the cluster wait until it is passed (`waitingFor`); lessons inside it never wait for it.
+  A pass marks the mini-capstone stage for every idea it closes, so an idea already past Recall is
+  mastered there and then.
 - `lib/capstone/store.ts` keeps numbered drafts in `capstone_submission`: answers save as they are
   written, a submission is graded in the background with `after()`, and a round allows three
   submissions. When a round's last falls short, the capstone rests for three days, then a fresh

@@ -6,9 +6,11 @@
  *  1. Finish what is open: a practice set, then an unfinished lesson.
  *  2. (Recall has no step of its own: five recall questions open every set
  *     of questions on a lesson's page. See ./review.)
- *  2½. Mark milestones: a mini-capstone or capstone whose concepts have all
- *     passed Practice comes next, until it is passed. Lessons beyond a
- *     cluster wait for the capstone that closes it.
+ *  2½. Mark milestones: a capstone under way comes next, until it is passed.
+ *     A mini-capstone or capstone whose concepts have all passed Practice
+ *     comes next once the last lesson it closes is three days old, so that
+ *     it asks what was kept rather than what was just read. Lessons beyond
+ *     a cluster wait for the capstone that closes it.
  *  3. (Dropped, as in Bedrock: no more practice sets on a taught concept
  *     before anything new. The recall questions work on weak ideas.)
  *  4. Teach: a new lesson whose every prerequisite has passed Practice and
@@ -16,6 +18,8 @@
  *     edge with the previous lesson (the strong rule). There is no daily
  *     limit, as in Bedrock: however many lessons were started today, an
  *     open lesson is taught, never held back for deeper practice.
+ *  4½. When no new lesson can open, a capstone whose concepts have all
+ *     passed Practice comes at once, however recent its last lesson.
  *  5. Otherwise, when no new lesson can open, deeper practice on the
  *     weakest concepts. Practice is always on the page of the lesson that
  *     teaches it, so a lesson is one page and never spills onto another.
@@ -215,16 +219,98 @@ function open(graph: EngineGraph, s: LearnerSnapshot, lesson: EngineLesson): boo
   );
 }
 
-/** A capstone is ready when every concept it closes is mastered, and it is neither passed, being graded, nor resting. */
-function readyCapstone(graph: EngineGraph, s: LearnerSnapshot): EngineCapstone | null {
-  return (
-    (graph.capstones ?? []).find((c) => {
-      const st = s.capstones?.get(c.id);
-      if (st?.passed || st?.waiting) return false;
-      if (st?.restUntil && st.restUntil.getTime() > s.now.getTime()) return false;
-      return c.closes.every((id) => !!s.progress.get(id)?.practisedAt);
-    }) ?? null
-  );
+/**
+ * Days from the last lesson a capstone closes to the capstone (Arnav's spec,
+ * "Mini-capstones and capstones"), as in Bedrock: it asks what has been kept,
+ * not what was just read. Sooner only when no new lesson can come next.
+ */
+export const CAPSTONE_AFTER_DAYS = 3;
+
+/**
+ * When a capstone settles: three days after the last lesson it closes was
+ * finished (or started, if one is not finished yet). Null before any of its
+ * lessons has been begun.
+ */
+export function capstoneSettlesAt(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  capstone: EngineCapstone,
+): Date | null {
+  const closes = new Set(capstone.closes);
+  let last = -Infinity;
+  for (const lesson of graph.lessons) {
+    if (!lesson.teaches.some((c) => closes.has(c))) continue;
+    const st = s.lessons.get(lesson.id);
+    if (st) last = Math.max(last, (st.completedAt ?? st.startedAt).getTime());
+  }
+  return last === -Infinity ? null : new Date(last + CAPSTONE_AFTER_DAYS * DAY);
+}
+
+/** Three days have passed since the last lesson the capstone closes. */
+function settled(graph: EngineGraph, s: LearnerSnapshot, capstone: EngineCapstone): boolean {
+  const at = capstoneSettlesAt(graph, s, capstone);
+  return !at || at.getTime() <= s.now.getTime();
+}
+
+/**
+ * A capstone is ready when every concept it closes has passed Practice, and
+ * it is neither passed, being graded, nor resting. One under way comes first.
+ */
+function readyCapstone(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  when: (c: EngineCapstone) => boolean = () => true,
+): EngineCapstone | null {
+  const ready = (graph.capstones ?? []).filter((c) => {
+    const st = s.capstones?.get(c.id);
+    if (st?.passed || st?.waiting) return false;
+    if (st?.restUntil && st.restUntil.getTime() > s.now.getTime()) return false;
+    return c.closes.every((id) => !!s.progress.get(id)?.practisedAt);
+  });
+  return ready.find((c) => s.capstones?.get(c.id)?.started) ?? ready.find((c) => when(c)) ?? null;
+}
+
+/** Learn's decision to mark a milestone: pick one up, or open it. */
+function milestone(capstone: EngineCapstone, s: LearnerSnapshot, early: boolean): Decision {
+  const resume = !!s.capstones?.get(capstone.id)?.started;
+  const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
+  const hours =
+    capstone.minutes >= 90
+      ? `${Math.round(capstone.minutes / 30) / 2} hours`
+      : `${capstone.minutes} minutes`;
+  return {
+    action: "milestone",
+    capstoneId: capstone.id,
+    resume,
+    reason: resume
+      ? `The ${kind} ${capstone.title} is under way.`
+      : early
+        ? `Every concept ${capstone.title} closes has passed Practice, and no new lesson can come first, so the ${kind} comes now.`
+        : `Every concept ${capstone.title} closes has passed Practice, and its last lesson is ${CAPSTONE_AFTER_DAYS} days old, so the ${kind} has unlocked.`,
+    line: resume
+      ? `${capstone.title}: pick up your ${kind}`
+      : `${capstone.title}: the ${kind} has unlocked, about ${hours}`,
+  };
+}
+
+/**
+ * Whether a capstone not yet begun may be: every concept it closes has
+ * passed Practice, and either its last lesson is three days old or Learn
+ * brings the learner to it now, because no new lesson can come first. One
+ * already begun stays open.
+ */
+export function capstoneMayBegin(
+  graph: EngineGraph,
+  s: LearnerSnapshot,
+  capstoneId: string,
+): boolean {
+  const capstone = (graph.capstones ?? []).find((c) => c.id === capstoneId);
+  if (!capstone) return false;
+  if (s.capstones?.get(capstone.id)?.started) return true;
+  if (!capstone.closes.every((id) => !!s.progress.get(id)?.practisedAt)) return false;
+  if (settled(graph, s, capstone)) return true;
+  const next = decide(graph, s);
+  return next.action === "milestone" && next.capstoneId === capstone.id;
 }
 
 function lastLesson(graph: EngineGraph, s: LearnerSnapshot): EngineLesson | null {
@@ -279,27 +365,10 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
     }
   }
 
-  // 2½. A milestone: a capstone whose concepts are all mastered comes next.
-  const capstone = readyCapstone(graph, s);
-  if (capstone) {
-    const resume = !!s.capstones?.get(capstone.id)?.started;
-    const kind = capstone.kind === "mini" ? "mini-capstone" : "capstone";
-    const hours =
-      capstone.minutes >= 90
-        ? `${Math.round(capstone.minutes / 30) / 2} hours`
-        : `${capstone.minutes} minutes`;
-    return {
-      action: "milestone",
-      capstoneId: capstone.id,
-      resume,
-      reason: resume
-        ? `The ${kind} ${capstone.title} is under way.`
-        : `Every concept ${capstone.title} closes is mastered, so the ${kind} has unlocked.`,
-      line: resume
-        ? `${capstone.title}: pick up your ${kind}`
-        : `${capstone.title}: the ${kind} has unlocked, about ${hours}`,
-    };
-  }
+  // 2½. A milestone: a capstone under way, or one whose concepts have all passed
+  //     Practice once its last lesson is three days old.
+  const capstone = readyCapstone(graph, s, (c) => settled(graph, s, c));
+  if (capstone) return milestone(capstone, s, false);
 
   // 3. (Dropped: the five recall questions work on taught ideas not yet past Practice.)
   const taught = graph.lessons.filter((l) => s.lessons.get(l.id)?.status === "completed");
@@ -407,6 +476,11 @@ export function decide(graph: EngineGraph, s: LearnerSnapshot): Decision {
       ),
     };
   }
+
+  // 4½. No new lesson can open: a capstone whose concepts have all passed Practice
+  //     comes at once, however recent its last lesson.
+  const early = readyCapstone(graph, s);
+  if (early) return milestone(early, s, true);
 
   // 5. No new lesson can open: deeper practice. Shaky concepts gate what builds
   //    on them; otherwise the weakest.
