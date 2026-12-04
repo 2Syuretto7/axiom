@@ -103,7 +103,10 @@ function expressionMisses(latex: string): string[] {
 
 /**
  * Terms a learner mixes up, each a near miss for the others in its family.
- * Written as a learner would type them, in Indian English.
+ * A family holds only terms that cannot all describe the same thing, so no
+ * near miss is a defensible answer: "unsound" is left out beside "invalid",
+ * since every invalid argument is unsound too. Written as a learner would
+ * type them, in Indian English.
  */
 export const TERM_FAMILIES: readonly (readonly string[])[] = [
   [
@@ -117,15 +120,9 @@ export const TERM_FAMILIES: readonly (readonly string[])[] = [
     "straw man",
     "false cause",
   ],
-  ["valid", "invalid", "sound", "unsound"],
-  ["strong", "weak", "cogent", "uncogent"],
-  ["deduction", "induction", "inference to the best explanation", "analogy"],
-  ["premise", "conclusion", "inference", "assumption"],
+  ["one-to-one", "stable order", "cardinality", "abstraction", "order irrelevance"],
   ["conjunction", "disjunction", "negation", "conditional", "biconditional"],
-  ["necessary", "sufficient", "necessary and sufficient", "neither"],
   ["true", "false", "neither", "both"],
-  ["even", "odd", "prime", "composite"],
-  ["factor", "multiple", "divisor", "quotient", "remainder"],
   ["sum", "difference", "product", "quotient"],
   ["commutative", "associative", "distributive", "identity"],
 ];
