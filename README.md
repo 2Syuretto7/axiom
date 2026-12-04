@@ -4,7 +4,9 @@ A personal university for mathematics and philosophy, from counting to graduate 
 written ahead of time with textbook rigour and taught in a plain, curious voice; practice, grading
 and the tutor use the Anthropic API.
 
-The full plan lives in the project's build plan document. This README covers how to work on the code.
+The full plan lives in the project's build plan document, and in code in `lib/content/curriculum.ts`.
+The rules for every change (who merges, the merge policy, and the design, writing and teaching
+rules) are in `CLAUDE.md`, shaped like Bedrock's. This README covers how the code works.
 
 ## Stack
 
