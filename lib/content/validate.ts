@@ -3,7 +3,7 @@
  * them, which is what lets the Learn button promise that each lesson builds
  * strictly on what has been learnt, and on the lesson before it.
  */
-import type { WrittenSpec } from "@/lib/assess/answers";
+import { isLongAnswer, type WrittenSpec } from "@/lib/assess/answers";
 import { isTyped, isWrong } from "@/lib/assess/choices";
 import { MAX_WORDS, normaliseWord } from "@/lib/assess/word";
 import { CRITERIA, numberLines, rubricVerdict } from "@/lib/assess/rubric";
@@ -16,6 +16,8 @@ import { HEADING_MARKUP } from "./sections";
 export const MIN_ITEMS_PER_CONCEPT = 12;
 /** Of those, at least this many fluency (choices) and reasoning (typed, short or long) items. */
 export const MIN_BY_MODE = { fluency: 5, reasoning: 4 } as const;
+/** Of the reasoning items, at least this many long answers (System Two): proofs or written arguments. */
+export const MIN_LONG = 1;
 
 /** Practice never asks the learner to explain or teach a lesson back. */
 const BACK_PROMPT =
@@ -378,7 +380,7 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
     }
   }
 
-  // A published batch has enough practice for every concept, in both modes.
+  // A published batch has enough practice for every concept, in both modes and both Systems.
   for (const b of batches) {
     if (b.status !== "published") continue;
     for (const [id, c] of concepts) {
@@ -395,6 +397,12 @@ function validateItems(content: Content, requires: Map<string, string[]>): strin
             `concept ${id} has ${n} ${mode} items; a published batch needs ${MIN_BY_MODE[mode]}`,
           );
       }
+      // System Two: every idea is practised in a long answer too, never only in short ones.
+      const long = mine.filter((i) => isLongAnswer(i.answer)).length;
+      if (long < MIN_LONG)
+        problems.push(
+          `concept ${id} has no long answer (a proof or a written argument); a published batch needs ${MIN_LONG}`,
+        );
     }
   }
 

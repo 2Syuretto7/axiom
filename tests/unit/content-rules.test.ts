@@ -45,17 +45,63 @@ function item(o: Partial<ItemInfo> & { id: string; concept: string }): ItemInfo 
   };
 }
 
-/** Enough items, in both modes, for every concept of the published batch b1. */
+/** A long answer (System Two): a proof graded against its rubric, with no clock. */
+const longAnswer = (concept: string, id: string): ItemInfo =>
+  item({
+    id,
+    concept,
+    mode: "reasoning",
+    seconds: undefined,
+    prompt: "Prove that it is so.",
+    answer: {
+      kind: "written",
+      genre: "proof",
+      rubric: [
+        { criterion: "strategy", guide: "Uses the right idea.", concepts: [] },
+        { criterion: "conclusion", guide: "Draws the claim.", concepts: [] },
+      ],
+      alternatives: [],
+      anchors: [
+        {
+          label: "right",
+          answer: `Step one, on ${concept}.\nStep two.`,
+          scores: { strategy: 2, conclusion: 2 },
+          failsAt: null,
+        },
+        {
+          label: "circular",
+          answer: `${concept} is so because it is so.`,
+          scores: { strategy: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "circular-step",
+        },
+        {
+          label: "other",
+          answer: `${concept} is not so at all.`,
+          scores: { strategy: 0, conclusion: 0 },
+          failsAt: 1,
+          failure: "circular-step",
+        },
+      ],
+    } as ItemInfo["answer"],
+  });
+
+/**
+ * Enough items, in both modes and both Systems, for every concept of the
+ * published batch b1: choices, short typed answers, and one long answer.
+ */
 const defaultItems = (concepts: string[]) =>
   concepts.flatMap((c) =>
     Array.from({ length: MIN_ITEMS_PER_CONCEPT }, (_, i) =>
-      item({
-        id: `${c}.i${i}`,
-        concept: c,
-        mode: i % 2 === 0 ? "fluency" : "reasoning",
-        // A choice allows 15 to 45 s, a short typed answer 45 to 210 s.
-        seconds: i % 2 === 0 ? 20 : 60,
-      }),
+      i === MIN_ITEMS_PER_CONCEPT - 1
+        ? longAnswer(c, `${c}.i${i}`)
+        : item({
+            id: `${c}.i${i}`,
+            concept: c,
+            mode: i % 2 === 0 ? "fluency" : "reasoning",
+            // A choice allows 15 to 45 s, a short typed answer 45 to 210 s.
+            seconds: i % 2 === 0 ? 20 : 60,
+          }),
     ),
   );
 
@@ -290,6 +336,11 @@ describe("item rules", () => {
     expect(problems({ items: lopsided })).toContainEqual(
       `concept b has ${quick} fluency items; a published batch needs 5`,
     );
+    // Every idea needs a long answer too (System Two), not only short ones.
+    const shortOnly = base.filter((i) => i.concept !== "b" || i.answer.kind !== "written");
+    expect(problems({ items: [...shortOnly, item({ id: "b.extra", concept: "b" })] })).toEqual([
+      "concept b has no long answer (a proof or a written argument); a published batch needs 1",
+    ]);
     // A draft batch can be written a lesson at a time.
     expect(problems({ items: few.filter((i) => i.concept !== "d") })).not.toContainEqual(
       expect.stringContaining("concept d"),
