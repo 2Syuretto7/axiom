@@ -164,19 +164,27 @@ marked; a preview uses the real API, so those runs grade a written answer or two
   place. Visiting an open lesson that has none shows "Start the questions" after its first
   section; a finished lesson offers "Practise again", a fresh set that takes the place of the
   last. Every set started from a lesson belongs to it and shows on its page; `/practice/<id>` for
-  one goes to the lesson. When Learn asks for more practice on an idea that is taught but not yet
-  mastered, or for deeper practice when no new lesson can open, that too is a fresh set on the page
-  of the lesson that teaches it: a lesson is one page and never spills onto another.
+  one goes to the lesson. When Learn asks for deeper practice because no new lesson can open, that
+  too is a fresh set on the page of the lesson that teaches it: a lesson is one page and never
+  spills onto another. As in Bedrock, Learn no longer sends the learner back to an idea that is
+  taught but has not passed Practice; the recall questions work on it instead.
 - Learn has no daily pace limit, as in Bedrock: whenever a new lesson is open, Learn teaches it,
   however many lessons have been started that day. It never holds a lesson back to send the
   learner to deeper practice on a finished one.
-- Spaced repetition opens every lesson: each set on a lesson's page starts with exactly three
-  review questions on earlier ideas, shown at the top of the page under "Spaced review"
-  (`lib/learn/review.ts`). The most faded ideas come first by the FSRS memory curve, then ideas
-  taught but not yet mastered, never the lesson's own; with fewer than three earlier ideas the
-  questions go round them, and the very first lesson, with nothing learnt before it, has none. They
-  are quick questions in fresh variants, and finishing the set counts them as a review of memory.
-  There is no separate warm-up or review page.
+- Recall opens every lesson: each set on a lesson's page starts with exactly five recall questions
+  on earlier ideas, shown at the top of the page under "Recall" (`lib/learn/review.ts`). They come
+  from two lanes. The due lane, up to three slots, holds ideas whose recall window is open and
+  ideas past Recall whose memory has fallen to 90 per cent, the most overdue first. The weak lane,
+  at least two slots, holds every other earlier idea, the lowest chance of a right answer today
+  first, with ideas whose window has not opened yet at the back. A lane's unused slots go to the
+  other, never the lesson's own ideas; with fewer than five earlier ideas the questions go round
+  them again, and the very first lesson, with nothing learnt before it, has none. Recall is always
+  System One: a choice once an idea has passed Practice; before that, a choice or a short typed
+  answer, in whichever mode it lags; never a long answer. Every recall question is one the learner
+  has never been served; an idea
+  with nothing fresh left is passed over that set. When recalls are due and Learn has nothing else
+  to offer, it opens Practise again on a finished lesson (one that does not teach the most
+  overdue idea), so recall never stalls. There is no separate warm-up or review page.
 - A quick question (System One) stays covered, its prompt on the server, until the learner presses
   Start, which records `started_at` and shows it with a countdown. Its first answer is timed on the
   server from that press, with two seconds' grace for the network; a reload never stops or restarts
@@ -280,12 +288,12 @@ compressed. A change that needs more raises the cap there and says why.
 - Generators compute the answer and worked solution from the numbers they choose, and the seed is
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
-  end-to-end test also uses to answer review questions it has never seen. Foundations 1 has
+  end-to-end test also uses to answer recall questions it has never seen. Foundations 1 has
   generators for its number facts: counting, addition, place value, subtraction, multiplication,
   division, and even and odd (`lib/assess/variants/foundations-1/`).
 - Proofs, concepts and philosophy get variants written each night (`lib/variants/nightly.ts`,
   `GET /api/cron/variants`, 03:00 India time). Claude Sonnet 5.5 writes them through the Message
-  Batches API at half price, for templates whose concepts fall due in the next three days, two per
+  Batches API at half price, for templates on ideas whose recall comes in the next three days, two per
   template and at most 30 a night. A second, independent batch solves each one (or checks each
   proof); a variant whose answer does not match is discarded. Nothing pauses the job: there is no
   spending cap.

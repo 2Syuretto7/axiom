@@ -69,7 +69,7 @@ export async function learn(form: FormData) {
     }
     case "review": {
       // More practice sits on the page of the lesson that teaches it, among its
-      // sections and after three spaced review questions, never on a page of its own.
+      // sections and after five recall questions, never on a page of its own.
       const lesson = findLesson(decision.lessonId);
       if (!lesson) return redirect("/");
       await createPracticeSet(
@@ -108,7 +108,7 @@ export async function learn(form: FormData) {
  * A lesson's questions: its practice set, served as written while the lesson
  * is being learnt, or a fresh set to deepen it once it is done. Either way it
  * belongs to the lesson, so its questions appear among the lesson's sections,
- * after three spaced review questions at the top of the page. An Incomplete
+ * after five recall questions at the top of the page. An Incomplete
  * lesson picks up its own set where it was left, answers kept.
  */
 async function startLessonSet(
@@ -137,7 +137,7 @@ async function startLessonSet(
         : { context: "lesson", purpose: "lesson" }),
       lessonId: lesson.id,
       conceptIds: lesson.teaches,
-      // Three spaced review questions on earlier ideas open the lesson's questions.
+      // Five recall questions on earlier ideas open the lesson's questions.
       reviewsBesides: lesson.teaches,
     },
     { itemsByConcept: practiceItems(), typical: learning().graph.typical },
@@ -161,7 +161,7 @@ export async function practiseLesson(
     open && open.lessonId === lesson.id ? open.id : await startLessonSet(learnerId, lesson);
   if (!setId)
     return { ok: false, message: "There is nothing to practise here just now. Try again later." };
-  // The first question a reader meets, a spaced review if there is one, for the page to go to.
+  // The first question a reader meets, a recall question if there is one, for the page to go to.
   const set = await readSet(db(), learnerId, setId);
   const ordered = set ? inLessonOrder(lesson, set.items) : null;
   const settled = set ? settledItems(set, set.items) : null;

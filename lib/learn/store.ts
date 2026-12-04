@@ -45,10 +45,11 @@ import {
   type TypicalDifficulty,
 } from "./mastery";
 import { cleanPractice } from "./ladder";
-import { chooseReviewItems, reviewOrder } from "./review";
+import { loadRecallAnswers } from "./recall-answers";
+import { chooseRecalls, recallLanes, recallMode, recallRound } from "./review";
 import { chooseItems, type SetPurpose } from "./select";
 import { isClosed, isMissedRecall, isSettled, needingFreshQuestion, type Role } from "./settle";
-import { isTimeZone } from "./time";
+import { DEFAULT_TIME_ZONE, isTimeZone } from "./time";
 
 /** Longest time an answer is credited with: beyond this the learner had stepped away. */
 const MAX_DURATION_MS = 30 * 60 * 1000;
@@ -185,6 +186,10 @@ export async function learnerSettings(db: AppDb, learnerId: string): Promise<Lea
   return row?.settings ?? {};
 }
 
+/** The learner's time zone, or the default when none is kept. */
+export const zoneOf = (settings: LearnerSettings) =>
+  settings.timeZone && isTimeZone(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+
 /** Remembers the browser's time zone, so that the dates Axiom shows are the learner's own. */
 export async function saveTimeZone(db: AppDb, learnerId: string, timeZone: unknown) {
   if (!isTimeZone(timeZone)) return;
@@ -210,7 +215,7 @@ export async function loadSnapshot(
   learnerId: string,
   now = new Date(),
 ): Promise<LearnerSnapshot> {
-  const [progress, lessonRows, open, setCounts, capstones] = await Promise.all([
+  const [progress, lessonRows, open, setCounts, capstones, recall, settings] = await Promise.all([
     loadProgress(db, learnerId),
     db.select().from(lessonProgress).where(eq(lessonProgress.learnerId, learnerId)),
     db
@@ -224,7 +229,18 @@ export async function loadSnapshot(
       .from(practiceSet)
       .where(and(eq(practiceSet.learnerId, learnerId), isNotNull(practiceSet.completedAt))),
     capstoneProgress(db, learnerId, now),
+    loadRecallAnswers(db, learnerId),
+    learnerSettings(db, learnerId),
   ]);
+  // Ideas whose recall is wanted now, for Learn to open a set when nothing else would.
+  const { due: recallDue } = recallLanes({
+    progress,
+    recall,
+    timeZone: zoneOf(settings),
+    lessonConcepts: [],
+    typical: new Map(),
+    now,
+  });
 
   const lessons = new Map<string, LessonState>(
     lessonRows.map((r) => [
@@ -247,6 +263,7 @@ export async function loadSnapshot(
       : null,
     setsByConcept: countSets(setCounts.map((r) => r.conceptIds)),
     capstones,
+    recallDue,
   };
 }
 
@@ -313,8 +330,8 @@ export type SetRequest = {
   lessonId: string | null;
   conceptIds: string[];
   /**
-   * A set on a lesson's page opens with three spaced repetition review
-   * questions on earlier ideas (./review): every idea but these, the lesson's own.
+   * A set on a lesson's page opens with five recall questions on earlier
+   * ideas (./review): every idea but these, the lesson's own.
    */
   reviewsBesides?: string[];
 };
@@ -345,7 +362,7 @@ export async function createPracticeSet(
   },
   now = new Date(),
 ): Promise<string | null> {
-  const [served, progress, seen] = await Promise.all([
+  const [served, progress, seen, recallAnswers, settings] = await Promise.all([
     db
       .select({ templateId: itemInstance.templateId, n: count() })
       .from(itemInstance)
@@ -360,6 +377,8 @@ export async function createPracticeSet(
       })
       .from(itemInstance)
       .where(eq(itemInstance.learnerId, learnerId)),
+    request.reviewsBesides ? loadRecallAnswers(db, learnerId) : Promise.resolve(new Map()),
+    learnerSettings(db, learnerId),
   ]);
   const servedCounts = new Map(served.map((s) => [s.templateId, s.n]));
   const practice = chooseItems({
@@ -372,17 +391,6 @@ export async function createPracticeSet(
     random: deps.random,
   });
   if (practice.length === 0) return null;
-  // The review questions come first, before the lesson's own.
-  const reviews = request.reviewsBesides
-    ? chooseReviewItems({
-        order: reviewOrder(progress, request.reviewsBesides, now),
-        itemsByConcept: deps.itemsByConcept,
-        served: servedCounts,
-        random: deps.random,
-      })
-    : [];
-  const items = [...reviews, ...practice];
-
   // Every question served so far, by fingerprint; older rows are fingerprinted here.
   const servedPrints = new Set(
     seen.map(
@@ -391,40 +399,60 @@ export async function createPracticeSet(
         fingerprint((r.prompt as ItemPrompt).text, writtenAnswer(r.key as ItemKey)),
     ),
   );
-  // A lesson's first practice serves its questions as written; everything
-  // else, the spaced reviews included, serves fresh variants.
-  const freshCount = request.context === "review" ? items.length : reviews.length;
+  const random = deps.random ?? Math.random;
+
+  // The recall questions come first, before the lesson's own: the due and the
+  // weak earlier ideas, each a question never served before.
+  const round = request.reviewsBesides
+    ? recallRound(
+        recallLanes({
+          progress,
+          recall: recallAnswers,
+          timeZone: zoneOf(settings),
+          lessonConcepts: request.reviewsBesides,
+          typical: deps.typical,
+          now,
+        }),
+      )
+    : [];
+  const roundTemplates = round.flatMap((c) => (deps.itemsByConcept.get(c) ?? []).map((i) => i.id));
+  const practiceFresh = request.context === "review";
+  // A lesson's first practice serves its questions as written; everything else serves fresh variants.
+  const poolIds = [...roundTemplates, ...(practiceFresh ? practice.map((i) => i.id) : [])];
   const pool =
-    freshCount > 0
+    poolIds.length > 0
       ? await db
           .select()
           .from(variant)
-          .where(
-            and(
-              inArray(
-                variant.templateId,
-                items.slice(0, freshCount).map((i) => i.id),
-              ),
-              eq(variant.status, "ready"),
-            ),
-          )
+          .where(and(inArray(variant.templateId, poolIds), eq(variant.status, "ready")))
           .orderBy(asc(variant.createdAt))
       : [];
-  const random = deps.random ?? Math.random;
-  const chosen = items.map((item, i) => {
-    const c =
-      i < freshCount
-        ? freshFor(item, {
-            served: servedPrints,
-            pool: pool
-              .filter((v) => v.templateId === item.id)
-              .map((v) => ({ ...v, answer: v.answer as AnswerSpec })),
-            random,
-          })
-        : asWritten(item);
+  const poolFor = (item: ItemInfo) =>
+    pool
+      .filter((v) => v.templateId === item.id)
+      .map((v) => ({ ...v, answer: v.answer as AnswerSpec }));
+  const recalls = chooseRecalls({
+    round,
+    modeOf: (c) => recallMode(progress.get(c), deps.typical.get(c)),
+    itemsByConcept: deps.itemsByConcept,
+    served: servedCounts,
+    random,
+    fresh: (item) => {
+      const c = freshFor(item, { served: servedPrints, pool: poolFor(item), random });
+      if (c.repeat) return null;
+      // Taken now, so no later question in the set repeats it.
+      servedPrints.add(c.fingerprint);
+      return c;
+    },
+  }).map((r) => r.question);
+  const owns = practice.map((item) => {
+    const c = practiceFresh
+      ? freshFor(item, { served: servedPrints, pool: poolFor(item), random })
+      : asWritten(item);
     servedPrints.add(c.fingerprint);
     return c;
   });
+  const chosen = [...recalls, ...owns];
 
   return db.transaction(async (tx) => {
     await tx
@@ -464,7 +492,7 @@ export async function createPracticeSet(
           lessonId: request.lessonId,
           practiceSetId: set.id,
           position,
-          role: (position < reviews.length ? "recall" : "own") as Role,
+          role: (position < recalls.length ? "recall" : "own") as Role,
           createdAt: now,
         };
       }),
@@ -1428,7 +1456,7 @@ export async function recordAppeal(
  * Closes a set once every question is settled (./settle): in a lesson's own
  * set, every one of its own questions right, and every recall question
  * answered. Concepts that were already mastered when the set began, the
- * ones its spaced review questions asked about included, count it as a
+ * ones its recall questions asked about included, count it as a
  * review of memory, once, from the mean of their first answers; a lesson's
  * set completes the lesson.
  */
@@ -1474,7 +1502,7 @@ async function finishIfDone(tx: Tx, learnerId: string, setId: string, now: Date)
   for (const a of attempts)
     if (!firstScore.has(a.itemInstanceId)) firstScore.set(a.itemInstanceId, a.score);
 
-  // The set's own ideas, and the earlier ideas its spaced review questions asked about.
+  // The set's own ideas, and the earlier ideas its recall questions asked about.
   const concepts = new Set([
     ...set.conceptIds,
     ...instances.map((i) => (i.key as ItemKey).concept),

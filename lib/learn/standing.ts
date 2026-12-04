@@ -5,14 +5,11 @@
  * lesson_progress, Recall from the recall questions' first answers, and the
  * capstones from their submissions.
  */
-import { and, asc, eq, isNull } from "drizzle-orm";
 import { capstoneProgress } from "@/lib/capstone/store";
-import { attempt, itemInstance } from "@/lib/db/schema";
 import type { AppDb } from "@/lib/db/types";
 import type { EngineGraph, LearnerSnapshot } from "./engine";
 import {
   ideaMastered,
-  isRightFirstTime,
   lessonMastery,
   masteredAt,
   RECALL,
@@ -25,6 +22,7 @@ import {
   type Stage,
 } from "./ladder";
 import { MASTERY, memoryNow } from "./mastery";
+import { loadRecallAnswers } from "./recall-answers";
 import { learnerSettings } from "./store";
 import { DEFAULT_TIME_ZONE, isTimeZone } from "./time";
 
@@ -45,43 +43,6 @@ export type Standing = {
   ideas: Map<string, IdeaStanding>;
   lessons: Map<string, LessonMastery>;
 };
-
-/** The first answer to every recall question the learner has had, by idea. */
-export async function loadRecallAnswers(
-  db: AppDb,
-  learnerId: string,
-): Promise<Map<string, RecallAnswer[]>> {
-  const rows = await db
-    .select({
-      instanceId: itemInstance.id,
-      conceptIds: itemInstance.conceptIds,
-      reviewDue: itemInstance.reviewDue,
-      score: attempt.score,
-      at: attempt.submittedAt,
-    })
-    .from(attempt)
-    .innerJoin(itemInstance, eq(attempt.itemInstanceId, itemInstance.id))
-    .where(
-      and(
-        eq(itemInstance.learnerId, learnerId),
-        eq(itemInstance.role, "recall"),
-        isNull(itemInstance.replaces),
-        isNull(itemInstance.voidedAt),
-      ),
-    )
-    .orderBy(asc(attempt.submittedAt));
-  const seen = new Set<string>();
-  const out = new Map<string, RecallAnswer[]>();
-  for (const r of rows) {
-    if (seen.has(r.instanceId)) continue;
-    seen.add(r.instanceId);
-    const concept = r.conceptIds[0];
-    if (!concept) continue;
-    const answer = { at: r.at, right: isRightFirstTime(r.score), due: r.reviewDue === true };
-    out.set(concept, [...(out.get(concept) ?? []), answer]);
-  }
-  return out;
-}
 
 /** The ladder for every idea in the graph, and the state of every lesson. Pure. */
 export function standingOf({

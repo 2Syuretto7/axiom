@@ -25,7 +25,7 @@ import type { AppDb } from "@/lib/db/types";
 import { buildEngineGraph, draftsVisible, itemsByConcept } from "@/lib/learn/content-graph";
 import { decide } from "@/lib/learn/engine";
 import { MASTERY, targetSeconds, TIMING } from "@/lib/learn/mastery";
-import { REVIEWS_PER_LESSON } from "@/lib/learn/review";
+import { RECALLS_PER_SET } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
 import { loadStanding } from "@/lib/learn/standing";
 import {
@@ -443,13 +443,14 @@ describe("the Learn loop", () => {
   });
 
   it("practises Counting until it passes Practice, then moves on", async () => {
-    // Two slips in the lesson set: Learn asks for more practice before anything new.
+    // Two slips in the lesson set, so Counting has not passed Practice and nothing it
+    // unlocks can open: Learn gives deeper practice instead.
     let s = await loadSnapshot(db, learnerId, t0);
     let d = decide(graph, s);
     for (let round = 0; round < 3 && d.action === "review"; round++) {
       // The practice is on the lesson's own page.
       expect(d).toMatchObject({
-        purpose: "mastery",
+        purpose: "deepen",
         lessonId: "f1.counting",
         conceptIds: ["f1.counting"],
       });
@@ -494,9 +495,9 @@ describe("the Learn loop", () => {
     expect(d).toMatchObject({ action: "lesson", lessonId: "f1.statements" });
   });
 
-  it("opens the next lesson with three spaced review questions, which review memory", async () => {
+  it("opens the next lesson with five recall questions, which review memory", async () => {
     const t1 = at("2026-12-06T09:00:00Z");
-    // Spaced review has no warm-up of its own: Learn goes straight to the next lesson.
+    // Recall has no warm-up of its own: Learn goes straight to the next lesson.
     expect(decide(graph, await loadSnapshot(db, learnerId, t1))).toMatchObject({
       action: "lesson",
       lessonId: "f1.statements",
@@ -523,23 +524,19 @@ describe("the Learn loop", () => {
       t1,
     ))!;
     const set = (await readSet(db, learnerId, id))!;
-    // Exactly three first, all on Counting, the one idea learnt so far: three different
-    // quick questions, each a fresh variant where the question has a generator.
-    const reviews = set.items.slice(0, REVIEWS_PER_LESSON);
-    expect(reviews.map((i) => i.key.concept)).toEqual([
-      "f1.counting",
-      "f1.counting",
-      "f1.counting",
-    ]);
-    expect(reviews.map((i) => i.position)).toEqual([0, 1, 2]);
-    expect(new Set(reviews.map((i) => i.templateId)).size).toBe(3);
+    // Exactly five first, all on Counting, the one idea learnt so far: five different
+    // quick questions (past Practice, so a choice), each one never served before.
+    const reviews = set.items.slice(0, RECALLS_PER_SET);
+    expect(reviews.map((i) => i.key.concept)).toEqual(Array(RECALLS_PER_SET).fill("f1.counting"));
+    expect(reviews.map((i) => i.position)).toEqual([0, 1, 2, 3, 4]);
+    expect(new Set(reviews.map((i) => i.templateId)).size).toBe(RECALLS_PER_SET);
     expect(reviews.every((i) => i.mode === "fluency")).toBe(true);
     const rows = await db.select().from(itemInstance).where(eq(itemInstance.practiceSetId, id));
-    for (const r of rows.filter((r) => reviews.some((i) => i.instanceId === r.id))) {
-      if (hasGenerator(r.templateId)) expect(before.has(r.fingerprint)).toBe(false);
-    }
+    const recallRows = rows.filter((r) => reviews.some((i) => i.instanceId === r.id));
+    expect(recallRows.every((r) => r.role === "recall")).toBe(true);
+    for (const r of recallRows) expect(before.has(r.fingerprint)).toBe(false);
     // Then the lesson's own questions, none of them a review, as written.
-    const own = set.items.slice(REVIEWS_PER_LESSON);
+    const own = set.items.slice(RECALLS_PER_SET);
     expect(own.length).toBe(setShape("lesson", 1).fluency + setShape("lesson", 1).reasoning);
     expect(own.every((i) => i.key.concept === "f1.statements")).toBe(true);
 
@@ -823,7 +820,7 @@ describe("fresh questions", () => {
   });
 });
 
-describe("spaced review", () => {
+describe("recall", () => {
   const lessonSet = (lesson: string) => ({
     context: "lesson" as const,
     purpose: "lesson" as const,
@@ -839,35 +836,86 @@ describe("spaced review", () => {
     expect(set.items.every((i) => i.key.concept === "f1.counting")).toBe(true);
   });
 
-  it("asks exactly three, on three different earlier ideas, the most faded first", async () => {
+  it("asks exactly five: three due, the most overdue first, then the two weakest", async () => {
     const id = await newLearner();
     const t = at("2026-12-10T09:00:00Z");
-    // Four mastered ideas, last reviewed 2, 9, 5 and 20 days ago, each with a 10-day stability.
-    const ago = { "f1.counting": 2, "f1.statements": 9, "f1.addition": 5, "f1.connectives": 20 };
-    for (const [conceptId, days] of Object.entries(ago)) {
+    // Four ideas past Practice, their first recall windows open three days after it:
+    // Connectives' since 23 November, Statements' 28 November, Addition's 4 December
+    // and Counting's 8 December. Division's opens on 12 December, so it is not due yet.
+    const practised = {
+      "f1.connectives": "2026-11-20",
+      "f1.statements": "2026-11-25",
+      "f1.addition": "2026-12-01",
+      "f1.counting": "2026-12-05",
+      "f1.division": "2026-12-09",
+    };
+    for (const [conceptId, day] of Object.entries(practised)) {
+      const when = at(`${day}T09:00:00Z`);
       await db.insert(conceptState).values({
         learnerId: id,
         conceptId,
-        practisedAt: at("2026-11-01T09:00:00Z"),
-        stability: 10,
+        practisedAt: when,
+        stability: 3,
         difficulty: 5,
-        lastReviewedAt: new Date(t.getTime() - days * 86_400_000),
-        dueAt: new Date(t.getTime() + (10 - days) * 86_400_000),
+        lastReviewedAt: when,
+        dueAt: new Date(when.getTime() + 3 * 86_400_000),
       });
     }
+    // Two ideas met but not yet past Practice: Multiplication weak in both systems,
+    // Place value weak only in reasoning.
+    await db.insert(conceptState).values([
+      {
+        learnerId: id,
+        conceptId: "f1.multiplication",
+        fluencyTheta: -4,
+        reasoningTheta: -4,
+        fluencyAttempts: 4,
+        reasoningAttempts: 2,
+      },
+      {
+        learnerId: id,
+        conceptId: "f1.place-value",
+        fluencyTheta: 3,
+        reasoningTheta: -2,
+        fluencyAttempts: 4,
+        reasoningAttempts: 2,
+      },
+    ]);
     const setId = (await createPracticeSet(db, id, lessonSet("f1.subtraction"), deps, t))!;
     const set = (await readSet(db, id, setId))!;
-    expect(set.items.slice(0, 3).map((i) => i.key.concept)).toEqual([
+    const recall = set.items.slice(0, RECALLS_PER_SET);
+    expect(recall.map((i) => i.key.concept)).toEqual([
       "f1.connectives",
       "f1.statements",
       "f1.addition",
+      "f1.multiplication",
+      "f1.place-value",
     ]);
+    expect(recall.every((i) => i.role === "recall")).toBe(true);
+    // System One only: a choice once past Practice, else the system the idea lags in, and
+    // never a long answer.
+    expect(recall.slice(0, 3).every((i) => i.mode === "fluency")).toBe(true);
+    expect(recall[4].mode).toBe("reasoning");
+    expect(recall.some((i) => isLongAnswer(i.key.answer))).toBe(false);
     // No more: the rest are the lesson's own.
-    expect(set.items.slice(3).every((i) => i.key.concept === "f1.subtraction")).toBe(true);
-    // Never the lesson's own idea, even when it is the most faded.
+    expect(set.items.slice(RECALLS_PER_SET).every((i) => i.key.concept === "f1.subtraction")).toBe(
+      true,
+    );
+    // Never the lesson's own idea, even when it is the most overdue.
     const again = (await createPracticeSet(db, id, lessonSet("f1.connectives"), deps, t))!;
-    const reviews = (await readSet(db, id, again))!.items.slice(0, 3).map((i) => i.key.concept);
-    expect(reviews).toEqual(["f1.statements", "f1.addition", "f1.counting"]);
+    const next = (await readSet(db, id, again))!.items.slice(0, RECALLS_PER_SET);
+    expect(next.map((i) => i.key.concept)).toEqual([
+      "f1.statements",
+      "f1.addition",
+      "f1.counting",
+      "f1.multiplication",
+      "f1.place-value",
+    ]);
+    // And every recall question is one never served before, in either set.
+    const prints = (await db.select().from(itemInstance).where(eq(itemInstance.learnerId, id)))
+      .filter((r) => r.role === "recall")
+      .map((r) => r.fingerprint);
+    expect(new Set(prints).size).toBe(prints.length);
   });
 });
 
@@ -1093,7 +1141,7 @@ describe("completing a lesson", () => {
 
   it("marks the recall questions on earlier ideas apart from the lesson's own", async () => {
     const { recall, own } = await startStatements();
-    expect(recall).toHaveLength(REVIEWS_PER_LESSON);
+    expect(recall).toHaveLength(RECALLS_PER_SET);
     expect(recall.every((i) => i.key.concept === "f1.counting")).toBe(true);
     expect(own.length).toBeGreaterThan(0);
     expect(own.every((i) => i.key.concept === "f1.statements" && i.replaces === null)).toBe(true);
@@ -1117,27 +1165,29 @@ describe("completing a lesson", () => {
     expect(await status(id, "f1.statements")).toBe("started");
 
     // A wrong recall answer shows the worked solution at once, and may be tried again.
-    const [first, second, third] = recall;
+    expect(recall).toHaveLength(RECALLS_PER_SET);
+    const [first, ...others] = recall;
+    const final = others.pop()!;
     const missed = await answer(id, first, false);
     expect(missed).toMatchObject({ solved: false, setFinished: false });
     expect(missed.solution).toBe(first.key.solution);
     const again = await answer(id, first, true);
     expect(again).toMatchObject({ first: false, solved: true });
 
-    expect((await answer(id, second, true)).setFinished).toBe(false);
+    for (const r of others) expect((await answer(id, r, true)).setFinished).toBe(false);
     // The last recall question answered wrong finishes the set, and the lesson is complete.
-    const last = await answer(id, third, false);
+    const last = await answer(id, final, false);
     expect(last).toMatchObject({ solved: false, setFinished: true });
-    expect(last.solution).toBe(third.key.solution);
+    expect(last.solution).toBe(final.key.solution);
     expect(await status(id, "f1.statements")).toBe("completed");
-    // It counts as a review of Counting from first answers: one right of three.
+    // It counts as a review of Counting from first answers: three right of five.
     const [row] = await db
       .select()
       .from(conceptState)
       .where(and(eq(conceptState.learnerId, id), eq(conceptState.conceptId, "f1.counting")));
     expect(row.lastReviewedAt?.toISOString()).toBe(t.toISOString());
     const set = (await readSet(db, id, setId))!;
-    expect(set.items.find((i) => i.instanceId === third.instanceId)).toMatchObject({
+    expect(set.items.find((i) => i.instanceId === final.instanceId)).toMatchObject({
       solved: false,
       revealed: false,
       attempts: 1,
@@ -1179,13 +1229,11 @@ describe("completing a lesson", () => {
       .from(itemInstance)
       .where(eq(itemInstance.learnerId, id));
     // Counting was last reviewed 15 days before, with 10 days' stability: its review was due.
-    expect(rows.filter((r) => r.role === "recall").map((r) => r.reviewDue)).toEqual([
-      true,
-      true,
-      true,
-    ]);
+    expect(rows.filter((r) => r.role === "recall").map((r) => r.reviewDue)).toEqual(
+      Array(RECALLS_PER_SET).fill(true),
+    );
     expect(rows.filter((r) => r.role === "own").every((r) => r.reviewDue === null)).toBe(true);
-    // Three right on one day: the first counts, and the next window opens seven days on.
+    // Five right on one day: the first counts, and the next window opens seven days on.
     const standing = await loadStanding(db, id, graph, await loadSnapshot(db, id, t));
     expect(standing.ideas.get("f1.counting")?.facts.recall).toMatchObject({ passed: 1 });
   });

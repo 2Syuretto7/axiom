@@ -1,8 +1,8 @@
 /**
- * A lesson's practice, set into the lesson itself. Three spaced repetition
- * review questions on earlier ideas open it, at the top of the page
- * (lib/learn/review.ts). Then each of the lesson's own questions appears just
- * after the section that teaches what it asks (its item's `after`), so theory
+ * A lesson's practice, set into the lesson itself. Five recall questions on
+ * earlier ideas open it, at the top of the page (lib/learn/review.ts). Then
+ * each of the lesson's own questions appears just after the section that
+ * teaches what it asks (its item's `after`), so theory
  * and practice read as one page: read a section, answer its questions, read
  * on. These parts are read per request, while the lesson text around them is
  * built once; they share one read of the learner's set through React's cache.
@@ -21,7 +21,7 @@ import { getCurrentLearnerId } from "@/lib/auth/session";
 import { findLesson, inLessonOrder } from "@/lib/content/lessons";
 import { db } from "@/lib/db/client";
 import { isOpenLesson, learning } from "@/lib/learn/app";
-import { REVIEWS_PER_LESSON, reviewOrder } from "@/lib/learn/review";
+import { RECALLS_PER_SET, hasEarlierIdeas } from "@/lib/learn/review";
 import { setShape } from "@/lib/learn/select";
 import { progressOf, questionLabels, settledItems } from "@/lib/learn/settle";
 import { loadStanding } from "@/lib/learn/standing";
@@ -48,7 +48,7 @@ type LessonPractice =
       tutor: boolean;
       done: boolean;
       count: { quick: number; slow: number };
-      /** How many spaced review questions will open them: three, or none before anything is learnt. */
+      /** How many recall questions will open them: five, or none before anything is learnt. */
       reviews: number;
     }
   | {
@@ -57,7 +57,7 @@ type LessonPractice =
       learnerId: string;
       set: SetState;
       lessonDone: boolean;
-      /** The spaced review questions that open the lesson. */
+      /** The recall questions that open the lesson. */
       reviews: Question[];
       /** Questions by section index; index `sections.length` holds any without a section. */
       bySection: Map<number, Question[]>;
@@ -89,17 +89,17 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
     // A set carries one long answer, System Two, when the lesson's ideas have any (lib/learn/select.ts).
     const items = lesson.teaches.flatMap((c) => learning().itemsByConcept.get(c) ?? []);
     const slow = items.some((i) => isLongAnswer(i.answer)) ? 1 : 0;
-    const earlier = reviewOrder(await loadProgress(db(), learnerId), lesson.teaches, new Date());
+    const earlier = hasEarlierIdeas(await loadProgress(db(), learnerId), lesson.teaches);
     return {
       kind: "start",
       tutor,
-      reviews: earlier.length > 0 ? REVIEWS_PER_LESSON : 0,
+      reviews: earlier ? RECALLS_PER_SET : 0,
       done: lessonDone,
       count: { quick: (shape.fluency + shape.reasoning) * n - slow, slow },
     };
   }
 
-  // The spaced reviews on earlier ideas come first; then the lesson's own, by
+  // The recall questions on earlier ideas come first; then the lesson's own, by
   // the section each question follows, then as the set was served, with any
   // fresh question in place of a shown solution straight after it.
   const { reviews: reviewItems, own, sectionOf } = inLessonOrder(lesson, set.items);
@@ -140,21 +140,21 @@ const lessonPractice = cache(async (lessonId: string): Promise<LessonPractice> =
 });
 
 /**
- * At the top of the lesson: the three spaced repetition review questions on
+ * At the top of the lesson: the five recall questions on
  * earlier ideas that open its practice. None before anything has been learnt.
  */
 export async function OpeningReview({ lessonId }: { lessonId: string }) {
   const p = await lessonPractice(lessonId);
   if (p.kind !== "set" || p.reviews.length === 0) return null;
   return (
-    <section aria-labelledby="spaced-review" className="mt-10" data-testid="spaced-review">
-      <h2 id="spaced-review" className="font-mono text-mono-section uppercase text-fg-faint">
-        Spaced review
+    <section aria-labelledby="recall" className="mt-10" data-testid="recall">
+      <h2 id="recall" className="font-mono text-mono-section uppercase text-fg-faint">
+        Recall
       </h2>
       <p className="mt-3 text-body text-fg-secondary">
-        {Say(p.reviews.length)} questions on earlier ideas, the ones most due for review, before the
-        lesson begins. Each needs an answer, not a right one: a wrong answer shows its worked
-        solution at once, and never holds the lesson back.
+        {Say(p.reviews.length)} questions on earlier ideas, the ones due and the ones you are
+        weakest on, before the lesson begins. They never hold this lesson back: each needs an
+        answer, not a right one, and a wrong answer shows its worked solution at once.
       </p>
       {p.reviews.map((q) => (
         <PracticeItem key={q.instanceId} {...q} />
@@ -183,7 +183,7 @@ export async function SectionPractice({
             ? "You have finished this lesson. For more practice, a fresh set of questions can sit among its sections again."
             : `${Say(p.count.quick + p.count.slow)} questions sit in this lesson, each just after the part it asks about: ${say(p.count.quick)} quick${p.count.slow ? ` and ${say(p.count.slow)} slow` : ""}. Each quick one, a choice of four or a short typed answer, is timed: it stays covered until you press Start, and its clock starts as it shows.${p.count.slow ? " The slow one is a proof or a written argument, with no clock." : ""} Only your first answer to each one counts, and the lesson is complete once every one is right.`}
           {p.reviews > 0
-            ? ` ${Say(p.reviews)} spaced review questions on earlier ideas open them, at the top of the page.`
+            ? ` ${Say(p.reviews)} recall questions on earlier ideas open them, at the top of the page.`
             : null}
         </p>
         <div className="mt-5">
@@ -230,7 +230,7 @@ export async function PracticeNote({ lessonId }: { lessonId: string }) {
       {p.finished === 0 ? (
         p.reviews.length > 0 ? (
           <>
-            {Say(p.reviews.length)} spaced review questions open this lesson, and{" "}
+            {Say(p.reviews.length)} recall questions open this lesson, and{" "}
             {say(p.total - p.reviews.length)} more sit in it, each just after the part it asks
             about. Only your first answer to each one counts
             {completes(p, "its own are all")}.
