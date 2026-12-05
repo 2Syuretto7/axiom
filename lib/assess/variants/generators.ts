@@ -27,6 +27,13 @@ import {
   NUMBER_LINE,
 } from "./foundations-4/integers";
 import { AMBIGUITY, ARGUMENT_MAPPING, EVIDENCE, USE_MENTION } from "./foundations-4/reading";
+import {
+  ADDING_FRACTIONS,
+  COMPARING,
+  EQUIVALENT,
+  FRACTIONS,
+  MULTIPLYING_FRACTIONS,
+} from "./foundations-5/fractions";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -63,6 +70,11 @@ export const GENERATORS: Record<string, Generator> = {
   ...USE_MENTION,
   ...ARGUMENT_MAPPING,
   ...EVIDENCE,
+  ...FRACTIONS,
+  ...EQUIVALENT,
+  ...COMPARING,
+  ...ADDING_FRACTIONS,
+  ...MULTIPLYING_FRACTIONS,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
