@@ -108,13 +108,13 @@ are marked.
   mention, charity, hidden premises, argument mapping and reconstruction. It has 163 practice
   items, five written proofs, four written arguments in standard form and three written
   objections, all graded by the rubric grader. Mini-capstone 4 closes it.
-- Foundations 5 is a draft, being written: 17 lessons, from fractions as parts and as division
-  to writing a philosophical essay, mixing fractions, the rational numbers, decimals, terminating
+- Foundations 5 is published: 17 lessons, from fractions as parts and as division to writing a
+  philosophical essay, mixing fractions, the rational numbers, decimals, terminating
   and repeating decimals, percentages and ratio with method in philosophy (what philosophy is,
   conceptual analysis, thought experiments, intuitions as evidence, reflective equilibrium,
   reading a philosophical text and writing an essay). It has 222 practice items, ten written
   proofs, two written arguments in standard form and five written objections, all graded by the
-  rubric grader. Mini-capstone 5 follows.
+  rubric grader. Mini-capstone 5 closes it.
 
 ## Answers and checking
 
