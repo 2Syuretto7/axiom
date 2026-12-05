@@ -128,6 +128,17 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f4.evidence",
     ],
   },
+  {
+    id: "foundations-5",
+    units: ["M0.1.5", "P0.3.1"],
+    lessons: [
+      "f5.fractions",
+      "f5.equivalent",
+      "f5.comparing",
+      "f5.adding-fractions",
+      "f5.multiplying-fractions",
+    ],
+  },
 ];
 
 export const COURSES: Course[] = [...MATHEMATICS, ...PHILOSOPHY];

@@ -315,6 +315,44 @@ const signedNumbers = (prompt: string) =>
 /** The first formula in a question, worked out over the integers. */
 const firstSigned = (prompt: string) => integer(signedArith(grab(prompt, /\$([^$]+)\$/)[0]));
 
+// Fractions, as exact pairs [numerator, denominator], worked apart from the generators.
+type Ratio = [number, number];
+
+/** A fraction in lowest terms with a positive denominator, by dividing out common primes one at a time. */
+function ratio(n: number, d: number): Ratio {
+  if (d < 0) [n, d] = [-n, -d];
+  if (n === 0) return [0, 1];
+  for (let p = 2; p <= Math.min(Math.abs(n), d); p++) {
+    while (n % p === 0 && d % p === 0) {
+      n /= p;
+      d /= p;
+    }
+  }
+  return [n, d];
+}
+
+const plus = ([a, b]: Ratio, [c, d]: Ratio) => ratio(a * d + c * b, b * d);
+const minus = ([a, b]: Ratio, [c, d]: Ratio) => ratio(a * d - c * b, b * d);
+const times = ([a, b]: Ratio, [c, d]: Ratio) => ratio(a * c, b * d);
+const over = ([a, b]: Ratio, [c, d]: Ratio) => ratio(a * d, b * c);
+
+/** A fraction as an answer: a whole number when its denominator is 1. */
+const fractionAnswer = ([n, d]: Ratio): Solution => ({
+  kind: "expression",
+  latex: d === 1 ? String(n) : n < 0 ? `-\\frac{${-n}}{${d}}` : `\\frac{${n}}{${d}}`,
+});
+
+/** Every fraction typeset in the question, in order. */
+const fractionsIn = (prompt: string): Ratio[] =>
+  [...prompt.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+/** The two fractions of a question that names exactly two. */
+function twoFractions(prompt: string): [Ratio, Ratio] {
+  const found = fractionsIn(prompt);
+  if (found.length !== 2) throw new Error(`Expected two fractions in: ${prompt}`);
+  return [found[0], found[1]];
+}
+
 // ---------------------------------------------------------------------------
 
 export const SOLVERS: Record<string, (prompt: string) => Solution> = {
@@ -698,6 +736,47 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   "f4.evidence.compare": (p) => {
     const [, treated, , untreated] = typeset(p);
     return integer(treated - untreated);
+  },
+  "f5.fractions.sharing": (p) => {
+    const [things, people] = numbers(p);
+    return fractionAnswer(ratio(things, people));
+  },
+  "f5.fractions.improper": (p) => {
+    const [whole, top, bottom] = grab(p, /\$(\d+)\\frac\{(\d+)\}\{(\d+)\}\$/).map(Number);
+    return fractionAnswer(plus([whole, 1], [top, bottom]));
+  },
+  "f5.fractions.of-amount": (p) => {
+    const [part] = fractionsIn(p);
+    const [amount] = numbers(p);
+    return fractionAnswer(times(part, [amount, 1]));
+  },
+  "f5.equivalent.missing": (p) => {
+    const [known] = fractionsIn(p);
+    const [bottom] = grab(p, /\\frac\{x\}\{(\d+)\}/).map(Number);
+    return fractionAnswer(times(known, [bottom, 1]));
+  },
+  "f5.equivalent.lowest": (p) => {
+    const [[n, d]] = fractionsIn(p);
+    return fractionAnswer(ratio(n, d));
+  },
+  "f5.comparing.larger": (p) => {
+    const [f, g] = twoFractions(p);
+    return fractionAnswer(ratio(...(minus(f, g)[0] > 0 ? f : g)));
+  },
+  "f5.comparing.lcd": (p) => {
+    const [[, b], [, d]] = twoFractions(p);
+    let l = b;
+    while (l % d !== 0) l += b;
+    return integer(l);
+  },
+  "f5.adding-fractions.sum": (p) => fractionAnswer(plus(...twoFractions(p))),
+  "f5.adding-fractions.difference": (p) => fractionAnswer(minus(...twoFractions(p))),
+  "f5.multiplying-fractions.product": (p) => fractionAnswer(times(...twoFractions(p))),
+  "f5.multiplying-fractions.quotient": (p) => fractionAnswer(over(...twoFractions(p))),
+  "f5.multiplying-fractions.pieces": (p) => {
+    const [piece] = fractionsIn(p);
+    const [length] = numbers(p);
+    return fractionAnswer(over([length, 1], piece));
   },
 };
 

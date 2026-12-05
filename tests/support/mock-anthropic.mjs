@@ -48,9 +48,19 @@ const anchors = [
   ),
   // Capstone parts are graded the same way, on their own route.
   ...yamlFiles("content/capstones").flatMap((file) =>
-    (parse(readFileSync(file, "utf8")).parts ?? []).flatMap((part) => asAnchors(part.answer)),
+    (parse(readFileSync(file, "utf8")).parts ?? []).flatMap((part) =>
+      asAnchors(part.answer).map((a) => ({ ...a, capstone: true })),
+    ),
   ),
 ];
+
+/**
+ * How long a capstone part takes to grade here. A real grading takes a
+ * while, and the capstone page says it is grading until the grade arrives;
+ * without a pause a fast machine can finish before the page looks, and the
+ * browser test never sees that state (tests/e2e/capstone.spec.ts).
+ */
+const CAPSTONE_GRADING_MS = 2000;
 
 function criteriaIds(body) {
   const props = body.output_config?.format?.schema?.properties?.criteria?.properties;
@@ -59,12 +69,17 @@ function criteriaIds(body) {
   return [...context.matchAll(/^- ([a-z-]+) \(/gm)].map((m) => m[1]);
 }
 
-function grade(body) {
+/** The anchor whose text is the answer being graded, if any. */
+function anchorFor(body) {
   const user = body.messages?.at(-1)?.content;
   const text = typeof user === "string" ? user : (user?.map((b) => b.text ?? "").join("") ?? "");
   const answer = /<answer>\n([\s\S]*?)\n<\/answer>/.exec(text)?.[1] ?? "";
   const lines = answer.split("\n").map((l) => l.replace(/^\d+: /, ""));
-  const anchor = anchors.find((a) => a.text === lines.join("\n"));
+  return anchors.find((a) => a.text === lines.join("\n"));
+}
+
+function grade(body) {
+  const anchor = anchorFor(body);
   const failure = anchor
     ? anchor.failsAt === null || anchor.failsAt === undefined
       ? null
@@ -219,7 +234,10 @@ createServer((req, res) => {
     if ("intent" in schema) res.end(stream(model, JSON.stringify(intent(body))));
     else if ("gives_answer" in schema) res.end(stream(model, JSON.stringify(leakCheck(body))));
     else if (tutor) res.end(stream(model, tutorReply(body), 6));
-    else res.end(stream(model, JSON.stringify(grade(body))));
+    else {
+      const pause = anchorFor(body)?.capstone ? CAPSTONE_GRADING_MS : 0;
+      setTimeout(() => res.end(stream(model, JSON.stringify(grade(body)))), pause);
+    }
   });
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Mock Messages API on http://127.0.0.1:${PORT} with ${anchors.length} anchors`);

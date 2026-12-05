@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 5: fractions and rationals, with philosophical method).
+  planned batch (Foundations 6: order and size, with first questions in philosophy).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -108,6 +108,10 @@ are marked.
   mention, charity, hidden premises, argument mapping and reconstruction. It has 163 practice
   items, five written proofs, four written arguments in standard form and three written
   objections, all graded by the rubric grader. Mini-capstone 4 closes it.
+- Foundations 5 is a draft, being written: fractions and rationals beside method in philosophy.
+  Its first five fraction lessons are in, from fractions as parts and as division to multiplying
+  and dividing fractions, with 66 practice items and five written proofs graded by the rubric
+  grader; the rest of the fraction lessons, the method lessons and mini-capstone 5 follow.
 
 ## Answers and checking
 
@@ -344,7 +348,7 @@ compressed. A change that needs more raises the cap there and says why.
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
-  Foundations 1 to 4 has generators
+  Foundations 1 to 4, and every fraction lesson of Foundations 5, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -417,10 +421,18 @@ compressed. A change that needs more raises the cap there and says why.
   times table changes by the same step past zero, the triangle inequality holds with equality
   exactly when the signs do not differ, a linked reason falls with any one of its premises while
   convergent reasons stand or fall apart, and copies of one source count as one.
+- Foundations 5's fraction lessons have one each, built on strips cut into equal parts
+  (`components/viz/fraction-strip.tsx`): fraction bar (Fractions as parts and as division),
+  equivalent bars (Equivalent fractions), fraction compare (Comparing fractions), fraction adder
+  (Adding and subtracting fractions) and the area model (Multiplying and dividing fractions).
+  Their rules are property-tested in `tests/unit/viz-rules-5.test.ts`: every fraction has exactly
+  one form in lowest terms, cutting every part again never changes the amount, comparing over the
+  least common denominator agrees with cross-multiplying, the mediant lies strictly between two
+  different fractions and is never their sum, and the area model's darker cells are the product.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts` and `foundations-4.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts` and `foundations-5.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 

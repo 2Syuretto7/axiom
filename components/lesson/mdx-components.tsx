@@ -13,6 +13,7 @@ import {
   Theorem,
 } from "./blocks";
 import { AnalogySorter } from "@/components/viz/analogy-sorter";
+import { AreaModel } from "@/components/viz/area-model";
 import { AreaSplitter } from "@/components/viz/area-splitter";
 import { ArgumentMapper } from "@/components/viz/argument-mapper";
 import { ArrayBuilder } from "@/components/viz/array-builder";
@@ -28,10 +29,14 @@ import { DigitSplitter } from "@/components/viz/digit-splitter";
 import { CharitySorter } from "@/components/viz/charity-sorter";
 import { DistanceLine } from "@/components/viz/distance-line";
 import { DilemmaTester } from "@/components/viz/dilemma-tester";
+import { EquivalentBars } from "@/components/viz/equivalent-bars";
 import { EuclidRectangles } from "@/components/viz/euclid-rectangles";
 import { ExplanationBoard } from "@/components/viz/explanation-board";
 import { FactorRectangles } from "@/components/viz/factor-rectangles";
 import { FactorTree } from "@/components/viz/factor-tree";
+import { FractionAdder } from "@/components/viz/fraction-adder";
+import { FractionBar } from "@/components/viz/fraction-bar";
+import { FractionCompare } from "@/components/viz/fraction-compare";
 import { GnomonSquares } from "@/components/viz/gnomon-squares";
 import { HiddenCause } from "@/components/viz/hidden-cause";
 import { GapFiller } from "@/components/viz/gap-filler";
@@ -169,4 +174,10 @@ export const lessonComponents: MDXComponents = {
   SupportMap,
   ReconstructionSorter,
   SourceTracer,
+  // Foundations 5, in lesson order.
+  FractionBar,
+  EquivalentBars,
+  FractionCompare,
+  FractionAdder,
+  AreaModel,
 };
