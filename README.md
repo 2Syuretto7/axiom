@@ -400,7 +400,10 @@ compressed. A change that needs more raises the cap there and says why.
 - Visualisations are our own React and SVG components in `components/viz/`, inside a `Figure` that
   gives each a text description. Each works by tap and from the keyboard (the matching explorer by
   drag too, with `use-drag-link.ts`), and says what it shows in a live region. Shared buttons,
-  steppers and toggles are in `controls.tsx`, all at least 40px each way.
+  steppers and toggles are in `controls.tsx`, all at least 40px each way. Lessons reach them
+  through `components/lesson/figures.tsx`, which loads each one with `next/dynamic`, so a lesson
+  downloads only the figures it shows rather than every batch's; each still renders on the
+  server, so nothing shifts while its script arrives.
 - Foundations 1 has one per lesson: the matching explorer (Counting), sorting tray (Statements),
   number-line jumps (Addition), switchboard (Connectives), base explorer (Place value), number line
   in reverse (Subtraction), argument mapper (Arguments), array builder (Multiplication), world grid
