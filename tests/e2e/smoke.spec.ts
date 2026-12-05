@@ -114,6 +114,7 @@ const PAGES = [
   "/capstones/f4.mini-4",
   "/capstones/f5.mini-5",
   "/capstones/f6.mini-6",
+  "/capstones/f7.mini-7",
   "/portfolio",
   "/no-such-page",
 ];
