@@ -110,6 +110,11 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f3.straw-man",
     ],
   },
+  {
+    id: "foundations-4",
+    units: ["M0.1.4", "P0.1.4"],
+    lessons: ["f4.negatives", "f4.number-line", "f4.adding", "f4.multiplying", "f4.absolute-value"],
+  },
 ];
 
 export const COURSES: Course[] = [...MATHEMATICS, ...PHILOSOPHY];

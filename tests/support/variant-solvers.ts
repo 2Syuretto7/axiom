@@ -235,6 +235,86 @@ function exponentOf(base: number, value: bigint): number {
   return e;
 }
 
+/**
+ * Works out a formula of integers as written in TeX: unary minus, +, -,
+ * \times, \div, powers, brackets and \abs{...}, with the usual order of
+ * operations (a power before an opposite, so -3^2 is -9). Its own small
+ * parser, sharing nothing with the generators.
+ */
+function signedArith(tex: string): number {
+  const src = tex
+    .replace(/\{,\}/g, "")
+    .replace(/\\abs\{/g, "|")
+    .replace(/\\times/g, "*")
+    .replace(/\\div/g, "/")
+    .replace(/\^\{(\d+)\}/g, "^$1")
+    .replace(/\s+/g, "");
+  // The \abs macro's closing brace, and only it, is left as a brace: read it as a closing bar.
+  let i = 0;
+  const peek = () => src[i];
+  const atom = (): number => {
+    if (peek() === "(") {
+      i++;
+      const v = sum();
+      if (src[i++] !== ")") throw new Error(`Unclosed bracket in ${tex}`);
+      return v;
+    }
+    if (peek() === "|") {
+      i++;
+      const v = sum();
+      if (src[i++] !== "}") throw new Error(`Unclosed absolute value in ${tex}`);
+      return Math.abs(v);
+    }
+    const m = /^\d+/.exec(src.slice(i));
+    if (!m) throw new Error(`Expected a number at ${i} in ${tex}`);
+    i += m[0].length;
+    return Number(m[0]);
+  };
+  const power = (): number => {
+    const base = atom();
+    if (peek() === "^") {
+      i++;
+      return base ** unary();
+    }
+    return base;
+  };
+  const unary = (): number => {
+    if (peek() === "-") {
+      i++;
+      return -unary();
+    }
+    return power();
+  };
+  const product = (): number => {
+    let v = unary();
+    while (peek() === "*" || peek() === "/") {
+      const op = src[i++];
+      const r = unary();
+      v = op === "*" ? v * r : v / r;
+    }
+    return v;
+  };
+  const sum = (): number => {
+    let v = product();
+    while (peek() === "+" || peek() === "-") {
+      const op = src[i++];
+      const r = product();
+      v = op === "+" ? v + r : v - r;
+    }
+    return v;
+  };
+  const v = sum();
+  if (i !== src.length) throw new Error(`Could not read all of ${tex}`);
+  return v;
+}
+
+/** The integers typeset on their own in a question, negatives included, in order. */
+const signedNumbers = (prompt: string) =>
+  [...prompt.matchAll(/\$(-?\d+)\$/g)].map((m) => Number(m[1]));
+
+/** The first formula in a question, worked out over the integers. */
+const firstSigned = (prompt: string) => integer(signedArith(grab(prompt, /\$([^$]+)\$/)[0]));
+
 // ---------------------------------------------------------------------------
 
 export const SOLVERS: Record<string, (prompt: string) => Solution> = {
@@ -528,6 +608,59 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     for (let i = 0; i < links; i++) n = (n * a) / b;
     return integer(n);
   },
+
+  // Foundations 4: every integer fact worked out from the formula as written,
+  // or by walking the number line one step at a time.
+  "f4.negatives.opposite": (p) => integer(-signedArith(grab(p, /opposite of \$(.+?)\$/)[0])),
+  "f4.negatives.nested": firstSigned,
+  "f4.negatives.below-zero": firstSigned,
+  "f4.negatives.falls": (p) => {
+    const [t, f] = signedNumbers(p);
+    let now = t;
+    for (let k = 0; k < f; k++) now--;
+    return integer(now);
+  },
+  "f4.number-line.left-of": (p) => {
+    const [dir, n] = grab(p, /one step to the (left|right) of \$(-?\d+)\$/);
+    return integer(Number(n) + (dir === "left" ? -1 : 1));
+  },
+  "f4.number-line.least": (p) =>
+    integer(signedNumbers(p).reduce((least, x) => (x < least ? x : least))),
+  "f4.number-line.steps": (p) => {
+    const [a, b] = signedNumbers(p);
+    let steps = 0;
+    for (let x = a; x < b; x++) steps++;
+    return integer(steps);
+  },
+  "f4.number-line.between": (p) => {
+    const [a, b] = signedNumbers(p);
+    let count = 0;
+    for (let x = a + 1; x < b; x++) count++;
+    return integer(count);
+  },
+  "f4.adding.sum": firstSigned,
+  "f4.adding.two-negatives": firstSigned,
+  "f4.adding.mixed": firstSigned,
+  "f4.adding.subtract-negative": firstSigned,
+  "f4.adding.rise": (p) => {
+    const [dawn, noon] = signedNumbers(p);
+    return integer(noon - dawn);
+  },
+  "f4.multiplying.pos-neg": firstSigned,
+  "f4.multiplying.neg-neg": firstSigned,
+  "f4.multiplying.sign": (p) => {
+    const v = signedArith(grab(p, /^Is \$(.+?)\$ positive/)[0]);
+    return { kind: "choice", options: [v > 0 ? "Positive" : v < 0 ? "Negative" : "Zero"] };
+  },
+  "f4.multiplying.divide": firstSigned,
+  "f4.multiplying.power": firstSigned,
+  "f4.absolute-value.of": firstSigned,
+  "f4.absolute-value.distance": (p) => {
+    const [a, b] = signedNumbers(p);
+    return integer(Math.max(a, b) - Math.min(a, b));
+  },
+  "f4.absolute-value.difference": firstSigned,
+  "f4.absolute-value.product": firstSigned,
 };
 
 /** The truth value of the formula in the world the question gives. */

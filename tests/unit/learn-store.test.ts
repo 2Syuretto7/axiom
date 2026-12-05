@@ -149,9 +149,15 @@ describe("content graph", () => {
     };
     expect(buildEngineGraph(drafted, { drafts: false }).lessons).toEqual([]);
     expect(buildEngineGraph(drafted, { drafts: true }).lessons.length).toBeGreaterThan(0);
-    // Published batches are offered everywhere.
+    // Published batches are offered everywhere, and a batch still in draft only where drafts are.
+    const published = new Set(
+      content.batches.filter((b) => b.status === "published").map((b) => b.id),
+    );
+    const publishedLessons = new Set(
+      content.lessons.filter((l) => published.has(l.batch)).map((l) => l.id),
+    );
     expect(buildEngineGraph(content, { drafts: false }).lessons.map((l) => l.id)).toEqual(
-      graph.lessons.map((l) => l.id),
+      graph.lessons.map((l) => l.id).filter((id) => publishedLessons.has(id)),
     );
   });
 });
