@@ -151,6 +151,11 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f5.essay",
     ],
   },
+  {
+    id: "foundations-6",
+    units: ["M0.1.6", "P0.3.2"],
+    lessons: ["f6.inequalities", "f6.rounding", "f6.magnitude", "f6.irrational"],
+  },
 ];
 
 export const COURSES: Course[] = [...MATHEMATICS, ...PHILOSOPHY];

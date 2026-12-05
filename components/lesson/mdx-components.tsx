@@ -45,11 +45,13 @@ import { FractionCompare } from "@/components/viz/fraction-compare";
 import { GapFiller } from "@/components/viz/gap-filler";
 import { GnomonSquares } from "@/components/viz/gnomon-squares";
 import { HiddenCause } from "@/components/viz/hidden-cause";
+import { InequalityMover } from "@/components/viz/inequality-mover";
 import { IntegerHops } from "@/components/viz/integer-hops";
 import { IntegerOrder } from "@/components/viz/integer-order";
 import { IntuitionSorter } from "@/components/viz/intuition-sorter";
 import { LawTester } from "@/components/viz/law-tester";
 import { LongDivision } from "@/components/viz/long-division";
+import { MagnitudeLadder } from "@/components/viz/magnitude-ladder";
 import { MatchingExplorer } from "@/components/viz/matching-explorer";
 import { MeaningPinner } from "@/components/viz/meaning-pinner";
 import { NumberLineJumps } from "@/components/viz/number-line-jumps";
@@ -62,6 +64,8 @@ import { PowerLadder } from "@/components/viz/power-ladder";
 import { ProportionTester } from "@/components/viz/proportion-tester";
 import { ReasonChain } from "@/components/viz/reason-chain";
 import { ReconstructionSorter } from "@/components/viz/reconstruction-sorter";
+import { RootSqueeze } from "@/components/viz/root-squeeze";
+import { RoundingBounds } from "@/components/viz/rounding-bounds";
 import { SampleDrawer } from "@/components/viz/sample-drawer";
 import { SharingTool } from "@/components/viz/sharing-tool";
 import { Sieve } from "@/components/viz/sieve";
@@ -204,4 +208,9 @@ export const lessonComponents: MDXComponents = {
   ProportionTester,
   TextRoleSorter,
   EssaySorter,
+  // Foundations 6, in lesson order.
+  InequalityMover,
+  RoundingBounds,
+  MagnitudeLadder,
+  RootSqueeze,
 };
