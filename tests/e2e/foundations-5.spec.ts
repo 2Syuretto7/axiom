@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fitsAndDescribes, openViz } from "./viz-helpers";
+import { fitsAndDescribes, openViz, sortCards } from "./viz-helpers";
 
 /**
  * Every visualisation in Foundations 5, at each size: it fits the screen, it
@@ -251,6 +251,204 @@ test.describe("proportion tester", () => {
     await choose(x.figure, "Taxi fare", "Relationship", "neither");
     await expect(x.status).toContainText("Neither y ÷ x nor x × y stays the same");
     await expect(x.figure.locator("th[data-steady]")).toHaveCount(0);
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("branch sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f5.philosophy", "branch-sorter", [
+      ["Does time really pass, or is its passing an illusion?", "Metaphysics"],
+      ["Can anyone know what will happen tomorrow?", "Epistemology"],
+      ["Is it ever right to break a promise?", "Ethics"],
+      ["Does anything at all follow from premises that contradict each other?", "Logic"],
+      ["Do numbers exist, or did people invent them?", "Metaphysics"],
+      [
+        "Is a belief justified when it comes from a reliable method, even if you cannot say why?",
+        "Epistemology",
+      ],
+      ["Do we owe more to people near us than to strangers far away?", "Ethics"],
+      ['Is "if P then Q" true whenever P is false?', "Logic"],
+    ]);
+  });
+});
+
+test.describe("analysis tester", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f5.analysis", "analysis-tester", [
+      ["Analysis: a bird is an animal that can fly. Case: a penguin.", "Fails necessity"],
+      ["Analysis: a bird is an animal that can fly. Case: a bat.", "Fails sufficiency"],
+      [
+        "Analysis: a square is a figure with four equal sides. Case: a rhombus with no right angle.",
+        "Fails sufficiency",
+      ],
+      [
+        "Analysis: a square is a figure with four equal sides. Case: a square of side 3 cm.",
+        "No counterexample",
+      ],
+      [
+        "Analysis: knowledge is justified true belief. Case: a true belief about the time, from a trusted clock that has stopped.",
+        "Fails sufficiency",
+      ],
+      [
+        "Analysis: a chair is a seat with four legs and a back, for one person. Case: an office chair on one central post.",
+        "Fails necessity",
+      ],
+    ]);
+  });
+});
+
+test.describe("thought experiment sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f5.thought-experiments", "thought-experiment-sorter", [
+      [
+        "Claim: people are just only because they fear being caught. Case: a ring makes its wearer invisible at will, and nothing else about their life changes.",
+        "Fair test",
+      ],
+      [
+        "Claim: people are just only because they fear being caught. Case: a ring makes its wearer invisible, and also makes them rich whenever they steal.",
+        "Flawed test",
+      ],
+      [
+        "Claim: only experiences matter. Case: a perfectly safe machine gives you any experiences you wish, for life.",
+        "Fair test",
+      ],
+      [
+        "Claim: only experiences matter. Case: a stranger's machine gives you pleasant experiences, but may break down at any time.",
+        "Flawed test",
+      ],
+      [
+        "Claim: every number ending in 5 is odd. Case: an even number that ends in 5.",
+        "Flawed test",
+      ],
+      [
+        "Claim: heavier bodies fall faster. Case: a heavy stone tied to a light one, dropped together.",
+        "Fair test",
+      ],
+    ]);
+  });
+});
+
+test.describe("intuition sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f5.intuitions", "intuition-sorter", [
+      [
+        "However the case is described, nearly everyone judges that torturing a cat for fun is wrong.",
+        "Good evidence",
+      ],
+      [
+        "People approve a health plan described as saving 200 of 600 lives, and reject it when told that 400 of the 600 will die.",
+        "Weakened",
+      ],
+      ["A shop owner feels sure that a rule closing shops on Sundays is unjust.", "Weakened"],
+      [
+        "Asked whether a person copied atom by atom on Mars is the same person, careful thinkers give firm and opposite answers.",
+        "Weakened",
+      ],
+      [
+        "Almost everyone who understands the stopped-clock case judges that the person looking did not know the time.",
+        "Good evidence",
+      ],
+      [
+        "Readers judge a case differently depending on which case they read just before it.",
+        "Weakened",
+      ],
+    ]);
+  });
+});
+
+test.describe("text role sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f5.reading", "text-role-sorter", [
+      [
+        "In what follows I defend the view that we may rely on intuitions about cases in philosophy.",
+        "Thesis",
+      ],
+      [
+        "Every argument must start from premises that we accept because, on reflection, they seem true.",
+        "Argument",
+      ],
+      [
+        "Intuitions about cases are seemings of just this kind, so they are no worse as starting points than any other premise.",
+        "Argument",
+      ],
+      [
+        "Critics point out that verdicts about the same case can shift with the way it is worded.",
+        "Objection",
+      ],
+      [
+        "But that shows only that some intuitions are unreliable, and we can test for it by describing each case in several ways.",
+        "Reply",
+      ],
+      [
+        "It may also be said that science, not intuition, should settle every question.",
+        "Objection",
+      ],
+      [
+        "Yet that claim is not itself something science could settle, so it rests on the kind of seeming it rejects.",
+        "Reply",
+      ],
+    ]);
+  });
+});
+
+test.describe("essay sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f5.essay", "essay-sorter", [
+      ["Since the dawn of time, humans have wondered about the mysteries of the universe.", "Cut"],
+      [
+        "I will argue that a thought experiment can refute a philosophical claim, even though the case it describes is only imagined.",
+        "Keep",
+      ],
+      [
+        "Many philosophical claims are about every possible case, so one possible case where such a claim fails refutes it.",
+        "Keep",
+      ],
+      ["Einstein used thought experiments, and he was a genius, so they must work.", "Cut"],
+      [
+        "The strongest objection is that an imagined case may not really be possible, and then it refutes nothing.",
+        "Keep",
+      ],
+      [
+        "In reply, I grant that the case must be possible, and argue that a careful description, checked for hidden contradictions, is good evidence that it is.",
+        "Keep",
+      ],
+      [
+        "Thought experiments are also used in physics, in ethics and in law, and there are many interesting examples.",
+        "Cut",
+      ],
+    ]);
+  });
+});
+
+test.describe("equilibrium board", () => {
+  test("clashes, reaches a cheap equilibrium by giving up judgements, then a real one", async ({
+    page,
+  }) => {
+    const x = await open(page, "equilibrium", "equilibrium-board");
+    await fitsAndDescribes(page, x.figure);
+    const mark = (i: number) => x.figure.locator(`li[data-case="${i}"]`);
+    const giveUp = (i: number) =>
+      x.figure
+        .getByRole("group", { name: `Judgement ${i + 1}`, exact: true })
+        .getByRole("button", { name: "Give up", exact: true });
+    await expect(x.status).toHaveAttribute("data-verdict", "clash");
+    await expect(x.status).toContainText("clashes with two judgements");
+    await expect(mark(0)).toHaveAttribute("data-mark", "clashes");
+    await expect(mark(1)).toHaveAttribute("data-mark", "fits");
+    await expect(async () => {
+      await giveUp(0).click();
+      await expect(mark(0)).toHaveAttribute("data-mark", "given-up", { timeout: 500 });
+    }).toPass();
+    await giveUp(2).click();
+    await expect(x.status).toHaveAttribute("data-verdict", "cheap");
+    await expect(x.status).toContainText("only by giving up two judgements");
+    await choose(x.figure, "Unless harm", "Principle", "cheap");
+    await expect(x.status).toContainText("take them back");
+    await x.press("Keep every judgement", "equilibrium");
+    await expect(x.status).toContainText("Equilibrium: the principle fits every judgement");
+    await choose(x.figure, "Unless better for you", "Principle", "clash");
+    await expect(x.status).toContainText("clashes with four judgements");
     await fitsAndDescribes(page, x.figure);
   });
 });
