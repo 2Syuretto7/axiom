@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 6: order and size, with first questions in philosophy).
+  planned batch (Foundations 7: propositional logic and quantifiers, with propositional testing).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -115,6 +115,11 @@ are marked.
   reading a philosophical text and writing an essay). It has 222 practice items, ten written
   proofs, two written arguments in standard form and five written objections, all graded by the
   rubric grader. Mini-capstone 5 closes it.
+- Foundations 6 is a draft, being written: order and size beside first questions in philosophy.
+  Its four mathematics lessons are in, on inequalities, rounding and estimation, orders of
+  magnitude and scientific notation, and numbers that are not fractions (the proof that no
+  fraction squares to 2), with 52 practice items and four written proofs graded by the rubric
+  grader; the philosophy lessons and mini-capstone 6 follow.
 
 ## Answers and checking
 
@@ -351,7 +356,7 @@ compressed. A change that needs more raises the cap there and says why.
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
-  Foundations 1 to 4, and every mathematics lesson of Foundations 5, has generators
+  Foundations 1 to 4, and every mathematics lesson of Foundations 5 and 6, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -449,10 +454,18 @@ compressed. A change that needs more raises the cap there and says why.
   with a kept judgement exactly when it permits what the judgement forbids or forbids what it
   permits, giving up just the clashing judgements always ends the clash, and equilibrium comes
   only from the principle that fits every judgement, with none given up.
+- Foundations 6's mathematics lessons have one each: both sides at once (Inequalities), what
+  rounds to the same (Rounding and estimation), powers of ten (Orders of magnitude and scientific
+  notation) and trapping a square root (Numbers that are not fractions), with their rules in
+  `lib/viz/order.ts`. They are property-tested in `tests/unit/viz-rules-6.test.ts`: adding any
+  number keeps an inequality, multiplying by a negative number reverses it and by 0 loses it,
+  every number from the lower bound up to the upper rounds to the same value and the next number
+  up does not, a product in scientific notation has exponent m + n or m + n + 1, and a square
+  root is trapped between two numbers a step apart that lands exactly only on a perfect square.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts` and `foundations-5.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts` and `foundations-6.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 

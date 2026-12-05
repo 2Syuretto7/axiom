@@ -855,6 +855,68 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     const [a, b, c] = grab(p, /\$(\d+) : (\d+) = (\d+) : x\$/).map(Number);
     return fractionAnswer(ratio(c * b, a));
   },
+  // Try whole numbers in turn: the largest that satisfies the inequality.
+  "f6.inequalities.largest": (p) => {
+    const [a, b, sign, c] = grab(p, /\$(\d+)x \+ (\d+) (<|\\le) (\d+)\$/);
+    const holds = (x: number) =>
+      sign === "<" ? Number(a) * x + Number(b) < Number(c) : Number(a) * x + Number(b) <= Number(c);
+    let x = 0;
+    while (holds(x + 1)) x++;
+    return integer(x);
+  },
+  // Try integers upwards from far below: the first that satisfies the inequality.
+  "f6.inequalities.smallest": (p) => {
+    const [c, a, sign, b] = grab(p, /\$(\d+) - (\d+)x (<|\\le) (\d+)\$/).map((t) =>
+      t === "<" || t === "\\le" ? t : Number(t),
+    ) as [number, number, string, number];
+    const holds = (x: number) => (sign === "<" ? c - a * x < b : c - a * x <= b);
+    let x = -1000;
+    while (!holds(x)) x++;
+    return integer(x);
+  },
+  // Rounding by digits: keep k of them after the point, and add one to the last if the next is 5 or more.
+  "f6.rounding.places": (p) => {
+    const [x, word] = grab(p, /Round \$(\d+\.\d+)\$ to (one|two) decimal places?\./);
+    const k = word === "one" ? 1 : 2;
+    const [whole, part] = x.split(".");
+    let kept = Number(whole + part.slice(0, k));
+    if (Number(part[k]) >= 5) kept += 1;
+    return decimalAnswer(ratio(kept, 10 ** k));
+  },
+  "f6.rounding.sig": (p) => {
+    const [x, word] = grab(p, /Round \$0\.(\d+)\$ to (one|two|three) significant figures?\./);
+    const s = ["one", "two", "three"].indexOf(word) + 1;
+    const lead = x.search(/[1-9]/);
+    let kept = Number(x.slice(lead, lead + s));
+    if (Number(x[lead + s] ?? "0") >= 5) kept += 1;
+    return decimalAnswer(ratio(kept, 10 ** (lead + s)));
+  },
+  // Count where the first figure sits relative to the ones place.
+  "f6.magnitude.exponent": (p) => {
+    const [text] = grab(p, /notation, \$([\d{},.]+)\$ is/);
+    const plainText = text.replace(/\{,\}/g, "");
+    if (plainText.startsWith("0.")) {
+      const after = plainText.slice(2);
+      return integer(-(after.search(/[1-9]/) + 1));
+    }
+    return integer(plainText.split(".")[0].length - 1);
+  },
+  "f6.magnitude.ordinary": (p) => {
+    const [a, n] = grab(p, /Write \$(\d(?:\.\d+)?) \\times 10\^\{(-\d+)\}\$/);
+    const [top, bottom] = decimalParts(a);
+    return decimalAnswer(ratio(top, bottom * 10 ** -Number(n)));
+  },
+  "f6.irrational.between": (p) => {
+    const [n, which] = grab(p, /\\sqrt\{(\d+)\}\$ lies between .+ the (smaller|larger) of them/);
+    let k = 0;
+    while ((k + 1) ** 2 <= Number(n)) k++;
+    return integer(which === "smaller" ? k : k + 1);
+  },
+  "f6.irrational.square": (p) => {
+    const [x] = grab(p, /Work out \$(\d+\.\d+)\^2\$/);
+    const r = decimalParts(x);
+    return decimalAnswer(times(r, r));
+  },
 };
 
 /** The truth value of the formula in the world the question gives. */
