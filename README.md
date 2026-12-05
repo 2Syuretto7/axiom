@@ -103,11 +103,11 @@ are marked.
   primes, prime factorisation, the highest common factor, the lowest common multiple and Euclid's
   algorithm with the fallacies, formal and informal. It has 197 practice items, two written proofs
   and two written objections, all graded by the rubric grader. Mini-capstone 3 closes it.
-- Foundations 4 is a draft, being written: 12 lessons, from negative numbers to weighing evidence,
-  mixing the integers, the number line, adding, multiplying and absolute value with ambiguity, use
-  and mention, charity, hidden premises, argument mapping and reconstruction. It has 163 practice
+- Foundations 4 is published: 12 lessons, from negative numbers to weighing evidence, mixing the
+  integers, the number line, adding, multiplying and absolute value with ambiguity, use and
+  mention, charity, hidden premises, argument mapping and reconstruction. It has 163 practice
   items, five written proofs, four written arguments in standard form and three written
-  objections, all graded by the rubric grader; mini-capstone 4 follows.
+  objections, all graded by the rubric grader. Mini-capstone 4 closes it.
 
 ## Answers and checking
 
