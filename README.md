@@ -123,12 +123,14 @@ are marked.
   paradoxes, Plato's cave and the dream argument). It has 156 practice items, four written
   proofs, four written arguments in standard form and four written objections, all graded by the
   rubric grader. Mini-capstone 6 closes it.
-- Foundations 7 is a draft: the first 8 of its 16 lessons, from truth tables to negating
-  compound statements, mixing propositional logic (truth tables, the conditional, the
-  biconditional, tautologies and contradictions, logical equivalence and negation) with
-  symbolising English arguments and testing them by truth table. They have 103 practice items,
-  six written proofs, a written argument in standard form and a written objection, all graded by
-  the rubric grader.
+- Foundations 7 is a draft: all 16 of its lessons, from truth tables to translating
+  mathematical English, mixing propositional logic (truth tables, the conditional, the
+  biconditional, tautologies and contradictions, logical equivalence, negation and the
+  contrapositive) and quantifiers (predicates, for all and there exists, nested quantifiers and
+  their negations) with symbolising English arguments, testing them by truth table and by the
+  short method, and necessary and sufficient conditions. They have 201 practice items, eleven
+  written proofs, a written argument in standard form and four written objections, all graded by
+  the rubric grader. Mini-capstone 7 is still to come.
 
 ## Answers and checking
 
@@ -366,7 +368,7 @@ compressed. A change that needs more raises the cap there and says why.
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
   Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
-  Foundations 7 but Symbolising arguments has generators
+  Foundations 7 but Symbolising arguments and Translating mathematical English has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -494,7 +496,21 @@ compressed. A change that needs more raises the cap there and says why.
   rows marked as counterexamples are exactly those with every premise true and the conclusion
   false; two sentences differ in no row exactly when they are equivalent; a number breaks a
   conditional exactly where the conditional is false; and every step of a negation pushed in is
-  equivalent to the one before, ending with every negation on a letter.
+  equivalent to the one before, ending with every negation on a letter. The second half has one
+  each too: the short method (The short truth-table method), four conditionals from one (The
+  contrapositive and the converse), necessary or sufficient (Necessary and sufficient
+  conditions), truth sets (Predicates), the domain decides (Universal and existential
+  quantifiers), the order of two quantifiers (Nested quantifiers), pushing a negation through
+  quantifiers (Negating quantified statements) and hearing the quantifiers (Translating
+  mathematical English). Their rules are in `lib/viz/logic.ts` and `lib/viz/quantifiers.ts`,
+  property-tested in `tests/unit/viz-rules-7-quantifiers.test.ts`: each step of the short method
+  fixes a letter only when its premise or conclusion forces it, and the method ends in a clash
+  exactly when the argument is valid, otherwise at a counterexample; a conditional and its
+  contrapositive are broken by the same numbers, as are the converse and the inverse; a truth
+  set follows its connective's table one value at a time; a claim with two quantifiers is read
+  off the rows and columns of its grid, and the ∃∀ order never holds where the ∀∃ order fails;
+  and every line of a negation pushed through quantifiers is equivalent to the one before in
+  every small world.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a

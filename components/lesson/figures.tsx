@@ -45,6 +45,9 @@ export const BranchSorter = dynamic(() =>
 export const CharitySorter = dynamic(() =>
   import("@/components/viz/charity-sorter").then((m) => m.CharitySorter),
 );
+export const ConditionSorter = dynamic(() =>
+  import("@/components/viz/condition-sorter").then((m) => m.ConditionSorter),
+);
 export const ConditionalTable = dynamic(() =>
   import("@/components/viz/conditional-table").then((m) => m.ConditionalTable),
 );
@@ -108,6 +111,9 @@ export const FactorRectangles = dynamic(() =>
 export const FactorTree = dynamic(() =>
   import("@/components/viz/factor-tree").then((m) => m.FactorTree),
 );
+export const FourConditionals = dynamic(() =>
+  import("@/components/viz/number-conditions").then((m) => m.FourConditionals),
+);
 export const FractionAdder = dynamic(() =>
   import("@/components/viz/fraction-adder").then((m) => m.FractionAdder),
 );
@@ -156,11 +162,17 @@ export const MagnitudeLadder = dynamic(() =>
 export const MatchingExplorer = dynamic(() =>
   import("@/components/viz/matching-explorer").then((m) => m.MatchingExplorer),
 );
+export const MathEnglishSorter = dynamic(() =>
+  import("@/components/viz/math-english-sorter").then((m) => m.MathEnglishSorter),
+);
 export const MeaningPinner = dynamic(() =>
   import("@/components/viz/meaning-pinner").then((m) => m.MeaningPinner),
 );
 export const NegationPusher = dynamic(() =>
   import("@/components/viz/negation-pusher").then((m) => m.NegationPusher),
+);
+export const NestedGrid = dynamic(() =>
+  import("@/components/viz/nested-grid").then((m) => m.NestedGrid),
 );
 export const NumberLineJumps = dynamic(() =>
   import("@/components/viz/number-line-jumps").then((m) => m.NumberLineJumps),
@@ -186,6 +198,12 @@ export const PowerLadder = dynamic(() =>
 export const ProportionTester = dynamic(() =>
   import("@/components/viz/proportion-tester").then((m) => m.ProportionTester),
 );
+export const QuantifierChecker = dynamic(() =>
+  import("@/components/viz/quantifier-checker").then((m) => m.QuantifierChecker),
+);
+export const QuantifierPusher = dynamic(() =>
+  import("@/components/viz/quantifier-pusher").then((m) => m.QuantifierPusher),
+);
 export const ReasonChain = dynamic(() =>
   import("@/components/viz/reason-chain").then((m) => m.ReasonChain),
 );
@@ -203,6 +221,9 @@ export const SampleDrawer = dynamic(() =>
 );
 export const SharingTool = dynamic(() =>
   import("@/components/viz/sharing-tool").then((m) => m.SharingTool),
+);
+export const ShortTable = dynamic(() =>
+  import("@/components/viz/short-table").then((m) => m.ShortTable),
 );
 export const Sieve = dynamic(() => import("@/components/viz/sieve").then((m) => m.Sieve));
 export const SignPattern = dynamic(() =>
@@ -252,6 +273,9 @@ export const TextRoleSorter = dynamic(() =>
 );
 export const ThoughtExperimentSorter = dynamic(() =>
   import("@/components/viz/thought-experiment-sorter").then((m) => m.ThoughtExperimentSorter),
+);
+export const TruthSet = dynamic(() =>
+  import("@/components/viz/number-conditions").then((m) => m.TruthSet),
 );
 export const UndoMachine = dynamic(() =>
   import("@/components/viz/undo-machine").then((m) => m.UndoMachine),

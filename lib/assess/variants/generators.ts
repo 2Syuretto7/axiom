@@ -45,6 +45,14 @@ import {
   TAUTOLOGIES,
   TRUTH_TABLES,
 } from "./foundations-7/logic";
+import { CONTRAPOSITIVE, SHORT_TABLE } from "./foundations-7/forms";
+import {
+  NECESSARY_SUFFICIENT,
+  NEGATING_QUANTIFIERS,
+  NESTED,
+  PREDICATES,
+  QUANTIFIERS,
+} from "./foundations-7/quantifiers";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -102,6 +110,13 @@ export const GENERATORS: Record<string, Generator> = {
   ...TABLE_TEST,
   ...EQUIVALENCE,
   ...NEGATION,
+  ...SHORT_TABLE,
+  ...CONTRAPOSITIVE,
+  ...NECESSARY_SUFFICIENT,
+  ...PREDICATES,
+  ...QUANTIFIERS,
+  ...NESTED,
+  ...NEGATING_QUANTIFIERS,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
@@ -167,6 +182,8 @@ export const FEWER_GENERATORS: Record<string, string> = {
   "f6.dream": "Every quick question reads a step of Descartes's doubt, written in English.",
   "f7.symbolising":
     "Every quick question turns an English sentence into symbols, or reads symbols back into English.",
+  "f7.math-english":
+    "Every quick question reads a sentence of mathematical English for the quantifiers or the arrow it carries, written or hidden.",
 };
 
 export const hasGenerator = (templateId: string) => templateId in GENERATORS;
