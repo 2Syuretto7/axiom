@@ -123,10 +123,10 @@ describe("the batches", () => {
     expect(byRule.map((b) => b.title)).toEqual(BATCHES.map((b) => b.title));
   });
 
-  it("name the next batch to write: Foundations 7, units 1 and 2 of M0.2 beside unit 1 of P0.2", () => {
+  it("name the next batch to write: Foundations 8, units 3 and 4 of M0.2 beside unit 2 of P0.2", () => {
     expect(nextBatch()).toMatchObject({
-      title: "Foundations 7",
-      units: ["M0.2.1", "P0.2.1", "M0.2.2"],
+      title: "Foundations 8",
+      units: ["M0.2.3", "P0.2.2", "M0.2.4"],
     });
   });
 });

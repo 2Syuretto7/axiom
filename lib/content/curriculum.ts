@@ -169,6 +169,20 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f6.dream",
     ],
   },
+  {
+    id: "foundations-7",
+    units: ["M0.2.1", "P0.2.1", "M0.2.2"],
+    lessons: [
+      "f7.truth-tables",
+      "f7.conditional",
+      "f7.biconditional",
+      "f7.symbolising",
+      "f7.tautologies",
+      "f7.table-test",
+      "f7.equivalence",
+      "f7.negation",
+    ],
+  },
 ];
 
 export const COURSES: Course[] = [...MATHEMATICS, ...PHILOSOPHY];

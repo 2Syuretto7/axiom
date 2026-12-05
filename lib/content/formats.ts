@@ -30,6 +30,7 @@ export const FORMATS_ENFORCED: ReadonlySet<string> = new Set<string>([
   "foundations-4",
   "foundations-5",
   "foundations-6",
+  "foundations-7",
 ]);
 
 /**
