@@ -138,6 +138,17 @@ export const FEWER_GENERATORS: Record<string, string> = {
     "Every quick question fits principles to judgements about cases written in English.",
   "f5.reading": "Every quick question reads the moves of a philosophical text written in English.",
   "f5.essay": "Every quick question judges the parts of a philosophical essay written in English.",
+  "f6.trolley":
+    "Every quick question weighs a case of saving some lives at the cost of others, described in English.",
+  "f6.socrates": "Every quick question reads a step of a Socratic examination, written in English.",
+  "f6.euthyphro":
+    "Every quick question asks which way an explanation runs, between a fact and an approval described in English.",
+  "f6.sorites":
+    "Every quick question weighs a vague word, or a premise of the paradox, written in English.",
+  "f6.theseus": "Every quick question reads a claim of sameness written in English.",
+  "f6.zeno": "Every quick question reads a step of one of Zeno's arguments, written in English.",
+  "f6.cave": "Every quick question reads Plato's story or his divided line, written in English.",
+  "f6.dream": "Every quick question reads a step of Descartes's doubt, written in English.",
 };
 
 export const hasGenerator = (templateId: string) => templateId in GENERATORS;

@@ -1,10 +1,12 @@
 /**
- * The rules behind the Foundations 6 mathematics figures. Each shows a fact
- * about order or size, so the code under it must obey that fact for every
- * input, not just the ones on screen.
+ * The rules behind the Foundations 6 figures that calculate: the four
+ * mathematics figures and Zeno's races. Each shows a fact about order or
+ * size, so the code under it must obey that fact for every input, not just
+ * the ones on screen.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { HEAD_START, chase, grouped, halving } from "@/lib/viz/zeno";
 import {
   both,
   bounds,
@@ -183,5 +185,56 @@ describe("trapping a square root", () => {
       ["1.414", "1.415"],
     ]);
     expect(trap(2, 2)).toMatchObject({ loSquared: "1.9881", hiSquared: "2.0164" });
+  });
+});
+
+describe("Zeno's races", () => {
+  it("leaves 1/2^n of the track after n halvings, and never more than the whole", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 30 }), (n) => {
+        const h = halving(n);
+        expect(h.whole).toBe(2 ** n);
+        expect(h.covered + 1).toBe(h.whole);
+        expect(10 ** h.below).toBeLessThan(h.whole);
+        expect(10 ** (h.below + 1)).toBeGreaterThanOrEqual(h.whole);
+      }),
+    );
+  });
+
+  it("passes a thousandth at 10 halvings and a millionth at 20", () => {
+    expect(halving(0)).toMatchObject({ whole: 1, covered: 0, below: 0 });
+    expect(halving(9).below).toBe(2);
+    expect(halving(10).below).toBe(3);
+    expect(halving(19).below).toBe(5);
+    expect(halving(20).below).toBe(6);
+    expect(grouped(halving(20).whole)).toBe("1,048,576");
+  });
+
+  it("keeps the tortoise ahead by a tenth of the last gap, where it was a stage before", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 12 }), (n) => {
+        const before = chase(n - 1);
+        const now = chase(n);
+        // Achilles reaches where the tortoise was.
+        expect(now.runMetres).toBeCloseTo(before.runMetres + before.gapMetres, 9);
+        // Meanwhile the tortoise, ten times slower, has moved on a tenth as far.
+        expect(now.gapMetres).toBeCloseTo(before.gapMetres / 10, 12);
+        // The tortoise is where its head start and a tenth of his run put it.
+        expect(now.runMetres + now.gapMetres).toBeCloseTo(HEAD_START + now.runMetres / 10, 9);
+        // Both are still short of where he draws level, 1000/9 m.
+        expect(now.runMetres + now.gapMetres).toBeLessThan(1000 / 9);
+      }),
+    );
+  });
+
+  it("writes the distances exactly", () => {
+    expect(chase(0)).toMatchObject({ run: "0", gap: String(HEAD_START) });
+    expect([1, 2, 3, 4, 5].map((n) => [chase(n).run, chase(n).gap])).toEqual([
+      ["100", "10"],
+      ["110", "1"],
+      ["111", "0.1"],
+      ["111.1", "0.01"],
+      ["111.11", "0.001"],
+    ]);
   });
 });
