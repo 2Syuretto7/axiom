@@ -353,6 +353,28 @@ function twoFractions(prompt: string): [Ratio, Ratio] {
   return [found[0], found[1]];
 }
 
+/** A decimal written in a question, such as 0.375, as a whole number over a power of ten, unreduced. */
+function decimalParts(text: string): Ratio {
+  const [whole, part = ""] = text.split(".");
+  return [Number(whole + part), 10 ** part.length];
+}
+
+/** A fraction whose decimal stops, written out by long division. */
+function decimalText([n, d]: Ratio): string {
+  const whole = Math.floor(n / d);
+  let r = n % d;
+  let digits = "";
+  while (r !== 0) {
+    if (digits.length > 12) throw new Error(`The decimal for ${n}/${d} does not stop`);
+    r *= 10;
+    digits += String(Math.floor(r / d));
+    r %= d;
+  }
+  return digits ? `${whole}.${digits}` : String(whole);
+}
+
+const decimalAnswer = (r: Ratio): Solution => ({ kind: "expression", latex: decimalText(r) });
+
 // ---------------------------------------------------------------------------
 
 export const SOLVERS: Record<string, (prompt: string) => Solution> = {
@@ -777,6 +799,61 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     const [piece] = fractionsIn(p);
     const [length] = numbers(p);
     return fractionAnswer(over([length, 1], piece));
+  },
+  "f5.rationals.sum-signed": (p) => {
+    const [a, b, op, c, d] = grab(
+      p,
+      /\$-\\frac\{(\d+)\}\{(\d+)\} ([+-]) \\frac\{(\d+)\}\{(\d+)\}\$/,
+    );
+    const first: Ratio = [-Number(a), Number(b)];
+    const second: Ratio = [Number(c), Number(d)];
+    return fractionAnswer(op === "+" ? plus(first, second) : minus(first, second));
+  },
+  "f5.rationals.midpoint": (p) => fractionAnswer(times(plus(...twoFractions(p)), [1, 2])),
+  "f5.decimals.to-decimal": (p) => {
+    const [[n, d]] = fractionsIn(p);
+    return decimalAnswer([n, d]);
+  },
+  "f5.decimals.to-fraction": (p) => {
+    const [n, d] = decimalParts(grab(p, /Write \$(\d+\.\d+)\$/)[0]);
+    return fractionAnswer(ratio(n, d));
+  },
+  "f5.decimals.shift": (p) => {
+    const [x, op, f] = grab(p, /\$(\d+\.\d+) \\(times|div) (\d+)\$/);
+    const [n, d] = decimalParts(x);
+    return decimalAnswer(op === "times" ? [n * Number(f), d] : [n, d * Number(f)]);
+  },
+  // The kth digit after the point of a/b is the last digit of the whole part of a × 10^k / b.
+  "f5.repeating.digit": (p) => {
+    const [word] = grab(p, /What is the (\w+) digit after the point/);
+    const k = ["first", "second", "third", "fourth", "fifth", "sixth"].indexOf(word) + 1;
+    const [[a, b]] = fractionsIn(p);
+    return integer(Math.floor((a * 10 ** k) / b) % 10);
+  },
+  "f5.repeating.to-fraction": (p) => {
+    const [block] = grab(p, /0\.\\overline\{(\d+)\}/);
+    return fractionAnswer(ratio(Number(block), 10 ** block.length - 1));
+  },
+  "f5.percentages.of": (p) => {
+    const [percent, amount] = grab(p, /\$(\d+)\\%\$ of \$(\d+)\$/).map(Number);
+    return fractionAnswer(times([percent, 100], [amount, 1]));
+  },
+  "f5.percentages.change": (p) => {
+    const [from, to] = plain(p);
+    return fractionAnswer(ratio(Math.abs(to - from) * 100, from));
+  },
+  "f5.ratio.share": (p) => {
+    const [total, a, b, which] = grab(
+      p,
+      /₹(\d+) is shared in the ratio \$(\d+) : (\d+)\$\. How many rupees is the (larger|smaller) share/,
+    );
+    const [x, y] = [Number(a), Number(b)];
+    const part = which === "larger" ? Math.max(x, y) : Math.min(x, y);
+    return fractionAnswer(ratio(Number(total) * part, x + y));
+  },
+  "f5.ratio.missing": (p) => {
+    const [a, b, c] = grab(p, /\$(\d+) : (\d+) = (\d+) : x\$/).map(Number);
+    return fractionAnswer(ratio(c * b, a));
   },
 };
 

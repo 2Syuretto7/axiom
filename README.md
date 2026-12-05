@@ -109,9 +109,10 @@ are marked.
   items, five written proofs, four written arguments in standard form and three written
   objections, all graded by the rubric grader. Mini-capstone 4 closes it.
 - Foundations 5 is a draft, being written: fractions and rationals beside method in philosophy.
-  Its first five fraction lessons are in, from fractions as parts and as division to multiplying
-  and dividing fractions, with 66 practice items and five written proofs graded by the rubric
-  grader; the rest of the fraction lessons, the method lessons and mini-capstone 5 follow.
+  Its ten mathematics lessons are in, from fractions as parts and as division through the
+  rational numbers, decimals, terminating and repeating decimals and percentages to ratio and
+  proportion, with 131 practice items and ten written proofs graded by the rubric grader; the
+  method lessons and mini-capstone 5 follow.
 
 ## Answers and checking
 
@@ -348,7 +349,7 @@ compressed. A change that needs more raises the cap there and says why.
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
-  Foundations 1 to 4, and every fraction lesson of Foundations 5, has generators
+  Foundations 1 to 4, and every mathematics lesson of Foundations 5, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -429,6 +430,15 @@ compressed. A change that needs more raises the cap there and says why.
   one form in lowest terms, cutting every part again never changes the amount, comparing over the
   least common denominator agrees with cross-multiplying, the mediant lies strictly between two
   different fractions and is never their sum, and the area model's darker cells are the product.
+- Foundations 5's lessons on rationals, decimals, percentages and ratio have one each: room
+  between (Rational numbers), the place value chart (Decimals), long division (Terminating and
+  repeating decimals), changes in a row (Percentages) and the proportion tester (Ratio and
+  proportion), with their rules in `lib/viz/rationals.ts`. They are property-tested in
+  `tests/unit/viz-rules-5b.test.ts`: a rational found between two rationals is always strictly
+  between, multiplying by 10 moves every digit one place and keeps them all, long division stops
+  or repeats within as many steps as the denominator and stops exactly when the denominator has
+  no primes but 2 and 5, the same percentage back never returns to the start while the change
+  that undoes it always does, and a table is direct, inverse or neither exactly as its rule is.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a

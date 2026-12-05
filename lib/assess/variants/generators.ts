@@ -34,6 +34,7 @@ import {
   FRACTIONS,
   MULTIPLYING_FRACTIONS,
 } from "./foundations-5/fractions";
+import { DECIMALS, PERCENTAGES, RATIO, RATIONALS, REPEATING } from "./foundations-5/numbers";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -75,6 +76,11 @@ export const GENERATORS: Record<string, Generator> = {
   ...COMPARING,
   ...ADDING_FRACTIONS,
   ...MULTIPLYING_FRACTIONS,
+  ...RATIONALS,
+  ...DECIMALS,
+  ...REPEATING,
+  ...PERCENTAGES,
+  ...RATIO,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
