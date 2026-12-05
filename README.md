@@ -115,14 +115,14 @@ are marked.
   reading a philosophical text and writing an essay). It has 222 practice items, ten written
   proofs, two written arguments in standard form and five written objections, all graded by the
   rubric grader. Mini-capstone 5 closes it.
-- Foundations 6 is a draft, being written: 12 lessons, from inequalities to Descartes's dream
-  argument, mixing order and size (inequalities, rounding and estimation, orders of magnitude and
+- Foundations 6 is published: 12 lessons, from inequalities to Descartes's dream argument,
+  mixing order and size (inequalities, rounding and estimation, orders of magnitude and
   scientific notation, and numbers that are not fractions, with the proof that no fraction
   squares to 2) with first questions in philosophy (the trolley problem, Socrates and the
   examined life, the Euthyphro dilemma, the sorites paradox, the ship of Theseus, Zeno's
   paradoxes, Plato's cave and the dream argument). It has 156 practice items, four written
   proofs, four written arguments in standard form and four written objections, all graded by the
-  rubric grader; mini-capstone 6 follows.
+  rubric grader. Mini-capstone 6 closes it.
 
 ## Answers and checking
 
