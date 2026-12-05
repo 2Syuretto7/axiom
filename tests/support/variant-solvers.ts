@@ -661,6 +661,44 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
   },
   "f4.absolute-value.difference": firstSigned,
   "f4.absolute-value.product": firstSigned,
+
+  // Foundations 4, reading and reconstruction.
+  "f4.ambiguity.spoken": (p) => {
+    const [a, b, c, first] = grab(
+      p,
+      /"(\S+) plus (\S+) times (\S+)" can be read with the (\w+) done first/,
+    );
+    const [x, y, z] = [a, b, c].map(readWords);
+    return integer(first === "adding" ? (x + y) * z : x + y * z);
+  },
+  "f4.ambiguity.minus": (p) => integer(signedArith(grab(p, /can be read as \$(.+?)\$/)[0])),
+  "f4.use-mention.base-names": (p) => {
+    const [word, numeral] = grab(p, /In base (\w+), which number does the numeral "(\d+)" name/);
+    const base = readWords(word);
+    let value = 0;
+    for (const digit of numeral) value = value * base + Number(digit);
+    return integer(value);
+  },
+  "f4.use-mention.letters": (p) => {
+    const [word] = grab(p, /The word "([a-z-]+)"/);
+    return integer([...word].filter((ch) => ch >= "a" && ch <= "z").length);
+  },
+  "f4.argument-mapping.reasons": (p) => {
+    const numbers = (text: string) => [...text.matchAll(/\$(\d+)\$/g)].map((m) => Number(m[1]));
+    const [body, falseText] = grab(p, /premises\. (.+)\. If (.+?) turns? out false/);
+    const reasons = body.split("; ").map(numbers);
+    const falsified = numbers(falseText);
+    return integer(reasons.filter((r) => !r.some((x) => falsified.includes(x))).length);
+  },
+  "f4.evidence.sources": (p) => {
+    const [witnesses] = grab(p, /the other \$(\d+)\$ each quote/);
+    const agencies = (p.match(/copy (one news agency|another agency)/g) ?? []).length;
+    return integer(agencies + Number(witnesses));
+  },
+  "f4.evidence.compare": (p) => {
+    const [, treated, , untreated] = typeset(p);
+    return integer(treated - untreated);
+  },
 };
 
 /** The truth value of the formula in the world the question gives. */

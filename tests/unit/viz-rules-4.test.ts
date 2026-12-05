@@ -1,7 +1,8 @@
 /**
- * The rules behind the Foundations 4 visualisations. Each tool shows a
- * theorem about the integers in action, so the code under it must obey it
- * for every input, not just the ones on screen.
+ * The rules behind the Foundations 4 visualisations. Each integer tool shows
+ * a theorem about the integers in action, and each reading tool a rule about
+ * arguments and sources, so the code under it must obey it for every input,
+ * not just the ones on screen.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -18,6 +19,18 @@ import {
   signOf,
   triangle,
 } from "@/lib/viz/integers";
+import {
+  holds,
+  independent,
+  liveReasons,
+  origin,
+  reports,
+  stands,
+  supportKind,
+  trace,
+  type Claim,
+  type Source,
+} from "@/lib/viz/reading";
 
 const int = fc.integer({ min: -60, max: 60 });
 
@@ -150,5 +163,110 @@ describe("printing", () => {
     expect(signed(0)).toBe("0");
     expect(bracketed(-3)).toBe("(−3)");
     expect(bracketed(4)).toBe("4");
+  });
+});
+
+/** A random argument map: basic premises, then one conclusion with groups of them as reasons. */
+const argumentMap = fc
+  .array(fc.integer({ min: 1, max: 3 }), { minLength: 1, maxLength: 4 })
+  .map((sizes) => {
+    const claims: Claim[] = [];
+    const reasons: number[][] = [];
+    let id = 1;
+    for (const size of sizes) {
+      const group: number[] = [];
+      for (let i = 0; i < size; i++) {
+        claims.push({ id, text: `Premise ${id}`, reasons: [] });
+        group.push(id++);
+      }
+      reasons.push(group);
+    }
+    claims.push({ id, text: "Conclusion", reasons });
+    return claims;
+  });
+
+describe("support maps", () => {
+  it("keep a conclusion standing on exactly the reasons with no premise withdrawn", () => {
+    fc.assert(
+      fc.property(argumentMap, fc.array(fc.integer({ min: 1, max: 12 })), (claims, out) => {
+        const withdrawn = new Set(out);
+        const main = claims.at(-1)!;
+        const live = liveReasons(claims, withdrawn, main.id);
+        expect(live).toEqual(main.reasons.filter((g) => g.every((p) => !withdrawn.has(p))));
+        expect(stands(claims, withdrawn, main.id)).toBe(live.length > 0);
+      }),
+    );
+  });
+
+  it("bring down a whole linked reason with any one of its premises", () => {
+    const claims: Claim[] = [
+      { id: 1, text: "Every multiple of 6 is even.", reasons: [] },
+      { id: 2, text: "42 is a multiple of 6.", reasons: [] },
+      { id: 3, text: "42 is even.", reasons: [[1, 2]] },
+    ];
+    expect(supportKind(claims[2])).toBe("linked");
+    expect(stands(claims, new Set(), 3)).toBe(true);
+    expect(stands(claims, new Set([1]), 3)).toBe(false);
+    expect(stands(claims, new Set([2]), 3)).toBe(false);
+  });
+
+  it("let convergent reasons stand or fall separately, and a chain fall at any link", () => {
+    const claims: Claim[] = [
+      { id: 1, text: "Body clocks run late.", reasons: [] },
+      { id: 2, text: "Short sleep means less learning.", reasons: [] },
+      { id: 3, text: "Early starts mean less learning.", reasons: [[1, 2]] },
+      { id: 4, text: "Attendance rose elsewhere.", reasons: [] },
+      { id: 5, text: "Start at nine.", reasons: [[3], [4]] },
+    ];
+    expect(supportKind(claims[4])).toBe("convergent");
+    expect(liveReasons(claims, new Set([2]), 5)).toEqual([[4]]);
+    expect(stands(claims, new Set([2]), 3)).toBe(false);
+    expect(stands(claims, new Set([2]), 5)).toBe(true);
+    expect(stands(claims, new Set([2, 4]), 5)).toBe(false);
+  });
+});
+
+const STORY: Source[] = [
+  { id: "witness", label: "a witness", from: null },
+  { id: "gauge", label: "a river gauge", from: null },
+  { id: "agency", label: "an agency", from: "witness" },
+  { id: "a", label: "Paper A", from: "agency" },
+  { id: "b", label: "Paper B", from: "agency" },
+  { id: "c", label: "Paper C", from: "gauge" },
+];
+
+describe("sources", () => {
+  it("trace each report back to where it started", () => {
+    expect(trace(STORY, "a")).toEqual(["a", "agency", "witness"]);
+    expect(origin(STORY, "c")).toBe("gauge");
+    expect(reports(STORY).map((r) => r.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("count copies of one source as one", () => {
+    expect(independent(STORY, ["a", "b"])).toBe(1);
+    expect(independent(STORY, ["a", "b", "c"])).toBe(2);
+  });
+
+  it("let every report on a ruled-out chain fall, and no other", () => {
+    fc.assert(
+      fc.property(fc.subarray(STORY.map((s) => s.id)), (out) => {
+        const ruledOut = new Set(out);
+        for (const r of reports(STORY)) {
+          expect(holds(STORY, ruledOut, r.id)).toBe(
+            trace(STORY, r.id).every((s) => !ruledOut.has(s)),
+          );
+        }
+      }),
+    );
+    expect(holds(STORY, new Set(["witness"]), "a")).toBe(false);
+    expect(holds(STORY, new Set(["witness"]), "c")).toBe(true);
+  });
+
+  it("refuse a loop of sources", () => {
+    const loop: Source[] = [
+      { id: "x", label: "X", from: "y" },
+      { id: "y", label: "Y", from: "x" },
+    ];
+    expect(() => trace(loop, "x")).toThrow();
   });
 });

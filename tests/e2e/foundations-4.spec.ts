@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fitsAndDescribes, openViz } from "./viz-helpers";
+import { fitsAndDescribes, openViz, sortCards } from "./viz-helpers";
 
 /**
  * Every visualisation in Foundations 4, at each size: it fits the screen, it
@@ -123,6 +123,164 @@ test.describe("distance on the line", () => {
     await times(x.figure.getByRole("button", { name: "Less: second number" }), 6);
     await expect(x.status).toHaveAttribute("data-verdict", "equal");
     await expect(x.status).toContainText("|−3 + (−1)| = 4");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("ambiguity sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f4.ambiguity", "ambiguity-sorter", [
+      ["I'll meet you at the bank.", "Ambiguous"],
+      ["Bring a large bag on the trip.", "Vague"],
+      ["I saw the man with the telescope.", "Ambiguous"],
+      ["The hall was crowded.", "Vague"],
+      ["Every pupil read a book.", "Ambiguous"],
+      ["Arun is old enough to know better.", "Vague"],
+    ]);
+  });
+});
+
+test.describe("use and mention sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f4.use-mention", "use-mention-sorter", [
+      ["Chennai is on the coast.", "About the thing"],
+      ['"Chennai" has seven letters.', "About the word"],
+      ["Twelve has six factors.", "About the thing"],
+      ['"12" has two digits.', "About the word"],
+      ['"Twelve" rhymes with "delve".', "About the word"],
+      ["Twelve is more than seven.", "About the thing"],
+    ]);
+  });
+});
+
+test.describe("charity sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f4.charity", "charity-sorter", [
+      [
+        'Said: "Two minuses make a plus." Read as: subtracting a negative number is the same as adding its opposite.',
+        "Charitable",
+      ],
+      [
+        'Said: "Two minuses make a plus." Read as: adding two negative numbers always gives a positive number.',
+        "Uncharitable",
+      ],
+      [
+        `Said: "Nobody goes to that café any more, it's too crowded." Read as: the speaker's friends have stopped going because it is always full.`,
+        "Charitable",
+      ],
+      [
+        `Said: "Nobody goes to that café any more, it's too crowded." Read as: the café is empty and full at the same time.`,
+        "Uncharitable",
+      ],
+      [
+        `Said: "You can't trust the weather forecast." Read as: every forecast ever made has been wrong.`,
+        "Uncharitable",
+      ],
+      [
+        `Said: "You can't trust the weather forecast." Read as: forecasts are wrong often enough that you should not rely on one when it matters.`,
+        "Charitable",
+      ],
+    ]);
+  });
+});
+
+test.describe("gap filler", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f4.hidden-premises", "gap-filler", [
+      [
+        "Meera is a vegetarian, so she won't want the fish curry. Hidden premise: vegetarians do not eat fish.",
+        "Fills the gap",
+      ],
+      [
+        "Meera is a vegetarian, so she won't want the fish curry. Hidden premise: nobody eats fish curry.",
+        "Too strong",
+      ],
+      [
+        "Meera is a vegetarian, so she won't want the fish curry. Hidden premise: some vegetarians avoid fish.",
+        "Leaves a gap",
+      ],
+      [
+        "The number is a multiple of 6, so it is even. Hidden premise: every multiple of 6 is a multiple of 2.",
+        "Fills the gap",
+      ],
+      [
+        "The number is a multiple of 6, so it is even. Hidden premise: every whole number is even.",
+        "Too strong",
+      ],
+      [
+        "The number is a multiple of 6, so it is even. Hidden premise: some multiples of 6 are even.",
+        "Leaves a gap",
+      ],
+    ]);
+  });
+});
+
+test.describe("support map", () => {
+  test("keeps convergent reasons apart and brings linked ones down together", async ({ page }) => {
+    const x = await open(page, "argument-mapping", "support-map");
+    await fitsAndDescribes(page, x.figure);
+    const claim = (n: number) => x.figure.locator(`[data-claim="${n}"]`);
+    await expect(x.status).toHaveAttribute("data-verdict", "supported");
+    await expect(claim(3)).toContainText("From 1 and 2, linked");
+    await expect(claim(5)).toContainText("From 3; from 4: convergent");
+    await x.press("Withdraw premise 2", "weakened");
+    await expect(claim(3)).toHaveAttribute("data-stands", "false");
+    await expect(claim(3)).toContainText("Falls");
+    await expect(claim(5)).toHaveAttribute("data-stands", "true");
+    await expect(x.status).toContainText("on 1 of its 2 reasons");
+    await x.button("Withdraw premise 4").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "unsupported");
+    await expect(claim(5)).toHaveAttribute("data-stands", "false");
+    await choose(x.figure, "Proof by cases", "Argument", "supported");
+    await x.button("Withdraw premise 5").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "unsupported");
+    await expect(x.status).toContainText("its premises are linked");
+    await expect(claim(6)).toHaveAttribute("data-stands", "false");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("reconstruction sorter", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f4.reconstruction", "reconstruction-sorter", [
+      [
+        "The council plans to cut down six of the banyan trees on Station Road to widen it.",
+        "Set aside",
+      ],
+      ["A wider road brings more cars, not shorter journeys.", "Premise"],
+      ["So widening Station Road will not ease the traffic.", "Intermediate conclusion"],
+      ["The trees shade the only route most children walk to school.", "Premise"],
+      ["Who could look at those trees and not love them?", "Set aside"],
+      ["The council should keep the trees.", "Main conclusion"],
+    ]);
+  });
+});
+
+test.describe("source tracer", () => {
+  test("counts copies of one source as one, and lets them fall together", async ({ page }) => {
+    const x = await open(page, "evidence", "source-tracer");
+    await fitsAndDescribes(page, x.figure);
+    const report = (id: string) => x.figure.locator(`[data-report="${id}"]`);
+    await expect(x.status).toHaveAttribute("data-verdict", "one-source");
+    await expect(x.figure.locator("[data-report]")).toHaveCount(5);
+    await expect(x.status).toContainText("5 reports");
+    await expect(report("courier")).toContainText(
+      "The Daily Courier, from a news agency, from one unnamed person close to the team",
+    );
+    await x.press("One unnamed person close to the team", "all-fall");
+    await expect(x.figure.locator('[data-stands="false"]')).toHaveCount(5);
+    await choose(x.figure, "The flood", "Story", "independent");
+    await expect(x.status).toContainText("4 reports, from 3 independent sources");
+    await x.figure
+      .getByRole("group", { name: "Rule out" })
+      .getByRole("button", { name: "A news agency", exact: true })
+      .click();
+    await expect(x.status).toHaveAttribute("data-verdict", "some-stand");
+    await expect(x.status).toContainText(
+      "2 of 4 reports fall; 2 reports still stand, on 2 independent sources",
+    );
+    await expect(report("radio")).toHaveAttribute("data-stands", "true");
+    await expect(report("times")).toHaveAttribute("data-stands", "false");
     await fitsAndDescribes(page, x.figure);
   });
 });

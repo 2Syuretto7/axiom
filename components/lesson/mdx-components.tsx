@@ -18,12 +18,14 @@ import { ArgumentMapper } from "@/components/viz/argument-mapper";
 import { ArrayBuilder } from "@/components/viz/array-builder";
 import { BaseExplorer } from "@/components/viz/base-explorer";
 import { BellTimeline } from "@/components/viz/bell-timeline";
+import { AmbiguitySorter } from "@/components/viz/ambiguity-sorter";
 import { BelowZero } from "@/components/viz/below-zero";
 import { ConditionalTable } from "@/components/viz/conditional-table";
 import { ConverseFinder } from "@/components/viz/converse-finder";
 import { CounterexampleHunter } from "@/components/viz/counterexample-hunter";
 import { DefinitionTester } from "@/components/viz/definition-tester";
 import { DigitSplitter } from "@/components/viz/digit-splitter";
+import { CharitySorter } from "@/components/viz/charity-sorter";
 import { DistanceLine } from "@/components/viz/distance-line";
 import { DilemmaTester } from "@/components/viz/dilemma-tester";
 import { EuclidRectangles } from "@/components/viz/euclid-rectangles";
@@ -32,6 +34,7 @@ import { FactorRectangles } from "@/components/viz/factor-rectangles";
 import { FactorTree } from "@/components/viz/factor-tree";
 import { GnomonSquares } from "@/components/viz/gnomon-squares";
 import { HiddenCause } from "@/components/viz/hidden-cause";
+import { GapFiller } from "@/components/viz/gap-filler";
 import { IntegerHops } from "@/components/viz/integer-hops";
 import { IntegerOrder } from "@/components/viz/integer-order";
 import { LawTester } from "@/components/viz/law-tester";
@@ -46,7 +49,11 @@ import { ReasonChain } from "@/components/viz/reason-chain";
 import { SampleDrawer } from "@/components/viz/sample-drawer";
 import { SharingTool } from "@/components/viz/sharing-tool";
 import { Sieve } from "@/components/viz/sieve";
+import { ReconstructionSorter } from "@/components/viz/reconstruction-sorter";
 import { SignPattern } from "@/components/viz/sign-pattern";
+import { SourceTracer } from "@/components/viz/source-tracer";
+import { SupportMap } from "@/components/viz/support-map";
+import { UseMentionSorter } from "@/components/viz/use-mention-sorter";
 import { SlopeWalker } from "@/components/viz/slope-walker";
 import { SortingTray } from "@/components/viz/sorting-tray";
 import { SoundnessSorter } from "@/components/viz/soundness-sorter";
@@ -151,8 +158,15 @@ export const lessonComponents: MDXComponents = {
   StrawManSorter,
   // Foundations 4, in lesson order.
   BelowZero,
+  AmbiguitySorter,
+  UseMentionSorter,
   IntegerOrder,
   IntegerHops,
+  CharitySorter,
   SignPattern,
+  GapFiller,
   DistanceLine,
+  SupportMap,
+  ReconstructionSorter,
+  SourceTracer,
 };

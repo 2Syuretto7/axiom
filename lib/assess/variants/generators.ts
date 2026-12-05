@@ -26,6 +26,7 @@ import {
   NEGATIVES,
   NUMBER_LINE,
 } from "./foundations-4/integers";
+import { AMBIGUITY, ARGUMENT_MAPPING, EVIDENCE, USE_MENTION } from "./foundations-4/reading";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -58,6 +59,10 @@ export const GENERATORS: Record<string, Generator> = {
   ...ADDING,
   ...MULTIPLYING,
   ...ABSOLUTE_VALUE,
+  ...AMBIGUITY,
+  ...USE_MENTION,
+  ...ARGUMENT_MAPPING,
+  ...EVIDENCE,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
@@ -92,6 +97,12 @@ export const FEWER_GENERATORS: Record<string, string> = {
     "One generator, for a dilemma that leaves out a remainder. The other quick questions sort English sentences into contraries and contradictories.",
   "f3.source": "Every quick question weighs who said something and why, in English.",
   "f3.straw-man": "Every quick question compares an argument with its English restatement.",
+  "f4.argument-mapping":
+    "One generator, for counting the reasons that survive when premises fall. The other quick questions read the structure of arguments written in English.",
+  "f4.charity": "Every quick question chooses between readings of something said in English.",
+  "f4.hidden-premises":
+    "Every quick question finds the unstated premise of an argument written in English.",
+  "f4.reconstruction": "Every quick question sorts the parts of a passage written in English.",
 };
 
 export const hasGenerator = (templateId: string) => templateId in GENERATORS;

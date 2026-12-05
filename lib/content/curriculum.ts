@@ -113,7 +113,20 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
   {
     id: "foundations-4",
     units: ["M0.1.4", "P0.1.4"],
-    lessons: ["f4.negatives", "f4.number-line", "f4.adding", "f4.multiplying", "f4.absolute-value"],
+    lessons: [
+      "f4.negatives",
+      "f4.ambiguity",
+      "f4.use-mention",
+      "f4.number-line",
+      "f4.adding",
+      "f4.charity",
+      "f4.multiplying",
+      "f4.hidden-premises",
+      "f4.absolute-value",
+      "f4.argument-mapping",
+      "f4.reconstruction",
+      "f4.evidence",
+    ],
   },
 ];
 
