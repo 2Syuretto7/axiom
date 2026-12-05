@@ -103,10 +103,11 @@ are marked.
   primes, prime factorisation, the highest common factor, the lowest common multiple and Euclid's
   algorithm with the fallacies, formal and informal. It has 197 practice items, two written proofs
   and two written objections, all graded by the rubric grader. Mini-capstone 3 closes it.
-- Foundations 4 is a draft, being written: integers beside reading and reconstruction. Its five
-  integer lessons are in, from negative numbers to absolute value, with 71 practice items and five
-  written proofs graded by the rubric grader; the reading and reconstruction lessons and
-  mini-capstone 4 follow.
+- Foundations 4 is a draft, being written: 12 lessons, from negative numbers to weighing evidence,
+  mixing the integers, the number line, adding, multiplying and absolute value with ambiguity, use
+  and mention, charity, hidden premises, argument mapping and reconstruction. It has 163 practice
+  items, five written proofs, four written arguments in standard form and three written
+  objections, all graded by the rubric grader; mini-capstone 4 follows.
 
 ## Answers and checking
 
@@ -343,7 +344,7 @@ compressed. A change that needs more raises the cap there and says why.
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
-  Foundations 1, 2 and 3, and every integer lesson of Foundations 4, has generators
+  Foundations 1 to 4 has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -404,13 +405,18 @@ compressed. A change that needs more raises the cap there and says why.
   `tests/unit/viz-rules-3.test.ts`: the sieve leaves exactly the primes, every factor tree ends at
   the same primes, Euclid's squares fill the rectangle and end at the highest common factor, and
   the hidden cause's pattern vanishes within each kind of weather.
-- Foundations 4's integer lessons have one each, on a number line that runs below zero
-  (`components/viz/integer-line.tsx`): below zero (Negative numbers), order on the line (The
+- Foundations 4 has one per lesson too. The integer lessons draw on a number line that runs below
+  zero (`components/viz/integer-line.tsx`): below zero (Negative numbers), order on the line (The
   integer number line), integer hops (Adding and subtracting integers), sign pattern (Multiplying
-  integers) and distance on the line (Absolute value). Their rules are property-tested in
-  `tests/unit/viz-rules-4.test.ts`: every subtraction lands somewhere and adding back undoes it,
-  taking opposites reverses every order, a times table changes by the same step past zero, and the
-  triangle inequality holds with equality exactly when the signs do not differ.
+  integers) and distance on the line (Absolute value). The reading lessons have the ambiguity
+  sorter (Ambiguity and vagueness), use and mention sorter (Use and mention), charity sorter (The
+  principle of charity), gap filler (Hidden premises), support map (Argument mapping),
+  reconstruction sorter (Reconstructing arguments) and source tracer (Weighing evidence and
+  sources). Their rules are property-tested in `tests/unit/viz-rules-4.test.ts`: every
+  subtraction lands somewhere and adding back undoes it, taking opposites reverses every order, a
+  times table changes by the same step past zero, the triangle inequality holds with equality
+  exactly when the signs do not differ, a linked reason falls with any one of its premises while
+  convergent reasons stand or fall apart, and copies of one source count as one.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
