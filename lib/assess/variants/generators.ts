@@ -36,6 +36,15 @@ import {
 } from "./foundations-5/fractions";
 import { DECIMALS, PERCENTAGES, RATIO, RATIONALS, REPEATING } from "./foundations-5/numbers";
 import { INEQUALITIES, IRRATIONAL, MAGNITUDE, ROUNDING } from "./foundations-6/order";
+import {
+  BICONDITIONAL,
+  CONDITIONAL,
+  EQUIVALENCE,
+  NEGATION,
+  TABLE_TEST,
+  TAUTOLOGIES,
+  TRUTH_TABLES,
+} from "./foundations-7/logic";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -86,6 +95,13 @@ export const GENERATORS: Record<string, Generator> = {
   ...ROUNDING,
   ...MAGNITUDE,
   ...IRRATIONAL,
+  ...TRUTH_TABLES,
+  ...CONDITIONAL,
+  ...BICONDITIONAL,
+  ...TAUTOLOGIES,
+  ...TABLE_TEST,
+  ...EQUIVALENCE,
+  ...NEGATION,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
@@ -149,6 +165,8 @@ export const FEWER_GENERATORS: Record<string, string> = {
   "f6.zeno": "Every quick question reads a step of one of Zeno's arguments, written in English.",
   "f6.cave": "Every quick question reads Plato's story or his divided line, written in English.",
   "f6.dream": "Every quick question reads a step of Descartes's doubt, written in English.",
+  "f7.symbolising":
+    "Every quick question turns an English sentence into symbols, or reads symbols back into English.",
 };
 
 export const hasGenerator = (templateId: string) => templateId in GENERATORS;

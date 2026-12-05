@@ -37,6 +37,7 @@ import { DoubleEffectSorter } from "@/components/viz/double-effect-sorter";
 import { DoubtSorter } from "@/components/viz/doubt-sorter";
 import { ElenchusSorter } from "@/components/viz/elenchus-sorter";
 import { EquilibriumBoard } from "@/components/viz/equilibrium-board";
+import { EquivalenceChecker } from "@/components/viz/equivalence-checker";
 import { EquivalentBars } from "@/components/viz/equivalent-bars";
 import { EssaySorter } from "@/components/viz/essay-sorter";
 import { EuclidRectangles } from "@/components/viz/euclid-rectangles";
@@ -61,6 +62,8 @@ import { LongDivision } from "@/components/viz/long-division";
 import { MagnitudeLadder } from "@/components/viz/magnitude-ladder";
 import { MatchingExplorer } from "@/components/viz/matching-explorer";
 import { MeaningPinner } from "@/components/viz/meaning-pinner";
+import { NegationPusher } from "@/components/viz/negation-pusher";
+import { IffGrid, PromiseGrid } from "@/components/viz/number-conditions";
 import { NumberLineJumps } from "@/components/viz/number-line-jumps";
 import { NumberLineReverse } from "@/components/viz/number-line-reverse";
 import { OrderStepper } from "@/components/viz/order-stepper";
@@ -87,11 +90,15 @@ import { StrawManSorter } from "@/components/viz/straw-man-sorter";
 import { StrengthSorter } from "@/components/viz/strength-sorter";
 import { SupportMap } from "@/components/viz/support-map";
 import { Switchboard } from "@/components/viz/switchboard";
+import { SymbolSorter } from "@/components/viz/symbol-sorter";
+import { TableBuilder } from "@/components/viz/table-builder";
+import { TautologySorter } from "@/components/viz/tautology-sorter";
 import { TextRoleSorter } from "@/components/viz/text-role-sorter";
 import { ThoughtExperimentSorter } from "@/components/viz/thought-experiment-sorter";
 import { UndoMachine } from "@/components/viz/undo-machine";
 import { UseMentionSorter } from "@/components/viz/use-mention-sorter";
 import { VaguenessSorter } from "@/components/viz/vagueness-sorter";
+import { ValidityTable } from "@/components/viz/validity-table";
 import { WorldGrid } from "@/components/viz/world-grid";
 
 /** Plain markdown elements, styled for long-form reading. */
@@ -229,4 +236,13 @@ export const lessonComponents: MDXComponents = {
   RootSqueeze,
   DividedLineSorter,
   DoubtSorter,
+  // Foundations 7, in lesson order.
+  TableBuilder,
+  PromiseGrid,
+  IffGrid,
+  SymbolSorter,
+  TautologySorter,
+  ValidityTable,
+  EquivalenceChecker,
+  NegationPusher,
 };

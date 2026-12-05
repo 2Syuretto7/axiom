@@ -7,7 +7,15 @@
  */
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
 import { parseFormula } from "@/lib/assess/logic/formula";
-import { entails, evaluate, letters, rows } from "@/lib/assess/logic/truth-table";
+import {
+  entails,
+  equivalent,
+  evaluate,
+  isContradiction,
+  isTautology,
+  letters,
+  rows,
+} from "@/lib/assess/logic/truth-table";
 
 export type Solution =
   | { kind: "expression"; latex: string }
@@ -917,7 +925,110 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     const r = decimalParts(x);
     return decimalAnswer(times(r, r));
   },
+
+  // Foundations 7
+  "f7.truth-tables.main": (p) => {
+    const f = parseFormula(grab(p, /main connective of \$(.+)\$\?/)[0]);
+    const symbol: Record<string, string> = {
+      not: "$\\neg$",
+      and: "$\\land$",
+      or: "$\\lor$",
+      implies: "$\\to$",
+    };
+    return { kind: "choice", options: [symbol[f.kind]] };
+  },
+  "f7.truth-tables.rows": (p) =>
+    integer(2 ** letters(parseFormula(grab(p, /truth table of \$(.+)\$ have\?/)[0])).length),
+  // The row, counted from 1, of the table over the named letters that matches every value given.
+  "f7.truth-tables.row-number": (p) => {
+    const [named, values] = grab(p, /standard order for (.+?), which row makes (.+)\?/);
+    const names = [...named.matchAll(/\$([A-Z])\$/g)].map((m) => m[1]);
+    const given = Object.fromEntries(
+      [...values.matchAll(/\$([A-Z])\$ (true|false)/g)].map((m) => [m[1], m[2] === "true"]),
+    );
+    return integer(rows(names).findIndex((v) => names.every((n) => v[n] === given[n])) + 1);
+  },
+  "f7.conditional.false-rows": rowsWith,
+  "f7.conditional.numbers": (p) => {
+    const [n, a, b] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$ is "if \$n\$ is a multiple of \$(\d+)\$, then \$n\$ is a multiple of \$(\d+)\$" false/,
+    ).map(Number);
+    return integer(from(1, n).filter((x) => x % a === 0 && x % b !== 0).length);
+  },
+  "f7.biconditional.numbers": (p) => {
+    const [n, a, b] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$ is "\$n\$ is a multiple of \$(\d+)\$ if and only if \$n\$ is a multiple of \$(\d+)\$" false/,
+    ).map(Number);
+    return integer(from(1, n).filter((x) => (x % a === 0) !== (x % b === 0)).length);
+  },
+  "f7.biconditional.true-rows": rowsWith,
+  "f7.tautologies.kind": (p) => {
+    const f = parseFormula(grab(p, /Is \$(.+)\$ a tautology/)[0]);
+    const kind = isTautology(f)
+      ? "A tautology"
+      : isContradiction(f)
+        ? "A contradiction"
+        : "Contingent";
+    return { kind: "choice", options: [kind] };
+  },
+  "f7.tautologies.count": (p) => integer(listed(p).filter(isTautology).length),
+  "f7.table-test.verdict": (p) => {
+    const [a, b, c] = argumentIn(p);
+    return {
+      kind: "choice",
+      options: [
+        entails([a, b], c).valid
+          ? "Valid: no row has true premises and a false conclusion"
+          : "Invalid: some row has true premises and a false conclusion",
+      ],
+    };
+  },
+  "f7.table-test.counter-rows": (p) => {
+    const [a, b, c] = argumentIn(p);
+    const counter = rows(letters(a, b, c)).filter(
+      (v) => evaluate(a, v) && evaluate(b, v) && !evaluate(c, v),
+    );
+    return integer(counter.length);
+  },
+  "f7.equivalence.differ": (p) => {
+    const [a, b] = grab(p, /do \$(.+?)\$ and \$(.+?)\$ differ\?/).map(parseFormula);
+    return integer(rows(letters(a, b)).filter((v) => evaluate(a, v) !== evaluate(b, v)).length);
+  },
+  "f7.equivalence.count": equivalentCount,
+  "f7.negation.range": (p) => {
+    const [top, a, left, right, b] = grab(
+      p,
+      /from \$0\$ to \$(\d+)\$ make the negation of "\$(\d+) (<|\\le) x (<|\\le) (\d+)\$" true/,
+    );
+    const below = (x: number, y: number, op: string) => (op === "<" ? x < y : x <= y);
+    const holds = (x: number) => below(Number(a), x, left) && below(x, Number(b), right);
+    return integer(from(0, Number(top)).filter((x) => !holds(x)).length);
+  },
+  "f7.negation.count": equivalentCount,
 };
+
+/** The rows of its table in which the question's formula has the truth value it asks about. */
+function rowsWith(prompt: string): Solution {
+  const [text, value] = grab(prompt, /rows is \$(.+)\$ (true|false)\?/);
+  const f = parseFormula(text);
+  return integer(rows(letters(f)).filter((v) => evaluate(f, v) === (value === "true")).length);
+}
+
+/** The formulas of a numbered list, one to a line. */
+const listed = (prompt: string) =>
+  [...prompt.matchAll(/^\d+\. \$(.+)\$$/gm)].map((m) => parseFormula(m[1]));
+
+/** An argument's two premises and its conclusion, as the question gives them. */
+const argumentIn = (prompt: string) =>
+  grab(prompt, /premises \$(.+?)\$ and \$(.+?)\$ and conclusion \$(.+?)\$/).map(parseFormula);
+
+/** How many sentences of the list are equivalent to the one the question names. */
+function equivalentCount(prompt: string): Solution {
+  const target = parseFormula(grab(prompt, /equivalent to \$(.+?)\$\?/)[0]);
+  return integer(listed(prompt).filter((f) => equivalent(f, target)).length);
+}
 
 /** The truth value of the formula in the world the question gives. */
 function truthValue(prompt: string): Solution {

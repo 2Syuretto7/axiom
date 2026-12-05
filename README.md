@@ -123,6 +123,12 @@ are marked.
   paradoxes, Plato's cave and the dream argument). It has 156 practice items, four written
   proofs, four written arguments in standard form and four written objections, all graded by the
   rubric grader. Mini-capstone 6 closes it.
+- Foundations 7 is a draft: the first 8 of its 16 lessons, from truth tables to negating
+  compound statements, mixing propositional logic (truth tables, the conditional, the
+  biconditional, tautologies and contradictions, logical equivalence and negation) with
+  symbolising English arguments and testing them by truth table. They have 103 practice items,
+  six written proofs, a written argument in standard form and a written objection, all graded by
+  the rubric grader.
 
 ## Answers and checking
 
@@ -359,7 +365,8 @@ compressed. A change that needs more raises the cap there and says why.
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
-  Foundations 1 to 4, and every mathematics lesson of Foundations 5 and 6, has generators
+  Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
+  Foundations 7 but Symbolising arguments has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -473,10 +480,22 @@ compressed. A change that needs more raises the cap there and says why.
   `lib/viz/zeno.ts`, property-tested in `tests/unit/viz-rules-6.test.ts`: after n halvings
   1/2^n of the track is left, and at each stage of the chase Achilles reaches where the tortoise
   was while the tortoise moves on a tenth as far, both short of 111 1/9 m.
+- Foundations 7's lessons have one each: building a table (Truth tables), testing a promise (The
+  conditional), both directions (If and only if), English into symbols (Symbolising arguments),
+  three kinds of sentence (Tautologies and contradictions), the table test (Testing validity by
+  truth table), same in every row (Logical equivalence) and pushing a negation in (Negating
+  compound statements). Their rules are in `lib/viz/logic.ts`, worked out by the same parser and
+  truth tables that mark the questions, and property-tested in `tests/unit/viz-rules-7.test.ts`:
+  a table built column by column ends with the column the marker gives the whole sentence, each
+  part after its own parts; an argument is valid exactly when its conclusion follows, and the
+  rows marked as counterexamples are exactly those with every premise true and the conclusion
+  false; two sentences differ in no row exactly when they are equivalent; a number breaks a
+  conditional exactly where the conditional is false; and every step of a negation pushed in is
+  equivalent to the one before, ending with every negation on a letter.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts` and `foundations-6.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts` and `foundations-7.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 
