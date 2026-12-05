@@ -137,6 +137,11 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f5.comparing",
       "f5.adding-fractions",
       "f5.multiplying-fractions",
+      "f5.rationals",
+      "f5.decimals",
+      "f5.repeating",
+      "f5.percentages",
+      "f5.ratio",
     ],
   },
 ];

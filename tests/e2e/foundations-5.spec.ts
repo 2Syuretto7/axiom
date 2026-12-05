@@ -141,3 +141,116 @@ test.describe("area model", () => {
     await fitsAndDescribes(page, x.figure);
   });
 });
+
+test.describe("room between", () => {
+  test("finds a rational between, again and again, and the gap never closes", async ({ page }) => {
+    const x = await open(page, "rationals", "density-zoom");
+    await fitsAndDescribes(page, x.figure);
+    await expect(x.status).toHaveAttribute("data-verdict", "start");
+    await x.press("Find one between", "between");
+    await expect(x.status).toContainText("Between 1/3 and 1/2 lies 5/12, their average");
+    await expect(x.status).toContainText("The gap from 1/3 is now 1/12");
+    await x.button("Find one between").click();
+    await expect(x.status).toContainText("Between 1/3 and 5/12 lies 3/8");
+    await times(x.button("Find one between"), 6);
+    await expect(x.button("Find one between")).toBeDisabled();
+    await expect(x.figure.getByTestId("points")).toHaveAttribute("data-count", "8");
+    await expect(x.status).toContainText("The gap from 1/3 is now 1/1536");
+    await choose(x.figure, "The mediant", "Find a number between by", "start");
+    await x.press("Find one between", "between");
+    await expect(x.status).toContainText("Between 1/3 and 1/2 lies 2/5, their mediant");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("place value chart", () => {
+  test("moves every digit a place at a time, and keeps them on the chart", async ({ page }) => {
+    const x = await open(page, "decimals", "place-value-chart");
+    await fitsAndDescribes(page, x.figure);
+    const cell = (place: number) => x.figure.locator(`td[data-place="${place}"]`);
+    await expect(cell(0)).toHaveAttribute("data-digit", "3");
+    await expect(cell(-2)).toHaveAttribute("data-digit", "7");
+    await x.press("Multiply by 10", "times");
+    await expect(x.status).toContainText("3.47 × 10 = 34.7");
+    await expect(x.status).toContainText("every digit moved one place to the left");
+    await expect(cell(1)).toHaveAttribute("data-digit", "3");
+    await expect(cell(-1)).toHaveAttribute("data-digit", "7");
+    await x.button("Multiply by 10").click();
+    await expect(x.status).toContainText("3.47 × 100 = 347");
+    await expect(x.button("Multiply by 10")).toBeDisabled();
+    await x.button("Divide by 10").click();
+    await x.button("Divide by 10").click();
+    await x.press("Divide by 10", "divided");
+    await expect(x.status).toContainText("3.47 ÷ 10 = 0.347");
+    await expect(x.button("Divide by 10")).toBeDisabled();
+    await choose(x.figure, "0.052", "Number", "start");
+    await expect(cell(-2)).toHaveAttribute("data-digit", "5");
+    await expect(x.status).toContainText("0.052 has its digits in hundredths, thousandths");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("long division", () => {
+  test("stops at a remainder of 0, or repeats from the remainder that comes back", async ({
+    page,
+  }) => {
+    const x = await open(page, "repeating", "long-division");
+    await fitsAndDescribes(page, x.figure);
+    await expect(x.status).toHaveAttribute("data-verdict", "repeats");
+    await expect(x.status).toContainText("1/7 = 0.142857142857");
+    await expect(x.status).toContainText("the remainder 1 came back after 6 steps");
+    await expect(x.figure.getByTestId("block")).toHaveText("142857");
+    await expect(x.figure.getByTestId("steps")).toHaveAttribute("data-steps", "6");
+    await x.press("More: denominator", "stops");
+    await expect(x.status).toContainText("1/8 = 0.125");
+    await expect(x.status).toContainText("the remainder reached 0 after 3 steps");
+    await expect(x.figure.getByTestId("block")).toHaveCount(0);
+    await times(x.button("Less: denominator"), 2);
+    await expect(x.status).toContainText("the block 6 of 1 digit repeats");
+    await expect(x.figure.getByTestId("decimal")).toHaveText("1/6 = 0.16");
+    await times(x.button("More: numerator"), 5);
+    await expect(x.status).toHaveAttribute("data-verdict", "whole");
+    await expect(x.status).toContainText("6/6 = 1, a whole number");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("changes in a row", () => {
+  test("ends lower after the same percentage back, and returns with the change that undoes it", async ({
+    page,
+  }) => {
+    const x = await open(page, "percentages", "percent-chain");
+    await fitsAndDescribes(page, x.figure);
+    await expect(x.status).toHaveAttribute("data-verdict", "less");
+    await expect(x.status).toContainText("200 up 20% is 240, and 240 down 20% is 192");
+    await expect(x.status).toContainText("the two multipliers multiply to 0.96");
+    const bars = x.figure.getByTestId("bars").locator("[data-amount]");
+    await expect(bars.nth(2)).toHaveAttribute("data-amount", "192");
+    await choose(x.figure, "The change that undoes it", "Then", "back");
+    await expect(x.status).toContainText("240 down 16 2/3% is 200");
+    await choose(x.figure, "Fall", "First", "back");
+    await expect(x.status).toContainText("200 down 20% is 160, and 160 up 25% is 200");
+    await choose(x.figure, "10%", "Percentage", "back");
+    await expect(x.status).toContainText("180 up 11 1/9% is 200");
+    await choose(x.figure, "The same percentage back", "Then", "less");
+    await expect(x.status).toContainText("180 up 10% is 198");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("proportion tester", () => {
+  test("finds direct, inverse and neither from the table", async ({ page }) => {
+    const x = await open(page, "ratio", "proportion-tester");
+    await fitsAndDescribes(page, x.figure);
+    await expect(x.status).toHaveAttribute("data-verdict", "direct");
+    await expect(x.status).toContainText("y ÷ x is 14 in every row");
+    await expect(x.figure.locator("th[data-steady]")).toHaveText(/y ÷ x/);
+    await choose(x.figure, "Workers and days", "Relationship", "inverse");
+    await expect(x.status).toContainText("x × y is 24 in every row");
+    await expect(x.figure.locator("th[data-steady]")).toHaveText(/x × y/);
+    await choose(x.figure, "Taxi fare", "Relationship", "neither");
+    await expect(x.status).toContainText("Neither y ÷ x nor x × y stays the same");
+    await expect(x.figure.locator("th[data-steady]")).toHaveCount(0);
+    await fitsAndDescribes(page, x.figure);
+  });
+});

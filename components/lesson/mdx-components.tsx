@@ -25,6 +25,7 @@ import { ConditionalTable } from "@/components/viz/conditional-table";
 import { ConverseFinder } from "@/components/viz/converse-finder";
 import { CounterexampleHunter } from "@/components/viz/counterexample-hunter";
 import { DefinitionTester } from "@/components/viz/definition-tester";
+import { DensityZoom } from "@/components/viz/density-zoom";
 import { DigitSplitter } from "@/components/viz/digit-splitter";
 import { CharitySorter } from "@/components/viz/charity-sorter";
 import { DistanceLine } from "@/components/viz/distance-line";
@@ -43,13 +44,17 @@ import { GapFiller } from "@/components/viz/gap-filler";
 import { IntegerHops } from "@/components/viz/integer-hops";
 import { IntegerOrder } from "@/components/viz/integer-order";
 import { LawTester } from "@/components/viz/law-tester";
+import { LongDivision } from "@/components/viz/long-division";
 import { MatchingExplorer } from "@/components/viz/matching-explorer";
 import { MeaningPinner } from "@/components/viz/meaning-pinner";
 import { NumberLineJumps } from "@/components/viz/number-line-jumps";
 import { NumberLineReverse } from "@/components/viz/number-line-reverse";
 import { OrderStepper } from "@/components/viz/order-stepper";
 import { PairingTiles } from "@/components/viz/pairing-tiles";
+import { PercentChain } from "@/components/viz/percent-chain";
+import { PlaceValueChart } from "@/components/viz/place-value-chart";
 import { PowerLadder } from "@/components/viz/power-ladder";
+import { ProportionTester } from "@/components/viz/proportion-tester";
 import { ReasonChain } from "@/components/viz/reason-chain";
 import { SampleDrawer } from "@/components/viz/sample-drawer";
 import { SharingTool } from "@/components/viz/sharing-tool";
@@ -180,4 +185,9 @@ export const lessonComponents: MDXComponents = {
   FractionCompare,
   FractionAdder,
   AreaModel,
+  DensityZoom,
+  PlaceValueChart,
+  LongDivision,
+  PercentChain,
+  ProportionTester,
 };
