@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 7: propositional logic and quantifiers, with propositional testing).
+  planned batch (Foundations 8: proof techniques and induction, with traditional logic).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -123,14 +123,14 @@ are marked.
   paradoxes, Plato's cave and the dream argument). It has 156 practice items, four written
   proofs, four written arguments in standard form and four written objections, all graded by the
   rubric grader. Mini-capstone 6 closes it.
-- Foundations 7 is a draft: all 16 of its lessons, from truth tables to translating
-  mathematical English, mixing propositional logic (truth tables, the conditional, the
-  biconditional, tautologies and contradictions, logical equivalence, negation and the
-  contrapositive) and quantifiers (predicates, for all and there exists, nested quantifiers and
-  their negations) with symbolising English arguments, testing them by truth table and by the
-  short method, and necessary and sufficient conditions. They have 201 practice items, eleven
-  written proofs, a written argument in standard form and four written objections, all graded by
-  the rubric grader. Mini-capstone 7 is still to come.
+- Foundations 7 is published: 16 lessons, from truth tables to translating mathematical English,
+  mixing propositional logic (truth tables, the conditional, the biconditional, tautologies and
+  contradictions, logical equivalence, negation and the contrapositive) and quantifiers
+  (predicates, for all and there exists, nested quantifiers and their negations) with symbolising
+  English arguments, testing them by truth table and by the short method, and necessary and
+  sufficient conditions. It has 201 practice items, eleven written proofs, a written argument in
+  standard form and four written objections, all graded by the rubric grader. Mini-capstone 7
+  closes it.
 
 ## Answers and checking
 
