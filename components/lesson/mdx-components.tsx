@@ -32,10 +32,15 @@ import { DensityZoom } from "@/components/viz/density-zoom";
 import { DigitSplitter } from "@/components/viz/digit-splitter";
 import { DilemmaTester } from "@/components/viz/dilemma-tester";
 import { DistanceLine } from "@/components/viz/distance-line";
+import { DividedLineSorter } from "@/components/viz/divided-line-sorter";
+import { DoubleEffectSorter } from "@/components/viz/double-effect-sorter";
+import { DoubtSorter } from "@/components/viz/doubt-sorter";
+import { ElenchusSorter } from "@/components/viz/elenchus-sorter";
 import { EquilibriumBoard } from "@/components/viz/equilibrium-board";
 import { EquivalentBars } from "@/components/viz/equivalent-bars";
 import { EssaySorter } from "@/components/viz/essay-sorter";
 import { EuclidRectangles } from "@/components/viz/euclid-rectangles";
+import { EuthyphroSorter } from "@/components/viz/euthyphro-sorter";
 import { ExplanationBoard } from "@/components/viz/explanation-board";
 import { FactorRectangles } from "@/components/viz/factor-rectangles";
 import { FactorTree } from "@/components/viz/factor-tree";
@@ -44,7 +49,9 @@ import { FractionBar } from "@/components/viz/fraction-bar";
 import { FractionCompare } from "@/components/viz/fraction-compare";
 import { GapFiller } from "@/components/viz/gap-filler";
 import { GnomonSquares } from "@/components/viz/gnomon-squares";
+import { HalvingRun } from "@/components/viz/halving-run";
 import { HiddenCause } from "@/components/viz/hidden-cause";
+import { IdentitySorter } from "@/components/viz/identity-sorter";
 import { InequalityMover } from "@/components/viz/inequality-mover";
 import { IntegerHops } from "@/components/viz/integer-hops";
 import { IntegerOrder } from "@/components/viz/integer-order";
@@ -84,6 +91,7 @@ import { TextRoleSorter } from "@/components/viz/text-role-sorter";
 import { ThoughtExperimentSorter } from "@/components/viz/thought-experiment-sorter";
 import { UndoMachine } from "@/components/viz/undo-machine";
 import { UseMentionSorter } from "@/components/viz/use-mention-sorter";
+import { VaguenessSorter } from "@/components/viz/vagueness-sorter";
 import { WorldGrid } from "@/components/viz/world-grid";
 
 /** Plain markdown elements, styled for long-form reading. */
@@ -210,7 +218,15 @@ export const lessonComponents: MDXComponents = {
   EssaySorter,
   // Foundations 6, in lesson order.
   InequalityMover,
+  DoubleEffectSorter,
+  ElenchusSorter,
+  EuthyphroSorter,
   RoundingBounds,
+  VaguenessSorter,
+  IdentitySorter,
   MagnitudeLadder,
+  HalvingRun,
   RootSqueeze,
+  DividedLineSorter,
+  DoubtSorter,
 };

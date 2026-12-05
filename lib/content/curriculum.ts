@@ -154,7 +154,20 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
   {
     id: "foundations-6",
     units: ["M0.1.6", "P0.3.2"],
-    lessons: ["f6.inequalities", "f6.rounding", "f6.magnitude", "f6.irrational"],
+    lessons: [
+      "f6.inequalities",
+      "f6.trolley",
+      "f6.socrates",
+      "f6.euthyphro",
+      "f6.rounding",
+      "f6.sorites",
+      "f6.theseus",
+      "f6.magnitude",
+      "f6.zeno",
+      "f6.irrational",
+      "f6.cave",
+      "f6.dream",
+    ],
   },
 ];
 

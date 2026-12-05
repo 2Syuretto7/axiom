@@ -115,11 +115,14 @@ are marked.
   reading a philosophical text and writing an essay). It has 222 practice items, ten written
   proofs, two written arguments in standard form and five written objections, all graded by the
   rubric grader. Mini-capstone 5 closes it.
-- Foundations 6 is a draft, being written: order and size beside first questions in philosophy.
-  Its four mathematics lessons are in, on inequalities, rounding and estimation, orders of
-  magnitude and scientific notation, and numbers that are not fractions (the proof that no
-  fraction squares to 2), with 52 practice items and four written proofs graded by the rubric
-  grader; the philosophy lessons and mini-capstone 6 follow.
+- Foundations 6 is a draft, being written: 12 lessons, from inequalities to Descartes's dream
+  argument, mixing order and size (inequalities, rounding and estimation, orders of magnitude and
+  scientific notation, and numbers that are not fractions, with the proof that no fraction
+  squares to 2) with first questions in philosophy (the trolley problem, Socrates and the
+  examined life, the Euthyphro dilemma, the sorites paradox, the ship of Theseus, Zeno's
+  paradoxes, Plato's cave and the dream argument). It has 156 practice items, four written
+  proofs, four written arguments in standard form and four written objections, all graded by the
+  rubric grader; mini-capstone 6 follows.
 
 ## Answers and checking
 
@@ -462,6 +465,14 @@ compressed. A change that needs more raises the cap there and says why.
   every number from the lower bound up to the upper rounds to the same value and the next number
   up does not, a product in scientific notation has exponent m + n or m + n + 1, and a square
   root is trapped between two numbers a step apart that lands exactly only on a perfect square.
+- Foundations 6's first questions have one each: means or side effect (The trolley problem),
+  steps of an examination (Socrates and the examined life), which way round (The Euthyphro
+  dilemma), vague or sharp (The sorites paradox), which sameness (The ship of Theseus), halving
+  the distance (Zeno's paradoxes), the divided line (Plato's cave) and which doubt reaches it
+  (Descartes's dream argument). Halving the distance works Zeno's races exactly in
+  `lib/viz/zeno.ts`, property-tested in `tests/unit/viz-rules-6.test.ts`: after n halvings
+  1/2^n of the track is left, and at each stage of the chase Achilles reaches where the tortoise
+  was while the tortoise moves on a tenth as far, both short of 111 1/9 m.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
