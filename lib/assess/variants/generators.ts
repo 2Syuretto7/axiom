@@ -19,6 +19,13 @@ import {
   PRIMES,
 } from "./foundations-3/numbers";
 import { REASONING_3 } from "./foundations-3/reasoning";
+import {
+  ABSOLUTE_VALUE,
+  ADDING,
+  MULTIPLYING,
+  NEGATIVES,
+  NUMBER_LINE,
+} from "./foundations-4/integers";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -46,6 +53,11 @@ export const GENERATORS: Record<string, Generator> = {
   ...LCM,
   ...EUCLID,
   ...REASONING_3,
+  ...NEGATIVES,
+  ...NUMBER_LINE,
+  ...ADDING,
+  ...MULTIPLYING,
+  ...ABSOLUTE_VALUE,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */

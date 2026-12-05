@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 4: integers, with reading and reconstruction).
+  planned batch (Foundations 5: fractions and rationals, with philosophical method).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -103,6 +103,10 @@ are marked.
   primes, prime factorisation, the highest common factor, the lowest common multiple and Euclid's
   algorithm with the fallacies, formal and informal. It has 197 practice items, two written proofs
   and two written objections, all graded by the rubric grader. Mini-capstone 3 closes it.
+- Foundations 4 is a draft, being written: integers beside reading and reconstruction. Its five
+  integer lessons are in, from negative numbers to absolute value, with 71 practice items and five
+  written proofs graded by the rubric grader; the reading and reconstruction lessons and
+  mini-capstone 4 follow.
 
 ## Answers and checking
 
@@ -339,7 +343,8 @@ compressed. A change that needs more raises the cap there and says why.
   stored, so a variant can be made again exactly. Property tests run each one over 500 seeds and
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
-  Foundations 1, 2 and 3 has generators (`lib/assess/variants/foundations-<n>/`), and every idea
+  Foundations 1, 2 and 3, and every integer lesson of Foundations 4, has generators
+  (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
   naming a fallacy, is left to the nightly variants. `tests/unit/variants.test.ts` fails when an
@@ -399,10 +404,17 @@ compressed. A change that needs more raises the cap there and says why.
   `tests/unit/viz-rules-3.test.ts`: the sieve leaves exactly the primes, every factor tree ends at
   the same primes, Euclid's squares fill the rectangle and end at the highest common factor, and
   the hidden cause's pattern vanishes within each kind of weather.
+- Foundations 4's integer lessons have one each, on a number line that runs below zero
+  (`components/viz/integer-line.tsx`): below zero (Negative numbers), order on the line (The
+  integer number line), integer hops (Adding and subtracting integers), sign pattern (Multiplying
+  integers) and distance on the line (Absolute value). Their rules are property-tested in
+  `tests/unit/viz-rules-4.test.ts`: every subtraction lands somewhere and adding back undoes it,
+  taking opposites reverses every order, a times table changes by the same step past zero, and the
+  triangle inequality holds with equality exactly when the signs do not differ.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts` and `foundations-3.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts` and `foundations-4.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 
