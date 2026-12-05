@@ -6,7 +6,7 @@
  * end-to-end test uses them to answer fresh variants it has never seen.
  */
 import type { Answer, AnswerSpec } from "@/lib/assess/answers";
-import { parseFormula } from "@/lib/assess/logic/formula";
+import { implies, not, parseFormula, printFormula, type Formula } from "@/lib/assess/logic/formula";
 import {
   entails,
   equivalent,
@@ -1007,7 +1007,284 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     return integer(from(0, Number(top)).filter((x) => !holds(x)).length);
   },
   "f7.negation.count": equivalentCount,
+  "f7.short-table.verdict": (p) => {
+    const [list, conclusion] = grab(p, /premises (.+) and conclusion \$(.+?)\$\. What/);
+    const premises = [...list.matchAll(/\$(.+?)\$/g)].map((m) => parseFormula(m[1]));
+    return picked(
+      entails(premises, parseFormula(conclusion)).valid
+        ? "A clash in every case: the argument is valid"
+        : "A row with no clash: the argument is invalid",
+    );
+  },
+  "f7.short-table.forced": (p) => {
+    const f = parseFormula(grab(p, /letters of \$(.+)\$ have/)[0]);
+    const names = letters(f);
+    const falsified = rows(names).filter((v) => !evaluate(f, v));
+    return integer(names.filter((n) => falsified.every((v) => v[n] === falsified[0][n])).length);
+  },
+  "f7.contrapositive.which-form": (p) => {
+    const [base, shown] = grab(p, /conditional \$(.+?)\$, what is \$(.+?)\$\?/).map(parseFormula);
+    if (base.kind !== "implies") throw new Error(`Not a conditional: ${p}`);
+    const { left: a, right: b } = base;
+    const same = (f: Formula, g: Formula) =>
+      printFormula(stripDoubles(f), "ascii") === printFormula(stripDoubles(g), "ascii");
+    const forms: Array<[string, Formula]> = [
+      ["Its contrapositive", implies(not(b), not(a))],
+      ["Its converse", implies(b, a)],
+      ["Its inverse", implies(not(a), not(b))],
+    ];
+    const hit = forms.find(([, f]) => same(f, shown));
+    if (hit) return picked(hit[0]);
+    if (shown.kind !== "implies" && equivalent(shown, not(base))) return picked("Its negation");
+    throw new Error(`No form matches: ${p}`);
+  },
+  "f7.contrapositive.numbers": (p) => {
+    const [n, form, a, b] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$ is the (\w+)(?: of)? "if \$n\$ is a multiple of \$(\d+)\$, then \$n\$ is a multiple of \$(\d+)\$" false/,
+    );
+    const A = (k: number) => k % Number(a) === 0;
+    const B = (k: number) => k % Number(b) === 0;
+    const arrow = (x: boolean, y: boolean) => !x || y;
+    const holds: Record<string, (k: number) => boolean> = {
+      conditional: (k) => arrow(A(k), B(k)),
+      converse: (k) => arrow(B(k), A(k)),
+      inverse: (k) => arrow(!A(k), !B(k)),
+      contrapositive: (k) => arrow(!B(k), !A(k)),
+    };
+    return integer(from(1, Number(n)).filter((k) => !holds[form](k)).length);
+  },
+  "f7.necessary-sufficient.multiples": conditionKind,
+  "f7.necessary-sufficient.bounds": conditionKind,
+  "f7.predicates.truth-set-count": (p) => {
+    const [n, text] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$, how many values are in the truth set of "(.+)"\?/,
+    );
+    const conditional = /^if (.+), then (.+)$/.exec(text);
+    let holds: (x: number) => boolean;
+    if (conditional) {
+      const [a, b] = [predicateOn(conditional[1]), predicateOn(conditional[2])];
+      holds = (x) => !a(x) || b(x);
+    } else if (text.includes(" and ")) {
+      const [a, b] = text.split(" and ").map(predicateOn);
+      holds = (x) => a(x) && b(x);
+    } else {
+      const [a, b] = text.split(" or ").map(predicateOn);
+      holds = (x) => a(x) || b(x);
+    }
+    return integer(from(1, Number(n)).filter(holds).length);
+  },
+  "f7.predicates.inequality": (p) => {
+    const [lo, hi, a, sign, b, op, c] = grab(
+      p,
+      /from \$(-?\d+)\$ to \$(-?\d+)\$, how many values are in the truth set of \$(-?\d*)x ([+-]) (\d+) (>|<|\\ge|\\le) (-?\d+)\$\?/,
+    );
+    const k = a === "" ? 1 : a === "-" ? -1 : Number(a);
+    const lhs = (x: number) => k * x + (sign === "+" ? 1 : -1) * Number(b);
+    return integer(
+      from(Number(lo), Number(hi)).filter((x) => compare(op, lhs(x), Number(c))).length,
+    );
+  },
+  "f7.quantifiers.verdict": (p) => {
+    const [q, body] = grab(p, /is \$\\(forall|exists) x \\, \((.+)\)\$ true\?/);
+    const holds = comparisonOn(body);
+    const xs = domainOf(p);
+    if (q === "forall")
+      return picked(
+        xs.every(holds)
+          ? "True: no counterexample in the domain"
+          : "False: there is a counterexample",
+      );
+    return picked(xs.some(holds) ? "True: there is a witness" : "False: there is no witness");
+  },
+  "f7.quantifiers.counterexamples": (p) => {
+    const holds = comparisonOn(
+      grab(p, /counterexamples are there to \$\\forall x \\, \((.+)\)\$\?/)[0],
+    );
+    return integer(domainOf(p).filter((x) => !holds(x)).length);
+  },
+  "f7.nested.verdict": (p) => {
+    const [n, first, second] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$, is \$(.+?)\$ true\? And with the quantifiers the other way round, \$(.+?)\$\?/,
+    );
+    const V = from(1, Number(n));
+    const [a, b] = [decideTwo(first, V), decideTwo(second, V)];
+    const words = [
+      ["True, and so is the other order", "True, but the other order is false"],
+      ["False, but the other order is true", "False, and so is the other order"],
+    ];
+    return picked(words[a ? 0 : 1][b ? 0 : 1]);
+  },
+  "f7.nested.count": (p) => {
+    const [n, body] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$, for how many values of \$x\$ is \$\\exists y \\, \((.+)\)\$ true\?/,
+    );
+    const r = relationOn(body);
+    const V = from(1, Number(n));
+    return integer(V.filter((x) => V.some((y) => r(x, y))).length);
+  },
+  "f7.negating-quantifiers.check": (p) => {
+    const [n, shown, original] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$, is \$(.+?)\$ the negation of \$(.+?)\$\?/,
+    );
+    const [s, o] = [twoQuantifiers(shown), twoQuantifiers(original)];
+    if (s.q1 === o.q1 || s.q2 === o.q2) return picked("It is not: a quantifier was not swapped");
+    const [rs, ro] = [relationOn(s.body), relationOn(o.body)];
+    const wide = from(1, 30);
+    const negated = wide.every((x) => wide.every((y) => rs(x, y) === !ro(x, y)));
+    if (!negated) return picked("It is not: the predicate was not negated");
+    return picked(
+      decideTwo(shown, from(1, Number(n)))
+        ? "It is the negation, and it is true"
+        : "It is the negation, and it is false",
+    );
+  },
+  "f7.negating-quantifiers.count": (p) => {
+    const [n, body] = grab(
+      p,
+      /from \$1\$ to \$(\d+)\$, how many values of \$x\$ are witnesses to the negation of \$\\forall x \\, \\exists y \\, \((.+)\)\$\?/,
+    );
+    const r = relationOn(body);
+    const V = from(1, Number(n));
+    return integer(V.filter((x) => !V.some((y) => r(x, y))).length);
+  },
 };
+
+/** The option, by its text, that the solver works out is right. */
+const picked = (option: string): Solution => ({ kind: "choice", options: [option] });
+
+/** A sentence with every double negation removed, so ¬¬Q and Q read the same. */
+function stripDoubles(f: Formula): Formula {
+  if (f.kind === "atom" || f.kind === "bottom") return f;
+  if (f.kind === "not") {
+    const g = f.arg;
+    return g.kind === "not" ? stripDoubles(g.arg) : not(stripDoubles(g));
+  }
+  return { ...f, left: stripDoubles(f.left), right: stripDoubles(f.right) };
+}
+
+/** A comparison, by its TeX symbol. */
+function compare(op: string, a: number, b: number): boolean {
+  switch (op) {
+    case ">":
+      return a > b;
+    case "<":
+      return a < b;
+    case "\\ge":
+      return a >= b;
+    case "\\le":
+      return a <= b;
+    case "=":
+      return a === b;
+    case "\\ne":
+      return a !== b;
+  }
+  throw new Error(`Unknown comparison ${op}`);
+}
+
+/** A condition on a whole number n, as the questions on necessary and sufficient conditions word it. */
+function conditionOn(text: string): (n: number) => boolean {
+  const both = /^\$n\$ is a multiple of both \$(\d+)\$ and \$(\d+)\$$/.exec(text);
+  if (both) return (n) => n % Number(both[1]) === 0 && n % Number(both[2]) === 0;
+  const one = /^\$n\$ is a multiple of \$(\d+)\$$/.exec(text);
+  if (one) return (n) => n % Number(one[1]) === 0;
+  const bound = /^\$n (>|<|\\ge|\\le) (\d+)\$$/.exec(text);
+  if (bound) return (n) => compare(bound[1], n, Number(bound[2]));
+  throw new Error(`Unknown condition: ${text}`);
+}
+
+/** Whether the first condition is sufficient or necessary for the second, over the whole numbers. */
+function conditionKind(prompt: string): Solution {
+  const [a, b] = grab(prompt, /condition is "(.+?)" for "(.+?)"\?/).map(conditionOn);
+  const ns = from(0, 1000);
+  const sufficient = ns.every((n) => !a(n) || b(n));
+  const necessary = ns.every((n) => !b(n) || a(n));
+  if (sufficient && necessary) return picked("Both necessary and sufficient");
+  if (sufficient) return picked("Sufficient, not necessary");
+  if (necessary) return picked("Necessary, not sufficient");
+  return picked("Neither necessary nor sufficient");
+}
+
+/** A predicate of one whole number x, as the questions on truth sets word it. */
+function predicateOn(text: string): (x: number) => boolean {
+  const multiple = /^\$x\$ is (not )?a multiple of \$(\d+)\$$/.exec(text);
+  if (multiple) return (x) => (x % Number(multiple[2]) === 0) !== Boolean(multiple[1]);
+  const above = /^\$x > (\d+)\$$/.exec(text);
+  if (above) return (x) => x > Number(above[1]);
+  if (text === "$x$ is odd") return (x) => x % 2 === 1;
+  if (text === "$x$ is even") return (x) => x % 2 === 0;
+  if (text === "$x$ is prime")
+    return (x) => x > 1 && from(2, Math.floor(Math.sqrt(x))).every((d) => x % d !== 0);
+  throw new Error(`Unknown predicate: ${text}`);
+}
+
+/** A sum of terms in x, such as x^2 + 6 or -3x, as a function. */
+function polynomial(source: string): (x: number) => number {
+  const terms = [...source.replace(/\s+/g, "").matchAll(/([+-]?)(\d*)(x\^2|x)?/g)].filter(
+    (m) => m[0] !== "",
+  );
+  return (x) =>
+    terms.reduce((sum, [, sign, digits, power]) => {
+      const k = (sign === "-" ? -1 : 1) * (digits === "" ? 1 : Number(digits));
+      return sum + k * (power === "x^2" ? x * x : power === "x" ? x : 1);
+    }, 0);
+}
+
+/** A comparison of two sums in x, such as x^2 + 6 > 5x. */
+function comparisonOn(tex: string): (x: number) => boolean {
+  const [left, op, right] = grab(tex, /^(.+?) (>|<|\\ge|\\le) (.+)$/);
+  const [l, r] = [polynomial(left), polynomial(right)];
+  return (x) => compare(op, l(x), r(x));
+}
+
+/** The values of the domain the question names. */
+function domainOf(prompt: string): number[] {
+  const [lo, hi] = grab(
+    prompt,
+    /domain the (?:whole numbers|integers) from \$(-?\d+)\$ to \$(-?\d+)\$/,
+  );
+  return from(Number(lo), Number(hi));
+}
+
+/** A predicate of two places, x and y, as the questions on quantifiers write it. */
+function relationOn(tex: string): (x: number, y: number) => boolean {
+  const order = /^x (<|\\le|>|\\ge|\\ne) y$/.exec(tex);
+  if (order) return (x, y) => compare(order[1], x, y);
+  if (tex === "x \\mid y") return (x, y) => y % x === 0;
+  if (tex === "x \\nmid y") return (x, y) => y % x !== 0;
+  if (tex === "y \\mid x") return (x, y) => x % y === 0;
+  const sum = /^x \+ y (=|\\le|\\ge|\\ne) (\d+)$/.exec(tex);
+  if (sum) return (x, y) => compare(sum[1], x + y, Number(sum[2]));
+  const fn = /^y (=|\\ne) (.+)$/.exec(tex);
+  if (fn) {
+    const f = polynomial(fn[2]);
+    return (x, y) => compare(fn[1], y, f(x));
+  }
+  throw new Error(`Unknown relation: ${tex}`);
+}
+
+/** The two quantifiers and the body of a statement such as \forall x \, \exists y \, (x < y). */
+function twoQuantifiers(tex: string) {
+  const [q1, v1, q2, v2, body] = grab(
+    tex,
+    /^\\(forall|exists) ([xy]) \\, \\(forall|exists) ([xy]) \\, \((.+)\)$/,
+  );
+  return { q1, v1, q2, v2, body };
+}
+
+/** The truth of a statement with two quantifiers over the given values. */
+function decideTwo(tex: string, V: number[]): boolean {
+  const { q1, v1, q2, body } = twoQuantifiers(tex);
+  const r = relationOn(body);
+  const test = (a: number, b: number) => (v1 === "x" ? r(a, b) : r(b, a));
+  const inner = (a: number) =>
+    q2 === "forall" ? V.every((b) => test(a, b)) : V.some((b) => test(a, b));
+  return q1 === "forall" ? V.every(inner) : V.some(inner);
+}
 
 /** The rows of its table in which the question's formula has the truth value it asks about. */
 function rowsWith(prompt: string): Solution {

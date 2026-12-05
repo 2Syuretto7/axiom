@@ -303,3 +303,196 @@ export function negationsOnLetters(f: Formula): boolean {
       return negationsOnLetters(f.left) && negationsOnLetters(f.right);
   }
 }
+
+// ---------------------------------------------------------------------------
+// The four conditionals made from one
+
+export type Form = "conditional" | "converse" | "inverse" | "contrapositive";
+
+export const FORMS: Form[] = ["conditional", "converse", "inverse", "contrapositive"];
+
+/** "n is not even" from "n is even". */
+export function negateCondition(c: Condition): Condition {
+  return { text: c.text.replace(/^n is /, "n is not "), holds: (n) => !c.holds(n) };
+}
+
+/**
+ * The antecedent and consequent of each conditional made from "if A, then
+ * B": the converse swaps them, the inverse negates both, and the
+ * contrapositive does both.
+ */
+export function conditionalForm(a: Condition, b: Condition, form: Form): [Condition, Condition] {
+  switch (form) {
+    case "conditional":
+      return [a, b];
+    case "converse":
+      return [b, a];
+    case "inverse":
+      return [negateCondition(a), negateCondition(b)];
+    case "contrapositive":
+      return [negateCondition(b), negateCondition(a)];
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The short truth-table method
+
+export type ShortStep = {
+  /** The premise or conclusion this step reads, in ASCII. */
+  by: string;
+  /** The value it must take: true for a premise, false for the conclusion. */
+  want: boolean;
+  /** The letter it forces, and the value it forces. */
+  set?: [string, boolean];
+  /** It cannot take its value: a clash. */
+  clash?: true;
+  /** The letter that would need both values, if the clash is on one letter. */
+  on?: string;
+  text: string;
+};
+
+export type ShortTableArgument = {
+  name: string;
+  premises: string[];
+  conclusion: string;
+  steps: ShortStep[];
+};
+
+/**
+ * Arguments tested by the short method: suppose every premise true and the
+ * conclusion false, and follow what that forces until a clash, which shows
+ * the argument valid, or a complete row with no clash, which is a
+ * counterexample.
+ */
+export const SHORT_TABLES: ShortTableArgument[] = [
+  {
+    name: "A chain of four",
+    premises: ["P -> Q", "Q -> R", "R -> S"],
+    conclusion: "P -> S",
+    steps: [
+      {
+        by: "P -> S",
+        want: false,
+        set: ["P", true],
+        text: "Make the conclusion P → S false. A conditional is false only when its antecedent is true, so P is true.",
+      },
+      {
+        by: "P -> S",
+        want: false,
+        set: ["S", false],
+        text: "And its consequent must be false, so S is false.",
+      },
+      {
+        by: "P -> Q",
+        want: true,
+        set: ["Q", true],
+        text: "The premise P → Q must be true, and P is true, so Q is true.",
+      },
+      {
+        by: "Q -> R",
+        want: true,
+        set: ["R", true],
+        text: "The premise Q → R must be true, and Q is true, so R is true.",
+      },
+      {
+        by: "R -> S",
+        want: true,
+        clash: true,
+        on: "S",
+        text: "The premise R → S must be true, and R is true, so S must be true. But S is already false: a clash.",
+      },
+    ],
+  },
+  {
+    name: "A broken chain",
+    premises: ["P -> Q", "R -> Q"],
+    conclusion: "P -> R",
+    steps: [
+      {
+        by: "P -> R",
+        want: false,
+        set: ["P", true],
+        text: "Make the conclusion P → R false. A conditional is false only when its antecedent is true, so P is true.",
+      },
+      {
+        by: "P -> R",
+        want: false,
+        set: ["R", false],
+        text: "And its consequent must be false, so R is false.",
+      },
+      {
+        by: "P -> Q",
+        want: true,
+        set: ["Q", true],
+        text: "The premise P → Q must be true, and P is true, so Q is true.",
+      },
+      {
+        by: "R -> Q",
+        want: true,
+        text: "The premise R → Q is true already, since R is false.",
+      },
+    ],
+  },
+  {
+    name: "Or and if",
+    premises: ["P | Q", "P -> R", "Q -> S"],
+    conclusion: "R | S",
+    steps: [
+      {
+        by: "R | S",
+        want: false,
+        set: ["R", false],
+        text: "Make the conclusion R ∨ S false. An or is false only when both parts are, so R is false.",
+      },
+      { by: "R | S", want: false, set: ["S", false], text: "And S is false." },
+      {
+        by: "P -> R",
+        want: true,
+        set: ["P", false],
+        text: "The premise P → R must be true, and R is false, so P is false.",
+      },
+      {
+        by: "Q -> S",
+        want: true,
+        set: ["Q", false],
+        text: "The premise Q → S must be true, and S is false, so Q is false.",
+      },
+      {
+        by: "P | Q",
+        want: true,
+        clash: true,
+        text: "The premise P ∨ Q must be true, but P and Q are both false: a clash.",
+      },
+    ],
+  },
+  {
+    name: "Not both",
+    premises: ["~(P & Q)", "Q | R"],
+    conclusion: "~P | ~R",
+    steps: [
+      {
+        by: "~P | ~R",
+        want: false,
+        set: ["P", true],
+        text: "Make the conclusion ¬P ∨ ¬R false. Both parts must be false, so ¬P is false and P is true.",
+      },
+      {
+        by: "~P | ~R",
+        want: false,
+        set: ["R", true],
+        text: "And ¬R is false, so R is true.",
+      },
+      {
+        by: "~(P & Q)",
+        want: true,
+        set: ["Q", false],
+        text: "The premise ¬(P ∧ Q) must be true, so P ∧ Q is false. P is true, so Q is false.",
+      },
+      {
+        by: "Q | R",
+        want: true,
+        text: "The premise Q ∨ R is true already, since R is true.",
+      },
+    ],
+  },
+];

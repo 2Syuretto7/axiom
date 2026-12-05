@@ -196,3 +196,170 @@ test.describe("pushing a negation in", () => {
     await fitsAndDescribes(page, x.figure);
   });
 });
+
+test.describe("the short truth-table method", () => {
+  test("follows forced values to a clash for a valid argument and to a counterexample otherwise", async ({
+    page,
+  }) => {
+    const x = await open(page, "short-table", "short-table");
+    await fitsAndDescribes(page, x.figure);
+    const letter = (n: string) => x.figure.getByTestId("values").locator(`[data-letter="${n}"]`);
+    await expect(x.status).toHaveAttribute("data-verdict", "start");
+    await expect(letter("P")).toHaveAttribute("data-value", "unset");
+    await x.press("Next step", "step");
+    await expect(letter("P")).toHaveAttribute("data-value", "T");
+    await times(x.button("Next step"), 4);
+    await expect(x.status).toHaveAttribute("data-verdict", "clash");
+    await expect(letter("S")).toHaveAttribute("data-value", "clash");
+    await expect(letter("S")).toHaveAttribute("aria-label", "S: needs both values");
+    await expect(x.status).toContainText("valid");
+    await expect(x.button("Next step")).toBeDisabled();
+    await choose(x.figure, "A broken chain", "Argument", "start");
+    await times(x.button("Next step"), 4);
+    await expect(x.status).toHaveAttribute("data-verdict", "counterexample");
+    await expect(x.status).toContainText("P true, Q true, R false");
+    await choose(x.figure, "Or and if", "Argument", "start");
+    await times(x.button("Next step"), 5);
+    await expect(x.status).toHaveAttribute("data-verdict", "clash");
+    await x.button("Start again").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "start");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("four conditionals from one", () => {
+  test("breaks a conditional and its contrapositive at the same numbers", async ({ page }) => {
+    const x = await open(page, "contrapositive", "four-conditionals");
+    await fitsAndDescribes(page, x.figure);
+    const broken = x.figure.getByTestId("grid").locator('[data-mark="broken"]');
+    await expect(x.status).toHaveAttribute("data-verdict", "kept");
+    await choose(x.figure, "Converse", "Form", "broken");
+    await expect(broken).toHaveCount(8);
+    await expect(x.figure.getByTestId("claim")).toContainText(
+      "If n is even, then n is a multiple of 4.",
+    );
+    await choose(x.figure, "Inverse", "Form", "broken");
+    await expect(broken).toHaveCount(8);
+    await expect(x.status).toContainText("The converse is broken by exactly the same numbers");
+    await choose(x.figure, "Prime and odd", "Claim", "broken");
+    await expect(broken).toHaveCount(6);
+    await choose(x.figure, "Contrapositive", "Form", "broken");
+    await expect(broken).toHaveCount(1);
+    await expect(x.figure.getByTestId("grid").locator('[data-n="2"]')).toHaveAttribute(
+      "data-mark",
+      "broken",
+    );
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("necessary or sufficient", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f7.necessary-sufficient", "condition-sorter", [
+      ["Being a square, for being a rectangle.", "Sufficient only"],
+      ["Being a rectangle, for being a square.", "Necessary only"],
+      ["Oxygen, for a fire.", "Necessary only"],
+      ["Being a multiple of 6, for being a multiple of 2 and of 3.", "Both"],
+      ["Being even, for being a multiple of 3.", "Neither"],
+      ["Scoring 100 marks, for passing a test with a pass mark of 40.", "Sufficient only"],
+      ["Being 18 or over, for voting in India.", "Necessary only"],
+      ["A triangle having three equal sides, for its having three equal angles.", "Both"],
+    ]);
+  });
+});
+
+test.describe("truth sets", () => {
+  test("applies the connective to each value, and fills the domain when one set lies inside the other", async ({
+    page,
+  }) => {
+    const x = await open(page, "predicates", "truth-set");
+    await fitsAndDescribes(page, x.figure);
+    const inSet = x.figure.getByTestId("grid").locator('[data-mark="in"]');
+    await expect(x.status).toHaveAttribute("data-verdict", "some");
+    await expect(inSet).toHaveCount(5);
+    await expect(x.status).toContainText("5 of the 30");
+    await choose(x.figure, "P(x) ∨ Q(x)", "Compound", "some");
+    await expect(inSet).toHaveCount(20);
+    await choose(x.figure, "Multiple of 4, even", "Predicates", "some");
+    await choose(x.figure, "P(x) → Q(x)", "Compound", "everything");
+    await expect(inSet).toHaveCount(30);
+    await choose(x.figure, "¬P(x)", "Compound", "some");
+    await expect(inSet).toHaveCount(23);
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the domain decides", () => {
+  test("changes a claim's truth with its domain, naming a counterexample or a witness", async ({
+    page,
+  }) => {
+    const x = await open(page, "quantifiers", "quantifier-checker");
+    await fitsAndDescribes(page, x.figure);
+    const value = (v: string) => x.figure.getByTestId("values").locator(`[data-x="${v}"]`);
+    await expect(x.status).toHaveAttribute("data-verdict", "true");
+    await choose(x.figure, "Halves", "Domain", "false");
+    await expect(value("0.5")).toHaveAttribute("data-mark", "counterexample");
+    await expect(value("0.5")).toHaveAttribute("aria-label", "0.5: Counterexample");
+    await choose(x.figure, "∃x (2x = 3)", "Claim", "true");
+    await expect(value("1.5")).toHaveAttribute("data-mark", "witness");
+    await choose(x.figure, "Integers", "Domain", "false");
+    await choose(x.figure, "∃x (x < −2)", "Claim", "true");
+    await expect(x.figure.getByTestId("values").locator('[data-mark="witness"]')).toHaveCount(3);
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the order of two quantifiers", () => {
+  test("needs a mark in every row for one order and a full column for the other", async ({
+    page,
+  }) => {
+    const x = await open(page, "nested", "nested-grid");
+    await fitsAndDescribes(page, x.figure);
+    const cells = (hl: string) => x.figure.getByTestId("grid").locator(`td[data-hl="${hl}"]`);
+    await expect(x.status).toHaveAttribute("data-verdict", "true");
+    await expect(x.figure.locator('td[data-r="true"]')).toHaveCount(5);
+    await choose(x.figure, "∃y ∀x", "Quantifiers", "false");
+    await choose(x.figure, "x ≤ y", "Predicate", "true");
+    await expect(cells("witness")).toHaveCount(5);
+    await expect(x.status).toContainText("y = 5");
+    await choose(x.figure, "x < y", "Predicate", "false");
+    await choose(x.figure, "∀x ∃y", "Quantifiers", "false");
+    await expect(cells("fail")).toHaveCount(5);
+    await expect(x.status).toContainText("x = 5");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("pushing a negation through quantifiers", () => {
+  test("swaps each quantifier it passes and lands on the predicate", async ({ page }) => {
+    const x = await open(page, "negating-quantifiers", "quantifier-pusher");
+    await fitsAndDescribes(page, x.figure);
+    const lines = x.figure.getByTestId("lines").locator("li");
+    await expect(x.status).toHaveAttribute("data-verdict", "start");
+    await x.press("Next step", "step");
+    await expect(lines.last()).toContainText("∃x ¬∃y (x < y)");
+    await times(x.button("Next step"), 2);
+    await expect(x.status).toHaveAttribute("data-verdict", "done");
+    await expect(lines.last()).toContainText("∃x ∀y (x ≥ y)");
+    await choose(x.figure, "The sorites premise", "Sentence", "start");
+    await times(x.button("Next step"), 3);
+    await expect(x.status).toHaveAttribute("data-verdict", "done");
+    await expect(lines.last()).toContainText("∃n (¬H(n) ∧ H(n + 1))");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("hearing the quantifiers", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f7.math-english", "math-english-sorter", [
+      ["A square is never negative.", "∀x"],
+      ["Every whole number has a next one.", "∀x ∃y"],
+      ["Some prime is even.", "∃x"],
+      ["There is a whole number that divides every whole number.", "∃y ∀x"],
+      ["The equation x² = 2 has a solution among the real numbers.", "∃x"],
+      ["If n is odd, then n² is odd.", "∀x"],
+      ["For every number there is a larger one.", "∀x ∃y"],
+      ["Some whole number is at most every whole number.", "∃y ∀x"],
+    ]);
+  });
+});

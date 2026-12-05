@@ -5,14 +5,18 @@ import { cn } from "@/lib/cn";
 import { Check, Cross, Dashes } from "@/components/ui/icons";
 import {
   CONDITIONS,
+  FORMS,
   NUMBERS,
   UP_TO,
+  conditionalForm,
   iffMark,
   promiseMark,
   type Condition,
+  type Form,
   type IffMark,
   type PromiseMark,
 } from "@/lib/viz/logic";
+import { COMPOUNDS, PREDICATE_PAIRS, inTruthSet, type Compound } from "@/lib/viz/quantifiers";
 import { Choice, VizStatus } from "./controls";
 import { Figure } from "./figure";
 
@@ -227,6 +231,154 @@ export function IffGrid() {
             ]
               .filter(Boolean)
               .join(" ")}
+      </VizStatus>
+    </Figure>
+  );
+}
+
+const FOUR_CLAIMS: Claim[] = [
+  { key: "four", label: "4 and even", a: CONDITIONS.multipleOf4, b: CONDITIONS.even },
+  { key: "six", label: "6 and 3", a: CONDITIONS.multipleOf6, b: CONDITIONS.multipleOf3 },
+  { key: "prime", label: "Prime and odd", a: CONDITIONS.prime, b: CONDITIONS.odd },
+];
+
+const FORM_LABEL: Record<Form, string> = {
+  conditional: "Conditional",
+  converse: "Converse",
+  inverse: "Inverse",
+  contrapositive: "Contrapositive",
+};
+
+/** The form that always agrees with each: the contrapositive of each one. */
+const PARTNER: Record<Form, Form> = {
+  conditional: "contrapositive",
+  contrapositive: "conditional",
+  converse: "inverse",
+  inverse: "converse",
+};
+
+/**
+ * The four conditionals made from one, each tested on the numbers from 1 to
+ * 30. The conditional and its contrapositive are broken by exactly the same
+ * numbers, and so are the converse and the inverse, so of the four there
+ * are only two different claims.
+ */
+export function FourConditionals() {
+  const [which, setWhich] = useState(0);
+  const [form, setForm] = useState<Form>("conditional");
+  const claim = FOUR_CLAIMS[which];
+  const [a, b] = conditionalForm(claim.a, claim.b, form);
+  const marks = NUMBERS.map((n) => promiseMark(a, b, n));
+  const broken = NUMBERS.filter((_, i) => marks[i] === "broken");
+  const partner = FORM_LABEL[PARTNER[form]].toLowerCase();
+
+  return (
+    <Figure
+      kind="four-conditionals"
+      title="Four conditionals from one"
+      description={
+        <>
+          A conditional about a whole number n, and the three made from it: the converse, which
+          swaps its parts; the inverse, which negates both; and the contrapositive, which does both.
+          The chosen one is tested on the numbers from 1 to 30, each marked tested and kept, breaks
+          it, or not tested. The status lists the numbers that break it, which are always the same
+          for a conditional and its contrapositive, and for the converse and the inverse.
+        </>
+      }
+    >
+      <Choice
+        label="Claim"
+        options={FOUR_CLAIMS.map((c, i) => ({ value: i, label: c.label }))}
+        value={which}
+        onChange={setWhich}
+      />
+      <div className="mt-3">
+        <Choice
+          label="Form"
+          options={FORMS.map((f) => ({ value: f, label: FORM_LABEL[f] }))}
+          value={form}
+          onChange={setForm}
+        />
+      </div>
+      <p className="mt-4 border border-line p-3 text-body text-fg" data-testid="claim">
+        If {a.text}, then {b.text}.
+      </p>
+      <Grid marks={marks} look={PROMISE_LOOK} />
+      <Legend look={PROMISE_LOOK} />
+      <VizStatus verdict={broken.length > 0 ? "broken" : "kept"}>
+        {broken.length > 0
+          ? `${list(broken)} ${broken.length === 1 ? "breaks" : "break"} the ${FORM_LABEL[form].toLowerCase()}, so it is false. The ${partner} is broken by exactly the same ${broken.length === 1 ? "number" : "numbers"}.`
+          : `No number from 1 to ${UP_TO} breaks the ${FORM_LABEL[form].toLowerCase()}, and none breaks the ${partner} either: the two always agree.`}
+      </VizStatus>
+    </Figure>
+  );
+}
+
+type SetMark = "in" | "out";
+
+const SET_LOOK: Record<SetMark, { icon: ReactNode; word: string; className: string }> = {
+  in: {
+    icon: <Check />,
+    word: "In the truth set",
+    className: "border-focus bg-active-fill text-active",
+  },
+  out: { icon: <Dashes />, word: "Not in it", className: "border-line text-fg-faint" },
+};
+
+/**
+ * Two predicates on the whole numbers from 1 to 30, and the truth set of a
+ * compound of them: and keeps the values in both truth sets, or those in at
+ * least one, not the rest of the domain, and the arrow everything outside
+ * the first truth set together with the second.
+ */
+export function TruthSet() {
+  const [which, setWhich] = useState(0);
+  const [compound, setCompound] = useState<Compound>("and");
+  const pair = PREDICATE_PAIRS[which];
+  const marks = NUMBERS.map((x): SetMark =>
+    inTruthSet(pair.p, pair.q, compound, x) ? "in" : "out",
+  );
+  const size = marks.filter((m) => m === "in").length;
+  const label = COMPOUNDS.find((c) => c.key === compound)!.label;
+
+  return (
+    <Figure
+      kind="truth-set"
+      title="Truth sets"
+      description={
+        <>
+          Two predicates, P(x) and Q(x), on the domain of whole numbers from 1 to 30, and a compound
+          of them: P(x) alone, and, or, not, or the arrow. Each number in the grid is marked in the
+          truth set or not in it, worked out from the table of the connective one value at a time.
+          The status gives the size of the truth set.
+        </>
+      }
+    >
+      <Choice
+        label="Predicates"
+        options={PREDICATE_PAIRS.map((p, i) => ({ value: i, label: p.label }))}
+        value={which}
+        onChange={setWhich}
+      />
+      <div className="mt-3">
+        <Choice
+          label="Compound"
+          options={COMPOUNDS.map((c) => ({ value: c.key, label: c.label }))}
+          value={compound}
+          onChange={setCompound}
+        />
+      </div>
+      <p className="mt-4 border border-line p-3 text-body text-fg" data-testid="claim">
+        P(x): {pair.p.text}. Q(x): {pair.q.text}.
+      </p>
+      <Grid marks={marks} look={SET_LOOK} />
+      <Legend look={SET_LOOK} />
+      <VizStatus verdict={size === UP_TO ? "everything" : size === 0 ? "empty" : "some"}>
+        {size === UP_TO
+          ? `Every number from 1 to ${UP_TO} makes ${label} true: its truth set is the whole domain.`
+          : size === 0
+            ? `No number from 1 to ${UP_TO} makes ${label} true: its truth set is empty.`
+            : `${size} of the ${UP_TO} numbers make ${label} true.`}
       </VizStatus>
     </Figure>
   );
