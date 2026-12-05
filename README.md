@@ -108,11 +108,13 @@ are marked.
   mention, charity, hidden premises, argument mapping and reconstruction. It has 163 practice
   items, five written proofs, four written arguments in standard form and three written
   objections, all graded by the rubric grader. Mini-capstone 4 closes it.
-- Foundations 5 is a draft, being written: fractions and rationals beside method in philosophy.
-  Its ten mathematics lessons are in, from fractions as parts and as division through the
-  rational numbers, decimals, terminating and repeating decimals and percentages to ratio and
-  proportion, with 131 practice items and ten written proofs graded by the rubric grader; the
-  method lessons and mini-capstone 5 follow.
+- Foundations 5 is a draft, being written: 17 lessons, from fractions as parts and as division
+  to writing a philosophical essay, mixing fractions, the rational numbers, decimals, terminating
+  and repeating decimals, percentages and ratio with method in philosophy (what philosophy is,
+  conceptual analysis, thought experiments, intuitions as evidence, reflective equilibrium,
+  reading a philosophical text and writing an essay). It has 222 practice items, ten written
+  proofs, two written arguments in standard form and five written objections, all graded by the
+  rubric grader. Mini-capstone 5 follows.
 
 ## Answers and checking
 
@@ -439,6 +441,14 @@ compressed. A change that needs more raises the cap there and says why.
   or repeats within as many steps as the denominator and stops exactly when the denominator has
   no primes but 2 and 5, the same percentage back never returns to the start while the change
   that undoes it always does, and a table is direct, inverse or neither exactly as its rule is.
+- Foundations 5's method lessons have one each: the branch sorter (What philosophy is), analysis
+  tester (Conceptual analysis), thought experiment sorter (Thought experiments), intuition sorter
+  (Intuitions as evidence), equilibrium board (Reflective equilibrium), text role sorter (Reading
+  a philosophical text) and essay sorter (Writing a philosophical essay). The board's rules are in
+  `lib/viz/method.ts`, property-tested in `tests/unit/viz-rules-5c.test.ts`: a principle clashes
+  with a kept judgement exactly when it permits what the judgement forbids or forbids what it
+  permits, giving up just the clashing judgements always ends the clash, and equilibrium comes
+  only from the principle that fits every judgement, with none given up.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a

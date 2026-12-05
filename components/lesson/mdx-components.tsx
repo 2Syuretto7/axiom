@@ -12,25 +12,29 @@ import {
   Proof,
   Theorem,
 } from "./blocks";
+import { AmbiguitySorter } from "@/components/viz/ambiguity-sorter";
 import { AnalogySorter } from "@/components/viz/analogy-sorter";
+import { AnalysisTester } from "@/components/viz/analysis-tester";
 import { AreaModel } from "@/components/viz/area-model";
 import { AreaSplitter } from "@/components/viz/area-splitter";
 import { ArgumentMapper } from "@/components/viz/argument-mapper";
 import { ArrayBuilder } from "@/components/viz/array-builder";
 import { BaseExplorer } from "@/components/viz/base-explorer";
 import { BellTimeline } from "@/components/viz/bell-timeline";
-import { AmbiguitySorter } from "@/components/viz/ambiguity-sorter";
 import { BelowZero } from "@/components/viz/below-zero";
+import { BranchSorter } from "@/components/viz/branch-sorter";
+import { CharitySorter } from "@/components/viz/charity-sorter";
 import { ConditionalTable } from "@/components/viz/conditional-table";
 import { ConverseFinder } from "@/components/viz/converse-finder";
 import { CounterexampleHunter } from "@/components/viz/counterexample-hunter";
 import { DefinitionTester } from "@/components/viz/definition-tester";
 import { DensityZoom } from "@/components/viz/density-zoom";
 import { DigitSplitter } from "@/components/viz/digit-splitter";
-import { CharitySorter } from "@/components/viz/charity-sorter";
-import { DistanceLine } from "@/components/viz/distance-line";
 import { DilemmaTester } from "@/components/viz/dilemma-tester";
+import { DistanceLine } from "@/components/viz/distance-line";
+import { EquilibriumBoard } from "@/components/viz/equilibrium-board";
 import { EquivalentBars } from "@/components/viz/equivalent-bars";
+import { EssaySorter } from "@/components/viz/essay-sorter";
 import { EuclidRectangles } from "@/components/viz/euclid-rectangles";
 import { ExplanationBoard } from "@/components/viz/explanation-board";
 import { FactorRectangles } from "@/components/viz/factor-rectangles";
@@ -38,11 +42,12 @@ import { FactorTree } from "@/components/viz/factor-tree";
 import { FractionAdder } from "@/components/viz/fraction-adder";
 import { FractionBar } from "@/components/viz/fraction-bar";
 import { FractionCompare } from "@/components/viz/fraction-compare";
+import { GapFiller } from "@/components/viz/gap-filler";
 import { GnomonSquares } from "@/components/viz/gnomon-squares";
 import { HiddenCause } from "@/components/viz/hidden-cause";
-import { GapFiller } from "@/components/viz/gap-filler";
 import { IntegerHops } from "@/components/viz/integer-hops";
 import { IntegerOrder } from "@/components/viz/integer-order";
+import { IntuitionSorter } from "@/components/viz/intuition-sorter";
 import { LawTester } from "@/components/viz/law-tester";
 import { LongDivision } from "@/components/viz/long-division";
 import { MatchingExplorer } from "@/components/viz/matching-explorer";
@@ -56,23 +61,25 @@ import { PlaceValueChart } from "@/components/viz/place-value-chart";
 import { PowerLadder } from "@/components/viz/power-ladder";
 import { ProportionTester } from "@/components/viz/proportion-tester";
 import { ReasonChain } from "@/components/viz/reason-chain";
+import { ReconstructionSorter } from "@/components/viz/reconstruction-sorter";
 import { SampleDrawer } from "@/components/viz/sample-drawer";
 import { SharingTool } from "@/components/viz/sharing-tool";
 import { Sieve } from "@/components/viz/sieve";
-import { ReconstructionSorter } from "@/components/viz/reconstruction-sorter";
 import { SignPattern } from "@/components/viz/sign-pattern";
-import { SourceTracer } from "@/components/viz/source-tracer";
-import { SupportMap } from "@/components/viz/support-map";
-import { UseMentionSorter } from "@/components/viz/use-mention-sorter";
 import { SlopeWalker } from "@/components/viz/slope-walker";
 import { SortingTray } from "@/components/viz/sorting-tray";
 import { SoundnessSorter } from "@/components/viz/soundness-sorter";
 import { SourceSorter } from "@/components/viz/source-sorter";
+import { SourceTracer } from "@/components/viz/source-tracer";
 import { SquareTiler } from "@/components/viz/square-tiler";
 import { StrawManSorter } from "@/components/viz/straw-man-sorter";
 import { StrengthSorter } from "@/components/viz/strength-sorter";
+import { SupportMap } from "@/components/viz/support-map";
 import { Switchboard } from "@/components/viz/switchboard";
+import { TextRoleSorter } from "@/components/viz/text-role-sorter";
+import { ThoughtExperimentSorter } from "@/components/viz/thought-experiment-sorter";
 import { UndoMachine } from "@/components/viz/undo-machine";
+import { UseMentionSorter } from "@/components/viz/use-mention-sorter";
 import { WorldGrid } from "@/components/viz/world-grid";
 
 /** Plain markdown elements, styled for long-form reading. */
@@ -181,13 +188,20 @@ export const lessonComponents: MDXComponents = {
   SourceTracer,
   // Foundations 5, in lesson order.
   FractionBar,
+  BranchSorter,
   EquivalentBars,
+  AnalysisTester,
   FractionCompare,
   FractionAdder,
+  ThoughtExperimentSorter,
   AreaModel,
   DensityZoom,
+  IntuitionSorter,
   PlaceValueChart,
   LongDivision,
+  EquilibriumBoard,
   PercentChain,
   ProportionTester,
+  TextRoleSorter,
+  EssaySorter,
 };

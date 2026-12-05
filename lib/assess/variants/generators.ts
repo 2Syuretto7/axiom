@@ -121,6 +121,18 @@ export const FEWER_GENERATORS: Record<string, string> = {
   "f4.hidden-premises":
     "Every quick question finds the unstated premise of an argument written in English.",
   "f4.reconstruction": "Every quick question sorts the parts of a passage written in English.",
+  "f5.philosophy":
+    "Every quick question sorts questions written in English by their kind or their branch of philosophy.",
+  "f5.analysis":
+    "Every quick question tests an analysis of a concept against a case described in English.",
+  "f5.thought-experiments":
+    "Every quick question weighs an imagined case, described in English, against the claim it tests.",
+  "f5.intuitions":
+    "Every quick question weighs a judgement about a case, described in English, as evidence.",
+  "f5.equilibrium":
+    "Every quick question fits principles to judgements about cases written in English.",
+  "f5.reading": "Every quick question reads the moves of a philosophical text written in English.",
+  "f5.essay": "Every quick question judges the parts of a philosophical essay written in English.",
 };
 
 export const hasGenerator = (templateId: string) => templateId in GENERATORS;
