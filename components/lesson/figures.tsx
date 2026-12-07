@@ -39,11 +39,20 @@ export const BellTimeline = dynamic(() =>
 export const BelowZero = dynamic(() =>
   import("@/components/viz/below-zero").then((m) => m.BelowZero),
 );
+export const BoundGrid = dynamic(() =>
+  import("@/components/viz/bound-grid").then((m) => m.BoundGrid),
+);
 export const BranchSorter = dynamic(() =>
   import("@/components/viz/branch-sorter").then((m) => m.BranchSorter),
 );
+export const CaseTable = dynamic(() =>
+  import("@/components/viz/case-table").then((m) => m.CaseTable),
+);
 export const CharitySorter = dynamic(() =>
   import("@/components/viz/charity-sorter").then((m) => m.CharitySorter),
+);
+export const ClaimRunner = dynamic(() =>
+  import("@/components/viz/claim-runner").then((m) => m.ClaimRunner),
 );
 export const ConditionSorter = dynamic(() =>
   import("@/components/viz/condition-sorter").then((m) => m.ConditionSorter),
@@ -75,6 +84,9 @@ export const DistanceLine = dynamic(() =>
 export const DividedLineSorter = dynamic(() =>
   import("@/components/viz/divided-line-sorter").then((m) => m.DividedLineSorter),
 );
+export const DominoChain = dynamic(() =>
+  import("@/components/viz/domino-chain").then((m) => m.DominoChain),
+);
 export const DoubleEffectSorter = dynamic(() =>
   import("@/components/viz/double-effect-sorter").then((m) => m.DoubleEffectSorter),
 );
@@ -95,6 +107,9 @@ export const EquivalentBars = dynamic(() =>
 );
 export const EssaySorter = dynamic(() =>
   import("@/components/viz/essay-sorter").then((m) => m.EssaySorter),
+);
+export const EuclidMachine = dynamic(() =>
+  import("@/components/viz/euclid-machine").then((m) => m.EuclidMachine),
 );
 export const EuclidRectangles = dynamic(() =>
   import("@/components/viz/euclid-rectangles").then((m) => m.EuclidRectangles),
@@ -186,8 +201,14 @@ export const OrderStepper = dynamic(() =>
 export const PairingTiles = dynamic(() =>
   import("@/components/viz/pairing-tiles").then((m) => m.PairingTiles),
 );
+export const ParityProver = dynamic(() =>
+  import("@/components/viz/parity-prover").then((m) => m.ParityProver),
+);
 export const PercentChain = dynamic(() =>
   import("@/components/viz/percent-chain").then((m) => m.PercentChain),
+);
+export const Pigeonholes = dynamic(() =>
+  import("@/components/viz/pigeonholes").then((m) => m.Pigeonholes),
 );
 export const PlaceValueChart = dynamic(() =>
   import("@/components/viz/place-value-chart").then((m) => m.PlaceValueChart),
@@ -231,6 +252,9 @@ export const SignPattern = dynamic(() =>
 );
 export const SlopeWalker = dynamic(() =>
   import("@/components/viz/slope-walker").then((m) => m.SlopeWalker),
+);
+export const SolutionFinder = dynamic(() =>
+  import("@/components/viz/solution-finder").then((m) => m.SolutionFinder),
 );
 export const SortingTray = dynamic(() =>
   import("@/components/viz/sorting-tray").then((m) => m.SortingTray),

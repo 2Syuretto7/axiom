@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 8: proof techniques and induction, with traditional logic).
+  planned batch (Foundations 9: sets and relations).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -131,6 +131,11 @@ are marked.
   sufficient conditions. It has 201 practice items, eleven written proofs, a written argument in
   standard form and four written objections, all graded by the rubric grader. Mini-capstone 7
   closes it.
+- Foundations 8 is a draft: the first 8 of its 16 lessons, the techniques of proof (direct proof,
+  proof by contrapositive, by contradiction and by cases, disproof by counterexample, existence
+  and uniqueness, and constructive and non-constructive proof, with the pigeonhole principle) and
+  mathematical induction. They have 96 practice items and eight written proofs, all graded by
+  the rubric grader.
 
 ## Answers and checking
 
@@ -368,7 +373,8 @@ compressed. A change that needs more raises the cap there and says why.
   check every variant against an independent solver (`tests/support/variant-solvers.ts`), which the
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
   Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
-  Foundations 7 but Symbolising arguments and Translating mathematical English has generators
+  Foundations 7 but Symbolising arguments and Translating mathematical English, and every lesson
+  of Foundations 8 so far, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -511,10 +517,25 @@ compressed. A change that needs more raises the cap there and says why.
   off the rows and columns of its grid, and the ∃∀ order never holds where the ∀∃ order fails;
   and every line of a negation pushed through quantifiers is equivalent to the one before in
   every small world.
+- Foundations 8's lessons have one each: odd and even, in letters (Direct proof), where a big sum
+  forces a big part (Proof by contrapositive), Euclid's construction (Proof by contradiction),
+  cases by remainder (Proof by cases), running a claim until it breaks (Disproof by
+  counterexample), how many solutions (Existence and uniqueness), the pigeonhole principle
+  (Constructive and non-constructive proofs) and induction as a chain (Mathematical induction).
+  Their rules are in `lib/viz/proof.ts`, property-tested against brute force in
+  `tests/unit/viz-rules-8.test.ts`: each parity worked out in letters is the parity of every pair
+  of that kind, and one letter for both ties the second number to the first; a claim that a big
+  sum forces a big part holds exactly when the sum bound is above 2t − 2; Euclid's construction
+  finds a prime missing from every list of the first six primes, and 30031 = 59 × 509; each case
+  of a remainder gives the remainder every number in it leaves; Euler's n² + n + 41 first fails
+  at 40, Fermat's 2^32 + 1 is 641 × 6700417 and 2^11 − 1 is 23 × 89; each equation's count of
+  solutions agrees with a search from −1000 to 1000; boxes filled evenly put N / k, rounded up, in
+  the fullest; and a chain reaches exactly the numbers its steps land on from its base, and none
+  without one.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts` and `foundations-7.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts`, `foundations-7.spec.ts` and `foundations-8.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 
