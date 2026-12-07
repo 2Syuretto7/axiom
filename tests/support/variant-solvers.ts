@@ -1528,6 +1528,139 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
       }[verdict]!,
     );
   },
+  // Foundations 9: each set is read from its braces and its members listed.
+  "f9.sets.size": (p) => integer(new Set(membersOf(grab(p, /\$\\set\{([^}]*)\}\$/)[0])).size),
+  "f9.sets.builder": (p) => {
+    const [lo, hi, d] = grab(p, /: (\d+) \\le n \\le (\d+), \\ (\d+) \\mid n\}/).map(Number);
+    return integer(from(lo, hi).filter((n) => n % d === 0).length);
+  },
+  "f9.subsets.relation": (p) => {
+    const [A, B] = setsIn(p);
+    const aInB = A.every((m) => B.includes(m));
+    const bInA = B.every((m) => A.includes(m));
+    return picked(subsetRelation(aInB, bInA));
+  },
+  "f9.subsets.multiples": (p) => {
+    const [a, b] = grab(p, /multiples of \$(\d+)\$ and \$B\$ the multiples of \$(\d+)\$/).map(
+      Number,
+    );
+    const A = from(1, 1000).filter((n) => n % a === 0);
+    const B = from(1, 1000).filter((n) => n % b === 0);
+    // Both lists end below 1000, so look only at members small enough to be in both checks.
+    const aInB = A.filter((n) => n <= 500).every((n) => B.includes(n));
+    const bInA = B.filter((n) => n <= 500).every((n) => A.includes(n));
+    return picked(subsetRelation(aInB, bInA));
+  },
+  "f9.operations.size": (p) => {
+    const [A, B] = setsIn(p);
+    const [op] = grab(p, /has \$(A \\cup B|A \\cap B|A \\setminus B|B \\setminus A)\$\?$/);
+    const all = [...new Set([...A, ...B])];
+    const keep = {
+      "A \\cup B": (m: string) => A.includes(m) || B.includes(m),
+      "A \\cap B": (m: string) => A.includes(m) && B.includes(m),
+      "A \\setminus B": (m: string) => A.includes(m) && !B.includes(m),
+      "B \\setminus A": (m: string) => B.includes(m) && !A.includes(m),
+    }[op]!;
+    return integer(all.filter(keep).length);
+  },
+  "f9.operations.complement": (p) => {
+    const [n, aSays, bSays, form] = grab(
+      p,
+      /\\ldots, (\d+)\}\$, let \$A\$ be (.+?) and \$B\$ (.+?)\. How many members has \$(.+)\$\?$/,
+    );
+    const test = (says: string) => {
+      if (says === "the even numbers") return (k: number) => k % 2 === 0;
+      const d = Number(grab(says, /^the multiples of \$(\d+)\$$/)[0]);
+      return (k: number) => k % d === 0;
+    };
+    const [inA, inB] = [test(aSays), test(bSays)];
+    return integer(from(1, Number(n)).filter((k) => setFormula(form, inA(k), inB(k))).length);
+  },
+  "f9.venn-sets.union": (p) => {
+    const given = new Map(
+      [...p.matchAll(/\$\|(A|B|A \\cup B|A \\cap B)\| = (\d+)\$/g)].map((m) => [
+        m[1],
+        Number(m[2]),
+      ]),
+    );
+    const [asked] = grab(p, /What is \$\|(.+?)\|\$\?$/);
+    // Build two sets of the sizes given, overlapping as given, and count.
+    const union = (a: number, b: number, c: number) =>
+      new Set([...from(1, a), ...from(a - c + 1, a - c + b)]).size;
+    const a = given.get("A")!;
+    if (asked === "A \\cup B") return integer(union(a, given.get("B")!, given.get("A \\cap B")!));
+    if (asked === "A \\cap B") {
+      const b = given.get("B")!;
+      const u = given.get("A \\cup B")!;
+      return integer(from(0, Math.min(a, b)).find((c) => union(a, b, c) === u)!);
+    }
+    const c = given.get("A \\cap B")!;
+    const u = given.get("A \\cup B")!;
+    return integer(from(c, 500).find((b) => union(a, b, c) === u)!);
+  },
+  "f9.venn-sets.neither": (p) => {
+    const [total, a, b, c] = numbers(p);
+    // Number the people: the first a do the first thing, and the b doing the second overlap them in c.
+    const first = new Set(from(1, a));
+    const second = new Set(from(a - c + 1, a - c + b));
+    const people = from(1, total);
+    if (/exactly one of the two\?$/.test(p))
+      return integer(people.filter((k) => first.has(k) !== second.has(k)).length);
+    return integer(people.filter((k) => !first.has(k) && !second.has(k)).length);
+  },
+  "f9.power-set.count": (p) => {
+    const xs = membersOf(grab(p, /\\set\{([^}]*)\}/)[0]);
+    const subsets = subsetsOf(xs);
+    if (/proper subsets/.test(p))
+      return integer(subsets.filter((s) => s.length < xs.length).length);
+    if (/non-empty subsets/.test(p)) return integer(subsets.filter((s) => s.length > 0).length);
+    const contain = /contain \$(\w+)\$\?$/.exec(p);
+    if (contain) return integer(subsets.filter((s) => s.includes(contain[1])).length);
+    return integer(subsets.length);
+  },
+  "f9.power-set.between": (p) => {
+    const sets = setsIn(p);
+    const B = sets.reduce((x, y) => (y.length > x.length ? y : x));
+    const subsets = subsetsOf(B);
+    const but = /contain \$(\w+)\$ but not \$(\w+)\$\?$/.exec(p);
+    if (but)
+      return integer(subsets.filter((s) => s.includes(but[1]) && !s.includes(but[2])).length);
+    const A = sets.reduce((x, y) => (y.length < x.length ? y : x));
+    return integer(subsets.filter((s) => A.every((m) => s.includes(m))).length);
+  },
+  "f9.products.size": (p) => {
+    const [A, B] = setsIn(p);
+    // Named, as in "A \times B", or written out in full.
+    const named = /has \$(A|B) \\times (A|B)\$\?$/.exec(p);
+    const [left, right] = named ? named.slice(1).map((x) => (x === "A" ? A : B)) : [A, B];
+    const pairs = new Set(left.flatMap((x) => right.map((y) => `${x},${y}`)));
+    return integer(pairs.size);
+  },
+  "f9.products.condition": (p) => {
+    const [m, n] = grab(p, /\\ldots, (\d+)\} \\times \\set\{1, \\ldots, (\d+)\}/).map(Number);
+    const [cond] = grab(p, /have \$(.+)\$\?$/);
+    const sum = /^a \+ b = (\d+)$/.exec(cond);
+    const holds = (a: number, b: number) =>
+      sum
+        ? a + b === Number(sum[1])
+        : { "a < b": a < b, "a > b": a > b, "a = b": a === b, "a \\mid b": b % a === 0 }[cond];
+    if (!sum && !["a < b", "a > b", "a = b", "a \\mid b"].includes(cond))
+      throw new Error(`Unknown condition in: ${p}`);
+    return integer(from(1, m).flatMap((a) => from(1, n).filter((b) => holds(a, b))).length);
+  },
+  "f9.russell.outsiders": (p) => {
+    const ls = listsIn(p);
+    return integer([...ls].filter(([k, l]) => !l.includes(k)).length);
+  },
+  "f9.russell.on-list": (p) => {
+    const ls = listsIn(p);
+    const k = grab(p, /Is member \$(\d+)\$ on the outsider list/)[0];
+    return picked(
+      ls.get(k)!.includes(k)
+        ? "No, since the member is on their own list"
+        : "Yes, since the member is not on their own list",
+    );
+  },
 };
 
 /**
@@ -1944,4 +2077,79 @@ export function asAnswer(spec: AnswerSpec, solution: Solution): Answer {
     kind: "choice",
     selected: solution.options.map((text) => spec.options.indexOf(text)),
   };
+}
+
+/** The members written between a set's braces, as text. */
+function membersOf(inside: string): string[] {
+  return inside
+    .split(",")
+    .map((m) => m.trim())
+    .filter((m) => m !== "");
+}
+
+/** Every set written out in the question, in order, the empty set included. */
+function setsIn(prompt: string): string[][] {
+  return [...prompt.matchAll(/\\set\{([^}]*)\}|\\varnothing/g)].map((m) =>
+    m[1] === undefined ? [] : membersOf(m[1]),
+  );
+}
+
+/** Every subset of a list of members, each once. */
+function subsetsOf(xs: string[]): string[][] {
+  const members = [...new Set(xs)];
+  return from(0, 2 ** members.length - 1).map((mask) =>
+    members.filter((_, i) => (mask & (1 << i)) !== 0),
+  );
+}
+
+function subsetRelation(aInB: boolean, bInA: boolean): string {
+  if (aInB && bInA) return "Both, so $A = B$";
+  if (aInB) return "$A \\subseteq B$ only";
+  if (bInA) return "$B \\subseteq A$ only";
+  return "Neither";
+}
+
+/** Each member's list, L_1 to L_k, read from the question. */
+function listsIn(prompt: string): Map<string, string[]> {
+  return new Map(
+    [...prompt.matchAll(/L_(\d+) = (?:\\set\{([^}]*)\}|\\varnothing)/g)].map((m) => [
+      m[1],
+      m[2] === undefined ? [] : membersOf(m[2]),
+    ]),
+  );
+}
+
+/**
+ * Whether a member is in a set built from A and B by union, intersection and
+ * complement, as written in TeX, given whether it is in A and in B.
+ */
+function setFormula(tex: string, inA: boolean, inB: boolean): boolean {
+  const tokens = tex.match(/\\cup|\\cap|\^c|[AB()]/g) ?? [];
+  let at = 0;
+  const atom = (): boolean => {
+    const t = tokens[at++];
+    let value: boolean;
+    if (t === "(") {
+      value = expr();
+      if (tokens[at++] !== ")") throw new Error(`Unbalanced: ${tex}`);
+    } else if (t === "A" || t === "B") value = t === "A" ? inA : inB;
+    else throw new Error(`Unexpected ${t} in: ${tex}`);
+    while (tokens[at] === "^c") {
+      at++;
+      value = !value;
+    }
+    return value;
+  };
+  const expr = (): boolean => {
+    let value = atom();
+    while (tokens[at] === "\\cup" || tokens[at] === "\\cap") {
+      const op = tokens[at++];
+      const next = atom();
+      value = op === "\\cup" ? value || next : value && next;
+    }
+    return value;
+  };
+  const value = expr();
+  if (at !== tokens.length) throw new Error(`Left over in: ${tex}`);
+  return value;
 }

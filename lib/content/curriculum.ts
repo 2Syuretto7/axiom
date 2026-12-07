@@ -213,6 +213,19 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f8.venn",
     ],
   },
+  {
+    id: "foundations-9",
+    units: ["M0.3.1", "M0.3.2"],
+    lessons: [
+      "f9.sets",
+      "f9.subsets",
+      "f9.operations",
+      "f9.venn-sets",
+      "f9.power-set",
+      "f9.products",
+      "f9.russell",
+    ],
+  },
 ];
 
 export const COURSES: Course[] = [...MATHEMATICS, ...PHILOSOPHY];

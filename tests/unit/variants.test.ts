@@ -249,6 +249,10 @@ describe("fingerprints", () => {
     differ("What is $(2 + 3) \\times 4$?", "What is $2 + 3 \\times 4$?");
     differ("What is $12 - 4$?", "What is $12 \\div 4$?");
     differ("What is $2^5$?", "What is $25$?");
+    differ("How many members has $A \\cup B$?", "How many members has $A \\cap B$?");
+    differ("How many members has $A \\setminus B$?", "How many members has $B \\setminus A$?");
+    differ("Is $A \\subseteq B$?", "Is $A \\not\\subseteq B$?");
+    differ("Is $3 \\in A$?", "Is $3 \\notin A$?");
     // A thousands separator and spacing are only typesetting.
     expect(fingerprint("What is $1{,}200 \\times 0$?", expression)).toBe(
       fingerprint("What is $1200 \\times 0$?", expression),
