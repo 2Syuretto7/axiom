@@ -139,10 +139,12 @@ are marked.
   propositions, the square of opposition, syllogisms and Venn diagram tests). It has 192
   practice items, twelve written proofs and four written arguments, all graded by the rubric
   grader. Mini-capstone 8 closes it.
-- Foundations 9 is in draft: so far 7 lessons on sets (sets and their elements, subsets, union,
+- Foundations 9 is in draft: 13 lessons on sets (sets and their elements, subsets, union,
   intersection and complement, Venn diagrams for counting, the power set, Cartesian products and
-  Russell's paradox), with 84 practice items and seven written proofs, all graded by the rubric
-  grader. Relations and mini-capstone 9 come next.
+  Russell's paradox) and relations (relations as sets of pairs, reflexive, symmetric and
+  transitive relations, equivalence relations, partitions, congruence modulo n, and partial and
+  total orders), with 156 practice items and thirteen written proofs, all graded by the rubric
+  grader. Mini-capstone 9 comes next.
 
 ## Answers and checking
 
@@ -567,6 +569,16 @@ compressed. A change that needs more raises the cap there and says why.
   subsets of n letters number 2^n, half without the newest letter and half with it; each condition
   marks exactly the pairs that meet it; and over all 65,536 ways of filling four lists, the
   outsider list is never one of them.
+- Its lessons on relations have one each too: a relation as a grid (Relations), checking the
+  three properties (Reflexive, symmetric and transitive), sorting into classes (Equivalence
+  relations), checking a partition (Partitions), the residue classes (Congruence modulo n) and
+  Hasse diagrams (Partial and total orders). Their rules are in `lib/viz/relations.ts`, checked in
+  the same file: the converse turns every pair round and twice gives the relation back; over all
+  512 relations on three members, each property and its witness agree with brute force, and all
+  eight combinations of the three occur; an equivalence relation's classes never overlap and
+  cover the set, and the partitions of up to four members number 1, 2, 5 and 15; each candidate
+  family of blocks gets the verdict its faults give; every integer from −10 to 20 lands in exactly
+  one residue row; and each Hasse diagram draws exactly the steps with nothing in between.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a

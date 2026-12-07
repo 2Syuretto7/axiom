@@ -179,3 +179,144 @@ test.describe("the outsider list", () => {
     await fitsAndDescribes(page, x.figure);
   });
 });
+
+test.describe("a relation as a grid", () => {
+  test("fills from a rule, turns round to its converse, and toggles pair by pair", async ({
+    page,
+  }) => {
+    const x = await open(page, "relations", "relation-grid");
+    await fitsAndDescribes(page, x.figure);
+    const pairs = x.figure.getByTestId("pairs");
+    const cell = (a: number, b: number) =>
+      x.figure.getByRole("button", { name: new RegExp(`^\\(${a}, ${b}\\) in R: (yes|no)$`) });
+    await expect(x.status).toHaveAttribute("data-verdict", "relation");
+    await expect(pairs).toHaveAttribute("data-count", "8");
+    await expect(cell(2, 4)).toHaveAccessibleName("(2, 4) in R: yes");
+    await expect(async () => {
+      await x.button("a < b").click();
+      await expect(pairs).toHaveAttribute("data-count", "6", { timeout: 500 });
+    }).toPass();
+    await x.button("Converse").click();
+    await expect(pairs).toHaveAttribute("data-list", "2-1,3-1,3-2,4-1,4-2,4-3");
+    await cell(1, 1).click();
+    await expect(cell(1, 1)).toHaveAccessibleName("(1, 1) in R: yes");
+    await expect(pairs).toHaveAttribute("data-count", "7");
+    await x.press("Empty", "empty");
+    await expect(pairs).toHaveAttribute("data-count", "0");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("checking the three properties", () => {
+  test("finds each property or a pair that breaks it", async ({ page }) => {
+    const x = await open(page, "properties", "property-checker");
+    await fitsAndDescribes(page, x.figure);
+    const verdicts = x.figure.getByTestId("verdicts");
+    const holds = async (r: string, s: string, t: string) => {
+      await expect(verdicts).toHaveAttribute("data-reflexive", r);
+      await expect(verdicts).toHaveAttribute("data-symmetric", s);
+      await expect(verdicts).toHaveAttribute("data-transitive", t);
+    };
+    await expect(x.status).toHaveAttribute("data-verdict", "equal");
+    await holds("true", "true", "true");
+    await choose(x.figure, "Differ by at most 1", "Relation", "near");
+    await holds("true", "true", "false");
+    await choose(x.figure, "a < b", "Relation", "less");
+    await holds("false", "false", "true");
+    await expect(x.figure.getByTestId("grid").locator('[data-a="2"][data-b="3"]')).toHaveAttribute(
+      "data-in",
+      "yes",
+    );
+    await choose(x.figure, "Same parity", "Relation", "parity");
+    await holds("true", "true", "true");
+    await expect(x.status).toContainText("an equivalence relation");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("sorting into classes", () => {
+  test("marks a member's class, and shows overlap when transitivity fails", async ({ page }) => {
+    const x = await open(page, "equivalence", "class-finder");
+    await fitsAndDescribes(page, x.figure);
+    const numbers = x.figure.getByTestId("numbers");
+    const classes = x.figure.getByTestId("classes");
+    await expect(x.status).toHaveAttribute("data-verdict", "classes");
+    await expect(numbers).toHaveAttribute("data-class", "1,4,7,10");
+    await expect(classes).toHaveAttribute("data-count", "3");
+    await choose(x.figure, "Same parity", "Relation", "classes");
+    await expect(numbers).toHaveAttribute("data-class", "2,4,6,8,10,12");
+    await expect(classes).toHaveAttribute("data-count", "2");
+    await choose(x.figure, "7", "Member", "classes");
+    await expect(numbers.locator('[data-n="7"]')).toHaveAttribute("data-in-class", "true");
+    await expect(numbers.locator('[data-n="8"]')).toHaveAttribute("data-in-class", "false");
+    await choose(x.figure, "Differ by at most 1", "Relation", "overlap");
+    await expect(x.status).toContainText("not transitive");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("checking a partition", () => {
+  test("names each way a family of blocks can fail to be a partition", async ({ page }) => {
+    const x = await open(page, "partitions", "partition-checker");
+    await fitsAndDescribes(page, x.figure);
+    const members = x.figure.getByTestId("members");
+    const blocks = x.figure.getByTestId("blocks");
+    await expect(x.status).toHaveAttribute("data-verdict", "partition");
+    await expect(blocks).toHaveAttribute("data-count", "3");
+    await choose(x.figure, "Up to 4, and from 4", "Blocks", "overlap");
+    await expect(members.locator('[data-n="4"]')).toHaveAttribute("data-count", "2");
+    await choose(x.figure, "Primes and squares", "Blocks", "missing");
+    await expect(members.locator('[data-count="0"]')).not.toHaveCount(0);
+    await choose(x.figure, "Everything, and nothing", "Blocks", "empty-block");
+    await choose(x.figure, "Each alone", "Blocks", "partition");
+    await expect(blocks).toHaveAttribute("data-count", "8");
+    await expect(x.status).toContainText("8 pairs");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the residue classes", () => {
+  test("puts every integer in one row, negative numbers included", async ({ page }) => {
+    const x = await open(page, "congruence", "residue-rows");
+    await fitsAndDescribes(page, x.figure);
+    const rows = x.figure.getByTestId("rows");
+    const active = rows.locator('li[data-active="true"]');
+    await expect(x.status).toHaveAttribute("data-verdict", "class");
+    await expect(rows.locator("li")).toHaveCount(3);
+    await expect(active).toHaveAttribute("data-r", "1");
+    await expect(x.status).toContainText("7 = 2 × 3 + 1");
+    await expect(async () => {
+      await x.button("More: modulus").click();
+      await expect(rows).toHaveAttribute("data-n", "4", { timeout: 500 });
+    }).toPass();
+    await x.button("More: modulus").click();
+    await expect(rows.locator("li")).toHaveCount(5);
+    await expect(active).toHaveAttribute("data-r", "2");
+    for (let i = 0; i < 9; i++) await x.button("Less: number").click();
+    await expect(x.status).toContainText("−2 = −1 × 5 + 3");
+    await expect(active).toHaveAttribute("data-r", "3");
+    await expect(active).toHaveAttribute("data-members", "-7,-2,3,8,13,18");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("hasse diagrams", () => {
+  test("draws only the steps with nothing between, and finds the incomparable pairs", async ({
+    page,
+  }) => {
+    const x = await open(page, "orders", "hasse-diagram");
+    await fitsAndDescribes(page, x.figure);
+    const hasse = x.figure.getByTestId("hasse");
+    await expect(x.status).toHaveAttribute("data-verdict", "partial");
+    await expect(hasse).toHaveAttribute("data-lines", "7");
+    await expect(hasse).toHaveAttribute("data-incomparable", "3");
+    await choose(x.figure, "Subsets of {a, b, c}, by ⊆", "Order", "partial");
+    await expect(hasse).toHaveAttribute("data-lines", "12");
+    await expect(hasse).toHaveAttribute("data-incomparable", "9");
+    await choose(x.figure, "Divisors of 12, by ≤", "Order", "total");
+    await expect(hasse).toHaveAttribute("data-lines", "5");
+    await expect(hasse).toHaveAttribute("data-incomparable", "0");
+    await expect(x.status).toContainText("a total order");
+    await fitsAndDescribes(page, x.figure);
+  });
+});

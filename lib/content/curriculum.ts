@@ -224,6 +224,12 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f9.power-set",
       "f9.products",
       "f9.russell",
+      "f9.relations",
+      "f9.properties",
+      "f9.equivalence",
+      "f9.partitions",
+      "f9.congruence",
+      "f9.orders",
     ],
   },
 ];
