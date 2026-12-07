@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 9: sets and relations).
+  planned batch (Foundations 10: functions and size).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -139,12 +139,12 @@ are marked.
   propositions, the square of opposition, syllogisms and Venn diagram tests). It has 192
   practice items, twelve written proofs and four written arguments, all graded by the rubric
   grader. Mini-capstone 8 closes it.
-- Foundations 9 is in draft: 13 lessons on sets (sets and their elements, subsets, union,
+- Foundations 9 is published: 13 lessons on sets (sets and their elements, subsets, union,
   intersection and complement, Venn diagrams for counting, the power set, Cartesian products and
   Russell's paradox) and relations (relations as sets of pairs, reflexive, symmetric and
   transitive relations, equivalence relations, partitions, congruence modulo n, and partial and
-  total orders), with 156 practice items and thirteen written proofs, all graded by the rubric
-  grader. Mini-capstone 9 comes next.
+  total orders). It has 156 practice items and thirteen written proofs, all graded by the rubric
+  grader. Mini-capstone 9 closes it.
 
 ## Answers and checking
 
