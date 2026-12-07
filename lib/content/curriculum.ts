@@ -191,6 +191,20 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f7.math-english",
     ],
   },
+  {
+    id: "foundations-8",
+    units: ["M0.2.3", "P0.2.2", "M0.2.4"],
+    lessons: [
+      "f8.direct-proof",
+      "f8.contrapositive-proof",
+      "f8.contradiction",
+      "f8.cases",
+      "f8.disproof",
+      "f8.existence",
+      "f8.constructive",
+      "f8.induction",
+    ],
+  },
 ];
 
 export const COURSES: Course[] = [...MATHEMATICS, ...PHILOSOPHY];

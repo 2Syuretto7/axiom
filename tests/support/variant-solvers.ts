@@ -1152,7 +1152,229 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     const V = from(1, Number(n));
     return integer(V.filter((x) => !V.some((y) => r(x, y))).length);
   },
+  "f8.direct-proof.combination": (p) => {
+    const [b, c, r, op, s] = grab(
+      p,
+      /\$b = (\d+)a\$ and \$c = (\d+)a\$.*\$(\d+)b ([+-]) (\d+)c = ka\$/,
+    ).map((x) => (x === "+" || x === "-" ? x : Number(x))) as [
+      number,
+      number,
+      number,
+      string,
+      number,
+    ];
+    // Try a = 1 and a = 2: k is the same for both, which is the point.
+    const k = (a: number) => (r * b * a + (op === "+" ? 1 : -1) * s * c * a) / a;
+    if (k(1) !== k(2)) throw new Error(`k depends on a in: ${p}`);
+    return integer(k(1));
+  },
+  "f8.direct-proof.parity": (p) => {
+    const [mp, np, list] = grab(
+      p,
+      /\$m\$ is (odd|even) and \$n\$ is (odd|even)\. How many of (.+) are always even\?/,
+    );
+    const exprs = [...list.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]);
+    const ms = from(0, 6).filter((x) => (x % 2 === 1) === (mp === "odd"));
+    const ns = from(0, 6).filter((x) => (x % 2 === 1) === (np === "odd"));
+    const always = exprs.filter((e) =>
+      ms.every((m) => ns.every((n) => evalIn(e, { m, n }) % 2 === 0)),
+    );
+    return integer(always.length);
+  },
+  "f8.contrapositive-proof.bound": (p) => {
+    const [x, y] = grab(p, /then \$a \\geq (\d+)\$ or \$b \\geq (\d+)\$/).map(Number);
+    return integer(smallestTrue((a, b, n) => a + b >= n, x, y));
+  },
+  "f8.contrapositive-proof.product-bound": (p) => {
+    const [x, y] = grab(p, /then \$a \\geq (\d+)\$ or \$b \\geq (\d+)\$/).map(Number);
+    return integer(smallestTrue((a, b, n) => a * b >= n, x, y));
+  },
+  "f8.contradiction.clash": (p) => {
+    const [A, B, C] = grab(p, /satisfy \$(\d+)x \+ (\d+)y = (\d+)\$/).map(Number);
+    const holds = [2, 3, 5, 7].filter((d) => A % d === 0 && B % d === 0 && C % d !== 0);
+    if (holds.length !== 1) throw new Error(`Not one clash in: ${p}`);
+    const d = holds[0];
+    return picked(
+      d === 2
+        ? "The left side is even and the right side is odd"
+        : `The left side is a multiple of $${d}$ and the right side is not`,
+    );
+  },
+  "f8.contradiction.first-step": (p) => {
+    const [method] = grab(
+      p,
+      /^What does (a direct proof|a proof by contradiction|a proof by contrapositive) of/,
+    );
+    if (method === "a direct proof") return picked("That the if part holds");
+    if (method === "a proof by contrapositive") return picked("That the then part fails");
+    return picked("That the if part holds and the then part fails");
+  },
+  "f8.cases.parity": (p) => {
+    const [e] = grab(p, /number \$n\$, is \$(.+?)\$ even, odd/);
+    const values = from(0, 40).map((n) => evalIn(e, { n }));
+    const odd = values.filter((v) => v % 2 === 1).length;
+    if (values.every((v) => v % 4 === 0)) throw new Error(`Two right options in: ${p}`);
+    if (odd === 0) return picked("Even for every $n$");
+    if (odd === values.length) return picked("Odd for every $n$");
+    return picked("Even for some $n$ and odd for others");
+  },
+  "f8.cases.remainders": (p) => {
+    const [m, , e] = grab(
+      p,
+      /division by \$(\d+)\$\. In how many of the \$(\d+)\$ cases is \$(.+?)\$ a multiple/,
+    );
+    const d = Number(m);
+    // Each case is checked on several numbers in it, so the answer cannot rest on one.
+    const cases = from(0, d - 1).filter((r) =>
+      from(0, 4).every((q) => evalIn(e, { n: d * q + r }) % d === 0),
+    );
+    return integer(cases.length);
+  },
+  "f8.disproof.smallest": (p) => {
+    const [e] = grab(p, /number \$n\$, \$(.+?)\$ is prime/);
+    const prime = (v: number) =>
+      v > 1 && from(2, Math.floor(Math.sqrt(v))).every((k) => v % k !== 0);
+    let n = 0;
+    while (prime(evalIn(e, { n }))) n++;
+    return integer(n);
+  },
+  "f8.disproof.refute": (p) => {
+    const [claim] = grab(p, /the claim "(.+)"\?$/);
+    return /^(every|for every|each|all)\b/.test(claim)
+      ? picked("A single counterexample, checked")
+      : picked("A proof that every case fails");
+  },
+  "f8.existence.witness": (p) => {
+    const [a, r, b] = grab(
+      p,
+      /multiple of \$(\d+)\$ and leaves remainder \$(\d+)\$ when divided by \$(\d+)\$/,
+    ).map(Number);
+    return integer(from(1, 1000).find((n) => n % a === 0 && n % b === r)!);
+  },
+  "f8.existence.count": (p) => {
+    const [left, right] = grab(p, /satisfy \$(.+?) = (.+?)\$\?/);
+    const found = from(-300, 300).filter((x) => evalIn(left, { x }) === evalIn(right, { x }));
+    return picked(
+      found.length === 0
+        ? "None"
+        : found.length === 1
+          ? "Exactly one"
+          : found.length === 2
+            ? "Exactly two"
+            : "Infinitely many",
+    );
+  },
+  "f8.constructive.least": (p) => {
+    const m = Number(grab(p, /sure (?:of|that) \$(\d+)\$/)[0]);
+    const k = /birth month/.test(p)
+      ? 12
+      : Number(
+          grab(p, /(?:in \$(\d+)\$ colours|division by \$(\d+)\$)/).find((x) => x !== undefined),
+        );
+    // The fewest that cannot be spread over k boxes with fewer than m in each.
+    return integer(from(1, 1000).find((n) => Math.ceil(n / k) >= m)!);
+  },
+  "f8.constructive.fullest": (p) => {
+    const n = Number(grab(p, /\$(\d+)\$ (?:letters|books|pupils)/)[0]);
+    const k = /birth month/.test(p)
+      ? 12
+      : Number(grab(p, /into \$(\d+)\$|on \$(\d+)\$/).find((x) => x !== undefined));
+    // The most that an even spread still guarantees: deal them out one at a time.
+    const boxes = Array<number>(k).fill(0);
+    for (let i = 0; i < n; i++) boxes[i % k]++;
+    return integer(Math.max(...boxes));
+  },
+  "f8.induction.reach": (p) => {
+    const [b, s, top] = grab(
+      p,
+      /^\$P\((\d+)\)\$ is true.*\$P\(k \+ (\d+)\)\$.*from \$0\$ to \$(\d+)\$/,
+    ).map(Number);
+    const reached = new Set<number>();
+    for (let n = b; n <= top; n += s) reached.add(n);
+    return integer(reached.size);
+  },
+  "f8.induction.start": (p) => {
+    const [left, right] = grab(p, /for which \$(.+?) > (.+?)\$ holds/);
+    const fails = from(0, 60).filter((n) => !(evalIn(left, { n }) > evalIn(right, { n })));
+    return integer(fails.length ? Math.max(...fails) + 1 : 0);
+  },
 };
+
+/**
+ * Works out an expression in TeX with letters for whole numbers, such as
+ * 3m + 5, (x - 3)(x + 4) or 2^n, at the values given: +, -, \times,
+ * multiplication by juxtaposition, powers and brackets. Its own small
+ * parser, so it shares nothing with the generators.
+ */
+function evalIn(tex: string, vars: Record<string, number>): number {
+  const src = tex
+    .replace(/\\times|\\cdot/g, "*")
+    .replace(/−/g, "-")
+    .replace(/\{/g, "(")
+    .replace(/\}/g, ")")
+    .replace(/\s+/g, "");
+  let i = 0;
+  const atom = (): number => {
+    const c = src[i];
+    if (c === "(") {
+      i++;
+      const v = sum();
+      if (src[i++] !== ")") throw new Error(`Unclosed bracket in ${tex}`);
+      return v;
+    }
+    if (c === "-") {
+      i++;
+      return -power();
+    }
+    const digits = /^\d+/.exec(src.slice(i));
+    if (digits) {
+      i += digits[0].length;
+      return Number(digits[0]);
+    }
+    if (/[a-z]/.test(c ?? "")) {
+      i++;
+      if (!(c in vars)) throw new Error(`No value for ${c} in ${tex}`);
+      return vars[c];
+    }
+    throw new Error(`Unexpected ${c} at ${i} in ${tex}`);
+  };
+  const power = (): number => {
+    const base = atom();
+    if (src[i] !== "^") return base;
+    i++;
+    return base ** power();
+  };
+  // A product: factors written side by side or with *.
+  const product = (): number => {
+    let v = power();
+    while (i < src.length && (src[i] === "*" || /[\da-z(]/.test(src[i]))) {
+      if (src[i] === "*") i++;
+      v *= power();
+    }
+    return v;
+  };
+  const sum = (): number => {
+    let v = product();
+    while (src[i] === "+" || src[i] === "-") {
+      const op = src[i++];
+      const w = product();
+      v = op === "+" ? v + w : v - w;
+    }
+    return v;
+  };
+  const v = sum();
+  if (i !== src.length) throw new Error(`Could not read ${tex} past ${i}`);
+  return v;
+}
+
+/**
+ * The smallest N for which "if big(a, b, N), then a ≥ x or b ≥ y" holds for
+ * every pair of whole numbers, found by testing pairs up to 60.
+ */
+function smallestTrue(big: (a: number, b: number, n: number) => boolean, x: number, y: number) {
+  const pairs = from(0, 60).flatMap((a) => from(0, 60).map((b) => [a, b] as const));
+  return from(0, 500).find((n) => pairs.every(([a, b]) => !big(a, b, n) || a >= x || b >= y))!;
+}
 
 /** The option, by its text, that the solver works out is right. */
 const picked = (option: string): Solution => ({ kind: "choice", options: [option] });

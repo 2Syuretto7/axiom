@@ -53,6 +53,14 @@ import {
   PREDICATES,
   QUANTIFIERS,
 } from "./foundations-7/quantifiers";
+import { CONSTRUCTIVE, EXISTENCE, INDUCTION } from "./foundations-8/existence";
+import {
+  CASES,
+  CONTRADICTION,
+  CONTRAPOSITIVE_PROOF,
+  DIRECT_PROOF,
+  DISPROOF,
+} from "./foundations-8/techniques";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -117,6 +125,14 @@ export const GENERATORS: Record<string, Generator> = {
   ...QUANTIFIERS,
   ...NESTED,
   ...NEGATING_QUANTIFIERS,
+  ...DIRECT_PROOF,
+  ...CONTRAPOSITIVE_PROOF,
+  ...CONTRADICTION,
+  ...CASES,
+  ...DISPROOF,
+  ...EXISTENCE,
+  ...CONSTRUCTIVE,
+  ...INDUCTION,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */
