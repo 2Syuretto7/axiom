@@ -884,8 +884,7 @@ export const EQUIVALENCE: Record<string, Generator> = {
   },
 };
 
-const LESS = { "<": "<", "\\le": "\\le" } as const;
-type Less = keyof typeof LESS;
+type Less = "<" | "\\le";
 
 export const NEGATION: Record<string, Generator> = {
   "f7.negation.range": {

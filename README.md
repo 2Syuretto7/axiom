@@ -131,14 +131,14 @@ are marked.
   sufficient conditions. It has 201 practice items, eleven written proofs, a written argument in
   standard form and four written objections, all graded by the rubric grader. Mini-capstone 7
   closes it.
-- Foundations 8 is a draft: all 16 lessons, the techniques of proof (direct proof, proof by
+- Foundations 8 is published: 16 lessons, the techniques of proof (direct proof, proof by
   contrapositive, by contradiction and by cases, disproof by counterexample, existence and
   uniqueness, and constructive and non-constructive proof, with the pigeonhole principle),
   induction in its forms (mathematical induction, recursive definitions, strong induction, the
   well-ordering principle and how inductions go wrong) and traditional logic (categorical
-  propositions, the square of opposition, syllogisms and Venn diagram tests). They have 192
+  propositions, the square of opposition, syllogisms and Venn diagram tests). It has 192
   practice items, twelve written proofs and four written arguments, all graded by the rubric
-  grader. Mini-capstone 8 is still to come.
+  grader. Mini-capstone 8 closes it.
 
 ## Answers and checking
 
