@@ -54,6 +54,9 @@ export const CharitySorter = dynamic(() =>
 export const ClaimRunner = dynamic(() =>
   import("@/components/viz/claim-runner").then((m) => m.ClaimRunner),
 );
+export const ClassFinder = dynamic(() =>
+  import("@/components/viz/class-finder").then((m) => m.ClassFinder),
+);
 export const ConditionSorter = dynamic(() =>
   import("@/components/viz/condition-sorter").then((m) => m.ConditionSorter),
 );
@@ -156,6 +159,9 @@ export const GnomonSquares = dynamic(() =>
 export const HalvingRun = dynamic(() =>
   import("@/components/viz/halving-run").then((m) => m.HalvingRun),
 );
+export const HasseDiagram = dynamic(() =>
+  import("@/components/viz/hasse-diagram").then((m) => m.HasseDiagram),
+);
 export const HiddenCause = dynamic(() =>
   import("@/components/viz/hidden-cause").then((m) => m.HiddenCause),
 );
@@ -223,6 +229,9 @@ export const PairingTiles = dynamic(() =>
 export const ParityProver = dynamic(() =>
   import("@/components/viz/parity-prover").then((m) => m.ParityProver),
 );
+export const PartitionChecker = dynamic(() =>
+  import("@/components/viz/partition-checker").then((m) => m.PartitionChecker),
+);
 export const PercentChain = dynamic(() =>
   import("@/components/viz/percent-chain").then((m) => m.PercentChain),
 );
@@ -234,6 +243,9 @@ export const PlaceValueChart = dynamic(() =>
 );
 export const PowerLadder = dynamic(() =>
   import("@/components/viz/power-ladder").then((m) => m.PowerLadder),
+);
+export const PropertyChecker = dynamic(() =>
+  import("@/components/viz/property-checker").then((m) => m.PropertyChecker),
 );
 export const ProportionTester = dynamic(() =>
   import("@/components/viz/proportion-tester").then((m) => m.ProportionTester),
@@ -252,6 +264,12 @@ export const ReconstructionSorter = dynamic(() =>
 );
 export const RecursionTable = dynamic(() =>
   import("@/components/viz/recursion-table").then((m) => m.RecursionTable),
+);
+export const RelationGrid = dynamic(() =>
+  import("@/components/viz/relation-grid").then((m) => m.RelationGrid),
+);
+export const ResidueRows = dynamic(() =>
+  import("@/components/viz/residue-rows").then((m) => m.ResidueRows),
 );
 export const RootSqueeze = dynamic(() =>
   import("@/components/viz/root-squeeze").then((m) => m.RootSqueeze),

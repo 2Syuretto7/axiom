@@ -77,6 +77,14 @@ import {
   SUBSETS,
   VENN_COUNTING,
 } from "./foundations-9/sets";
+import {
+  CONGRUENCE,
+  EQUIVALENCE_CLASSES,
+  ORDERS,
+  PARTITIONS,
+  PROPERTIES,
+  RELATIONS,
+} from "./foundations-9/relations";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -164,6 +172,12 @@ export const GENERATORS: Record<string, Generator> = {
   ...POWER_SET,
   ...PRODUCTS,
   ...RUSSELL,
+  ...RELATIONS,
+  ...PROPERTIES,
+  ...EQUIVALENCE_CLASSES,
+  ...PARTITIONS,
+  ...CONGRUENCE,
+  ...ORDERS,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */

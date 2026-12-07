@@ -2,9 +2,36 @@
  * The rules behind Foundations 9's figures, checked against brute force: a
  * set built by a rule, a subset check, the operations on two sets, Venn
  * shading, the subsets of a small set, pairs in a grid and the outsider
- * list.
+ * list; then relations, their properties, classes, partitions, residues
+ * and Hasse diagrams.
  */
 import { describe, expect, it } from "vitest";
+import {
+  CANDIDATES,
+  CLASS_RELATIONS,
+  CLASS_SET,
+  GRID_PRESETS,
+  ORDERS,
+  PART_SET,
+  PROPERTY_RELATIONS,
+  PROPERTY_SET,
+  RESIDUE_RANGE,
+  checkPartition,
+  classOf,
+  classesOf,
+  converse,
+  covers,
+  gridOf,
+  incomparable,
+  maximal,
+  minimal,
+  overlapping,
+  pairsOf,
+  properties,
+  remainder,
+  residueRows,
+  sameBlockPairs,
+} from "@/lib/viz/relations";
 import {
   BUILD_RULES,
   BUILD_TOPS,
@@ -220,5 +247,213 @@ describe("the outsider list", () => {
 
   it("starts the figure with the outsiders 1 and 3", () => {
     expect(outsiders(START_LISTS)).toEqual([1, 3]);
+  });
+});
+
+/** Every relation on 1 to n, as a test of pairs, from a bit pattern. */
+function everyRelation(n: number) {
+  return Array.from({ length: 2 ** (n * n) }, (_, mask) => {
+    const holds = (a: number, b: number) => (mask & (1 << ((a - 1) * n + (b - 1)))) !== 0;
+    return holds;
+  });
+}
+
+const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+
+describe("relations as grids", () => {
+  it("fills each rule's pairs, and turns them round with the converse", () => {
+    const counts = GRID_PRESETS.map((p) => pairsOf(gridOf(4, p.holds)).length);
+    expect(counts).toEqual([8, 6, 4, 0]);
+    for (const p of GRID_PRESETS) {
+      const g = gridOf(4, p.holds);
+      expect(converse(converse(g))).toEqual(g);
+      const turned = pairsOf(converse(g)).map(([a, b]) => `${a},${b}`);
+      expect(new Set(turned)).toEqual(new Set(pairsOf(g).map(([a, b]) => `${b},${a}`)));
+    }
+  });
+});
+
+describe("the three properties", () => {
+  it("agree with the definitions over every relation on three members", () => {
+    const set = upTo(3);
+    for (const holds of everyRelation(3)) {
+      const v = properties(set, holds);
+      const grid = gridOf(3, holds);
+      expect(v.reflexive.holds).toBe(set.every((a) => holds(a, a)));
+      expect(v.symmetric.holds).toBe(JSON.stringify(converse(grid)) === JSON.stringify(grid));
+      // Transitive: the pairs reached in two steps are already pairs.
+      const twoSteps = set.flatMap((a) =>
+        set.flatMap((c) => (set.some((b) => holds(a, b) && holds(b, c)) ? [[a, c]] : [])),
+      );
+      expect(v.transitive.holds).toBe(twoSteps.every(([a, c]) => holds(a, c)));
+      if (!v.reflexive.holds) expect(holds(v.reflexive.witness!, v.reflexive.witness!)).toBe(false);
+      if (!v.symmetric.holds) {
+        const [a, b] = v.symmetric.witness!;
+        expect(holds(a, b) && !holds(b, a)).toBe(true);
+      }
+      if (!v.transitive.holds) {
+        const [a, b, c] = v.transitive.witness!;
+        expect(holds(a, b) && holds(b, c) && !holds(a, c)).toBe(true);
+      }
+    }
+  });
+
+  it("gives each listed relation the profile the lesson describes", () => {
+    const profile = (key: string) => {
+      const v = properties(PROPERTY_SET, PROPERTY_RELATIONS.find((r) => r.key === key)!.holds);
+      return [v.reflexive.holds, v.symmetric.holds, v.transitive.holds];
+    };
+    expect(profile("equal")).toEqual([true, true, true]);
+    expect(profile("at-most")).toEqual([true, false, true]);
+    expect(profile("less")).toEqual([false, false, true]);
+    expect(profile("divides")).toEqual([true, false, true]);
+    expect(profile("parity")).toEqual([true, true, true]);
+    expect(profile("near")).toEqual([true, true, false]);
+    expect(profile("unequal")).toEqual([false, true, false]);
+  });
+
+  it("finds all eight profiles among the relations on three members", () => {
+    const seen = new Set(
+      everyRelation(3).map((holds) => {
+        const v = properties(upTo(3), holds);
+        return `${v.reflexive.holds}${v.symmetric.holds}${v.transitive.holds}`;
+      }),
+    );
+    expect(seen.size).toBe(8);
+  });
+});
+
+describe("equivalence classes and partitions", () => {
+  it("sorts 1 to 12 into classes that partition it, for each equivalence", () => {
+    const sizes: Record<string, number> = { parity: 2, three: 3, digits: 2, letters: 4 };
+    for (const r of CLASS_RELATIONS.filter((x) => x.key !== "near")) {
+      const cs = classesOf(CLASS_SET, r.holds);
+      expect(cs, r.key).toHaveLength(sizes[r.key]);
+      expect(checkPartition(CLASS_SET, cs)).toBe("partition");
+      expect(overlapping(CLASS_SET, r.holds)).toBeNull();
+      for (const a of CLASS_SET) expect(classOf(CLASS_SET, r.holds, a)).toContain(a);
+    }
+  });
+
+  it("gives overlapping sets for differ by at most 1, which is not transitive", () => {
+    const near = CLASS_RELATIONS.find((r) => r.key === "near")!;
+    expect(properties(CLASS_SET, near.holds).transitive.holds).toBe(false);
+    const [x, y] = overlapping(CLASS_SET, near.holds)!;
+    expect(x).not.toEqual(y);
+    expect(x.some((m) => y.includes(m))).toBe(true);
+  });
+
+  it("matches equivalence relations with partitions: 1, 2, 5 and 15 of each", () => {
+    for (const [n, bell] of [
+      [1, 1],
+      [2, 2],
+      [3, 5],
+      [4, 15],
+    ] as const) {
+      const set = upTo(n);
+      const partitions = new Set<string>();
+      let equivalences = 0;
+      for (const holds of everyRelation(n)) {
+        const v = properties(set, holds);
+        const eq = v.reflexive.holds && v.symmetric.holds && v.transitive.holds;
+        const cs = classesOf(set, holds);
+        // The sets [a] partition the set exactly when the relation is an equivalence.
+        if (eq) {
+          equivalences++;
+          expect(checkPartition(set, cs)).toBe("partition");
+          partitions.add(JSON.stringify(cs));
+        }
+      }
+      expect(equivalences).toBe(bell);
+      expect(partitions.size).toBe(bell);
+    }
+  });
+
+  it("checks each candidate family of blocks as the lesson says", () => {
+    const verdicts = Object.fromEntries(
+      CANDIDATES.map((c) => [c.key, checkPartition(PART_SET, c.blocks)]),
+    );
+    expect(verdicts).toEqual({
+      three: "partition",
+      parity: "partition",
+      "small-large": "overlap",
+      "primes-squares": "missing",
+      "with-empty": "empty-block",
+      singletons: "partition",
+    });
+    for (const c of CANDIDATES.filter((x) => checkPartition(PART_SET, x.blocks) === "partition")) {
+      const same = PART_SET.flatMap((a) =>
+        PART_SET.filter((b) => c.blocks.some((k) => k.includes(a) && k.includes(b))),
+      );
+      expect(sameBlockPairs(c.blocks)).toBe(same.length);
+    }
+  });
+});
+
+describe("residue classes", () => {
+  it("puts every integer from -10 to 20 in exactly one row, by its remainder", () => {
+    for (let n = 2; n <= 9; n++) {
+      const rows = residueRows(n);
+      expect(rows).toHaveLength(n);
+      expect(rows.flat().sort((a, b) => a - b)).toEqual(RESIDUE_RANGE);
+      rows.forEach((row, r) => {
+        for (const a of row) {
+          expect(Number.isInteger((a - r) / n)).toBe(true);
+          expect(remainder(a, n)).toBe(r);
+        }
+      });
+    }
+    expect(remainder(-7, 3)).toBe(2);
+    expect(remainder(-20, 9)).toBe(7);
+  });
+});
+
+describe("Hasse diagrams", () => {
+  it("draws only steps with nothing between, and they rebuild the whole order", () => {
+    const lines = Object.fromEntries(ORDERS.map((o) => [o.key, covers(o).length]));
+    expect(lines).toEqual({ "divides-12": 7, "divides-30": 12, subsets: 12, "at-most-12": 5 });
+    for (const o of ORDERS) {
+      const ms = o.members;
+      // A partial order: reflexive, antisymmetric and transitive.
+      for (const x of ms) {
+        expect(o.before(x, x)).toBe(true);
+        for (const y of ms) {
+          if (x !== y) expect(o.before(x, y) && o.before(y, x)).toBe(false);
+          for (const z of ms)
+            if (o.before(x, y) && o.before(y, z)) expect(o.before(x, z)).toBe(true);
+        }
+      }
+      // Climbing the lines reaches exactly the members that come after.
+      const up = new Map(
+        ms.map((m) => [
+          m,
+          covers(o)
+            .filter(([a]) => a === m)
+            .map(([, b]) => b),
+        ]),
+      );
+      for (const x of ms) {
+        const reached = new Set([x]);
+        const stack = [x];
+        while (stack.length > 0) {
+          for (const y of up.get(stack.pop()!)!) {
+            if (reached.has(y)) continue;
+            reached.add(y);
+            stack.push(y);
+          }
+        }
+        expect([...reached].sort()).toEqual(ms.filter((y) => o.before(x, y)).sort());
+      }
+      // Each line climbs one level.
+      for (const [a, b] of covers(o)) expect(o.rank(b)).toBeGreaterThan(o.rank(a));
+    }
+  });
+
+  it("counts the incomparable pairs, and finds the ends of each order", () => {
+    expect(ORDERS.map((o) => incomparable(o).length)).toEqual([3, 9, 9, 0]);
+    expect(minimal(ORDERS[0])).toEqual(["1"]);
+    expect(maximal(ORDERS[0])).toEqual(["12"]);
+    expect(minimal(ORDERS[2])).toEqual(["∅"]);
+    expect(maximal(ORDERS[2])).toEqual(["{a, b, c}"]);
   });
 });

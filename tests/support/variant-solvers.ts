@@ -1661,6 +1661,166 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
         : "Yes, since the member is not on their own list",
     );
   },
+  // Foundations 9, relations: every relation is built pair by pair and checked by brute force.
+  "f9.relations.count": (p) => {
+    const [n, says] = grab(
+      p,
+      /\\ldots, (\d+)\}\$, let \$a \\mathrel\{R\} b\$ mean (.+)\. How many/,
+    );
+    const holds = ruleIn(says);
+    return integer(pairsOn(Number(n)).filter(([a, b]) => holds(a, b)).length);
+  },
+  "f9.relations.where": (p) => {
+    const [inside, asked] = grab(p, /R = \\set\{(.+)\}\$\. Where is the pair \$(\(\d+, \d+\))\$/);
+    const R = pairsIn(inside);
+    const converse = R.map(([a, b]) => `(${b}, ${a})`);
+    const listed = R.map(([a, b]) => `(${a}, ${b})`);
+    const inR = listed.includes(asked);
+    const inC = converse.includes(asked);
+    return picked(
+      inR && inC
+        ? "In both $R$ and $R^{-1}$"
+        : inR
+          ? "In $R$ only"
+          : inC
+            ? "In $R^{-1}$ only"
+            : "In neither",
+    );
+  },
+  "f9.properties.profile": (p) => {
+    const R = relationOnFour(p);
+    const { reflexive, symmetric, transitive } = threeProperties(R);
+    const option =
+      reflexive && symmetric && transitive
+        ? "Reflexive, symmetric and transitive"
+        : reflexive && symmetric
+          ? "Reflexive and symmetric, but not transitive"
+          : reflexive && transitive
+            ? "Reflexive and transitive, but not symmetric"
+            : symmetric && transitive
+              ? "Symmetric and transitive, but not reflexive"
+              : undefined;
+    if (!option) throw new Error(`No option fits: ${p}`);
+    return picked(option);
+  },
+  "f9.properties.closure": (p) => {
+    const R = relationOnFour(p);
+    const [property] = grab(p, /to make \$R\$ (reflexive|symmetric|transitive)\?$/);
+    // As a 4 by 4 table of true and false.
+    const m = from(1, 4).map((a) => from(1, 4).map((b) => R.has(`${a},${b}`)));
+    if (property === "reflexive") from(0, 3).forEach((i) => (m[i][i] = true));
+    if (property === "symmetric")
+      for (const i of from(0, 3)) for (const j of from(0, 3)) if (m[j][i]) m[i][j] = true;
+    // Warshall's algorithm: the least transitive table containing R.
+    if (property === "transitive")
+      for (const k of from(0, 3))
+        for (const i of from(0, 3))
+          for (const j of from(0, 3)) if (m[i][k] && m[k][j]) m[i][j] = true;
+    return integer(m.flat().filter(Boolean).length - R.size);
+  },
+  "f9.equivalence.class-size": (p) => {
+    const [N, says, x] = grab(
+      p,
+      /\\ldots, (\d+)\}\$, let \$a \\sim b\$ mean \$a\$ and \$b\$ (.+)\. How many members has \$\[(\d+)\]\$\?$/,
+    );
+    const digits = (k: number) => [...String(k)].map(Number);
+    const same: (a: number, b: number) => boolean =
+      says === "have the same last digit"
+        ? (a, b) => a % 10 === b % 10
+        : says === "have the same number of digits"
+          ? (a, b) => digits(a).length === digits(b).length
+          : says === "have the same sum of digits"
+            ? (a, b) =>
+                digits(a).reduce((s, d) => s + d, 0) === digits(b).reduce((s, d) => s + d, 0)
+            : (() => {
+                const d = Number(
+                  grab(says, /^leave the same remainder on division by \$(\d+)\$$/)[0],
+                );
+                return (a: number, b: number) => (a - b) % d === 0;
+              })();
+    return integer(from(1, Number(N)).filter((y) => same(Number(x), y)).length);
+  },
+  "f9.equivalence.fractions": (p) => {
+    const [top, bottom] = grab(p, /\\frac\{(\d+)\}\{(\d+)\}/).map(Number);
+    // a/b equals top/bottom exactly when a times bottom equals top times b.
+    const equal = (a: number, b: number) => a * bottom === top * b;
+    const given = /with denominator \$(\d+)\$\. What is its numerator\?$/.exec(p);
+    if (given) {
+      const d = Number(given[1]);
+      return integer(from(0, top * d).find((a) => equal(a, d))!);
+    }
+    const [D] = grab(p, /denominator from \$1\$ to \$(\d+)\$\?$/).map(Number);
+    return integer(from(1, D).filter((b) => from(0, top * b).some((a) => equal(a, b))).length);
+  },
+  "f9.partitions.check": (p) => {
+    const sets = setsIn(p);
+    const whole = sets.at(-1)!;
+    const blocks = sets.slice(0, -1);
+    const times = (m: string) => blocks.filter((b) => b.includes(m)).length;
+    const faults = [
+      blocks.some((b) => b.length === 0) && "No, a block is empty",
+      whole.some((m) => times(m) > 1) && "No, two blocks overlap",
+      whole.some((m) => times(m) === 0) && "No, a member is in no block",
+    ].filter((f): f is string => Boolean(f));
+    if (faults.length > 1) throw new Error(`More than one fault: ${p}`);
+    return picked(faults[0] ?? "Yes, they form a partition");
+  },
+  "f9.partitions.pairs": (p) => {
+    let blocks: string[][];
+    if (/^The blocks/.test(p)) {
+      const sets = setsIn(p);
+      blocks = sets.slice(0, -1);
+    } else {
+      const [N, ...sizes] = numbers(p);
+      // Number the members and cut them into blocks of the sizes given.
+      let next = 1;
+      blocks = sizes.map((k) => from(next, (next += k) - 1).map(String));
+      if (next - 1 !== N) throw new Error(`Sizes do not add up: ${p}`);
+    }
+    const members = blocks.flat();
+    const together = (x: string, y: string) => blocks.some((b) => b.includes(x) && b.includes(y));
+    return integer(members.flatMap((x) => members.filter((y) => together(x, y))).length);
+  },
+  "f9.congruence.reduce": (p) => {
+    const [tex, n] = grab(p, /is \$(.+?)\$ congruent to modulo \$(\d+)\$\?$/);
+    const m = Number(n);
+    const parts = /^(-?\d+)(?: (\+|-|\\times) (\d+))?$/.exec(tex);
+    if (!parts) throw new Error(`Unknown number in: ${p}`);
+    const [a, b] = [BigInt(parts[1]), BigInt(parts[3] ?? 0)];
+    const value = parts[2] === "+" ? a + b : parts[2] === "-" ? a - b : parts[2] ? a * b : a;
+    return integer(from(0, m - 1).find((r) => (value - BigInt(r)) % BigInt(m) === BigInt(0))!);
+  },
+  "f9.congruence.power": (p) => {
+    const [a, k] = grab(p, /\$(\d+)\^\{(\d+)\}\$/).map((x) => BigInt(x));
+    const value = a ** k;
+    if (/last digit/.test(p)) return integer(Number(String(value).at(-1)));
+    const [m] = grab(p, /on division by \$(\d+)\$\?$/).map((x) => BigInt(x));
+    return integer(Number(value % m));
+  },
+  "f9.orders.incomparable": (p) => {
+    const [n, x] = grab(p, /\\ldots, (\d+)\}\$ are incomparable with \$(\d+)\$\?$/).map(Number);
+    return integer(from(1, n).filter((y) => x % y !== 0 && y % x !== 0).length);
+  },
+  "f9.orders.hasse-lines": (p) => {
+    // The members and the order, then every pair with nothing strictly between.
+    let members: number[];
+    let below: (a: number, b: number) => boolean;
+    const divisors = /divisors of \$(\d+)\$, ordered by divides\?$/.exec(p);
+    if (divisors) {
+      const N = Number(divisors[1]);
+      members = from(1, N).filter((d) => N % d === 0);
+      below = (a, b) => a !== b && b % a === 0;
+    } else {
+      const [n] = grab(p, /subsets of a set of \$(\d+)\$ members, ordered by \$\\subseteq\$\?$/);
+      // Each subset as a bit mask.
+      members = from(0, 2 ** Number(n) - 1);
+      below = (a, b) => a !== b && (a & b) === a;
+    }
+    const lines = members.flatMap((a) =>
+      members.filter((b) => below(a, b) && !members.some((c) => below(a, c) && below(c, b))),
+    );
+    return integer(lines.length);
+  },
 };
 
 /**
@@ -2152,4 +2312,50 @@ function setFormula(tex: string, inA: boolean, inB: boolean): boolean {
   const value = expr();
   if (at !== tokens.length) throw new Error(`Left over in: ${tex}`);
   return value;
+}
+
+/** Every pair (a, b) with a and b from 1 to n. */
+function pairsOn(n: number): Array<[number, number]> {
+  return from(1, n).flatMap((a) => from(1, n).map((b): [number, number] => [a, b]));
+}
+
+/** The pairs written out in a stretch of TeX, such as (1, 2), (2, 3), in order. */
+function pairsIn(tex: string): Array<[number, number]> {
+  return [...tex.matchAll(/\((\d+), (\d+)\)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+}
+
+/** What "a R b" means, read from the words of the question. */
+function ruleIn(says: string): (a: number, b: number) => boolean {
+  const sum = /^\$a \+ b = (\d+)\$$/.exec(says);
+  if (sum) return (a, b) => a + b === Number(sum[1]);
+  const rules: Record<string, (a: number, b: number) => boolean> = {
+    "$a \\mid b$": (a, b) => b % a === 0,
+    "$a < b$": (a, b) => a < b,
+    "$a \\le b$": (a, b) => a <= b,
+    "$a + b$ is even": (a, b) => (a + b) % 2 === 0,
+    "$|a - b| = 1$": (a, b) => a - b === 1 || b - a === 1,
+    "$b = 2a$": (a, b) => b === a + a,
+  };
+  if (!(says in rules)) throw new Error(`Unknown relation: ${says}`);
+  return rules[says];
+}
+
+/** A relation on 1 to 4 as the set of its pairs "a,b", the whole diagonal included where it says so. */
+function relationOnFour(prompt: string): Set<string> {
+  const R = new Set(pairsIn(prompt).map(([a, b]) => `${a},${b}`));
+  if (/every pair \$\(a, a\)\$/.test(prompt)) for (const a of from(1, 4)) R.add(`${a},${a}`);
+  return R;
+}
+
+/** Whether a relation on 1 to 4 is reflexive, symmetric and transitive, checked pair by pair. */
+function threeProperties(R: Set<string>) {
+  const four = from(1, 4);
+  const has = (a: number, b: number) => R.has(`${a},${b}`);
+  return {
+    reflexive: four.every((a) => has(a, a)),
+    symmetric: four.every((a) => four.every((b) => !has(a, b) || has(b, a))),
+    transitive: four.every((a) =>
+      four.every((b) => four.every((c) => !(has(a, b) && has(b, c)) || has(a, c))),
+    ),
+  };
 }
