@@ -55,12 +55,19 @@ import {
 } from "./foundations-7/quantifiers";
 import { CONSTRUCTIVE, EXISTENCE, INDUCTION } from "./foundations-8/existence";
 import {
+  INDUCTION_ERRORS,
+  RECURSIVE,
+  STRONG_INDUCTION,
+  WELL_ORDERING,
+} from "./foundations-8/recursion";
+import {
   CASES,
   CONTRADICTION,
   CONTRAPOSITIVE_PROOF,
   DIRECT_PROOF,
   DISPROOF,
 } from "./foundations-8/techniques";
+import { CATEGORICAL, SQUARE, SYLLOGISMS, VENN } from "./foundations-8/traditional";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -133,6 +140,14 @@ export const GENERATORS: Record<string, Generator> = {
   ...EXISTENCE,
   ...CONSTRUCTIVE,
   ...INDUCTION,
+  ...RECURSIVE,
+  ...STRONG_INDUCTION,
+  ...WELL_ORDERING,
+  ...INDUCTION_ERRORS,
+  ...CATEGORICAL,
+  ...SQUARE,
+  ...SYLLOGISMS,
+  ...VENN,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */

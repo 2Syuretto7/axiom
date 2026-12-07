@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { fitsAndDescribes, openViz } from "./viz-helpers";
+import { fitsAndDescribes, openViz, sortCards } from "./viz-helpers";
 
 /**
  * Every visualisation in Foundations 8, at each size: it fits the screen, it
@@ -184,6 +184,165 @@ test.describe("induction as a chain", () => {
     await expect(chain.locator('[data-n="18"]')).toHaveAttribute("data-mark", "not");
     await choose(x.figure, "Missing", "Base case", "none");
     await expect(chain).toHaveAttribute("data-reached", "0");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("building a sequence", () => {
+  test("works each row out from the rows above it", async ({ page }) => {
+    const x = await open(page, "recursive", "recursion-table");
+    await fitsAndDescribes(page, x.figure);
+    const table = x.figure.getByTestId("recursion");
+    await expect(table).toHaveAttribute("data-last", "120");
+    await choose(x.figure, "Powers of 2", "Sequence", "power");
+    await expect(table).toHaveAttribute("data-last", "32");
+    await x.button("More: rows").click();
+    await expect(table).toHaveAttribute("data-last", "64");
+    await choose(x.figure, "Factorials", "Sequence", "factorial");
+    await expect(table).toHaveAttribute("data-last", "720");
+    await expect(table.locator('[data-n="6"]')).toContainText("6 × 120");
+    await choose(x.figure, "Fibonacci", "Sequence", "fibonacci");
+    await expect(table.locator('[data-n="7"]')).toHaveAttribute("data-value", "13");
+    await expect(table.locator('[data-n="7"]')).toContainText("8 + 5");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("splitting into primes", () => {
+  test("splits until only primes are left, one split fewer than the primes", async ({ page }) => {
+    const x = await open(page, "strong-induction", "factor-splitter");
+    await fitsAndDescribes(page, x.figure);
+    const splits = x.figure.getByTestId("splits");
+    await expect(x.status).toHaveAttribute("data-verdict", "product");
+    await expect(splits).toHaveAttribute("data-primes", "4");
+    await expect(splits).toHaveAttribute("data-splits", "3");
+    await expect(x.status).toContainText("60 = 2 × 2 × 3 × 5");
+    await choose(x.figure, "96", "Number", "product");
+    await expect(splits).toHaveAttribute("data-primes", "6");
+    await choose(x.figure, "97", "Number", "prime");
+    await expect(splits).toHaveAttribute("data-splits", "0");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("looking for the least member", () => {
+  test("finds one in a set of whole numbers, and none for the integers or the fractions", async ({
+    page,
+  }) => {
+    const x = await open(page, "well-ordering", "least-member");
+    await fitsAndDescribes(page, x.figure);
+    const search = x.figure.getByTestId("search");
+    await expect(x.status).toHaveAttribute("data-verdict", "found");
+    await expect(search).toHaveAttribute("data-least", "105");
+    await choose(x.figure, "n with n² > 50", "Set", "found");
+    await expect(search).toHaveAttribute("data-least", "8");
+    await choose(x.figure, "n with n² < 0", "Set", "empty");
+    await choose(x.figure, "Negative integers", "Set", "unbounded");
+    await expect(search).toHaveAttribute("data-least", "none");
+    await choose(x.figure, "Fractions above 0", "Set", "no-least");
+    await expect(search).toContainText("1/32");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the horse step", () => {
+  test("shares horses from three up, and none in the step from one to two", async ({ page }) => {
+    const x = await open(page, "induction-errors", "horse-step");
+    await fitsAndDescribes(page, x.figure);
+    const horses = x.figure.getByTestId("horses");
+    await expect(x.status).toHaveAttribute("data-verdict", "holds");
+    await expect(horses).toHaveAttribute("data-shared", "2");
+    await expect(horses.locator('[data-horse="1"]')).toHaveAttribute("data-group", "first");
+    await expect(horses.locator('[data-horse="4"]')).toHaveAttribute("data-group", "second");
+    await x.press("Less: horses in the group", "breaks");
+    await expect(horses).toHaveAttribute("data-shared", "0");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("sentences by their form", () => {
+  test("marks a wrong sort, then accepts the right one", async ({ page }) => {
+    await sortCards(page, "f8.categorical", "form-sorter", [
+      ["Whales are mammals.", "A: all"],
+      ["Nothing that glitters is gold.", "E: no"],
+      ["There are birds that cannot fly.", "O: some not"],
+      ["Only members may vote.", "A: all"],
+      ["Not every prime is odd.", "O: some not"],
+      ["At least one philosopher is a logician.", "I: some"],
+      ["All that glitters is not gold.", "O: some not"],
+      ["No reptile has fur.", "E: no"],
+    ]);
+  });
+});
+
+test.describe("the square of opposition", () => {
+  test("settles every corner from a true universal, and only the contradictory without import", async ({
+    page,
+  }) => {
+    const x = await open(page, "square", "opposition-square");
+    await fitsAndDescribes(page, x.figure);
+    const square = x.figure.getByTestId("square");
+    const corner = (f: string) => square.locator(`[data-corner="${f}"]`);
+    await expect(x.status).toHaveAttribute("data-verdict", "all");
+    await expect(corner("E")).toHaveAttribute("data-value", "false");
+    await expect(corner("I")).toHaveAttribute("data-value", "true");
+    await expect(corner("O")).toHaveAttribute("data-value", "false");
+    await choose(x.figure, "I", "Given", "one");
+    await expect(corner("E")).toHaveAttribute("data-value", "false");
+    await expect(corner("A")).toHaveAttribute("data-value", "undetermined");
+    await choose(x.figure, "False", "It is", "all");
+    await expect(corner("A")).toHaveAttribute("data-value", "false");
+    await expect(corner("O")).toHaveAttribute("data-value", "true");
+    await choose(x.figure, "Modern", "Reading", "one");
+    await expect(corner("O")).toHaveAttribute("data-value", "undetermined");
+    await expect(corner("E")).toHaveAttribute("data-value", "true");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the syllogism builder", () => {
+  test("finds Barbara valid, AAA-2 invalid and AAI-1 valid only with import", async ({ page }) => {
+    const x = await open(page, "syllogisms", "syllogism-builder");
+    await fitsAndDescribes(page, x.figure);
+    const rules = x.figure.getByTestId("rules");
+    await expect(x.status).toHaveAttribute("data-verdict", "valid");
+    await expect(x.status).toContainText("Barbara");
+    await choose(x.figure, "2", "Figure", "invalid");
+    await expect(rules.locator('[data-rule="1"]')).toHaveAttribute("data-kept", "false");
+    await expect(x.figure.getByTestId("form")).toHaveAttribute("data-form", "AAA-2");
+    await choose(x.figure, "1", "Figure", "valid");
+    await choose(x.figure, "I", "Conclusion", "import");
+    await expect(rules.locator('[data-rule="5"]')).toHaveAttribute("data-kept", "false");
+    await expect(x.status).toContainText("Barbari");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the Venn diagram test", () => {
+  test("draws universals first, and checks the conclusion against the drawing", async ({
+    page,
+  }) => {
+    const x = await open(page, "venn", "venn-tester");
+    await fitsAndDescribes(page, x.figure);
+    const regions = x.figure.getByTestId("regions");
+    await expect(x.status).toHaveAttribute("data-verdict", "step-0");
+    await x.press("Draw the next premise", "step-1");
+    await expect(regions).toHaveAttribute("data-shaded", "2");
+    await x.button("Draw the next premise").click();
+    await expect(regions).toHaveAttribute("data-shaded", "4");
+    await x.button("Check the conclusion").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "valid");
+    await choose(x.figure, "Darii", "Syllogism", "step-0");
+    await times(x.button("Draw the next premise"), 2);
+    await expect(regions.locator('[data-region="7"]')).toHaveAttribute("data-state", "cross");
+    await choose(x.figure, "IAI-1", "Syllogism", "step-0");
+    await times(x.button("Draw the next premise"), 2);
+    await x.button("Check the conclusion").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "on-line");
+    await choose(x.figure, "AAA-2", "Syllogism", "step-0");
+    await times(x.button("Draw the next premise"), 2);
+    await x.button("Check the conclusion").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "open");
     await fitsAndDescribes(page, x.figure);
   });
 });

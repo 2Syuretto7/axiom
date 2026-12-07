@@ -29,6 +29,19 @@ import {
   type Operation,
   type Parity,
 } from "@/lib/viz/proof";
+import {
+  SEARCH_SETS,
+  SEQUENCES,
+  SPLIT_NUMBERS,
+  horseGroups,
+  leaves,
+  search,
+  split,
+  splitCount,
+  type SequenceKey,
+} from "@/lib/viz/induction";
+import { VENN, linePoint, regionAt, regionPoint, separatingTerm } from "@/lib/viz/venn";
+import { REGIONS } from "@/lib/assess/logic/categorical";
 
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const parities: Parity[] = ["odd", "even"];
@@ -208,5 +221,105 @@ describe("induction as a chain", () => {
     expect(chainReach(0, 1, true)).toEqual(CHAIN);
     for (const b of range(0, 5))
       for (const s of range(1, 4)) expect(chainReach(b, s, false)).toEqual([]);
+  });
+});
+
+describe("sequences built from recursive definitions", () => {
+  const product = (n: number) => range(1, n).reduce((a, b) => a * b, 1);
+  const fib = (n: number): number => (n <= 2 ? 1 : fib(n - 1) + fib(n - 2));
+  const closed: Record<SequenceKey, (n: number) => number> = {
+    factorial: product,
+    power: (n) => 2 ** n,
+    sum: (n) => (n * (n + 1)) / 2,
+    fibonacci: fib,
+  };
+
+  it("agrees with the closed forms row by row, and each row's working gives its value", () => {
+    for (const s of SEQUENCES) {
+      const rows = s.rows(12);
+      expect(rows).toHaveLength(12);
+      rows.forEach((r, i) => {
+        expect(r.n).toBe(s.first + i);
+        expect(r.value, `${s.key} ${r.n}`).toBe(closed[s.key](r.n));
+        const m = /^(\d+) ([×+]) (\d+)$/.exec(r.from);
+        if (m) {
+          const [a, b] = [Number(m[1]), Number(m[3])];
+          expect(m[2] === "×" ? a * b : a + b).toBe(r.value);
+        } else expect(r.from).toMatch(/base/);
+      });
+    }
+  });
+});
+
+describe("splitting into primes", () => {
+  it("ends in primes whose product is the number, after one split fewer than there are primes", () => {
+    for (const n of range(2, 3000)) {
+      const s = split(n);
+      const ps = leaves(s);
+      expect(ps.reduce((a, b) => a * b, 1)).toBe(n);
+      expect(ps.every(isPrime)).toBe(true);
+      expect(splitCount(s)).toBe(ps.length - 1);
+    }
+  });
+
+  it("only offers numbers from 2 up", () => {
+    expect(SPLIT_NUMBERS.every((n) => n >= 2)).toBe(true);
+  });
+});
+
+describe("looking for a least member", () => {
+  it("finds the least member of each set of whole numbers by brute force", () => {
+    for (const set of SEARCH_SETS) {
+      const r = search(set);
+      if (set.kind !== "whole") {
+        expect(r.verdict).toBe(set.kind === "integers" ? "unbounded" : "no-least");
+        continue;
+      }
+      const brute = range(0, 1000).find((n) => set.has!(n));
+      if (brute === undefined) expect(r.verdict).toBe("empty");
+      else {
+        expect(r.verdict).toBe("found");
+        if (r.verdict === "found") expect(r.least).toBe(brute);
+      }
+    }
+  });
+});
+
+describe("the horse step", () => {
+  it("shares every horse but the first and the last, so none at all for a group of two", () => {
+    for (const size of range(2, 8)) {
+      const { first, second, shared } = horseGroups(size);
+      expect(first).toHaveLength(size - 1);
+      expect(second).toHaveLength(size - 1);
+      expect(shared).toHaveLength(size - 2);
+    }
+  });
+});
+
+describe("the Venn diagram's geometry", () => {
+  it("puts each region's point inside that region", () => {
+    for (const r of REGIONS) {
+      const [x, y] = regionPoint(r);
+      expect(regionAt(x, y), `region ${r}`).toBe(r);
+    }
+  });
+
+  it("puts each line's point on the circle between the two regions, beside both", () => {
+    for (const a of REGIONS)
+      for (const b of REGIONS) {
+        const diff = a ^ b;
+        if (a >= b || ![1, 2, 4].includes(diff)) continue;
+        const t = separatingTerm(a, b);
+        const [x, y] = linePoint(a, b);
+        const [cx, cy] = VENN.centres[t];
+        expect(Math.abs(Math.hypot(x - cx, y - cy) - VENN.r)).toBeLessThan(0.01);
+        // Just inside and just outside the circle are the two regions.
+        const k = 1.5 / VENN.r;
+        const sides = [
+          regionAt(x + (x - cx) * k, y + (y - cy) * k),
+          regionAt(x - (x - cx) * k, y - (y - cy) * k),
+        ];
+        expect(sides.sort()).toEqual([a, b].sort());
+      }
   });
 });

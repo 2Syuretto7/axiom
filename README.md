@@ -131,11 +131,14 @@ are marked.
   sufficient conditions. It has 201 practice items, eleven written proofs, a written argument in
   standard form and four written objections, all graded by the rubric grader. Mini-capstone 7
   closes it.
-- Foundations 8 is a draft: the first 8 of its 16 lessons, the techniques of proof (direct proof,
-  proof by contrapositive, by contradiction and by cases, disproof by counterexample, existence
-  and uniqueness, and constructive and non-constructive proof, with the pigeonhole principle) and
-  mathematical induction. They have 96 practice items and eight written proofs, all graded by
-  the rubric grader.
+- Foundations 8 is a draft: all 16 lessons, the techniques of proof (direct proof, proof by
+  contrapositive, by contradiction and by cases, disproof by counterexample, existence and
+  uniqueness, and constructive and non-constructive proof, with the pigeonhole principle),
+  induction in its forms (mathematical induction, recursive definitions, strong induction, the
+  well-ordering principle and how inductions go wrong) and traditional logic (categorical
+  propositions, the square of opposition, syllogisms and Venn diagram tests). They have 192
+  practice items, twelve written proofs and four written arguments, all graded by the rubric
+  grader. Mini-capstone 8 is still to come.
 
 ## Answers and checking
 
@@ -149,8 +152,11 @@ are marked.
 - Algebra: `lib/assess/expression.ts`, on the CortexJS Compute Engine. Equality is exact where
   possible and otherwise checked at many points; forms (`integer`, `fraction`, `decimal`,
   `expanded`, `number`) are checked on the answer as written.
-- Logic: `lib/assess/logic/` holds the sentence parser, truth tables, and a Fitch-style proof
-  checker that names the first failing line without saying what it should be.
+- Logic: `lib/assess/logic/` holds the sentence parser, truth tables, a Fitch-style proof
+  checker that names the first failing line without saying what it should be, and traditional
+  logic (`categorical.ts`): the four categorical forms and what they distribute, the square of
+  opposition, syllogisms by mood and figure with the five rules, and the Venn diagram test, all
+  checked in `tests/unit/categorical.test.ts` against every way three classes can be filled.
 - `tests/unit/answers.test.ts` checks every authored item's stated answer independently of
   whoever wrote it, as Bedrock checks its questions against real Python: Compute Engine works out
   each computation, each typed and word answer is right by its own marker and its wrong answers
@@ -374,7 +380,7 @@ compressed. A change that needs more raises the cap there and says why.
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
   Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
   Foundations 7 but Symbolising arguments and Translating mathematical English, and every lesson
-  of Foundations 8 so far, has generators
+  of Foundations 8, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -531,7 +537,19 @@ compressed. A change that needs more raises the cap there and says why.
   at 40, Fermat's 2^32 + 1 is 641 × 6700417 and 2^11 − 1 is 23 × 89; each equation's count of
   solutions agrees with a search from −1000 to 1000; boxes filled evenly put N / k, rounded up, in
   the fullest; and a chain reaches exactly the numbers its steps land on from its base, and none
-  without one.
+  without one. The second half adds building a sequence (Recursive definitions), splitting into
+  primes (Strong induction), looking for the least member (The well-ordering principle), the
+  horse step (How inductions go wrong), a form sorter (Categorical propositions), the square of
+  opposition, a syllogism builder (Syllogisms) and the Venn diagram test. Their rules are in
+  `lib/viz/induction.ts`, `lib/viz/venn.ts` and `lib/assess/logic/categorical.ts`, tested the
+  same way: each row of a sequence is its closed form and is worked out from the rows above;
+  every split from 2 to 3000 ends in primes whose product is the number, after one split fewer
+  than there are primes; each least member is the first a count from 0 finds; the horse groups
+  share every horse but two; every region's point lies in its region and every line's point on
+  the circle between its two regions; the square settles each corner exactly as brute force
+  does; exactly 15 forms keep the five rules, and those are the forms no filling of the classes
+  breaks, with 9 more when every class has members; and the Venn test shows the conclusion
+  exactly when the syllogism is valid.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a

@@ -123,8 +123,14 @@ export const ExplanationBoard = dynamic(() =>
 export const FactorRectangles = dynamic(() =>
   import("@/components/viz/factor-rectangles").then((m) => m.FactorRectangles),
 );
+export const FactorSplitter = dynamic(() =>
+  import("@/components/viz/factor-splitter").then((m) => m.FactorSplitter),
+);
 export const FactorTree = dynamic(() =>
   import("@/components/viz/factor-tree").then((m) => m.FactorTree),
+);
+export const FormSorter = dynamic(() =>
+  import("@/components/viz/form-sorter").then((m) => m.FormSorter),
 );
 export const FourConditionals = dynamic(() =>
   import("@/components/viz/number-conditions").then((m) => m.FourConditionals),
@@ -150,6 +156,9 @@ export const HalvingRun = dynamic(() =>
 export const HiddenCause = dynamic(() =>
   import("@/components/viz/hidden-cause").then((m) => m.HiddenCause),
 );
+export const HorseStep = dynamic(() =>
+  import("@/components/viz/horse-step").then((m) => m.HorseStep),
+);
 export const IdentitySorter = dynamic(() =>
   import("@/components/viz/identity-sorter").then((m) => m.IdentitySorter),
 );
@@ -167,6 +176,9 @@ export const IntuitionSorter = dynamic(() =>
 );
 export const LawTester = dynamic(() =>
   import("@/components/viz/law-tester").then((m) => m.LawTester),
+);
+export const LeastMember = dynamic(() =>
+  import("@/components/viz/least-member").then((m) => m.LeastMember),
 );
 export const LongDivision = dynamic(() =>
   import("@/components/viz/long-division").then((m) => m.LongDivision),
@@ -194,6 +206,9 @@ export const NumberLineJumps = dynamic(() =>
 );
 export const NumberLineReverse = dynamic(() =>
   import("@/components/viz/number-line-reverse").then((m) => m.NumberLineReverse),
+);
+export const OppositionSquare = dynamic(() =>
+  import("@/components/viz/opposition-square").then((m) => m.OppositionSquare),
 );
 export const OrderStepper = dynamic(() =>
   import("@/components/viz/order-stepper").then((m) => m.OrderStepper),
@@ -230,6 +245,9 @@ export const ReasonChain = dynamic(() =>
 );
 export const ReconstructionSorter = dynamic(() =>
   import("@/components/viz/reconstruction-sorter").then((m) => m.ReconstructionSorter),
+);
+export const RecursionTable = dynamic(() =>
+  import("@/components/viz/recursion-table").then((m) => m.RecursionTable),
 );
 export const RootSqueeze = dynamic(() =>
   import("@/components/viz/root-squeeze").then((m) => m.RootSqueeze),
@@ -283,6 +301,9 @@ export const SupportMap = dynamic(() =>
 export const Switchboard = dynamic(() =>
   import("@/components/viz/switchboard").then((m) => m.Switchboard),
 );
+export const SyllogismBuilder = dynamic(() =>
+  import("@/components/viz/syllogism-builder").then((m) => m.SyllogismBuilder),
+);
 export const SymbolSorter = dynamic(() =>
   import("@/components/viz/symbol-sorter").then((m) => m.SymbolSorter),
 );
@@ -312,6 +333,9 @@ export const VaguenessSorter = dynamic(() =>
 );
 export const ValidityTable = dynamic(() =>
   import("@/components/viz/validity-table").then((m) => m.ValidityTable),
+);
+export const VennTester = dynamic(() =>
+  import("@/components/viz/venn-tester").then((m) => m.VennTester),
 );
 export const WorldGrid = dynamic(() =>
   import("@/components/viz/world-grid").then((m) => m.WorldGrid),
