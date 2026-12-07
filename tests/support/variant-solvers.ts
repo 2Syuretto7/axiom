@@ -1298,6 +1298,236 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     const fails = from(0, 60).filter((n) => !(evalIn(left, { n }) > evalIn(right, { n })));
     return integer(fails.length ? Math.max(...fails) + 1 : 0);
   },
+  "f8.recursive.value": (p) => {
+    const [a0, mult, sign, add, k] = grab(
+      p,
+      /\$a_0 = (\d+)\$ and \$a_\{n \+ 1\} = (\d+)a_n(?: ([+-]) (\d+))?\$\. What is \$a_(\d+)\$/,
+    );
+    const q = add === undefined ? 0 : (sign === "-" ? -1 : 1) * Number(add);
+    let a = Number(a0);
+    for (let i = 0; i < Number(k); i++) a = Number(mult) * a + q;
+    return integer(a);
+  },
+  "f8.recursive.fibonacci-like": (p) => {
+    const [a1, a2, c, k] = grab(
+      p,
+      /\$a_1 = (\d+)\$, \$a_2 = (\d+)\$ and \$a_\{n \+ 2\} = a_\{n \+ 1\} \+ (\d*)a_n\$\. What is \$a_(\d+)\$/,
+    );
+    const seq = [Number(a1), Number(a2)];
+    while (seq.length < Number(k)) seq.push(seq.at(-1)! + Number(c || 1) * seq.at(-2)!);
+    return integer(seq[Number(k) - 1]);
+  },
+  "f8.strong-induction.factors": (p) => {
+    let n = Number(grab(p, /does \$(\d+)\$ have/)[0]);
+    let count = 0;
+    for (let d = 2; n > 1; d++)
+      while (n % d === 0) {
+        n /= d;
+        count++;
+      }
+    return integer(count);
+  },
+  "f8.strong-induction.coins": (p) => {
+    const [a, b] = numbers(p);
+    // Mark every amount up to a × b that some number of each coin pays exactly.
+    const top = a * b;
+    const paid = from(0, top).map((n) =>
+      from(0, Math.floor(n / b)).some((j) => (n - j * b) % a === 0),
+    );
+    return integer(paid.lastIndexOf(false));
+  },
+  "f8.well-ordering.least": (p) => {
+    const [set] = grab(p, /the set of (.+)\?$/);
+    const test = membership(set);
+    return integer(from(0, 100000).find(test)!);
+  },
+  "f8.well-ordering.has-least": (p) => {
+    const [set] = grab(p, /^Does the set of (.+) have a least member\?$/);
+    const interval = /fractions/.exec(set);
+    if (interval) {
+      const greater = /greater than \$(\d+)\$/.exec(set) ?? /\$(\d+) < x < (\d+)\$/.exec(set);
+      const below = /^positive fractions less than \$(\d+)\$$/.exec(set);
+      const [lo, hi] = below
+        ? [0, Number(below[1])]
+        : [Number(greater![1]), greater![2] ? Number(greater![2]) : Infinity];
+      if (!(lo < hi)) return picked("No, it is empty");
+      // The members are every fraction strictly between lo and hi: above lo, never at it.
+      return picked("No, it has a lower bound but no least member");
+    }
+    const whole = /^(?:whole numbers|multiples|primes)/.test(set);
+    const test = membership(set);
+    const window = whole ? from(0, 20000) : from(-20000, 20000);
+    const members = window.filter(test);
+    if (members.length === 0) return picked("No, it is empty");
+    // Members still turning up at the very bottom of the window go down without end.
+    if (!whole && members[0] < window[0] + 100) return picked("No, it has no lower bound");
+    return picked("Yes, it has a least member");
+  },
+  "f8.induction-errors.reach": (p) => {
+    const [b1, b2, s, lo, hi] = grab(
+      p,
+      /^\$P\((\d+)\)\$(?: and \$P\((\d+)\)\$)? (?:is|are) true, and \$P\(k\)\$ implies \$P\(k \+ 1\)\$ for every \$k \\geq (\d+)\$\. For how many whole numbers \$n\$ from \$(\d+)\$ to \$(\d+)\$/,
+    );
+    const reached = new Set([b1, b2].filter((b) => b !== undefined).map(Number));
+    for (let n = 0; n <= Number(hi); n++) if (reached.has(n) && n >= Number(s)) reached.add(n + 1);
+    return integer(from(Number(lo), Number(hi)).filter((n) => reached.has(n)).length);
+  },
+  "f8.induction-errors.kind": (p) => {
+    const lucky =
+      /that \$(.+?)\$ is prime for every whole number \$n\$ checks \$n = 0\$ to \$n = (\d+)\$, finds every value prime/.exec(
+        p,
+      );
+    if (lucky) {
+      const prime = (v: number) =>
+        v > 1 && from(2, Math.floor(Math.sqrt(v))).every((d) => v % d !== 0);
+      const at = (n: number) => evalIn(lucky[1], { n });
+      if (!from(0, Number(lucky[2])).every((n) => prime(at(n))))
+        throw new Error(`Not prime as checked: ${p}`);
+      if (from(0, 200).every((n) => prime(at(n)))) throw new Error(`Never fails: ${p}`);
+      return picked("It checks a pattern and proves no step");
+    }
+    if (/supposes the formula for every \$n\$|works backwards to \$0 = 0\$/.test(p))
+      return picked("The step supposes what it should prove");
+    if (/leaves out the last and then the first/.test(p))
+      return picked("The step fails at its first link");
+    const multiple = /that \$(\d+)n \+ (\d+)\$ is a multiple of \$(\d+)\$/.exec(p);
+    const odd = /that \$n\^2 \+ n \+ (\d+)\$ is odd/.exec(p);
+    const baseFails = multiple
+      ? Number(multiple[2]) % Number(multiple[3]) !== 0
+      : odd
+        ? evalIn(`0^2 + 0 + ${odd[1]}`, {}) % 2 === 0
+        : false;
+    if (!baseFails) throw new Error(`No flaw found in: ${p}`);
+    return picked("The base case is missing or false");
+  },
+  "f8.categorical.form": (p) => {
+    const [said] = grab(p, /^Which form is "(.+)" in standard form\?$/);
+    return picked(FORM_TEXT[formOf(said)]);
+  },
+  "f8.categorical.distribution": (p) => {
+    const [said] = grab(p, /^Which terms does "(.+)" distribute\?$/);
+    const f = formOf(said);
+    const subject = f === "A" || f === "E";
+    const predicate = f === "E" || f === "O";
+    return picked(
+      subject && predicate
+        ? "Both terms"
+        : subject
+          ? "The subject only"
+          : predicate
+            ? "The predicate only"
+            : "Neither term",
+    );
+  },
+  "f8.square.relation": (p) => {
+    const [x, y] = grab(p, /^What relation do "(.+)" and "(.+)" stand in\?$/).map(formOf);
+    const pair = [x, y].sort().join("");
+    const name: Record<string, string> = {
+      AO: "Contradictories",
+      EI: "Contradictories",
+      AE: "Contraries",
+      IO: "Subcontraries",
+      AI: "Subalterns",
+      EO: "Subalterns",
+    };
+    return picked(name[pair]);
+  },
+  "f8.square.settled": (p) => {
+    const [said, given, asked] = grab(
+      p,
+      /^If "(.+)" is (true|false), which of the other three forms, with the same terms, is sure to be (true|false)\?$/,
+    );
+    const f = formOf(said);
+    // Every way two classes can be filled, with S never empty, as the traditional square assumes.
+    const worlds = [
+      [true, false],
+      [false, true],
+      [true, true],
+    ].filter(([sp, sNotP]) => truthOf(f, sp, sNotP) === (given === "true"));
+    const sure = (["A", "E", "I", "O"] as const).filter(
+      (g) => g !== f && worlds.every(([sp, sNotP]) => truthOf(g, sp, sNotP) === (asked === "true")),
+    );
+    if (sure.length !== 1) throw new Error(`Not one answer in: ${p}`);
+    return picked(`The ${sure[0]} form`);
+  },
+  "f8.syllogisms.figure": (p) => {
+    const { major, minor, middle } = readSyllogism(p);
+    const first = major.subject === middle;
+    const second = minor.subject === middle;
+    return picked(
+      `Figure ${first && !second ? 1 : !first && !second ? 2 : first && second ? 3 : 4}`,
+    );
+  },
+  "f8.syllogisms.verdict": (p) => {
+    const s = readSyllogism(p);
+    if (syllogismValid(s)) return picked("Valid");
+    const spread = (q: Said, t: string) =>
+      (q.subject === t && (q.form === "A" || q.form === "E")) ||
+      (q.predicate === t && (q.form === "E" || q.form === "O"));
+    const reasons = [
+      !spread(s.major, s.middle) && !spread(s.minor, s.middle)
+        ? "Invalid, as the middle term is never distributed"
+        : null,
+      (spread(s.conclusion, s.conclusion.predicate) && !spread(s.major, s.conclusion.predicate)) ||
+      (spread(s.conclusion, s.conclusion.subject) && !spread(s.minor, s.conclusion.subject))
+        ? "Invalid, as a term is distributed in the conclusion but not in its premise"
+        : null,
+      ["E", "O"].includes(s.major.form) && ["E", "O"].includes(s.minor.form)
+        ? "Invalid, as both premises are negative"
+        : null,
+    ].filter((r): r is string => r !== null);
+    if (reasons.length !== 1) throw new Error(`Not one reason in: ${p}`);
+    return picked(reasons[0]);
+  },
+  "f8.venn.shaded": (p) => {
+    const [x, y, z, one, two] = grab(
+      p,
+      /^Three circles stand for (.+), (.+) and (.+)\. Once "(.+)" and "(.+)" are drawn, how many/,
+    );
+    const premises = [one, two].map(readProp);
+    const empty = (r: Record<string, boolean>) =>
+      premises.some(
+        (q) =>
+          (q.form === "A" && r[q.subject] && !r[q.predicate]) ||
+          (q.form === "E" && r[q.subject] && r[q.predicate]),
+      );
+    return integer(worldsOf([x, y, z]).filter(empty).length);
+  },
+  "f8.venn.verdict": (p) => {
+    const s = readSyllogism(p);
+    const terms = [s.conclusion.subject, s.conclusion.predicate, s.middle];
+    const regions = worldsOf(terms);
+    const key = (r: Record<string, boolean>) => terms.map((t) => (r[t] ? 1 : 0)).join("");
+    const holds = (q: Said, r: Record<string, boolean>) =>
+      r[q.subject] && r[q.predicate] === (q.form === "E" || q.form === "I");
+    const shaded = new Set<string>();
+    const crosses: string[][] = [];
+    const ordered = [s.major, s.minor].sort(
+      (a, b) => Number(/[IO]/.test(a.form)) - Number(/[IO]/.test(b.form)),
+    );
+    for (const q of ordered) {
+      const spots = regions.filter((r) => holds(q, r)).map(key);
+      if (q.form === "A" || q.form === "E") spots.forEach((k) => shaded.add(k));
+      else crosses.push(spots.filter((k) => !shaded.has(k)));
+    }
+    const need = regions.filter((r) => holds(s.conclusion, r)).map(key);
+    let verdict: string;
+    if (s.conclusion.form === "A" || s.conclusion.form === "E")
+      verdict = need.every((k) => shaded.has(k)) ? "valid" : "open";
+    else if (crosses.some((c) => c.length > 0 && c.every((k) => need.includes(k))))
+      verdict = "valid";
+    else verdict = crosses.some((c) => c.some((k) => need.includes(k))) ? "on-line" : "no-cross";
+    if ((verdict === "valid") !== syllogismValid(s))
+      throw new Error(`Diagram and models disagree: ${p}`);
+    return picked(
+      {
+        valid: "Valid, as the conclusion is already drawn",
+        open: "Invalid, as a region the conclusion needs shaded is left open",
+        "on-line": "Invalid, as the cross the conclusion needs is on a line",
+        "no-cross": "Invalid, as no cross is in the region the conclusion needs",
+      }[verdict]!,
+    );
+  },
 };
 
 /**
@@ -1537,6 +1767,165 @@ function truthValue(prompt: string): Solution {
   );
   const value = evaluate(parseFormula(f), { P: P === "true", Q: Q === "true" });
   return { kind: "choice", options: [value ? "True" : "False"] };
+}
+
+// ---------------------------------------------------------------------------
+// Foundations 8: sets of numbers and traditional logic, read back from the question
+
+/** Whether a whole number or integer is in a set described in words. */
+function membership(set: string): (n: number) => boolean {
+  const num = (s: string) => Number(s.replace("−", "-"));
+  const cases: Array<[RegExp, (m: string[]) => (n: number) => boolean]> = [
+    [
+      /^whole numbers \$n\$ with \$n\^2 > (\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n >= 0 && n * n > num(c),
+    ],
+    [
+      /^whole numbers \$n\$ with \$n\^2 < -(\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n >= 0 && n * n < -num(c),
+    ],
+    [
+      /^whole numbers \$n\$ with \$2\^n > (\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n >= 0 && 2 ** n > num(c),
+    ],
+    [
+      /^whole numbers \$n\$ with \$(\d+)n > (\d+)\$$/,
+      ([a, c]) =>
+        (n) =>
+          n >= 0 && num(a) * n > num(c),
+    ],
+    [
+      /^whole numbers \$n\$ with \$(\d+)n = (\d+)\$$/,
+      ([a, b]) =>
+        (n) =>
+          n >= 0 && num(a) * n === num(b),
+    ],
+    [
+      /^multiples of \$(\d+)\$ greater than \$(\d+)\$$/,
+      ([a, c]) =>
+        (n) =>
+          n > num(c) && n % num(a) === 0,
+    ],
+    [
+      /^whole numbers greater than \$(\d+)\$ that leave remainder \$(\d+)\$ on division by \$(\d+)\$$/,
+      ([c, r, m]) =>
+        (n) =>
+          n > num(c) && n % num(m) === num(r),
+    ],
+    [
+      /^whole numbers strictly between \$(\d+)\$ and \$(\d+)\$$/,
+      ([a, b]) =>
+        (n) =>
+          n > num(a) && n < num(b),
+    ],
+    [
+      /^primes greater than \$(\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n > num(c) && n > 1 && from(2, Math.floor(Math.sqrt(n))).every((d) => n % d !== 0),
+    ],
+    [
+      /^integers greater than \$(-?\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n > num(c),
+    ],
+    [
+      /^integers less than \$(-?\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n < num(c),
+    ],
+    [
+      /^integers \$n\$ with \$n < -(\d+)\$$/,
+      ([c]) =>
+        (n) =>
+          n < -num(c),
+    ],
+    [
+      /^negative multiples of \$(\d+)\$$/,
+      ([a]) =>
+        (n) =>
+          n < 0 && n % num(a) === 0,
+    ],
+  ];
+  for (const [re, make] of cases) {
+    const m = re.exec(set);
+    if (m) return make(m.slice(1));
+  }
+  throw new Error(`Cannot read the set: ${set}`);
+}
+
+type CategoricalForm = "A" | "E" | "I" | "O";
+
+const FORM_TEXT: Record<CategoricalForm, string> = {
+  A: "A: all $S$ are $P$",
+  E: "E: no $S$ are $P$",
+  I: "I: some $S$ are $P$",
+  O: "O: some $S$ are not $P$",
+};
+
+/** The form an ordinary English sentence says, read from its opening words. */
+function formOf(said: string): CategoricalForm {
+  if (/^Not (every|all) /.test(said)) return "O";
+  if (/^(Some|There are) .+ (are|who are) not /.test(said)) return "O";
+  if (/^(No|Nothing that is) /.test(said)) return "E";
+  if (/^(Some|There are|At least one) /.test(said)) return "I";
+  if (/^(All|Every|Each|Only) /.test(said)) return "A";
+  throw new Error(`Cannot read the form of: ${said}`);
+}
+
+/** Whether a form is true of S and P, given whether S-and-P and S-not-P have members. */
+function truthOf(f: CategoricalForm, sp: boolean, sNotP: boolean) {
+  return { A: !sNotP, E: !sp, I: sp, O: sNotP }[f];
+}
+
+type Said = { form: CategoricalForm; subject: string; predicate: string };
+
+/** A standard-form proposition, such as "some poets are not bankers". */
+function readProp(text: string): Said {
+  const m = /^(all|no|some) (.+?) are (not )?(.+)$/i.exec(text.trim());
+  if (!m) throw new Error(`Not in standard form: ${text}`);
+  const q = m[1].toLowerCase();
+  const form: CategoricalForm = q === "all" ? "A" : q === "no" ? "E" : m[3] ? "O" : "I";
+  return { form, subject: m[2], predicate: m[4] };
+}
+
+/** A syllogism as served: "Major. Minor. So conclusion." */
+function readSyllogism(prompt: string) {
+  const [a, b, c] = grab(prompt, /^"(.+?)\. (.+?)\. So (.+?)\."/);
+  const [major, minor, conclusion] = [a, b, c].map(readProp);
+  const middle = [major.subject, major.predicate].find((t) => t !== conclusion.predicate)!;
+  if (major.subject !== conclusion.predicate && major.predicate !== conclusion.predicate)
+    throw new Error(`The major premise lacks the major term: ${prompt}`);
+  return { major, minor, conclusion, middle };
+}
+
+/** Every combination of being in or out of each class: one region of the diagram each. */
+function worldsOf(terms: string[]) {
+  return from(0, 2 ** terms.length - 1).map((bits) =>
+    Object.fromEntries(terms.map((t, i) => [t, (bits & (1 << i)) !== 0])),
+  );
+}
+
+/** Valid when no way of filling the regions makes the premises true and the conclusion false. */
+function syllogismValid(s: ReturnType<typeof readSyllogism>) {
+  const terms = [s.conclusion.subject, s.conclusion.predicate, s.middle];
+  const regions = worldsOf(terms);
+  const truth = (q: Said, filled: Array<Record<string, boolean>>) => {
+    const some = (pred: boolean) => filled.some((r) => r[q.subject] && r[q.predicate] === pred);
+    return { A: !some(false), E: !some(true), I: some(true), O: some(false) }[q.form];
+  };
+  return from(0, 255).every((mask) => {
+    const filled = regions.filter((_, i) => (mask & (1 << i)) !== 0);
+    return !(truth(s.major, filled) && truth(s.minor, filled)) || truth(s.conclusion, filled);
+  });
 }
 
 export const hasSolver = (templateId: string) => templateId in SOLVERS;
