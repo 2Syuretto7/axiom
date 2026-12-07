@@ -8,8 +8,8 @@ import type { AnswerSpec } from "@/lib/assess/answers";
 
 /**
  * What a formula says, read aloud: its operators and connectives become
- * words, so $P \land Q$ and $P \lor Q$, or $(2 + 3) \times 4$ and
- * $2 + 3 \times 4$, are different questions. Spacing and sizing commands
+ * words, so $P \land Q$ and $P \lor Q$, $(2 + 3) \times 4$ and
+ * $2 + 3 \times 4$, or $A \cup B$ and $A \cap B$, are different questions. Spacing and sizing commands
  * say nothing and are dropped with the rest of the typesetting.
  */
 const SPOKEN: Array<[RegExp, string]> = [
@@ -23,6 +23,14 @@ const SPOKEN: Array<[RegExp, string]> = [
   [/\\(le|leq)(?![a-zA-Z])/g, " atmost "],
   [/\\(ge|geq)(?![a-zA-Z])/g, " atleast "],
   [/\\mid(?![a-zA-Z])/g, " divides "],
+  [/\\cup(?![a-zA-Z])/g, " union "],
+  [/\\cap(?![a-zA-Z])/g, " intersect "],
+  [/\\setminus(?![a-zA-Z])/g, " without "],
+  [/\\subsetneq(?![a-zA-Z])/g, " propersubset "],
+  [/\\subseteq(?![a-zA-Z])/g, " subset "],
+  [/\\notin(?![a-zA-Z])/g, " notin "],
+  [/\\in(?![a-zA-Z])/g, " in "],
+  [/\\not(?![a-zA-Z])/g, " not "],
   [/\+/g, " plus "],
   [/-/g, " minus "],
   [/=/g, " equals "],

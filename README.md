@@ -139,6 +139,10 @@ are marked.
   propositions, the square of opposition, syllogisms and Venn diagram tests). It has 192
   practice items, twelve written proofs and four written arguments, all graded by the rubric
   grader. Mini-capstone 8 closes it.
+- Foundations 9 is in draft: so far 7 lessons on sets (sets and their elements, subsets, union,
+  intersection and complement, Venn diagrams for counting, the power set, Cartesian products and
+  Russell's paradox), with 84 practice items and seven written proofs, all graded by the rubric
+  grader. Relations and mini-capstone 9 come next.
 
 ## Answers and checking
 
@@ -370,7 +374,8 @@ compressed. A change that needs more raises the cap there and says why.
   (`lib/assess/variants/`), else a checked AI-written variant from the pool, else the template as
   written. Only when all are used up does a question repeat.
 - Every served question is fingerprinted (its words and numbers without typesetting, a formula's
-  operators read aloud, with options in any order), so none is served twice. Questions already
+  operators read aloud, set operations and membership included, with options in any order), so
+  none is served twice. Questions already
   served are fingerprinted afresh from what was served, so a change to the fingerprint never lets
   one back in. An AI-written variant whose three-word runs overlap an
   existing one by 70 per cent or more is turned away as a near copy.
@@ -380,7 +385,7 @@ compressed. A change that needs more raises the cap there and says why.
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
   Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
   Foundations 7 but Symbolising arguments and Translating mathematical English, and every lesson
-  of Foundations 8, has generators
+  of Foundations 8 and 9, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -550,10 +555,22 @@ compressed. A change that needs more raises the cap there and says why.
   does; exactly 15 forms keep the five rules, and those are the forms no filling of the classes
   breaks, with 9 more when every class has members; and the Venn test shows the conclusion
   exactly when the syllogism is valid.
+- Foundations 9's lessons have one each: from a rule to a list (Sets and elements), checking a
+  subset (Subsets), union, intersection, difference and complement (Set operations), shading a
+  formula (Venn diagrams), every subset in two columns (The power set), pairs in a grid
+  (Cartesian products) and the outsider list (Russell's paradox). Their rules are in
+  `lib/viz/sets.ts`, property-tested against brute force in `tests/unit/viz-rules-9.test.ts`:
+  each rule lists exactly the numbers that pass it; a subset check stops at the first missing
+  member, or finds none; each operation keeps exactly the numbers its condition names, and De
+  Morgan's laws hold for every pair of subsets of a four-member universe; every region's point lies
+  in its region, and two formulas shade the same regions exactly when they name the same set; the
+  subsets of n letters number 2^n, half without the newest letter and half with it; each condition
+  marks exactly the pairs that meet it; and over all 65,536 ways of filling four lists, the
+  outsider list is never one of them.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts`, `foundations-7.spec.ts` and `foundations-8.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts`, `foundations-7.spec.ts`, `foundations-8.spec.ts` and `foundations-9.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 

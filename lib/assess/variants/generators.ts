@@ -68,6 +68,15 @@ import {
   DISPROOF,
 } from "./foundations-8/techniques";
 import { CATEGORICAL, SQUARE, SYLLOGISMS, VENN } from "./foundations-8/traditional";
+import {
+  POWER_SET,
+  PRODUCTS,
+  RUSSELL,
+  SET_OPERATIONS,
+  SETS,
+  SUBSETS,
+  VENN_COUNTING,
+} from "./foundations-9/sets";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -148,6 +157,13 @@ export const GENERATORS: Record<string, Generator> = {
   ...SQUARE,
   ...SYLLOGISMS,
   ...VENN,
+  ...SETS,
+  ...SUBSETS,
+  ...SET_OPERATIONS,
+  ...VENN_COUNTING,
+  ...POWER_SET,
+  ...PRODUCTS,
+  ...RUSSELL,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */

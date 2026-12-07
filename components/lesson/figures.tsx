@@ -72,6 +72,9 @@ export const DefinitionTester = dynamic(() =>
 export const DensityZoom = dynamic(() =>
   import("@/components/viz/density-zoom").then((m) => m.DensityZoom),
 );
+export const DiagonalTable = dynamic(() =>
+  import("@/components/viz/diagonal-table").then((m) => m.DiagonalTable),
+);
 export const DigitSplitter = dynamic(() =>
   import("@/components/viz/digit-splitter").then((m) => m.DigitSplitter),
 );
@@ -213,6 +216,7 @@ export const OppositionSquare = dynamic(() =>
 export const OrderStepper = dynamic(() =>
   import("@/components/viz/order-stepper").then((m) => m.OrderStepper),
 );
+export const PairGrid = dynamic(() => import("@/components/viz/pair-grid").then((m) => m.PairGrid));
 export const PairingTiles = dynamic(() =>
   import("@/components/viz/pairing-tiles").then((m) => m.PairingTiles),
 );
@@ -258,6 +262,12 @@ export const RoundingBounds = dynamic(() =>
 export const SampleDrawer = dynamic(() =>
   import("@/components/viz/sample-drawer").then((m) => m.SampleDrawer),
 );
+export const SetBuilder = dynamic(() =>
+  import("@/components/viz/set-builder").then((m) => m.SetBuilder),
+);
+export const SetOperations = dynamic(() =>
+  import("@/components/viz/set-operations").then((m) => m.SetOperations),
+);
 export const SharingTool = dynamic(() =>
   import("@/components/viz/sharing-tool").then((m) => m.SharingTool),
 );
@@ -294,6 +304,12 @@ export const StrawManSorter = dynamic(() =>
 );
 export const StrengthSorter = dynamic(() =>
   import("@/components/viz/strength-sorter").then((m) => m.StrengthSorter),
+);
+export const SubsetChecker = dynamic(() =>
+  import("@/components/viz/subset-checker").then((m) => m.SubsetChecker),
+);
+export const SubsetList = dynamic(() =>
+  import("@/components/viz/subset-list").then((m) => m.SubsetList),
 );
 export const SupportMap = dynamic(() =>
   import("@/components/viz/support-map").then((m) => m.SupportMap),
@@ -333,6 +349,9 @@ export const VaguenessSorter = dynamic(() =>
 );
 export const ValidityTable = dynamic(() =>
   import("@/components/viz/validity-table").then((m) => m.ValidityTable),
+);
+export const VennShader = dynamic(() =>
+  import("@/components/viz/venn-shader").then((m) => m.VennShader),
 );
 export const VennTester = dynamic(() =>
   import("@/components/viz/venn-tester").then((m) => m.VennTester),
