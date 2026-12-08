@@ -9,7 +9,7 @@
  */
 import "server-only";
 import { cache, type ComponentProps } from "react";
-import { LessonStateLabel } from "@/components/map/lesson-list";
+import { LessonStateLabel } from "@/components/map/lesson-state";
 import { PageTutor } from "@/components/practice/page-tutor";
 import { PracticeItem } from "@/components/practice/practice-item";
 import { PractiseLessonButton } from "@/components/practice/practise-lesson-button";

@@ -4,7 +4,7 @@ import { parse } from "yaml";
 
 /**
  * The map and its concept pages, at each of the three sizes. The map is a plain list of every idea, by batch, in the order
- * the ideas are taught; a full-page screenshot is attached to the report for a
+ * the ideas are taught, which is the order of their lessons; a full-page screenshot is attached to the report for a
  * person to look at.
  */
 
@@ -21,6 +21,15 @@ const graphs = readdirSync("content/graph")
 const concepts = graphs.flatMap((g) => g.concepts);
 const title = new Map(concepts.map((c) => [c.id, c.title]));
 const allRequires = graphs.flatMap((g) => g.edges.filter((e) => e.type === "requires"));
+/** Each batch's lessons in the order they are taught, with the ideas each teaches. */
+const lessonsOf = (batch: string) =>
+  readdirSync(`content/lessons/${batch}`)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => {
+      const text = readFileSync(`content/lessons/${batch}/${f}`, "utf8");
+      return parse(text.split("---")[1]) as { order: number; title: string; teaches: string[] };
+    })
+    .sort((a, b) => a.order - b.order);
 
 async function noHorizontalOverflow(page: Page) {
   const overflow = await page.evaluate(
@@ -39,7 +48,7 @@ async function openMap(page: Page) {
 }
 
 test.describe("map", () => {
-  test("lists every idea once, by batch, each after everything it needs", async ({
+  test("lists every idea once, by batch, in the order its lessons are taught", async ({
     page,
   }, info) => {
     await openMap(page);
@@ -53,6 +62,9 @@ test.describe("map", () => {
         .evaluateAll((els) => els.map((el) => el.getAttribute("data-concept")!));
       expect(new Set(order)).toEqual(new Set(g.concepts.map((c) => c.id)));
       expect(order).toHaveLength(g.concepts.length);
+      // One list, not two: each lesson teaches its ideas in this order.
+      const taught = lessonsOf(g.batch.id).flatMap((l) => l.teaches);
+      expect(order.slice(0, taught.length)).toEqual(taught);
       const own = new Set(order);
       for (const e of g.edges.filter(
         (x) => x.type === "requires" && own.has(x.from) && own.has(x.to),
@@ -82,10 +94,14 @@ test.describe("map", () => {
     for (const h of rows) expect(h).toBeGreaterThanOrEqual(44);
     await expect(page.getByTestId("map-totals")).toContainText(`of ${concepts.length} mastered`);
     await expect(page.getByTestId("map-totals")).toContainText(`${graphs.length} batches`);
-    // Each batch lists its lessons, each with its state as an icon and a word.
-    const lesson = page.getByTestId("lesson-list").locator('[data-lesson="f1.counting"]');
-    await expect(lesson).toContainText("Counting");
-    await expect(lesson).toContainText(/Incomplete|Complete|Mastered/);
+    // The lessons are not listed a second time: each batch's eyebrow counts them, as Bedrock's does.
+    await expect(page.getByTestId("lesson-list")).toHaveCount(0);
+    const first = page.getByRole("region", { name: graphs[0].batch.title, exact: true });
+    await expect(first.getByTestId("batch-lessons")).toHaveText(
+      new RegExp(
+        `^${lessonsOf(graphs[0].batch.id).length} lessons( · \\d+ complete)?( · \\d+ mastered)?$`,
+      ),
+    );
   });
 
   test("opens an idea's own page, with what it needs and what it opens", async ({ page }, info) => {
@@ -102,6 +118,9 @@ test.describe("map", () => {
       "href",
       "/lessons/f1.counting",
     );
+    // How its lesson stands, in Bedrock's words, with an icon and a word.
+    await expect(page.getByTestId("lesson-state")).toContainText("Its lesson, Counting, is");
+    await expect(page.getByTestId("lesson-state")).toContainText(/Incomplete|Complete|Mastered/);
     // Its five stages, in order; no stage capstone is written yet.
     const stages = page.getByTestId("stages");
     await expect(stages.locator("[data-stage]")).toHaveCount(5);

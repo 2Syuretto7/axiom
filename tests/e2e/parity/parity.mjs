@@ -5,8 +5,9 @@
  * primary button, a section label and so on), where it is on a page of each
  * app, and which computed styles it has. This file is Bedrock's
  * tests/e2e/parity/parity.mjs, kept the same apart from this comment,
- * `differences`, and three of Axiom's selectors on an idea's page that name
- * its connection lists exactly, now that its five stages sit above them. So
+ * `differences`, three of Axiom's selectors on an idea's page that name
+ * its connection lists exactly, now that its five stages sit above them, and
+ * the lesson state line on that page, which Bedrock's copy is still to add. So
  * Axiom is measured here exactly as Bedrock measures it: `tests/e2e/fresh.spec.ts` measures Axiom and compares it with its own
  * snapshot, `axiom-baseline.json`, which is the very file Bedrock's parity
  * test compares Bedrock against. Change an element here and in Bedrock
@@ -458,6 +459,14 @@ export const ELEMENTS = [
     axiom: "main article a:has-text('Open the lesson')",
     bedrock: "main article a:has-text('Open the lesson')",
     props: [...TYPE, ...FRAME, ...FILL, "color", "borderTopColor"],
+  },
+  // How the idea's lesson stands, above its stages: "Its lesson, Counting, is Incomplete".
+  {
+    id: "lesson state line",
+    page: "concept",
+    axiom: "main article [data-testid=lesson-state]",
+    bedrock: "main article [data-testid=lesson-state]",
+    props: [...TYPE, ...INK, "columnGap", "rowGap", "marginTop"],
   },
   {
     id: "connections label",

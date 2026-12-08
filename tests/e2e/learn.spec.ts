@@ -582,6 +582,18 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
   await expect(page.getByTestId("lesson-state")).toHaveAttribute("data-state", "complete");
   await expect(page.getByTestId("lesson-state")).toContainText("Complete");
   await noHorizontalOverflow(page);
+  // The map says so too, though it lists ideas only: its batch counts the lesson complete, and
+  // the idea's page says its lesson is Complete while the idea itself is still Learning.
+  await page.goto("/map");
+  await expect(
+    page.getByRole("region", { name: "Foundations 1", exact: true }).getByTestId("batch-lessons"),
+  ).toContainText(/ · \d+ complete/);
+  await page.goto("/map/f1.counting");
+  await expect(page.getByTestId("lesson-state")).toHaveAttribute("data-state", "complete");
+  await expect(page.getByTestId("lesson-state")).toContainText("Its lesson, Counting, is");
+  await expect(page.locator("main article h1 + div")).toContainText("Learning");
+  await page.goto("/lessons/f1.counting");
+  await expect(page.getByTestId("lesson-state")).toHaveAttribute("data-state", "complete");
 
   // One wrong answer is not mastery yet: Learn brings more practice before anything new,
   // on the lesson's own page again, never a page of its own.

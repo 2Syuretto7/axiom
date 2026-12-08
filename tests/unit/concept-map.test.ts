@@ -1,6 +1,6 @@
 /**
- * The map's pure parts: the order concepts are listed in, and what status
- * each shows.
+ * The map's pure parts: the order ideas are listed in, which is the order
+ * they are taught, and what status each shows.
  */
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -9,143 +9,79 @@ import type { EngineGraph, LessonState } from "@/lib/learn/engine";
 import type { RecallAnswer } from "@/lib/learn/ladder";
 import { MASTERY, freshProgress, memoryNow, type ConceptProgress } from "@/lib/learn/mastery";
 import { standingOf } from "@/lib/learn/standing";
-import { layoutMap, stepsOf, type MapEdge, type MapNode } from "@/lib/map/layout";
+import { teachingOrder } from "@/lib/map/order";
 import { STATUS_LABEL, STATUS_ORDER, conceptStatus } from "@/lib/map/status";
 
 const DAY = 86_400_000;
 const NOW = new Date("2026-12-01T08:00:00Z");
 
-/** A random graph with no circles: edges only run from earlier to later in a hidden order. */
-const acyclicGraph = fc
-  .integer({ min: 1, max: 18 })
+/**
+ * A random course: some ideas, and lessons that each teach one or more of
+ * them, never one taught twice. Some ideas no lesson teaches yet, and a
+ * lesson may teach an idea from another batch, which the batch leaves out.
+ */
+const course = fc
+  .integer({ min: 0, max: 18 })
   .chain((n) =>
     fc.record({
-      subjects: fc.array(fc.constantFrom("mathematics", "philosophy"), {
-        minLength: n,
-        maxLength: n,
-      }),
-      // Each edge runs from the lower number to the higher; a loop is dropped
-      // afterwards rather than filtered, since one concept allows no edge at all.
-      edges: fc
-        .uniqueArray(
-          fc
-            .tuple(fc.nat(n - 1), fc.nat(n - 1))
-            .map(([a, b]) => (a < b ? [a, b] : [b, a]) as [number, number]),
-          { maxLength: n * 2, selector: ([a, b]) => `${a}>${b}` },
-        )
-        .map((list) => list.filter(([a, b]) => a !== b)),
-      order: fc.shuffledSubarray(
+      ideas: fc.constant(Array.from({ length: n }, (_, i) => `c${i}`)),
+      // Each idea's lesson, or none; lessons are numbered in teaching order.
+      lessonOf: fc.array(fc.option(fc.nat(6), { nil: null }), { minLength: n, maxLength: n }),
+      elsewhere: fc.array(fc.nat(6), { maxLength: 3 }),
+      shuffle: fc.shuffledSubarray(
         Array.from({ length: n }, (_, i) => i),
         { minLength: n, maxLength: n },
       ),
     }),
   )
-  .map(({ subjects, edges, order }) => ({
-    nodes: order.map((i) => ({ id: `c${i}`, subject: subjects[i] })) as MapNode[],
-    edges: edges.map(([a, b]) => ({ from: `c${a}`, to: `c${b}` })) as MapEdge[],
-  }));
+  .map(({ ideas, lessonOf, elsewhere, shuffle }) => {
+    const lessons = Array.from({ length: 7 }, () => ({ teaches: [] as string[] }));
+    for (const i of shuffle) if (lessonOf[i] !== null) lessons[lessonOf[i]].teaches.push(ideas[i]);
+    elsewhere.forEach((l, i) => lessons[l].teaches.push(`other${i}`));
+    return { ideas, lessons, lessonOf: new Map(ideas.map((id, i) => [id, lessonOf[i]])) };
+  });
 
-describe("concept map layout", () => {
-  it("puts every concept after everything it needs", () => {
+describe("map order", () => {
+  it("lists every idea of the batch once, and nothing else", () => {
     fc.assert(
-      fc.property(acyclicGraph, ({ nodes, edges }) => {
-        const { placed } = layoutMap(nodes, edges);
-        const step = new Map(placed.map((p) => [p.id, p.step]));
-        for (const e of edges) expect(step.get(e.to)!).toBeGreaterThan(step.get(e.from)!);
+      fc.property(course, ({ ideas, lessons }) => {
+        const order = teachingOrder(ideas, lessons);
+        expect([...order].sort()).toEqual([...ideas].sort());
       }),
     );
   });
 
-  it("starts a concept as early as it can: each one after the first step needs one just before it", () => {
+  it("lists the ideas in the order their lessons teach them, then those no lesson teaches", () => {
     fc.assert(
-      fc.property(acyclicGraph, ({ nodes, edges }) => {
-        const { placed } = layoutMap(nodes, edges);
-        const step = new Map(placed.map((p) => [p.id, p.step]));
-        for (const p of placed) {
-          const before = edges.filter((e) => e.to === p.id).map((e) => step.get(e.from)!);
-          if (p.step === 0) expect(before).toEqual([]);
-          else expect(Math.max(...before)).toBe(p.step - 1);
-        }
+      fc.property(course, ({ ideas, lessons, lessonOf }) => {
+        const order = teachingOrder(ideas, lessons);
+        const taught = lessons.flatMap((l) => l.teaches.filter((id) => ideas.includes(id)));
+        expect(order.slice(0, taught.length)).toEqual(taught);
+        expect(order.slice(taught.length)).toEqual(ideas.filter((id) => lessonOf.get(id) === null));
       }),
     );
   });
 
-  it("places every concept once, in its own cell, inside the grid", () => {
-    fc.assert(
-      fc.property(acyclicGraph, ({ nodes, edges }) => {
-        const { placed, width, steps } = layoutMap(nodes, edges);
-        expect(placed.map((p) => p.id).sort()).toEqual(nodes.map((n) => n.id).sort());
-        for (const p of placed) {
-          expect(p.step).toBeGreaterThanOrEqual(0);
-          expect(p.step).toBeLessThan(steps);
-          expect(p.start).toBeGreaterThanOrEqual(0);
-          // Each concept spans two half-slots of the 2 × width.
-          expect(p.start + 2).toBeLessThanOrEqual(2 * width);
-        }
-        for (let s = 0; s < steps; s++) {
-          const starts = placed
-            .filter((p) => p.step === s)
-            .map((p) => p.start)
-            .sort((a, b) => a - b);
-          for (let i = 1; i < starts.length; i++) {
-            expect(starts[i] - starts[i - 1]).toBeGreaterThanOrEqual(2);
-          }
-        }
-      }),
-    );
-  });
-
-  it("lists mathematics before philosophy within each step", () => {
-    fc.assert(
-      fc.property(acyclicGraph, ({ nodes, edges }) => {
-        const { placed, steps } = layoutMap(nodes, edges);
-        const subject = new Map(nodes.map((n) => [n.id, n.subject]));
-        for (let s = 0; s < steps; s++) {
-          const row = placed.filter((p) => p.step === s).sort((a, b) => a.start - b.start);
-          const subjects = row.map((p) => subject.get(p.id));
-          const firstPhilosophy = subjects.indexOf("philosophy");
-          if (firstPhilosophy !== -1) {
-            expect(subjects.slice(firstPhilosophy)).not.toContain("mathematics");
-          }
-        }
-      }),
-    );
-  });
-
-  it("gives the same map every time for the same graph", () => {
-    fc.assert(
-      fc.property(acyclicGraph, ({ nodes, edges }) => {
-        expect(layoutMap(nodes, edges)).toEqual(layoutMap(nodes, edges));
-      }),
-    );
-  });
-
-  it("refuses prerequisites that run in a circle", () => {
-    const nodes: MapNode[] = ["a", "b", "c"].map((id) => ({ id, subject: "mathematics" }));
-    const edges: MapEdge[] = [
-      { from: "a", to: "b" },
-      { from: "b", to: "c" },
-      { from: "c", to: "a" },
-    ];
-    expect(() => stepsOf(nodes, edges)).toThrow("The prerequisites run in a circle.");
-  });
-
-  it("lays out every batch of the real course", () => {
+  it("lists every batch of the real course in lesson order, each idea after everything it needs", () => {
     const content = loadContent();
+    const batchOrder = new Map(content.batches.map((b) => [b.id, b.order]));
+    const lessons = [...content.lessons].sort(
+      (a, b) =>
+        (batchOrder.get(a.batch) ?? 0) - (batchOrder.get(b.batch) ?? 0) || a.order - b.order,
+    );
     for (const batch of content.batches) {
-      const nodes = [...content.concepts.values()].filter((c) => c.batch === batch.id);
-      const ids = new Set(nodes.map((c) => c.id));
-      const edges = content.edges.filter(
-        (e) => e.type === "requires" && ids.has(e.from) && ids.has(e.to),
-      );
-      const layout = layoutMap(nodes, edges);
-      expect(layout.placed).toHaveLength(nodes.length);
-      // The map is a list in this order (step, then place), so every idea must
-      // come after everything it needs. The old drawn map also capped a step at
-      // three ideas across, to fit a phone; the list has no width to cap.
-      const listed = [...layout.placed].sort((a, b) => a.step - b.step || a.start - b.start);
-      const at = new Map(listed.map((p, i) => [p.id, i]));
-      for (const e of edges)
+      const ideas = [...content.concepts.values()]
+        .filter((c) => c.batch === batch.id)
+        .map((c) => c.id);
+      const own = lessons.filter((l) => l.batch === batch.id);
+      const order = teachingOrder(ideas, own);
+      const taught = own.flatMap((l) => l.teaches);
+      expect(order).toHaveLength(ideas.length);
+      expect(order.slice(0, taught.length)).toEqual(taught);
+      const at = new Map(order.map((id, i) => [id, i]));
+      for (const e of content.edges.filter(
+        (x) => x.type === "requires" && at.has(x.from) && at.has(x.to),
+      ))
         expect(at.get(e.from)!, `${e.from} -> ${e.to}`).toBeLessThan(at.get(e.to)!);
     }
   });

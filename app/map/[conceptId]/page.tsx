@@ -105,6 +105,7 @@ async function Concept({ params }: { params: Promise<{ conceptId: string }> }) {
         stages={c.stages}
         masteredAt={c.masteredAt}
         lostAt={c.lostAt}
+        lesson={c.lesson}
         timeZone={c.timeZone}
         now={new Date()}
       />

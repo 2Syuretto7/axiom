@@ -13,7 +13,7 @@ import { groupMastered, type LessonMastery, type Stage } from "@/lib/learn/ladde
 import { dueAt, memoryNow } from "@/lib/learn/mastery";
 import { loadStanding } from "@/lib/learn/standing";
 import { loadSnapshot } from "@/lib/learn/store";
-import { layoutMap, type MapEdge } from "./layout";
+import { teachingOrder } from "./order";
 import { conceptStatus, type ConceptStatus } from "./status";
 
 export type MapConcept = {
@@ -26,9 +26,6 @@ export type MapConcept = {
   status: ConceptStatus;
   /** Mastered: past Theory, Practice, Recall and its mini-capstone. */
   mastered: boolean;
-  step: number;
-  /** Where it starts across its step, in half-slots. */
-  start: number;
   /** The lesson that teaches it, once one is open. */
   lessonId: string | null;
   /** Chance of recall today, once mastered. */
@@ -42,13 +39,10 @@ export type MapBatch = {
   summary: string;
   /** Once every idea in it is mastered, its mini-capstone included. */
   mastered: boolean;
-  /** Its lessons in order, each Incomplete, Complete or Mastered. */
+  /** Its lessons in order, each Incomplete, Complete or Mastered, counted in its eyebrow. */
   lessons: Array<{ id: string; title: string; state: LessonMastery }>;
-  steps: number;
-  width: number;
+  /** Its ideas in the order they are taught (./order.ts). */
   concepts: MapConcept[];
-  /** Prerequisite arrows between this batch's concepts, and how many steps each spans. */
-  edges: Array<MapEdge & { span: number }>;
 };
 
 export type Connection = {
@@ -59,6 +53,8 @@ export type Connection = {
 
 export type ConceptDetail = MapConcept & {
   batchTitle: string;
+  /** The lesson that teaches it and how that lesson stands, once one is open. */
+  lesson: { title: string; state: LessonMastery } | null;
   /** The learner's time zone, for dates. */
   timeZone: string;
   /** Its five stages, in order. */
@@ -105,29 +101,23 @@ export async function loadMap(learnerId: string, now = new Date()): Promise<MapB
     .map((b) => {
       const concepts = [...content.concepts.values()].filter((c) => c.batch === b.id);
       const ids = new Set(concepts.map((c) => c.id));
-      const edges = content.edges
-        .filter((e) => e.type === "requires" && ids.has(e.from) && ids.has(e.to))
-        .map((e) => ({ from: e.from, to: e.to }));
-      const layout = layoutMap(concepts, edges);
-      const at = new Map(layout.placed.map((p) => [p.id, p]));
-      const spanned = edges.map((e) => ({ ...e, span: at.get(e.to)!.step - at.get(e.from)!.step }));
+      const lessons = lessonSequence().filter((l) => l.batch === b.id);
+      const order = teachingOrder(
+        concepts.map((c) => c.id),
+        lessons,
+      );
       return {
         id: b.id,
         title: b.title,
         summary: b.summary,
         mastered: groupMastered([...ids], mastered),
-        lessons: lessonSequence()
-          .filter((l) => l.batch === b.id)
-          .map((l) => ({
-            id: l.id,
-            title: l.title,
-            state: standing.lessons.get(l.id) ?? "incomplete",
-          })),
-        steps: layout.steps,
-        width: layout.width,
-        edges: spanned,
-        concepts: layout.placed.map((p) => {
-          const c = content.concepts.get(p.id)!;
+        lessons: lessons.map((l) => ({
+          id: l.id,
+          title: l.title,
+          state: standing.lessons.get(l.id) ?? "incomplete",
+        })),
+        concepts: order.map((id) => {
+          const c = content.concepts.get(id)!;
           const progress = s.progress.get(c.id);
           const memory = progress?.practisedAt && progress.memory ? progress.memory : null;
           return {
@@ -139,8 +129,6 @@ export async function loadMap(learnerId: string, now = new Date()): Promise<MapB
             batch: c.batch,
             status: status(c.id),
             mastered: mastered(c.id),
-            step: at.get(c.id)!.step,
-            start: at.get(c.id)!.start,
             lessonId: lessonFor(graph, c.id),
             recall: memory ? memoryNow(memory, now) : null,
             nextReview: memory ? dueAt(memory) : null,
@@ -192,9 +180,11 @@ export async function loadConcept(
       return x ? [{ ...x, direction: from ? ("from" as const) : ("to" as const) }] : [];
     });
 
+  const lesson = batch.lessons.find((l) => l.id === here.lessonId);
   return {
     ...here,
     batchTitle: batch.title,
+    lesson: lesson ? { title: lesson.title, state: lesson.state } : null,
     timeZone: standing.timeZone,
     stages: idea?.stages ?? [],
     masteredAt: idea?.masteredAt ?? null,

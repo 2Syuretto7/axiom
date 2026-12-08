@@ -10,11 +10,9 @@ const subject = (s: string) => (s === "mathematics" ? "Mathematics" : "Philosoph
  * idea's own page, which says what it needs and what it opens up.
  */
 export function ConceptList({ batch }: { batch: MapBatch }) {
-  const rows = [...batch.concepts].sort((a, b) => a.step - b.step || a.start - b.start);
-
   return (
     <ol data-testid="concept-list" className="border-t border-line">
-      {rows.map((c, i) => (
+      {batch.concepts.map((c, i) => (
         <li key={c.id} className="border-b border-line">
           <Link
             href={`/map/${c.id}`}
