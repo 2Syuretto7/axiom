@@ -85,6 +85,16 @@ import {
   PROPERTIES,
   RELATIONS,
 } from "./foundations-9/relations";
+import {
+  BIJECTIVE,
+  COMPOSITION,
+  DOMAIN_RANGE,
+  FUNCTIONS,
+  IMAGES,
+  INJECTIVE,
+  INVERSES,
+  SURJECTIVE,
+} from "./foundations-10/functions";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -178,6 +188,14 @@ export const GENERATORS: Record<string, Generator> = {
   ...PARTITIONS,
   ...CONGRUENCE,
   ...ORDERS,
+  ...FUNCTIONS,
+  ...DOMAIN_RANGE,
+  ...INJECTIVE,
+  ...SURJECTIVE,
+  ...BIJECTIVE,
+  ...COMPOSITION,
+  ...INVERSES,
+  ...IMAGES,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */

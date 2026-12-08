@@ -66,7 +66,7 @@ are marked.
   dozen concepts, a mathematics unit beside a philosophy unit, as Foundations 1 is; one rule lays
   out the 86 batches, never teaching a unit before what it requires. The written batches come
   first, linked to their lessons, and the rest are planned, so the next one to write is the first
-  planned batch (Foundations 10: functions and size).
+  planned batch (Foundations 11: expressions, equations and polynomials).
   `tests/unit/curriculum.test.ts` checks every unit is taught once and in order, and that the
   written batches match their graph and lessons.
 - `content/graph/<batch>.yaml` holds a batch's concepts and the edges between them. An edge
@@ -145,6 +145,11 @@ are marked.
   transitive relations, equivalence relations, partitions, congruence modulo n, and partial and
   total orders). It has 156 practice items and thirteen written proofs, all graded by the rubric
   grader. Mini-capstone 9 closes it.
+- Foundations 10 is in draft: so far 8 lessons on functions (functions as rules and as sets of
+  pairs, domain, codomain and range, injective, surjective and bijective functions, composition,
+  inverses, and images and preimages), with 96 practice items and eight written proofs, all graded
+  by the rubric grader. Size, from finite sets to the uncountability of the real numbers, and
+  mini-capstone 10 come next.
 
 ## Answers and checking
 
@@ -387,7 +392,7 @@ compressed. A change that needs more raises the cap there and says why.
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
   Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
   Foundations 7 but Symbolising arguments and Translating mathematical English, and every lesson
-  of Foundations 8 and 9, has generators
+  of Foundations 8 and 9, and every lesson of Foundations 10 written so far, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -579,10 +584,23 @@ compressed. A change that needs more raises the cap there and says why.
   cover the set, and the partitions of up to four members number 1, 2, 5 and 15; each candidate
   family of blocks gets the verdict its faults give; every integer from −10 to 20 lands in exactly
   one residue row; and each Hasse diagram draws exactly the steps with nothing in between.
+- Foundations 10's lessons on functions have one each: is it a function? (Functions), finding the
+  range (Domain, codomain and range), inputs that share an output (Injective functions), hitting
+  every target (Surjective functions), shuffling the remainders (Bijections), both orders
+  (Composition), turning the arrows round (Inverse functions) and images and preimages (Images and
+  preimages). Their rules are in `lib/viz/functions.ts`, property-tested against brute force in
+  `tests/unit/viz-rules-10.test.ts`: of all 4,096 sets of pairs from four inputs to three outputs,
+  exactly the 81 with one output for each input are functions; each range is every output once;
+  a rule collides on a domain exactly when it is not injective there; every assignment of up to
+  five inputs to up to five targets is onto exactly when inclusion and exclusion counts it; the
+  remainder of ax + b on division by n is a bijection exactly when a and n share no factor but 1,
+  and is never injective without being surjective; the two orders of composition agree exactly
+  where brute force says; arrows turned round make a function exactly for a bijection; and for
+  every set of inputs and outputs of x ↦ x², f(f⁻¹(T)) lies in T and S in f⁻¹(f(S)).
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
-  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts`, `foundations-7.spec.ts`, `foundations-8.spec.ts` and `foundations-9.spec.ts` use
+  screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts`, `foundations-7.spec.ts`, `foundations-8.spec.ts`, `foundations-9.spec.ts` and `foundations-10.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.
 

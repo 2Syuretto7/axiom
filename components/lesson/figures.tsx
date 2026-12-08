@@ -30,6 +30,9 @@ export const ArgumentMapper = dynamic(() =>
 export const ArrayBuilder = dynamic(() =>
   import("@/components/viz/array-builder").then((m) => m.ArrayBuilder),
 );
+export const ArrowReverser = dynamic(() =>
+  import("@/components/viz/arrow-reverser").then((m) => m.ArrowReverser),
+);
 export const BaseExplorer = dynamic(() =>
   import("@/components/viz/base-explorer").then((m) => m.BaseExplorer),
 );
@@ -56,6 +59,12 @@ export const ClaimRunner = dynamic(() =>
 );
 export const ClassFinder = dynamic(() =>
   import("@/components/viz/class-finder").then((m) => m.ClassFinder),
+);
+export const CollisionFinder = dynamic(() =>
+  import("@/components/viz/collision-finder").then((m) => m.CollisionFinder),
+);
+export const CompositionChain = dynamic(() =>
+  import("@/components/viz/composition-chain").then((m) => m.CompositionChain),
 );
 export const ConditionSorter = dynamic(() =>
   import("@/components/viz/condition-sorter").then((m) => m.ConditionSorter),
@@ -150,6 +159,9 @@ export const FractionBar = dynamic(() =>
 export const FractionCompare = dynamic(() =>
   import("@/components/viz/fraction-compare").then((m) => m.FractionCompare),
 );
+export const FunctionChecker = dynamic(() =>
+  import("@/components/viz/function-checker").then((m) => m.FunctionChecker),
+);
 export const GapFiller = dynamic(() =>
   import("@/components/viz/gap-filler").then((m) => m.GapFiller),
 );
@@ -170,6 +182,9 @@ export const HorseStep = dynamic(() =>
 );
 export const IdentitySorter = dynamic(() =>
   import("@/components/viz/identity-sorter").then((m) => m.IdentitySorter),
+);
+export const ImageFinder = dynamic(() =>
+  import("@/components/viz/image-finder").then((m) => m.ImageFinder),
 );
 export const InequalityMover = dynamic(() =>
   import("@/components/viz/inequality-mover").then((m) => m.InequalityMover),
@@ -203,6 +218,9 @@ export const MathEnglishSorter = dynamic(() =>
 );
 export const MeaningPinner = dynamic(() =>
   import("@/components/viz/meaning-pinner").then((m) => m.MeaningPinner),
+);
+export const ModularShuffle = dynamic(() =>
+  import("@/components/viz/modular-shuffle").then((m) => m.ModularShuffle),
 );
 export const NegationPusher = dynamic(() =>
   import("@/components/viz/negation-pusher").then((m) => m.NegationPusher),
@@ -255,6 +273,9 @@ export const QuantifierChecker = dynamic(() =>
 );
 export const QuantifierPusher = dynamic(() =>
   import("@/components/viz/quantifier-pusher").then((m) => m.QuantifierPusher),
+);
+export const RangeFinder = dynamic(() =>
+  import("@/components/viz/range-finder").then((m) => m.RangeFinder),
 );
 export const ReasonChain = dynamic(() =>
   import("@/components/viz/reason-chain").then((m) => m.ReasonChain),
@@ -343,6 +364,9 @@ export const SymbolSorter = dynamic(() =>
 );
 export const TableBuilder = dynamic(() =>
   import("@/components/viz/table-builder").then((m) => m.TableBuilder),
+);
+export const TargetHitter = dynamic(() =>
+  import("@/components/viz/target-hitter").then((m) => m.TargetHitter),
 );
 export const TautologySorter = dynamic(() =>
   import("@/components/viz/tautology-sorter").then((m) => m.TautologySorter),

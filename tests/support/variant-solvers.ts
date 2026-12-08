@@ -1821,6 +1821,127 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     );
     return integer(lines.length);
   },
+  // Foundations 10, functions: each function is run input by input, or every function tried one by one.
+  "f10.functions.count": (p) => {
+    const [A, B] = setsIn(p);
+    return integer(countFunctions(A.length, B.length, () => true));
+  },
+  "f10.functions.is-function": (p) => {
+    const pairs = [...p.matchAll(/\$\((\d+), ([a-z])\)\$/g)].map((m) => m[1]);
+    const [A] = setsIn(p);
+    const outputs = A.map((a) => pairs.filter((x) => x === a).length);
+    if (outputs.some((c) => c === 0)) return picked("No, as an input has no output");
+    if (outputs.some((c) => c > 1)) return picked("No, as an input has two outputs");
+    return picked("Yes");
+  },
+  "f10.domain-range.range-size": (p) => {
+    const [lo, hi, rule] = grab(
+      p,
+      /\\set\{(-?\d+), \\ldots, (-?\d+)\} \\to \\Z\$ be \$f\(x\) = (.+?)\$/,
+    );
+    return integer(new Set(from(Number(lo), Number(hi)).map((x) => evalIn(rule, { x }))).size);
+  },
+  "f10.domain-range.window": (p) => {
+    const [N] = grab(p, /from \$1\$ to \$(\d+)\$/).map(Number);
+    const [rule] = grab(p, /f\(n\) = (.+?)\$\?$/);
+    const values = from(-300, 300).map((n) => evalIn(rule, { n }));
+    return integer(new Set(values.filter((v) => v >= 1 && v <= N)).size);
+  },
+  "f10.injective.count": (p) => {
+    const [A, B] = setsIn(p);
+    return integer(countFunctions(A.length, B.length, (out) => new Set(out).size === out.length));
+  },
+  "f10.injective.remove": (p) => {
+    const [rule, lo, hi] = grab(
+      p,
+      /f\(x\) = (.+?)\$ on the domain \$\\set\{(-?\d+), \\ldots, (-?\d+)\}\$/,
+    );
+    const xs = from(Number(lo), Number(hi));
+    return integer(xs.length - new Set(xs.map((x) => evalIn(rule, { x }))).size);
+  },
+  "f10.surjective.count": (p) => {
+    const [A, B] = setsIn(p);
+    return integer(countFunctions(A.length, B.length, (out) => new Set(out).size === B.length));
+  },
+  "f10.surjective.missed": (p) => {
+    const [top, a, N] = grab(
+      p,
+      /\\ldots, (\d+)\}\$ to the remainder of \$(\d+)n\$ on division by \$(\d+)\$/,
+    ).map(Number);
+    const outputs = new Set(from(0, top).map((n) => (a * n) % N));
+    return integer(from(0, top).filter((v) => !outputs.has(v)).length);
+  },
+  "f10.bijective.count": (p) => {
+    const [A, B] = setsIn(p);
+    return integer(
+      countFunctions(
+        A.length,
+        B.length,
+        (out) => new Set(out).size === out.length && new Set(out).size === B.length,
+      ),
+    );
+  },
+  "f10.bijective.shuffle": (p) => {
+    const [top, rule, N] = grab(
+      p,
+      /\\ldots, (\d+)\}\$ to the remainder of \$(.+?)\$ on division by \$(\d+)\$/,
+    );
+    const xs = from(0, Number(top));
+    const outputs = xs.map((x) => evalIn(rule, { x }) % Number(N));
+    const injective = new Set(outputs).size === xs.length;
+    const surjective = xs.every((v) => outputs.includes(v));
+    return picked(
+      injective && surjective
+        ? "It is a bijection"
+        : injective
+          ? "It is injective but not surjective"
+          : surjective
+            ? "It is surjective but not injective"
+            : "It is neither injective nor surjective",
+    );
+  },
+  "f10.composition.value": (p) => {
+    const [f, g] = grab(p, /f\(x\) = (.+?)\$ and \$g\(x\) = (.+?)\$/);
+    const [outer, inner, k] = grab(p, /\$\((f|g) \\circ (f|g)\)\((-?\d+)\)\$\?$/);
+    const rules: Record<string, string> = { f, g };
+    const first = evalIn(rules[inner], { x: Number(k) });
+    return integer(evalIn(rules[outer], { x: first }));
+  },
+  "f10.composition.agree": (p) => {
+    const [f, g] = grab(
+      p,
+      /in turn to \$([\d, ]+)\$ under \$f\$ and to \$([\d, ]+)\$ under \$g\$/,
+    ).map((list) => list.split(", ").map(Number));
+    const at = (h: number[], n: number) => h[n - 1];
+    return integer(from(1, 5).filter((n) => at(g, at(f, n)) === at(f, at(g, n))).length);
+  },
+  "f10.inverses.value": (p) => {
+    const [rule, y] = grab(p, /f\(x\) = (.+?)\$\. What is \$f\^\{-1\}\((-?\d+)\)\$\?$/);
+    return integer(from(-300, 300).find((x) => evalIn(rule, { x }) === Number(y))!);
+  },
+  "f10.inverses.table": (p) => {
+    const f = grab(p, /in turn to \$([\d, ]+)\$/)[0]
+      .split(", ")
+      .map(Number);
+    const back = (v: number) => from(1, f.length).find((i) => f[i - 1] === v)!;
+    const twice = /f\^\{-1\}\(f\^\{-1\}\((\d+)\)\)/.exec(p);
+    if (twice) return integer(back(back(Number(twice[1]))));
+    const [k] = grab(p, /What is \$f\^\{-1\}\((\d+)\)\$\?$/);
+    return integer(back(Number(k)));
+  },
+  "f10.images.image": (p) => {
+    const [rule] = grab(p, /f\(n\) = (.+?)\$, and let/);
+    const [S] = setsIn(p);
+    return integer(new Set(S.map((s) => evalIn(rule, { n: Number(s) }))).size);
+  },
+  "f10.images.preimage": (p) => {
+    const [N, m] = grab(
+      p,
+      /\\set\{1, \\ldots, (\d+)\}\$ to its remainder on division by \$(\d+)\$/,
+    ).map(Number);
+    const T = setsIn(p).at(-1)!.map(Number);
+    return integer(from(1, N).filter((n) => T.includes(n % m)).length);
+  },
 };
 
 /**
@@ -2358,4 +2479,22 @@ function threeProperties(R: Set<string>) {
       four.every((b) => four.every((c) => !(has(a, b) && has(b, c)) || has(a, c))),
     ),
   };
+}
+
+/** How many functions from m inputs to n outputs pass a test, each tried in turn as the list of its outputs. */
+function countFunctions(m: number, n: number, keep: (outputs: number[]) => boolean): number {
+  const outputs = new Array<number>(m).fill(0);
+  let count = 0;
+  const visit = (i: number) => {
+    if (i === m) {
+      if (keep(outputs)) count++;
+      return;
+    }
+    for (let v = 0; v < n; v++) {
+      outputs[i] = v;
+      visit(i + 1);
+    }
+  };
+  visit(0);
+  return count;
 }
