@@ -145,11 +145,11 @@ are marked.
   transitive relations, equivalence relations, partitions, congruence modulo n, and partial and
   total orders). It has 156 practice items and thirteen written proofs, all graded by the rubric
   grader. Mini-capstone 9 closes it.
-- Foundations 10 is in draft: 12 lessons on functions (functions as rules and as sets of pairs,
+- Foundations 10 is published: 12 lessons on functions (functions as rules and as sets of pairs,
   domain, codomain and range, injective, surjective and bijective functions, composition,
   inverses, and images and preimages) and size (finite sets and counting, countable sets, Cantor's
-  diagonal argument and the uncountability of the real numbers), with 144 practice items and
-  twelve written proofs, all graded by the rubric grader. Mini-capstone 10 comes next.
+  diagonal argument and the uncountability of the real numbers). It has 144 practice items and
+  twelve written proofs, all graded by the rubric grader. Mini-capstone 10 closes it.
 
 ## Answers and checking
 
