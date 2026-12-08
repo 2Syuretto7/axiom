@@ -148,12 +148,13 @@ describe("code generators", () => {
       }
     });
 
+    // Some solvers search by brute force over every seed, which takes seconds on a slow runner.
     it("has an answer the independent solver agrees with", () => {
       for (const v of variants) {
         const solved = asAnswer(v.answer, solve(id, v.prompt));
         expect(checkAnswer(v.answer, solved).correct, v.prompt).toBe(true);
       }
-    });
+    }, 30_000);
 
     it("works the answer out in its solution, and keeps choices to the template's", () => {
       for (const v of variants) {

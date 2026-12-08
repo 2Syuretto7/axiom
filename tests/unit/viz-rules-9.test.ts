@@ -235,6 +235,7 @@ describe("the outsider list", () => {
       yield CLUB.map((_, i) => CLUB.map((__, j) => (mask & (1 << (i * 4 + j))) !== 0));
   };
 
+  // Checks all 65,536 tables, which takes seconds on a slow runner.
   it("disagrees with each member's list about that member, so it is none of the lists", () => {
     for (const lists of everyTable()) {
       const d = outsiders(lists).join();
@@ -243,7 +244,7 @@ describe("the outsider list", () => {
         expect(listOf(lists, m).join()).not.toBe(d);
       }
     }
-  });
+  }, 30_000);
 
   it("starts the figure with the outsiders 1 and 3", () => {
     expect(outsiders(START_LISTS)).toEqual([1, 3]);
