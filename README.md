@@ -411,13 +411,19 @@ compressed. A change that needs more raises the cap there and says why.
 
 ## Map and visualisations
 
-- The map (`/map`) is a plain list of every idea in each open batch, in the order the ideas are
-  taught: an idea's step is one more than the latest idea it needs, so it always comes after
-  everything it needs (`lib/map/layout.ts`, property-tested on random graphs). Each row gives the
-  idea, its subject and where the learner stands, and opens the idea's own page.
+- The map (`/map`) is one plain list per open batch: its ideas in the order their lessons teach
+  them, as Bedrock's Map lists them (`lib/map/order.ts`, property-tested on random courses).
+  The content checks already hold lessons to an order where every prerequisite comes first, so
+  every idea comes after everything it needs. Each row gives the idea, its subject and where the
+  learner stands, and opens the idea's own page.
+- Lessons are not listed a second time, since each teaches one idea. A batch's eyebrow counts
+  them in Bedrock's words ("13 ideas · 13 lessons · 4 complete · 1 mastered", leaving out a
+  count of none), and an idea's page says how its lesson stands ("Its lesson, Counting, is
+  Complete"). A lesson finished with some first answers wrong is Complete while its idea is still
+  Learning.
 - Each idea shows where the learner stands, by the same rules as the Learn button
-  (`lib/map/status.ts`), and has its own page (`/map/<concept>`) with its memory, what it builds
-  on, what it opens and its other connections.
+  (`lib/map/status.ts`), and has its own page (`/map/<concept>`) with its memory, its lesson's
+  state, its five stages, what it builds on, what it opens and its other connections.
 - Everything is on the top bar; nothing is on a sidebar. Every signed-in page uses the app shell
   (`components/layout/`): the Axiom wordmark (home), then Map, Portfolio and Settings as evenly
   spaced text links in one style, and Tutor on a page that has the tutor. There is no search. On a phone the bar shows a Menu that drops the
@@ -607,8 +613,7 @@ compressed. A change that needs more raises the cap there and says why.
   at the top of the list; and the diagonal decimal uses only 4s and 5s and differs from every
   listed decimal, whose digits match the numbers they are named for.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
-  idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
-  except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
+  word breaks except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a
   screenshot to the test report. `tests/e2e/foundations.spec.ts`, `foundations-2.spec.ts`, `foundations-3.spec.ts`, `foundations-4.spec.ts`, `foundations-5.spec.ts`, `foundations-6.spec.ts`, `foundations-7.spec.ts`, `foundations-8.spec.ts`, `foundations-9.spec.ts` and `foundations-10.spec.ts` use
   every visualisation at each size and check that it fits, describes itself and shows what its
   lesson says; every lesson page is in the smoke test's accessibility check.

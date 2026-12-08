@@ -1,23 +1,27 @@
 import { Check } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import type { Stage } from "@/lib/learn/ladder";
+import type { LessonMastery, Stage } from "@/lib/learn/ladder";
+import { LessonStateLabel } from "./lesson-state";
 import { dayWords, STAGE_NAME, stageWords } from "@/lib/learn/stage-words";
 
 /**
  * An idea's five stages, each with the day it passed, or what it still needs
  * and when its next recall date is. Passed stages carry a tick and the
- * word, never colour alone.
+ * word, never colour alone. Above them, as on Bedrock's idea page, how the
+ * lesson that teaches it stands: the map's list shows ideas only.
  */
 export function StageList({
   stages,
   masteredAt,
   lostAt,
+  lesson,
   timeZone,
   now,
 }: {
   stages: Stage[];
   masteredAt: Date | null;
   lostAt: Date | null;
+  lesson: { title: string; state: LessonMastery } | null;
   timeZone: string;
   now: Date;
 }) {
@@ -35,6 +39,16 @@ export function StageList({
           ? ` A recall missed on ${dayWords(lostAt, timeZone, now)}, while its review was due, took Recall back to the start.`
           : null}
       </p>
+      {lesson ? (
+        <p
+          className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-fg-secondary"
+          data-testid="lesson-state"
+          data-state={lesson.state}
+        >
+          <span>Its lesson, {lesson.title}, is</span>
+          <LessonStateLabel state={lesson.state} />
+        </p>
+      ) : null}
       <ol className="mt-4 border-t border-line">
         {stages.map((stage, i) => {
           const words = stageWords(stage, { now, timeZone });

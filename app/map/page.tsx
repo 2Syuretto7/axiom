@@ -3,14 +3,27 @@ import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
 import { ConceptList } from "@/components/map/concept-list";
 import { StatusLabel } from "@/components/map/status";
-import { LessonList } from "@/components/map/lesson-list";
 import { Badge } from "@/components/ui/badge";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Check } from "@/components/ui/icons";
 import { requireLearnerId } from "@/lib/auth/session";
-import { loadMap } from "@/lib/map/app";
+import { loadMap, type MapBatch } from "@/lib/map/app";
 
 export const metadata: Metadata = { title: "Map" };
+
+/**
+ * How a batch's lessons stand, in Bedrock's words, for its eyebrow:
+ * "13 lessons · 2 complete · 1 mastered". A count of none is left out.
+ */
+function lessonsLine(lessons: MapBatch["lessons"]): string {
+  const complete = lessons.filter((l) => l.state === "complete").length;
+  const mastered = lessons.filter((l) => l.state === "mastered").length;
+  return [
+    `${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}`,
+    ...(complete > 0 ? [`${complete} complete`] : []),
+    ...(mastered > 0 ? [`${mastered} mastered`] : []),
+  ].join(" · ");
+}
 
 async function Batches() {
   const learnerId = await requireLearnerId();
@@ -35,7 +48,15 @@ async function Batches() {
       ) : null}
       {batches.map((b) => (
         <section key={b.id} aria-labelledby={`batch-${b.id}`} className="mt-12">
-          <Eyebrow>{b.concepts.length} ideas</Eyebrow>
+          <Eyebrow>
+            {b.concepts.length} {b.concepts.length === 1 ? "idea" : "ideas"}
+            {b.lessons.length > 0 ? (
+              <>
+                {" · "}
+                <span data-testid="batch-lessons">{lessonsLine(b.lessons)}</span>
+              </>
+            ) : null}
+          </Eyebrow>
           <h2 id={`batch-${b.id}`} className="mt-2 text-section-title">
             {b.title}
           </h2>
@@ -48,12 +69,6 @@ async function Batches() {
           <div className="mt-6 max-w-reading">
             <ConceptList batch={b} />
           </div>
-          {b.lessons.length > 0 ? (
-            <div className="mt-8 max-w-reading">
-              <h3 className="mb-3 font-mono text-mono-section uppercase text-fg-faint">Lessons</h3>
-              <LessonList lessons={b.lessons} />
-            </div>
-          ) : null}
         </section>
       ))}
     </>
