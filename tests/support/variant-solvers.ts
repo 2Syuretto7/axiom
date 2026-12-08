@@ -1942,6 +1942,68 @@ export const SOLVERS: Record<string, (prompt: string) => Solution> = {
     const T = setsIn(p).at(-1)!.map(Number);
     return integer(from(1, N).filter((n) => T.includes(n % m)).length);
   },
+
+  // Foundations 10: size.
+  "f10.finite.divisors": (p) => {
+    const n = arith(grab(p, /divisors has \$([^$]+)\$/)[0]);
+    let count = 0;
+    for (let d = 1; d * d <= n; d++) if (n % d === 0) count += d * d === n ? 1 : 2;
+    return integer(count);
+  },
+  "f10.finite.list-count": (p) => {
+    const [first, second, , last] = grab(p, /list \$(\d+), (\d+), (\d+), \\ldots, (\d+)\$/).map(
+      Number,
+    );
+    let count = 0;
+    for (let t = first; t <= last; t += second - first) count++;
+    return integer(count);
+  },
+  "f10.countable.pair-place": (p) => {
+    const [a, b] = grab(p, /At which place is \$\((\d+), (\d+)\)\$/).map(Number);
+    let place = 0;
+    for (let s = 0; ; s++) {
+      for (let x = 0; x <= s; x++) {
+        place++;
+        if (x === a && s - x === b) return integer(place);
+      }
+    }
+  },
+  "f10.countable.integer-place": (p) => {
+    const k = Number(grab(p, /At which place is \$(-?\d+)\$/)[0]);
+    const list = [0];
+    for (let n = 1; list.length < 200; n++) list.push(n, -n);
+    return integer(list.indexOf(k) + 1);
+  },
+  "f10.diagonal.flip": (p) => {
+    const rows = [...p.matchAll(/s_(\d) = ([01]+)\\ldots/g)].map((m) => m[2]);
+    return integer(rows.filter((row, n) => row[n] === "0").length);
+  },
+  "f10.diagonal.rule": (p) => {
+    const [expr, m] = grab(p, /when \$([^$]+)\$ is divisible by \$(\d+)\$/);
+    const N = Number(grab(p, /first \$(\d+)\$ digits/)[0]);
+    const s = (n: number, k: number) => (evalIn(expr, { n, k }) % Number(m) === 0 ? 1 : 0);
+    return integer(from(1, N).filter((n) => s(n, n) === 0).length);
+  },
+  "f10.reals.build": (p) => {
+    const rows = [...p.matchAll(/x_(\d) = 0\.(\d+)\\ldots/g)].map((m) => m[2]);
+    return integer(Number(rows.map((row, n) => (row[n] === "5" ? "4" : "5")).join("")));
+  },
+  "f10.reals.two": (p) => {
+    const fractions = [...p.matchAll(/\\frac\{(\d+)\}\{(\d+)\}/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
+    // Long division: the decimal stops when a remainder of 0 turns up.
+    const stops = ([num, den]: number[]) => {
+      let r = num % den;
+      for (let step = 0; step <= den; step++) {
+        if (r === 0) return true;
+        r = (r * 10) % den;
+      }
+      return false;
+    };
+    return integer(fractions.filter(stops).length);
+  },
 };
 
 /**

@@ -36,13 +36,16 @@ import {
   ConditionalTable,
   ConverseFinder,
   CounterexampleHunter,
+  DecimalDiagonal,
   DefinitionTester,
   DensityZoom,
+  DiagonalAdder,
   DiagonalTable,
   DigitSplitter,
   DilemmaTester,
   DistanceLine,
   DividedLineSorter,
+  DivisorGrid,
   DominoChain,
   DoubleEffectSorter,
   DoubtSorter,
@@ -145,6 +148,7 @@ import {
   VennShader,
   VennTester,
   WorldGrid,
+  ZigzagLister,
 } from "./figures";
 import { IffGrid, PromiseGrid } from "@/components/viz/number-conditions";
 
@@ -340,4 +344,8 @@ export const lessonComponents: MDXComponents = {
   CompositionChain,
   ArrowReverser,
   ImageFinder,
+  DivisorGrid,
+  ZigzagLister,
+  DiagonalAdder,
+  DecimalDiagonal,
 };

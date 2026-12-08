@@ -206,3 +206,85 @@ test.describe("images and preimages", () => {
     await fitsAndDescribes(page, x.figure);
   });
 });
+
+test.describe("counting divisors with a grid", () => {
+  test("puts one divisor in each cell, and agrees with trying every number", async ({ page }) => {
+    const x = await open(page, "finite", "divisor-grid");
+    await fitsAndDescribes(page, x.figure);
+    const grid = x.figure.getByTestId("grid");
+    const trial = x.figure.getByTestId("trial");
+    await expect(x.status).toHaveAttribute("data-verdict", "grid");
+    await expect(grid).toHaveAttribute("data-cells", "6");
+    await expect(trial).toHaveAttribute("data-count", "6");
+    await x.press("Less: powers of 3", "one-prime");
+    await expect(grid).toHaveAttribute("data-cells", "3");
+    await x.button("More: powers of 3").click();
+    await x.button("More: powers of 3").click();
+    await x.button("More: powers of 2").click();
+    await expect(x.status).toHaveAttribute("data-verdict", "grid");
+    await expect(grid).toHaveAttribute("data-cells", "12");
+    await expect(trial).toHaveAttribute("data-count", "12");
+    await expect(grid.locator('[data-row="3"][data-col="2"]')).toHaveText("72");
+    await expect(x.status).toContainText("72 = 2³ × 3² has 12 divisors");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("listing a grid by diagonals", () => {
+  test("gives every pair a place, and skips fractions not in lowest terms", async ({ page }) => {
+    const x = await open(page, "countable", "zigzag-lister");
+    await fitsAndDescribes(page, x.figure);
+    const grid = x.figure.getByTestId("grid");
+    await expect(x.status).toHaveAttribute("data-verdict", "pairs");
+    await expect(grid).toHaveAttribute("data-last", "(1, 2)");
+    await expect(grid.locator('[data-cell="(1, 2)"]')).toHaveAttribute("data-position", "8");
+    await choose(x.figure, "Fractions p/q", "Grid of", "fractions");
+    await expect(grid).toHaveAttribute("data-last", "3/2");
+    await expect(grid.locator('[data-cell="2/2"]')).toHaveAttribute("data-position", "");
+    await expect(x.status).toContainText("Skipped so far: 2/2");
+    await x.button("More: listed").click();
+    await expect(grid).toHaveAttribute("data-last", "4/1");
+    await choose(x.figure, "Pairs (a, b)", "Grid of", "pairs");
+    await expect(grid).toHaveAttribute("data-last", "(2, 1)");
+    await expect(grid).toHaveAttribute("data-listed", "9");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the sequence the list leaves out", () => {
+  test("flips the diagonal, and finds a new sequence each time it joins the list", async ({
+    page,
+  }) => {
+    const x = await open(page, "diagonal", "diagonal-adder");
+    await fitsAndDescribes(page, x.figure);
+    const sequences = x.figure.getByTestId("sequences");
+    await expect(x.status).toHaveAttribute("data-verdict", "start");
+    await expect(sequences).toHaveAttribute("data-d", "00000000");
+    await x.press("Put d at the top", "added");
+    await expect(sequences.locator('[data-row="1"]')).toHaveAttribute("data-digits", "00000000");
+    await expect(sequences).toHaveAttribute("data-d", "10111111");
+    await expect(sequences).toHaveAttribute("data-added", "1");
+    await x.press("Start again", "start");
+    await choose(x.figure, "n + k odd", "Rule for the list", "start");
+    await expect(sequences).toHaveAttribute("data-d", "11111111");
+    await fitsAndDescribes(page, x.figure);
+  });
+});
+
+test.describe("the number the list leaves out", () => {
+  test("builds y from 4s and 5s, and follows a changed digit", async ({ page }) => {
+    const x = await open(page, "reals", "decimal-diagonal");
+    await fitsAndDescribes(page, x.figure);
+    const decimals = x.figure.getByTestId("decimals");
+    await expect(x.status).toHaveAttribute("data-verdict", "fractions");
+    await expect(decimals).toHaveAttribute("data-y", "545455");
+    await choose(x.figure, "All fives", "List", "fives");
+    await expect(decimals).toHaveAttribute("data-y", "444444");
+    await x.press("Digit 1 of x1: 5", "edited");
+    await expect(decimals).toHaveAttribute("data-y", "544444");
+    await expect(x.status).toContainText("4 at place 2, 3, 4, 5 and 6");
+    await choose(x.figure, "Square roots", "List", "roots");
+    await expect(decimals).toHaveAttribute("data-y", "555545");
+    await fitsAndDescribes(page, x.figure);
+  });
+});

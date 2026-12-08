@@ -2,7 +2,9 @@
  * The rules behind Foundations 10's figures, checked against brute force: a
  * set of pairs as a function, ranges, shared outputs, the targets an
  * assignment hits, shuffles of the remainders, composing in both orders,
- * turning arrows round, and images and preimages.
+ * turning arrows round, and images and preimages; then the divisor grid,
+ * the diagonal listings of pairs and fractions, the diagonal sequence of a
+ * list of sequences, and the diagonal decimal.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -39,6 +41,31 @@ import {
   square,
   turnedRound,
 } from "@/lib/viz/functions";
+import {
+  DECIMAL_LISTS,
+  DIGITS,
+  GRID,
+  LISTABLE,
+  MAX_THREES,
+  MAX_TWOS,
+  PLACES,
+  SEQUENCE_LISTS,
+  cellOf,
+  diagonalDecimal,
+  diagonalFractions,
+  diagonalOf,
+  diagonalPairs,
+  digitsOf,
+  divisorGrid,
+  divisorsByTrial,
+  gcd as gcdOf,
+  isPrime,
+  pairPosition,
+  range,
+  withDiagonalFirst,
+  yDigit,
+  type SequenceList,
+} from "@/lib/viz/size";
 
 /** Every subset of a list, as lists in the list's order. */
 const subsets = <T>(xs: readonly T[]): T[][] =>
@@ -364,5 +391,190 @@ describe("printing sets and lists", () => {
     expect(listed([])).toBe("none");
     expect(listed([3])).toBe("3");
     expect(listed([-1, 2, 5])).toBe("−1, 2 and 5");
+  });
+});
+
+describe("the divisor grid", () => {
+  it("holds every divisor of 2^a × 3^b exactly once, as trial division finds them", () => {
+    for (let a = 0; a <= MAX_TWOS; a++) {
+      for (let b = 0; b <= MAX_THREES; b++) {
+        const n = 2 ** a * 3 ** b;
+        const cells = divisorGrid(a, b).flat();
+        expect(new Set(cells).size).toBe(cells.length);
+        expect(sorted(cells)).toEqual(divisorsByTrial(n));
+        expect(cells).toHaveLength((a + 1) * (b + 1));
+      }
+    }
+  });
+
+  it("puts each divisor in the row of its 2s and the column of its 3s", () => {
+    divisorGrid(MAX_TWOS, MAX_THREES).forEach((row, i) =>
+      row.forEach((d, j) => expect(cellOf(d)).toEqual([i, j])),
+    );
+  });
+
+  it("finds by trial exactly the numbers that divide", () => {
+    for (let n = 1; n <= 200; n++) {
+      const found = divisorsByTrial(n);
+      for (let d = 1; d <= n; d++) expect(found.includes(d)).toBe(n % d === 0);
+    }
+  });
+});
+
+describe("listing by diagonals", () => {
+  it("lists every pair with a + b below 20 once, at the place the formula gives", () => {
+    const list = diagonalPairs(210);
+    const seen = new Set(list.map((l) => `${l.row},${l.col}`));
+    expect(seen.size).toBe(210);
+    for (const { row, col, position } of list) {
+      expect(row + col).toBeLessThan(20);
+      expect(pairPosition(row, col)).toBe(position);
+    }
+    list.forEach((l, i) => expect(l.position).toBe(i + 1));
+  });
+
+  it("goes diagonal by diagonal, each in order of a", () => {
+    const list = diagonalPairs(100);
+    for (let i = 1; i < list.length; i++) {
+      const [p, q] = [list[i - 1], list[i]];
+      const [s, t] = [p.row + p.col, q.row + q.col];
+      expect(t === s ? q.row === p.row + 1 : t === s + 1 && q.row === 0).toBe(true);
+    }
+  });
+
+  it("lists each positive rational once, in lowest terms, skipping the rest", () => {
+    const list = diagonalFractions(500);
+    const values = list.map((f) => f.row / f.col);
+    expect(new Set(values).size).toBe(list.length);
+    for (const f of list) expect(gcdOf(f.row, f.col)).toBe(1);
+    for (let p = 1; p <= 12; p++) {
+      for (let q = 1; q <= 12; q++) {
+        const at = list.filter((f) => f.row * q === f.col * p);
+        expect(at, `${p}/${q}`).toHaveLength(1);
+      }
+    }
+  });
+
+  it("starts the fractions as the lesson does, with 3/2 eighth and 2/5 thirteenth", () => {
+    const list = diagonalFractions(13).map((f) => `${f.row}/${f.col}`);
+    expect(list.slice(0, 9)).toEqual([
+      "1/1",
+      "1/2",
+      "2/1",
+      "1/3",
+      "3/1",
+      "1/4",
+      "2/3",
+      "3/2",
+      "4/1",
+    ]);
+    expect(list[12]).toBe("2/5");
+  });
+
+  it("fits whole diagonals in the grid drawn", () => {
+    expect(LISTABLE.pairs).toBe(21);
+    expect(LISTABLE.fractions).toBe(17);
+    for (const f of diagonalFractions(LISTABLE.fractions)) {
+      expect(f.row).toBeLessThanOrEqual(GRID);
+      expect(f.col).toBeLessThanOrEqual(GRID);
+    }
+    for (const pair of diagonalPairs(LISTABLE.pairs)) {
+      expect(pair.row).toBeLessThan(GRID);
+      expect(pair.col).toBeLessThan(GRID);
+    }
+  });
+});
+
+describe("the diagonal sequence", () => {
+  const lists: SequenceList[] = [
+    ...SEQUENCE_LISTS.map((l) => l.list),
+    // Every list of eight sequences of eight digits, read from a number's bits, for a sample.
+    ...Array.from(
+      { length: 64 },
+      (_, seed): SequenceList =>
+        (n, k) =>
+          ((seed * 2654435761 + n * 97 + k * 31) >>> (n + k)) & 1,
+    ),
+  ];
+
+  it("differs from every sequence of the list at its own place", () => {
+    for (const list of lists) {
+      const d = diagonalOf(list);
+      for (let n = 1; n <= 40; n++) {
+        expect(d(n)).toBe(1 - list(n, n));
+        expect(d(n)).not.toBe(list(n, n));
+      }
+    }
+  });
+
+  it("is new every time it is put at the top of the list", () => {
+    for (const start of lists) {
+      let list = start;
+      for (let added = 1; added <= 6; added++) {
+        const d = diagonalOf(list);
+        const next = withDiagonalFirst(list);
+        expect(digitsOf(next, 1)).toEqual(range(1, PLACES).map(d));
+        for (let n = 1; n <= PLACES; n++) {
+          expect(digitsOf(next, n + 1)).toEqual(digitsOf(list, n));
+        }
+        const fresh = diagonalOf(next);
+        for (let n = 1; n <= PLACES + added; n++) expect(fresh(n)).not.toBe(next(n, n));
+        list = next;
+      }
+    }
+  });
+
+  it("uses the rules the figure names", () => {
+    const rule = (key: string) => SEQUENCE_LISTS.find((l) => l.key === key)!.list;
+    expect(digitsOf(rule("divides"), 2)).toEqual([0, 1, 0, 1, 0, 1, 0, 1]);
+    expect(digitsOf(rule("prime"), 1)).toEqual([1, 1, 0, 1, 0, 1, 0, 0]);
+    expect(digitsOf(rule("odd"), 1)).toEqual([0, 1, 0, 1, 0, 1, 0, 1]);
+    expect(range(1, 30).filter(isPrime)).toEqual([2, 3, 5, 7, 11, 13, 17, 19, 23, 29]);
+  });
+});
+
+describe("the diagonal decimal", () => {
+  it("takes 4 where the diagonal digit is 5 and 5 everywhere else", () => {
+    for (let digit = 0; digit <= 9; digit++) expect(yDigit(digit)).toBe(digit === 5 ? 4 : 5);
+  });
+
+  it("differs from every listed decimal at its own place, and has no 0 or 9", () => {
+    for (const list of DECIMAL_LISTS) {
+      const y = diagonalDecimal(list.digits);
+      expect(y).toHaveLength(DIGITS);
+      y.forEach((digit, n) => {
+        expect(digit).not.toBe(list.digits[n][n]);
+        expect([4, 5]).toContain(digit);
+      });
+    }
+    for (let seed = 0; seed < 1000; seed++) {
+      const rows = range(0, DIGITS - 1).map((n) =>
+        range(0, DIGITS - 1).map((k) => (seed * 7 + n * 13 + k * 3) % 10),
+      );
+      diagonalDecimal(rows).forEach((digit, n) => expect(digit).not.toBe(rows[n][n]));
+    }
+  });
+
+  it("starts each listed number with its true digits", () => {
+    const value = (name: string) => {
+      const root = /^√(\d+) − (\d+)$/.exec(name);
+      if (root) return Math.sqrt(Number(root[1])) - Number(root[2]);
+      const [p, q] = name.split("/").map(Number);
+      return p / q;
+    };
+    for (const list of DECIMAL_LISTS) {
+      list.names.forEach((name, n) => {
+        const digits = Math.floor(value(name) * 10 ** DIGITS + 1e-9)
+          .toString()
+          .padStart(DIGITS, "0");
+        expect(list.digits[n].join(""), name).toBe(digits);
+      });
+    }
+  });
+
+  it("gives the numbers the figure shows for its first two lists", () => {
+    expect(diagonalDecimal(DECIMAL_LISTS[0].digits).join("")).toBe("545455");
+    expect(diagonalDecimal(DECIMAL_LISTS[1].digits).join("")).toBe("555545");
+    expect(diagonalDecimal(DECIMAL_LISTS[2].digits).join("")).toBe("444444");
   });
 });
