@@ -78,11 +78,17 @@ export const ConverseFinder = dynamic(() =>
 export const CounterexampleHunter = dynamic(() =>
   import("@/components/viz/counterexample-hunter").then((m) => m.CounterexampleHunter),
 );
+export const DecimalDiagonal = dynamic(() =>
+  import("@/components/viz/decimal-diagonal").then((m) => m.DecimalDiagonal),
+);
 export const DefinitionTester = dynamic(() =>
   import("@/components/viz/definition-tester").then((m) => m.DefinitionTester),
 );
 export const DensityZoom = dynamic(() =>
   import("@/components/viz/density-zoom").then((m) => m.DensityZoom),
+);
+export const DiagonalAdder = dynamic(() =>
+  import("@/components/viz/diagonal-adder").then((m) => m.DiagonalAdder),
 );
 export const DiagonalTable = dynamic(() =>
   import("@/components/viz/diagonal-table").then((m) => m.DiagonalTable),
@@ -98,6 +104,9 @@ export const DistanceLine = dynamic(() =>
 );
 export const DividedLineSorter = dynamic(() =>
   import("@/components/viz/divided-line-sorter").then((m) => m.DividedLineSorter),
+);
+export const DivisorGrid = dynamic(() =>
+  import("@/components/viz/divisor-grid").then((m) => m.DivisorGrid),
 );
 export const DominoChain = dynamic(() =>
   import("@/components/viz/domino-chain").then((m) => m.DominoChain),
@@ -400,4 +409,7 @@ export const VennTester = dynamic(() =>
 );
 export const WorldGrid = dynamic(() =>
   import("@/components/viz/world-grid").then((m) => m.WorldGrid),
+);
+export const ZigzagLister = dynamic(() =>
+  import("@/components/viz/zigzag-lister").then((m) => m.ZigzagLister),
 );

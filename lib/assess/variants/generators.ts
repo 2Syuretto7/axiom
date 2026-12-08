@@ -95,6 +95,7 @@ import {
   INVERSES,
   SURJECTIVE,
 } from "./foundations-10/functions";
+import { COUNTABLE, DIAGONAL, FINITE, REALS } from "./foundations-10/size";
 import { seeded } from "./random";
 import type { Generator, VariantBody } from "./types";
 
@@ -196,6 +197,10 @@ export const GENERATORS: Record<string, Generator> = {
   ...COMPOSITION,
   ...INVERSES,
   ...IMAGES,
+  ...FINITE,
+  ...COUNTABLE,
+  ...DIAGONAL,
+  ...REALS,
 };
 
 /** Generators every idea has on its quick (fluency) questions, unless it says below why not. */

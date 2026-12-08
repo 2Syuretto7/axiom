@@ -145,11 +145,11 @@ are marked.
   transitive relations, equivalence relations, partitions, congruence modulo n, and partial and
   total orders). It has 156 practice items and thirteen written proofs, all graded by the rubric
   grader. Mini-capstone 9 closes it.
-- Foundations 10 is in draft: so far 8 lessons on functions (functions as rules and as sets of
-  pairs, domain, codomain and range, injective, surjective and bijective functions, composition,
-  inverses, and images and preimages), with 96 practice items and eight written proofs, all graded
-  by the rubric grader. Size, from finite sets to the uncountability of the real numbers, and
-  mini-capstone 10 come next.
+- Foundations 10 is in draft: 12 lessons on functions (functions as rules and as sets of pairs,
+  domain, codomain and range, injective, surjective and bijective functions, composition,
+  inverses, and images and preimages) and size (finite sets and counting, countable sets, Cantor's
+  diagonal argument and the uncountability of the real numbers), with 144 practice items and
+  twelve written proofs, all graded by the rubric grader. Mini-capstone 10 comes next.
 
 ## Answers and checking
 
@@ -392,7 +392,7 @@ compressed. A change that needs more raises the cap there and says why.
   end-to-end test also uses to answer recall questions it has never seen. Every lesson of
   Foundations 1 to 4, every mathematics lesson of Foundations 5 and 6, and every lesson of
   Foundations 7 but Symbolising arguments and Translating mathematical English, and every lesson
-  of Foundations 8 and 9, and every lesson of Foundations 10 written so far, has generators
+  of Foundations 8, 9 and 10, has generators
   (`lib/assess/variants/foundations-<n>/`), and every idea
   has at least two generators of choices (`MIN_GENERATORS`), as in Bedrock, or says in
   `FEWER_GENERATORS` why not: an idea whose quick questions read an English passage, such as
@@ -597,6 +597,15 @@ compressed. A change that needs more raises the cap there and says why.
   and is never injective without being surjective; the two orders of composition agree exactly
   where brute force says; arrows turned round make a function exactly for a bijection; and for
   every set of inputs and outputs of x ↦ x², f(f⁻¹(T)) lies in T and S in f⁻¹(f(S)).
+- Its lessons on size have one each too: counting divisors with a grid (Finite sets and counting),
+  listing a grid by diagonals (Countable sets), the sequence the list leaves out (Cantor's diagonal
+  argument) and the number the list leaves out (The uncountability of the real numbers). Their
+  rules are in `lib/viz/size.ts`, checked in the same file: the grid of 2ⁱ × 3ʲ holds every
+  divisor exactly once, as trial division finds them; the diagonal listing puts each pair at the
+  place the formula gives, and lists each positive rational once, in lowest terms; the diagonal
+  sequence differs from every sequence of a list at its own place, and is new each time it is put
+  at the top of the list; and the diagonal decimal uses only 4s and 5s and differs from every
+  listed decimal, whose digits match the numbers they are named for.
 - The end-to-end visual tests measure the drawn pages at each size rather than compare pixels: no
   idea overlaps another or leaves the map, there is one arrow per prerequisite, no word breaks
   except between syllables, and every explorer line runs from its cup to its saucer. Each attaches a

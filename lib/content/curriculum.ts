@@ -244,6 +244,10 @@ export const WRITTEN: { id: string; units: UnitId[]; lessons: string[] }[] = [
       "f10.composition",
       "f10.inverses",
       "f10.images",
+      "f10.finite",
+      "f10.countable",
+      "f10.diagonal",
+      "f10.reals",
     ],
   },
 ];
