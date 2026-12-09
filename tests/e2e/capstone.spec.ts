@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import pg from "pg";
 import { parse } from "yaml";
+import { doubledRules } from "./support/rules";
 import { ask, closeTutor, MOCK, openTutor, REAL_AI, tutorConfigured } from "./tutor";
 
 /**
@@ -141,6 +142,8 @@ test.describe("mini-capstone 1", () => {
     await expect(argument.getByTestId("failing-line")).toHaveCount(1);
     await expect(argument.getByTestId("criteria")).toContainText("0 of 2");
     await expect(page.getByTestId("part-define").getByTestId("failing-line")).toHaveCount(0);
+    // Each part's marks end it, and the next part's rule divides them from it: no rule is drawn twice.
+    expect(await doubledRules(page, "body")).toEqual([]);
     await fits(page);
 
     // A revision on a tablet starts from the answers submitted.
@@ -158,6 +161,7 @@ test.describe("mini-capstone 1", () => {
     await page.getByRole("button", { name: "Submit for grading" }).click();
     await waitForGrade(page);
     await expect(verdict).toContainText("Passed with 100 per cent");
+    expect(await doubledRules(page, "body")).toEqual([]);
     await fits(page);
 
     await page.getByRole("link", { name: "Open your portfolio" }).click();
@@ -172,6 +176,7 @@ test.describe("mini-capstone 1", () => {
     await expect(entry.getByTestId("portfolio-answer").last()).toContainText(
       "Suppose Ravi walked to the station",
     );
+    expect(await doubledRules(page, "body")).toEqual([]);
     await fits(page);
 
     // Printed, it is a plain document: dark ink on white, without the app around it.
@@ -186,5 +191,11 @@ test.describe("mini-capstone 1", () => {
     expect(colours.background).toBe("rgb(255, 255, 255)");
     expect(colours.text).toBe("rgb(13, 13, 13)");
     await page.emulateMedia({ media: "screen" });
+
+    // The grading is now in Settings' spending list, which leaves its closing rule to the next
+    // section's, as in Bedrock.
+    await page.goto("/settings");
+    await expect(page.getByRole("list", { name: "Spending by job" })).toBeVisible();
+    expect(await doubledRules(page, "body")).toEqual([]);
   });
 });

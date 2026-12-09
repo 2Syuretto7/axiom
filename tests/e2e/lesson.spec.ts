@@ -6,8 +6,11 @@ test.describe("lesson page", () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Counting");
     await expect(
-      page.getByText("Foundations 1 · Lesson 1 ·", { exact: false }).first(),
+      page.getByText(/^Foundations 1 · Lesson 1 of \d+ · \d+ min$/).first(),
     ).toBeVisible();
+    // No footer, as in Bedrock: the eyebrow says where the lesson sits, and the lesson ends with
+    // its last block, whose rule a footer's would only draw again.
+    await expect(page.locator("footer")).toHaveCount(0);
     // KaTeX output, with MathML for screen readers.
     await expect(page.locator(".katex").first()).toBeVisible();
     expect(await page.locator("math").count()).toBeGreaterThan(5);

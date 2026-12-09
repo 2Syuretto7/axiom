@@ -66,9 +66,10 @@ const SAMPLE_LABELS: Record<string, string> = {
 
 function Section({ label, children, id }: { label: string; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="scroll-mt-4 border-t border-line py-12">
+    // As every page's sections, Settings' and Bedrock's alike: a rule, then 40px either side.
+    <section id={id} className="scroll-mt-4 border-t border-line py-10">
       <h2 className="font-mono text-mono-section uppercase text-fg-faint">{label}</h2>
-      <div className="mt-6">{children}</div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
@@ -81,7 +82,7 @@ function WrittenSampleBox() {
 export default function DesignPage() {
   return (
     <div className="mx-auto w-full max-w-page px-4 sm:px-8">
-      <header className="py-12">
+      <header className="pt-12 pb-10">
         <Eyebrow>Reference · Tokens and components</Eyebrow>
         <h1 className="mt-3 text-page-title">Design system</h1>
         <p className="mt-3 max-w-measure text-small text-fg-secondary">

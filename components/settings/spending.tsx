@@ -28,7 +28,8 @@ export function Spending({
         </p>
       </div>
       {byPurpose.length > 0 ? (
-        <ul className="divide-y divide-line border-y border-line" aria-label="Spending by job">
+        // No rule below: the next section's rule closes the list.
+        <ul className="divide-y divide-line border-t border-line" aria-label="Spending by job">
           {byPurpose.map((r) => (
             <li key={r.purpose} className="flex items-baseline justify-between gap-4 py-2.5">
               <span className="text-body text-fg">{PURPOSE_LABELS[r.purpose]}</span>
