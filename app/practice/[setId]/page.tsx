@@ -82,8 +82,9 @@ async function Practice({ params }: { params: Promise<{ setId: string }> }) {
           />
         ))}
       </div>
+      {/* The last question's closing rule divides the summary from it: a heading's clearance (56px), no rule of its own. */}
       {closed ? (
-        <div className="border-t border-line pt-10">
+        <div className="pt-4">
           <PracticeSummary set={set} learnerId={learnerId} />
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { doubledRules } from "./support/rules";
 
 const PAGES = [
   "/",
@@ -236,6 +237,23 @@ for (const path of PAGES) {
         expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
       });
     }
+  });
+}
+
+/**
+ * Rules drawn once, as in Bedrock's shell test: a list or block that ends a
+ * section leaves its closing rule to the next section's. Every lesson is
+ * checked in tests/e2e/lesson-spacing.spec.ts, and the states a learner
+ * reaches (questions answered, a lesson complete, the recall questions, a
+ * graded capstone, spending in Settings) where they are reached.
+ */
+const RULED_PAGES = ["/", "/settings", "/map", "/portfolio", "/design", "/capstones/f1.mini-1"];
+
+for (const path of RULED_PAGES) {
+  test(`${path} draws no rule twice`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await doubledRules(page, "body")).toEqual([]);
   });
 }
 

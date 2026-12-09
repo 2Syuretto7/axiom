@@ -45,6 +45,7 @@ Follow the UI/UX specification. In short:
 - Monochrome with one cobalt accent. Bedrock uses cyan, so Axiom never does. Green means correct or mastered and nothing else.
 - Square: 2 px corners on controls, square everywhere else. Only status dots are round, and each carries a `design-allow: round` comment.
 - Hairlines draw the layout. No shadows except dropdown panels.
+- Dividers and spacing only where needed, as Arnav set and as in Bedrock: never a rule drawn twice, never an empty gap between two rules. Blocks and questions in a row share one rule (`.lesson-frame + .lesson-frame` in `app/globals.css`), a table just before a block leaves the rule between them to the block, and a list or block that ends a section draws no closing rule of its own when the next section brings one. Lessons have no footer: the eyebrow says where the lesson sits. Gaps follow the lesson's rhythm: 20 px between text, 40 px either side of a block, 56 px above a heading, and a page section's rule 40 px from what is either side of it. `doubledRules` (`tests/e2e/support/rules.ts`) finds any rule drawn twice; call it in the end-to-end test of any new page or state.
 - Type: Geist and Geist Mono. Headings weight 500, never bold. Mono, uppercase, small and tracked for system information.
 - Every animation has a reduced-motion fallback where the end state simply appears. Nothing bounces.
 - Status is never colour alone: always an icon and a word.

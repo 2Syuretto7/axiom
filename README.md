@@ -53,6 +53,13 @@ are marked.
   `STYLE_SNAPSHOT=update npx playwright test --project=fresh`. Bedrock compares itself with the
   same file, so a pull request that refreshes it says that Bedrock's baseline needs refreshing
   too.
+- Dividers and spacing only where they are needed, as Arnav asked and as in Bedrock. A rule is
+  drawn once: blocks and questions in a row share one, a table just before a block leaves the
+  rule between them to the block, and a list or block that ends a section leaves its closing rule
+  to the next section's (the lesson's end, the rubric's marks, the AI spending list). Lessons have
+  no footer, since the eyebrow says where each sits. `tests/e2e/support/rules.ts` finds any rule
+  drawn twice, and every lesson, the main pages, a lesson's questions, a completed lesson, the
+  recall questions, a graded capstone and Settings with spending are checked.
 - Status always pairs an icon with a word. Green means correct or mastered and nothing else.
 - Every animation has a reduced-motion fallback where the end state simply appears.
 - `/design` shows every token and component; check it whenever the design layer changes.

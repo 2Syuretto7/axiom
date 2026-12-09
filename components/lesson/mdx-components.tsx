@@ -177,8 +177,9 @@ export const lessonComponents: MDXComponents = {
       {...p}
     />
   ),
+  // Just before a block, the block's rule is the one between them (`.lesson-table` in app/globals.css).
   table: (p: ComponentProps<"table">) => (
-    <div className="my-5 overflow-x-auto">
+    <div className="lesson-table my-5 overflow-x-auto">
       <table className="w-full border-collapse text-small" {...p} />
     </div>
   ),

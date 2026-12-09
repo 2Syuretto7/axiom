@@ -269,18 +269,17 @@ export async function LessonEnd({ lessonId }: { lessonId: string }) {
   return (
     <>
       {leftover.length > 0 ? (
-        <div className="mt-16">
+        <div className="mt-10">
           <Eyebrow>More questions</Eyebrow>
           {leftover.map((q) => (
             <PracticeItem key={q.instanceId} {...q} />
           ))}
         </div>
       ) : null}
-      <section
-        className="mt-16 border-t border-line pt-10"
-        aria-label="Practice"
-        data-testid="lesson-end"
-      >
+      {/* The lesson always ends with a block (Where this goes, or a question), whose closing rule
+          divides it from this, as in Bedrock: it needs no rule of its own, only a heading's
+          clearance (56px). */}
+      <section className="mt-14" aria-label="Practice" data-testid="lesson-end">
         {p.set.completedAt ? (
           <div className="space-y-10">
             <PracticeSummary set={p.set} learnerId={p.learnerId} />

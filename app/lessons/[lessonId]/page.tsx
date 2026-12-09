@@ -83,14 +83,9 @@ export default async function LessonPage({
   const parts = splitLesson(readLessonBody(lesson));
 
   return (
-    <AppShell
-      tutor
-      footer={
-        <Eyebrow as="span">
-          {batchTitle(lesson.batch)} · Lesson {position} of {inBatch.length}
-        </Eyebrow>
-      }
-    >
+    // No footer, as in Bedrock: the eyebrow says where the lesson sits, and the lesson ends
+    // with its last block's rule, which a footer's rule would only draw again.
+    <AppShell tutor>
       <Suspense fallback={null}>
         <SessionCheck />
       </Suspense>
@@ -98,7 +93,7 @@ export default async function LessonPage({
         <article className="mx-auto max-w-reading">
           <header className="border-b border-line pb-10">
             <Eyebrow>
-              {batchTitle(lesson.batch)} · Lesson {position} · {lesson.minutes} min
+              {`${batchTitle(lesson.batch)} · Lesson ${position} of ${inBatch.length} · ${lesson.minutes} min`}
             </Eyebrow>
             <h1 className="mt-4 text-h3 sm:text-h3-large">{lesson.title}</h1>
             <p className="mt-4 text-lead text-fg-secondary">{lesson.dek}</p>

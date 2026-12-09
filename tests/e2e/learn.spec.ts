@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { parse } from "yaml";
 import { hasSolver, solve } from "../support/variant-solvers";
 import { STORAGE_STATE } from "./paths";
+import { doubledRules } from "./support/rules";
 import {
   ask,
   closeTutor,
@@ -426,6 +427,9 @@ async function answerSet(
       .getByRole("heading", { name: firstSet ? "Lesson complete" : "Practice done" })
       .filter({ visible: true }),
   ).toBeVisible();
+  // Hints, solutions, written feedback and the summary all in place: Where this goes closes the
+  // lesson with its rule, and no rule is drawn twice anywhere on the page.
+  expect(await doubledRules(page, "body")).toEqual([]);
   // A review serves fresh variants of the questions that have generators.
   if (!firstSet) expect(fresh).toBeGreaterThan(0);
   return seen;
@@ -568,6 +572,8 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
     "Nine questions sit in this lesson, each just after the part it asks about. Only your first answer to each one counts, and the lesson is complete once every one is right.",
   );
   await expectQuestionsInPlace(page);
+  // Questions in a row share their rules, as the lesson's blocks do.
+  expect(await doubledRules(page, "body")).toEqual([]);
 
   const tutor = await tutorConfigured(page);
   const seen = await answerSet(page, { firstSet: true, tutor });
@@ -670,6 +676,8 @@ test("Learn teaches Counting and practises it", async ({ page }, info) => {
     return Boolean(top.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(order, "the recall questions come before the lesson").toBe(true);
+  // The five share their rules, one between each two, as the lesson's own blocks do.
+  expect(await doubledRules(page, "body")).toEqual([]);
   const own = (await page.locator("section[data-template]").count()) - 5;
   await expect(page.getByTestId("practice-note")).toHaveText(
     `Five recall questions open this lesson, and ${NUMBERS[own]} more sit in it, each just after the part it asks about. Only your first answer to each one counts, and the lesson is complete once its own are all right.`,

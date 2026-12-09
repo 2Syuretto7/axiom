@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { doubledRules } from "./support/rules";
 
 /**
  * Every lesson keeps one rhythm (app/globals.css, "The rhythm of a lesson"):
@@ -9,7 +10,10 @@ import { expect, test } from "@playwright/test";
  * - a block or figure has a rule above and below, 20px inside each, and
  *   stands 40px clear of the prose around it; blocks in a row share a rule;
  * - inside a block, its paragraphs are 20px apart too;
- * - no empty paragraph adds a gap of its own.
+ * - no empty paragraph adds a gap of its own;
+ * - no rule is drawn twice: a table, a figure or the start of the questions
+ *   just before a block leaves the rule between them to the block, and the
+ *   lesson ends with its last block's rule (tests/e2e/support/rules.ts).
  *
  * Each lesson in content/lessons is measured, so new lessons are covered.
  */
@@ -103,5 +107,6 @@ for (const id of LESSONS) {
     });
 
     expect(problems).toEqual([]);
+    expect(await doubledRules(page, "body")).toEqual([]);
   });
 }
