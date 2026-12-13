@@ -52,7 +52,7 @@ export function MyLessonLink({ className, withTitle = false }: { className?: str
     <Link href={place.href} className={className}>
       {withTitle ? (
         <>
-          My lesson: {place.title} <span className="chevron" aria-hidden="true">›</span>
+          My lesson <span className="chevron" aria-hidden="true">›</span>
         </>
       ) : (
         "My lesson"
