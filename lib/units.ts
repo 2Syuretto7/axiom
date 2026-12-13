@@ -1,4 +1,5 @@
-// Units and lessons for each course that has been laid out. A lesson listed here but
+// Units and lessons for each course that has been laid out. Sizes follow the material:
+// a unit has as many lessons as its ideas need, and no count is fixed in advance. A lesson listed here but
 // without a file in content/lessons/<course>/ is planned and not yet written.
 
 export type PlannedLesson = { id: string; title: string };
@@ -22,21 +23,22 @@ export const units: Record<string, Unit[]> = {
       title: "Fractions, decimals, ratios and percentages",
       lessons: [
         { id: "L0.1.2.1", title: "Fractions as numbers" },
-        { id: "L0.1.2.2", title: "Factors, primes and equivalent fractions" },
-        { id: "L0.1.2.3", title: "Arithmetic of fractions" },
-        { id: "L0.1.2.4", title: "Decimals" },
-        { id: "L0.1.2.5", title: "Ratios, rates and percentages" },
+        { id: "L0.1.2.2", title: "Factors, primes and common divisors" },
+        { id: "L0.1.2.3", title: "Equivalent fractions and lowest terms" },
+        { id: "L0.1.2.4", title: "Arithmetic of fractions" },
+        { id: "L0.1.2.5", title: "Decimals" },
+        { id: "L0.1.2.6", title: "Ratio, rate and proportion" },
+        { id: "L0.1.2.7", title: "Percentages" },
       ],
     },
     {
       id: "U0.1.3",
       title: "Powers and roots",
       lessons: [
-        { id: "L0.1.3.1", title: "Powers" },
-        { id: "L0.1.3.2", title: "The laws of exponents" },
-        { id: "L0.1.3.3", title: "Roots and fractional exponents" },
+        { id: "L0.1.3.1", title: "Powers and the laws of exponents" },
+        { id: "L0.1.3.2", title: "Roots and fractional exponents" },
+        { id: "L0.1.3.3", title: "Irrational numbers" },
         { id: "L0.1.3.4", title: "Scientific notation and estimation" },
-        { id: "L0.1.3.5", title: "Irrational numbers" },
       ],
     },
   ],
