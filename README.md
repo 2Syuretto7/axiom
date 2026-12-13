@@ -15,8 +15,10 @@ in this browser), near-black surfaces, hairline structure, Geist and Geist Mono,
 with 2 px corners, one cobalt accent in place of the specification's violet, and the "burn"
 headline reveal with a reduced-motion fallback. Tokens are CSS custom properties at the top of
 `app/globals.css`; components use the semantic tokens (`--bg`, `--text`, `--border`, `--link`),
-never raw colours. Tables become stacked key and value rows below 1024 px. All text is centred;
-no text sits against the left edge.
+never raw colours. Tables become stacked key and value rows below 1024 px. Text follows a good printed
+textbook: titles, headings and displayed equations are centred; running text sits in a centred
+column, justified and hyphenated, with indented paragraphs; tables and lists align as they would
+in print.
 
 ## Commands
 
@@ -34,7 +36,7 @@ no text sits against the left edge.
 - `/courses/<code>/<lesson>`: a lesson, written in Markdown in `content/lessons/<code>/<lesson>.md`
   with LaTeX mathematics (rendered by KaTeX at build time), blocks as `<div class="block definition">`
   and similar, and solutions in `<details>`. Put display formulas on their
-  own lines with a blank line either side. Keep `katex` at the same version as `rehype-katex`'s.
+  own lines with a blank line either side (a one-line `$$…$$` is turned into a display block). Keep `katex` at the same version as `rehype-katex`'s.
 - `/api/health`: returns `{ "ok": true }`.
 
 ## Lesson rules

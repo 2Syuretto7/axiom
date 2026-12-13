@@ -59,7 +59,9 @@ export function writtenLessons(course: string): string[] {
 export async function loadLesson(course: string, id: string) {
   const file = path.join(root, course, `${id}.md`);
   if (!fs.existsSync(file)) return undefined;
-  const { data, content } = matter(fs.readFileSync(file, "utf8"));
+  const { data, content: source } = matter(fs.readFileSync(file, "utf8"));
+  // A display formula written on one line as $$…$$ becomes a fenced block, so it is set as display maths.
+  const content = source.replace(/^([ \t]*)\$\$(.+?)\$\$[ \t]*$/gm, "$1$$$$\n$1$2\n$1$$$$");
   const html = String(
     await unified()
       .use(remarkParse)
