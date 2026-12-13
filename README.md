@@ -8,16 +8,25 @@ Claude Doc "Axiom: plan for a personal mathematics university"; the curriculum i
 
 Next.js (App Router) and TypeScript, hosted on Vercel. Neon Postgres will hold study records.
 
+## Look and feel
+
+The frontend follows the UI/UX specification: dark first (a Light/Dark switch in the header, kept
+in this browser), near-black surfaces, hairline structure, Geist and Geist Mono, square controls
+with 2 px corners, one cobalt accent in place of the specification's violet, and the "burn"
+headline reveal with a reduced-motion fallback. Tokens are CSS custom properties at the top of
+`app/globals.css`; components use the semantic tokens (`--bg`, `--text`, `--border`, `--link`),
+never raw colours. Tables become stacked key and value rows below 1024 px.
+
 ## Commands
 
-| Command         | What it does                     |
-| --------------- | -------------------------------- |
-| `npm run dev`   | Local development server         |
-| `npm run build` | Production build                 |
-| `npm run lint`  | Lint                             |
+| Command         | What it does             |
+| --------------- | ------------------------ |
+| `npm run dev`   | Local development server |
+| `npm run build` | Production build         |
+| `npm run lint`  | Lint                     |
 
 ## Pages
 
-- `/`: every programme and course.
+- `/`: hero, the six programmes, and every course with its anchor textbook.
 - `/courses/<code>`: a course's three textbooks, what it needs and what uses it.
 - `/api/health`: returns `{ "ok": true }`.

@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { allCourses, findCourse, usedBy } from "@/lib/curriculum";
+import { Status } from "@/components/Status";
+import { allCourses, findCourse, programmes, usedBy } from "@/lib/curriculum";
 
 export function generateStaticParams() {
   return allCourses.map((course) => ({ code: course.code }));
+}
+
+export async function generateMetadata(props: PageProps<"/courses/[code]">): Promise<Metadata> {
+  const { code } = await props.params;
+  const course = findCourse(decodeURIComponent(code));
+  return { title: course ? `${course.code} ${course.title} · Axiom` : "Axiom" };
 }
 
 export default async function CoursePage(props: PageProps<"/courses/[code]">) {
@@ -11,66 +19,112 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
   const course = findCourse(decodeURIComponent(code));
   if (!course) notFound();
 
+  const programme = programmes.find((p) => p.courses.includes(course))!;
   const needs = course.needs.map((need) => findCourse(need)).filter((c) => c !== undefined);
   const consumers = usedBy(course.code);
 
   return (
-    <>
-      <p className="eyebrow">{course.code}</p>
-      <h1>{course.title}</h1>
+    <div className="container">
+      <header className="page-header">
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link href="/">Axiom</Link>
+          <span aria-hidden="true">›</span>
+          <Link href={`/#${programme.code}`}>
+            {programme.code} {programme.title}
+          </Link>
+        </nav>
+        <p className="eyebrow">Course {course.code}</p>
+        <div className="title-row">
+          <h1 className="page-title">{course.title}</h1>
+          <span className="badge">{programme.code}</span>
+          {course.textbooks ? null : <span className="badge badge-accent">Written by Claude</span>}
+        </div>
+        <div className="meta-row">
+          <Status kind="idle" label="Not started" />
+          <span>
+            {course.needs.length} {course.needs.length === 1 ? "prerequisite" : "prerequisites"}
+          </span>
+          <span>Used by {consumers.length} later {consumers.length === 1 ? "course" : "courses"}</span>
+        </div>
+      </header>
 
-      <section className="programme">
-        <h2>Textbooks</h2>
+      <section className="section" aria-labelledby="textbooks">
+        <h2 id="textbooks" className="section-title">
+          Textbooks
+        </h2>
         {course.textbooks ? (
-          <ol>
-            {course.textbooks.map((book, index) => (
-              <li key={book}>
-                {book}
-                {index === 0 ? <span className="muted"> (anchor)</span> : null}
-              </li>
-            ))}
-          </ol>
+          <table className="table" style={{ marginTop: 16 }}>
+            <thead>
+              <tr>
+                <th scope="col">No.</th>
+                <th scope="col">Textbook</th>
+                <th scope="col">Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              {course.textbooks.map((book, index) => (
+                <tr key={book}>
+                  <td className="code-cell" data-label="No.">
+                    {index + 1}
+                  </td>
+                  <td data-label="Textbook">{book}</td>
+                  <td data-label="Role">
+                    {index === 0 ? (
+                      <span className="tag">Anchor</span>
+                    ) : (
+                      <span className="faint">Proofs and exercises</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
-          <p className="muted">Written by Claude without a textbook.</p>
+          <p className="faint" style={{ marginTop: 16 }}>
+            This foundation course is short, and written by Claude without a textbook.
+          </p>
         )}
       </section>
 
-      <section className="programme">
-        <h2>Needs</h2>
-        {needs.length > 0 ? (
-          <ul className="courses">
-            {needs.map((need) => (
-              <li key={need.code}>
-                <span className="code">{need.code}</span>
-                <Link href={`/courses/${need.code}`}>{need.title}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">Nothing: this is where Axiom begins.</p>
-        )}
+      <section className="section split" aria-label="Connections">
+        <div>
+          <h2 className="section-title">Needs</h2>
+          {needs.length > 0 ? (
+            <ul className="link-list">
+              {needs.map((need) => (
+                <li key={need.code}>
+                  <span className="mono">{need.code}</span>
+                  <Link href={`/courses/${need.code}`}>{need.title}</Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">Nothing. This is where Axiom begins.</p>
+          )}
+        </div>
+        <div>
+          <h2 className="section-title">Used by</h2>
+          {consumers.length > 0 ? (
+            <ul className="link-list">
+              {consumers.map((consumer) => (
+                <li key={consumer.code}>
+                  <span className="mono">{consumer.code}</span>
+                  <Link href={`/courses/${consumer.code}`}>{consumer.title}</Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">No later course needs this one directly.</p>
+          )}
+        </div>
       </section>
 
-      <section className="programme">
-        <h2>Used by</h2>
-        {consumers.length > 0 ? (
-          <ul className="courses">
-            {consumers.map((consumer) => (
-              <li key={consumer.code}>
-                <span className="code">{consumer.code}</span>
-                <Link href={`/courses/${consumer.code}`}>{consumer.title}</Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">No later course needs this one directly.</p>
-        )}
+      <section className="section" aria-labelledby="lessons">
+        <h2 id="lessons" className="section-title">
+          Lessons
+        </h2>
+        <p className="empty">No lessons written yet.</p>
       </section>
-
-      <section className="programme">
-        <h2>Lessons</h2>
-        <p className="muted">Not written yet.</p>
-      </section>
-    </>
+    </div>
   );
 }
