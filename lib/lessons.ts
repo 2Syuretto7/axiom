@@ -73,5 +73,7 @@ export async function loadLesson(course: string, id: string) {
       .use(rehypeStringify)
       .process(content),
   );
-  return { meta: data as LessonMeta, parts: splitParts(html) };
+  // A paragraph that opens with a bold run-in head (Proof., Remark.) is marked, so it is set flush.
+  const marked = html.replaceAll("<p><strong>", '<p class="run-in"><strong>');
+  return { meta: data as LessonMeta, parts: splitParts(marked) };
 }
