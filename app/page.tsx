@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Burn } from "@/components/Burn";
+import { MyLessonLink } from "@/components/MyLesson";
 
 export default function Home() {
   return (
@@ -13,9 +14,7 @@ export default function Home() {
           textbook.
         </p>
         <div className="button-row follow follow-3">
-          <Link href="/start" className="button button-primary">
-            Start here <span className="chevron" aria-hidden="true">›</span>
-          </Link>
+          <MyLessonLink className="button button-primary" withTitle />
           <Link href="/programmes" className="button button-secondary">
             Programmes
           </Link>

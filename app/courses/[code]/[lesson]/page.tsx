@@ -2,6 +2,7 @@ import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RememberLesson } from "@/components/MyLesson";
 import { visualisations } from "@/components/viz";
 import { findCourse } from "@/lib/curriculum";
 import { lessonExists, loadLesson, writtenLessons } from "@/lib/lessons";
@@ -43,6 +44,7 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
 
   return (
     <div className="container">
+      <RememberLesson href={`/courses/${code}/${id}`} title={place.lesson.title} />
       <header className="lesson-header">
         <Link href={`/courses/${code}`} className="eyebrow">
           {code} · {course.title}

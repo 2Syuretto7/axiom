@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { MyLessonLink } from "@/components/MyLesson";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import "./globals.css";
 
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
             <nav className="nav" aria-label="Main">
               <Link href="/programmes">Programmes</Link>
-              <Link href="/start">Start here</Link>
+              <MyLessonLink />
             </nav>
             <ThemeSwitch />
           </div>

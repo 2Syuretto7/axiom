@@ -30,7 +30,8 @@ in print.
 
 ## Pages
 
-- `/`: hero, the six programmes, and every course with its anchor textbook.
+- `/`: the title and a "My lesson" button that opens the lesson you are on (remembered in this browser).
+- `/programmes`: a contents list of the six programmes and their courses.
 - `/courses/<code>`: a course's three textbooks, what it needs and what uses it, and its units
   and lessons (from `lib/units.ts`).
 - `/courses/<code>/<lesson>`: a lesson, written in Markdown in `content/lessons/<code>/<lesson>.md`
