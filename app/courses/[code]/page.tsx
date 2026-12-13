@@ -31,7 +31,7 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
         <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Axiom</Link>
           <span aria-hidden="true">›</span>
-          <Link href={`/#${programme.code}`}>
+          <Link href={`/programmes#${programme.code}`}>
             {programme.code} {programme.title}
           </Link>
         </nav>

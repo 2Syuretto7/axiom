@@ -28,8 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Axiom
             </Link>
             <nav className="nav" aria-label="Main">
-              <Link href="/#programmes">Programmes</Link>
-              <Link href="/courses/C0.1">Start here</Link>
+              <Link href="/programmes">Programmes</Link>
+              <Link href="/start">Start here</Link>
             </nav>
             <ThemeSwitch />
           </div>
