@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Status } from "@/components/Status";
 import { allCourses, findCourse, programmes, usedBy } from "@/lib/curriculum";
+import { lessonExists } from "@/lib/lessons";
+import { units } from "@/lib/units";
 
 export function generateStaticParams() {
   return allCourses.map((course) => ({ code: course.code }));
@@ -123,7 +125,34 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
         <h2 id="lessons" className="section-title">
           Lessons
         </h2>
-        <p className="empty">No lessons written yet.</p>
+        {units[course.code] ? (
+          units[course.code].map((unit) => (
+            <div key={unit.id} className="unit">
+              <p className="eyebrow">{unit.id}</p>
+              <h3 className="unit-title">{unit.title}</h3>
+              <ul className="link-list">
+                {unit.lessons.map((lesson) => {
+                  const written = lessonExists(course.code, lesson.id);
+                  return (
+                    <li key={lesson.id}>
+                      <span className="mono">{lesson.id}</span>
+                      {written ? (
+                        <Link href={`/courses/${course.code}/${lesson.id}`}>{lesson.title}</Link>
+                      ) : (
+                        <span className="faint">{lesson.title}</span>
+                      )}
+                      <span className="lesson-state">
+                        {written ? <Status kind="live" label="Written" /> : <Status kind="idle" label="Planned" />}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        ) : (
+          <p className="empty">No lessons written yet.</p>
+        )}
       </section>
     </div>
   );

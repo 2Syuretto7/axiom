@@ -28,5 +28,10 @@ never raw colours. Tables become stacked key and value rows below 1024 px.
 ## Pages
 
 - `/`: hero, the six programmes, and every course with its anchor textbook.
-- `/courses/<code>`: a course's three textbooks, what it needs and what uses it.
+- `/courses/<code>`: a course's three textbooks, what it needs and what uses it, and its units
+  and lessons (from `lib/units.ts`).
+- `/courses/<code>/<lesson>`: a lesson, written in Markdown in `content/lessons/<code>/<lesson>.md`
+  with LaTeX mathematics (rendered by KaTeX at build time), blocks as `<div class="block definition">`
+  and similar, diagrams as inline SVG, and solutions in `<details>`. Put display formulas on their
+  own lines with a blank line either side. Keep `katex` at the same version as `rehype-katex`'s.
 - `/api/health`: returns `{ "ok": true }`.
