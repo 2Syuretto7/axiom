@@ -21,6 +21,28 @@ export type LessonMeta = {
   meets: string[];
 };
 
+/** A lesson is prose with interactive visualisations between it. */
+export type LessonPart =
+  | { kind: "html"; html: string }
+  | { kind: "viz"; name: string; props: Record<string, string> };
+
+const vizTag = /<div data-viz="([a-z-]+)"([^>]*)><\/div>/g;
+
+function splitParts(html: string): LessonPart[] {
+  const parts: LessonPart[] = [];
+  let last = 0;
+  for (const match of html.matchAll(vizTag)) {
+    const index = match.index ?? 0;
+    if (index > last) parts.push({ kind: "html", html: html.slice(last, index) });
+    const props: Record<string, string> = {};
+    for (const attr of match[2].matchAll(/data-([a-z-]+)="([^"]*)"/g)) props[attr[1]] = attr[2];
+    parts.push({ kind: "viz", name: match[1], props });
+    last = index + match[0].length;
+  }
+  if (last < html.length) parts.push({ kind: "html", html: html.slice(last) });
+  return parts;
+}
+
 export function lessonExists(course: string, id: string): boolean {
   return fs.existsSync(path.join(root, course, `${id}.md`));
 }
@@ -49,5 +71,5 @@ export async function loadLesson(course: string, id: string) {
       .use(rehypeStringify)
       .process(content),
   );
-  return { meta: data as LessonMeta, html };
+  return { meta: data as LessonMeta, parts: splitParts(html) };
 }

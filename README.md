@@ -15,7 +15,8 @@ in this browser), near-black surfaces, hairline structure, Geist and Geist Mono,
 with 2 px corners, one cobalt accent in place of the specification's violet, and the "burn"
 headline reveal with a reduced-motion fallback. Tokens are CSS custom properties at the top of
 `app/globals.css`; components use the semantic tokens (`--bg`, `--text`, `--border`, `--link`),
-never raw colours. Tables become stacked key and value rows below 1024 px.
+never raw colours. Tables become stacked key and value rows below 1024 px. All text is centred;
+no text sits against the left edge.
 
 ## Commands
 
@@ -32,6 +33,21 @@ never raw colours. Tables become stacked key and value rows below 1024 px.
   and lessons (from `lib/units.ts`).
 - `/courses/<code>/<lesson>`: a lesson, written in Markdown in `content/lessons/<code>/<lesson>.md`
   with LaTeX mathematics (rendered by KaTeX at build time), blocks as `<div class="block definition">`
-  and similar, diagrams as inline SVG, and solutions in `<details>`. Put display formulas on their
+  and similar, and solutions in `<details>`. Put display formulas on their
   own lines with a blank line either side. Keep `katex` at the same version as `rehype-katex`'s.
 - `/api/health`: returns `{ "ok": true }`.
+
+## Lesson rules
+
+- **Visualisations are always interactive.** Never a static picture. Place one with
+  `<div data-viz="name" data-key="value"></div>` on its own line; `name` is a client component
+  registered in `components/viz/index.tsx`, and each `data-` attribute arrives as a string prop.
+  Every visualisation works from the keyboard, says what changed in an `aria-live` line, and keeps
+  its motion behind `prefers-reduced-motion`.
+- **Exercises are natural in number.** As many as the material asks for, neither padded nor cut.
+- **Sizes are natural.** Courses, units and lessons are as long as their material.
+- **One voice.** Every lesson is written in Axiom's own consistent voice, independent of the voice
+  of whatever textbook it follows.
+- **A simple header.** Course, title, and lesson number with time. Links into the prerequisite
+  graph sit quietly at the end, under "Where this lesson sits".
+- No explain-it-back or teach-it-back exercises.
