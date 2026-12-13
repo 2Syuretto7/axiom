@@ -50,6 +50,7 @@ in print.
 - **Sizes are natural.** Courses, units and lessons are as long as their material.
 - **One voice.** Every lesson is written in Axiom's own consistent voice, independent of the voice
   of whatever textbook it follows.
-- **A simple header.** Course, title, and lesson number with time. Links into the prerequisite
-  graph sit quietly at the end, under "Where this lesson sits".
+- **A simple header.** Course, title, and lesson number with time.
+- **Connections in prose.** A lesson's links to earlier and later work are written into its Recall
+  and Bridge sections, as a textbook would, not listed. The page ends with the next lesson.
 - No explain-it-back or teach-it-back exercises.

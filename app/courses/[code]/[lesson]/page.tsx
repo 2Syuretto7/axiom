@@ -20,12 +20,12 @@ export async function generateMetadata(props: PageProps<"/courses/[code]/[lesson
 function LessonLink({ course, id }: { course: string; id: string }) {
   const sequence = lessonSequence(course);
   const target = sequence.find((l) => l.id === id);
-  const label = (
-    <>
-      <span className="lesson-code">{id}</span> {target?.title}
-    </>
+  const label = target?.title ?? id;
+  return lessonExists(course, id) ? (
+    <Link href={`/courses/${course}/${id}`}>{label}</Link>
+  ) : (
+    <span className="faint">{label} (being written)</span>
   );
-  return lessonExists(course, id) ? <Link href={`/courses/${course}/${id}`}>{label}</Link> : <span>{label}</span>;
 }
 
 export default async function LessonPage(props: PageProps<"/courses/[code]/[lesson]">) {
@@ -63,54 +63,21 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
         })}
       </article>
 
-      <section className="connections" aria-labelledby="connections-title">
-        <h2 id="connections-title" className="eyebrow">
-          Where this lesson sits
-        </h2>
-        <dl>
-          <div>
-            <dt>Builds on</dt>
-            <dd>
-              {lesson.meta.needs.length > 0
-                ? lesson.meta.needs.map((n) => <LessonLink key={n} course={code} id={n} />)
-                : <span className="faint">Nothing: this is where Axiom begins.</span>}
-            </dd>
-          </div>
-          <div>
-            <dt>Leads to</dt>
-            <dd>
-              {lesson.meta.usedBy.map((n) => (
-                <LessonLink key={n} course={code} id={n} />
-              ))}
-            </dd>
-          </div>
-          {lesson.meta.meets.length > 0 ? (
-            <div>
-              <dt>Returns in</dt>
-              <dd>
-                {lesson.meta.meets.map((m) => {
-                  const target = m.split(" ")[0];
-                  return (
-                    <Link key={m} href={`/courses/${target}`}>
-                      {m}
-                    </Link>
-                  );
-                })}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
-
       <nav className="lesson-nav" aria-label="Lessons">
-        <div>
-          <p className="eyebrow">Previous</p>
-          {previous ? <LessonLink course={code} id={previous.id} /> : <span className="faint">Start of the course</span>}
-        </div>
-        <div>
-          <p className="eyebrow">Next</p>
-          {next ? <LessonLink course={code} id={next.id} /> : <span className="faint">End of the course</span>}
-        </div>
+        {previous ? (
+          <div>
+            <p className="eyebrow">Previous lesson</p>
+            <LessonLink course={code} id={previous.id} />
+          </div>
+        ) : (
+          <div />
+        )}
+        {next ? (
+          <div>
+            <p className="eyebrow">Next lesson</p>
+            <LessonLink course={code} id={next.id} />
+          </div>
+        ) : null}
       </nav>
     </div>
   );
