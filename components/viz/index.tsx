@@ -80,6 +80,9 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { Family } from "./Family";
+import { Negate } from "./Negate";
+import { Quantifiers } from "./Quantifiers";
 import { IfThen } from "./IfThen";
 import { Venn } from "./Venn";
 import { TruthSet } from "./TruthSet";
@@ -168,6 +171,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "family": Family,
+  "negate": Negate,
+  "quantifiers": Quantifiers,
   "if-then": IfThen,
   "venn": Venn,
   "truth-set": TruthSet,
