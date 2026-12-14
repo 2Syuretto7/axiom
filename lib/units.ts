@@ -136,6 +136,53 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C0.4": [
+    {
+      id: "U0.4.1",
+      title: "Functions and graphs",
+      lessons: [
+        { id: "L0.4.1.1", title: "Functions" },
+        { id: "L0.4.1.2", title: "Graphs" },
+        { id: "L0.4.1.3", title: "Quadratic functions" },
+        { id: "L0.4.1.4", title: "Transforming graphs" },
+        { id: "L0.4.1.5", title: "Composition and inverse functions" },
+        { id: "L0.4.1.6", title: "Polynomial and rational functions" },
+      ],
+    },
+    {
+      id: "U0.4.2",
+      title: "Exponentials and logarithms",
+      lessons: [
+        { id: "L0.4.2.1", title: "Exponential functions" },
+        { id: "L0.4.2.2", title: "Growth and decay" },
+        { id: "L0.4.2.3", title: "Logarithms" },
+        { id: "L0.4.2.4", title: "Exponential and logarithmic equations" },
+        { id: "L0.4.2.5", title: "The number e" },
+      ],
+    },
+    {
+      id: "U0.4.3",
+      title: "Trigonometry",
+      lessons: [
+        { id: "L0.4.3.1", title: "Sine, cosine and tangent" },
+        { id: "L0.4.3.2", title: "Radians and the unit circle" },
+        { id: "L0.4.3.3", title: "Trigonometric graphs and equations" },
+        { id: "L0.4.3.4", title: "Trigonometric identities" },
+        { id: "L0.4.3.5", title: "Solving triangles" },
+      ],
+    },
+    {
+      id: "U0.4.4",
+      title: "Sequences and series",
+      lessons: [
+        { id: "L0.4.4.1", title: "Sequences" },
+        { id: "L0.4.4.2", title: "Arithmetic and geometric series" },
+        { id: "L0.4.4.3", title: "Sigma notation and sums" },
+        { id: "L0.4.4.4", title: "Limits of sequences" },
+        { id: "L0.4.4.5", title: "Infinite series" },
+      ],
+    },
+  ],
 };
 
 export function findLesson(course: string, lessonId: string) {
