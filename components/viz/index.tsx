@@ -80,6 +80,7 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { SetOps } from "./SetOps";
 import { PlaneSketch } from "./PlaneSketch";
 import { FigCompose43, FigFunc51, FigOrder44, FigRel43 } from "./BookFigures";
 import { Csb } from "./Csb";
@@ -196,6 +197,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "set-ops": SetOps,
   "plane-sketch": PlaneSketch,
   "fig-function": FigFunc51,
   "fig-composition": FigCompose43,

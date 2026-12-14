@@ -6,7 +6,7 @@ import { Readout, Viz } from "./parts";
 // Set expressions in A, B, C with ∩ ∪ \ △ and brackets. A region of the diagram is a triple of
 // memberships (in A?, in B?, in C?), and an expression is read as a test on that triple.
 type Op = "∩" | "∪" | "\\" | "△";
-type E = { k: "set"; n: 0 | 1 | 2 } | { k: "bin"; op: Op; a: E; b: E };
+type E = { k: "set"; n: 0 | 1 | 2 | 3 } | { k: "bin"; op: Op; a: E; b: E };
 const OPS: Record<string, Op> = { "∩": "∩", "&": "∩", "∪": "∪", "|": "∪", "\\": "\\", "-": "\\", "−": "\\", "△": "△", "^": "△", "+": "△" };
 
 function parse(src: string): { ok: true; e: E } | { ok: false; error: string } {
@@ -26,11 +26,11 @@ function parse(src: string): { ok: true; e: E } | { ok: false; error: string } {
       i++;
       return e;
     }
-    if (c === "A" || c === "B" || c === "C") {
+    if (c === "A" || c === "B" || c === "C" || c === "U") {
       i++;
-      return { k: "set", n: c === "A" ? 0 : c === "B" ? 1 : 2 };
+      return { k: "set", n: c === "A" ? 0 : c === "B" ? 1 : c === "C" ? 2 : 3 };
     }
-    return fail(c in OPS ? `${OPS[c]} must stand between two sets` : `"${c}" is not A, B, C or an operation`);
+    return fail(c in OPS ? `${OPS[c]} must stand between two sets` : `"${c}" is not A, B, C, U or an operation`);
   };
   const expr = (): E => {
     let e = unary();
@@ -55,7 +55,7 @@ function parse(src: string): { ok: true; e: E } | { ok: false; error: string } {
 }
 
 function has(e: E, r: number[]): boolean {
-  if (e.k === "set") return r[e.n] === 1;
+  if (e.k === "set") return e.n === 3 || r[e.n] === 1;
   const a = has(e.a, r);
   const b = has(e.b, r);
   return e.op === "∩" ? a && b : e.op === "∪" ? a || b : e.op === "\\" ? a && !b : a !== b;
@@ -111,7 +111,7 @@ function Diagram({ e, label }: { e: E | null; label: string }) {
   );
 }
 
-const KEYS = ["A", "B", "C", "∩", "∪", "\\", "△", "(", ")"];
+const KEYS = ["A", "B", "C", "U", "∩", "∪", "\\", "△", "(", ")"];
 
 /** Two set expressions in A, B, C, shaded on Venn diagrams: equal, contained, disjoint? */
 export function Venn({ left = "A ∩ (B ∪ C)", right = "(A ∩ B) ∪ (A ∩ C)" }: { left?: string; right?: string }) {
@@ -171,7 +171,7 @@ export function Venn({ left = "A ∩ (B ∪ C)", right = "(A ∩ B) ∪ (A ∩ C
           Clear
         </button>
       </div>
-      <p className="viz-hint">The keys write into the box you last touched ({focus ? "the second" : "the first"}). On a keyboard, &amp; | - ^ also work.</p>
+      <p className="viz-hint">The keys write into the box you last touched ({focus ? "the second" : "the first"}). U is the universal set, so U \ A is the complement of A. On a keyboard, &amp; | - ^ also work.</p>
       <Readout>{verdict}</Readout>
     </Viz>
   );
