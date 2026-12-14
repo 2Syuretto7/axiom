@@ -80,6 +80,10 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { ImagePre } from "./ImagePre";
+import { InverseGraph } from "./InverseGraph";
+import { OneOnto } from "./OneOnto";
+import { FuncCheck } from "./FuncCheck";
 import { ModTable } from "./ModTable";
 import { Classes } from "./Classes";
 import { Closure } from "./Closure";
@@ -182,6 +186,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "image-pre": ImagePre,
+  "inverse-graph": InverseGraph,
+  "one-onto": OneOnto,
+  "func-check": FuncCheck,
   "mod-table": ModTable,
   "classes": Classes,
   "closure": Closure,
