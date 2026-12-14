@@ -80,6 +80,11 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { Powers } from "./Powers";
+import { FactorTree } from "./FactorTree";
+import { Recurrence } from "./Recurrence";
+import { Tromino } from "./Tromino";
+import { Dominoes } from "./Dominoes";
 import { ImagePre } from "./ImagePre";
 import { InverseGraph } from "./InverseGraph";
 import { OneOnto } from "./OneOnto";
@@ -186,6 +191,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "rel-powers": Powers,
+  "factor-tree": FactorTree,
+  "recurrence": Recurrence,
+  "tromino": Tromino,
+  "dominoes": Dominoes,
   "image-pre": ImagePre,
   "inverse-graph": InverseGraph,
   "one-onto": OneOnto,
