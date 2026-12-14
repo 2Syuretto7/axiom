@@ -6,10 +6,10 @@ import { RememberLesson } from "@/components/MyLesson";
 import { visualisations } from "@/components/viz";
 import { findCourse } from "@/lib/curriculum";
 import { lessonExists, loadLesson, writtenLessons } from "@/lib/lessons";
-import { findLesson, lessonSequence } from "@/lib/units";
+import { findLesson, lessonSequence, units } from "@/lib/units";
 
 export function generateStaticParams() {
-  return writtenLessons("C0.1").map((lesson) => ({ code: "C0.1", lesson }));
+  return Object.keys(units).flatMap((code) => writtenLessons(code).map((lesson) => ({ code, lesson })));
 }
 
 export async function generateMetadata(props: PageProps<"/courses/[code]/[lesson]">): Promise<Metadata> {

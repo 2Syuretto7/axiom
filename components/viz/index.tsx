@@ -14,6 +14,12 @@ import { RootDigits } from "./RootDigits";
 import { RootTwoTries } from "./RootTwoTries";
 import { SciNotation } from "./SciNotation";
 import { Sieve } from "./Sieve";
+import { NumberTrick } from "./NumberTrick";
+import { Substitute } from "./Substitute";
+import { AlgebraTiles } from "./AlgebraTiles";
+import { SquareIdentity } from "./SquareIdentity";
+import { FactorPairs } from "./FactorPairs";
+import { CancelCheck } from "./CancelCheck";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -32,4 +38,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "root-digits": RootDigits,
   "root-two": RootTwoTries,
   "sci-notation": SciNotation,
+  "number-trick": NumberTrick,
+  substitute: Substitute,
+  "algebra-tiles": AlgebraTiles,
+  "square-identity": SquareIdentity,
+  "factor-pairs": FactorPairs,
+  "cancel-check": CancelCheck,
 };

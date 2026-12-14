@@ -42,6 +42,53 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C0.2": [
+    {
+      id: "U0.2.1",
+      title: "Expressions and identities",
+      lessons: [
+        { id: "L0.2.1.1", title: "Letters for numbers" },
+        { id: "L0.2.1.2", title: "Simplifying and expanding" },
+        { id: "L0.2.1.3", title: "Identities and special products" },
+        { id: "L0.2.1.4", title: "Factorising" },
+        { id: "L0.2.1.5", title: "Algebraic fractions" },
+      ],
+    },
+    {
+      id: "U0.2.2",
+      title: "Linear and quadratic equations",
+      lessons: [
+        { id: "L0.2.2.1", title: "Solving linear equations" },
+        { id: "L0.2.2.2", title: "Rearranging formulas and setting up equations" },
+        { id: "L0.2.2.3", title: "Simultaneous linear equations" },
+        { id: "L0.2.2.4", title: "Quadratic equations by factorising" },
+        { id: "L0.2.2.5", title: "Completing the square and the quadratic formula" },
+        { id: "L0.2.2.6", title: "Equations that reduce to quadratics" },
+      ],
+    },
+    {
+      id: "U0.2.3",
+      title: "Inequalities",
+      lessons: [
+        { id: "L0.2.3.1", title: "The rules of order" },
+        { id: "L0.2.3.2", title: "Linear inequalities and intervals" },
+        { id: "L0.2.3.3", title: "Quadratic inequalities" },
+        { id: "L0.2.3.4", title: "Absolute value" },
+        { id: "L0.2.3.5", title: "Proving inequalities" },
+      ],
+    },
+    {
+      id: "U0.2.4",
+      title: "Polynomials",
+      lessons: [
+        { id: "L0.2.4.1", title: "Polynomials and their arithmetic" },
+        { id: "L0.2.4.2", title: "Dividing polynomials" },
+        { id: "L0.2.4.3", title: "The remainder and factor theorems" },
+        { id: "L0.2.4.4", title: "Finding roots" },
+        { id: "L0.2.4.5", title: "The binomial theorem" },
+      ],
+    },
+  ],
 };
 
 export function findLesson(course: string, lessonId: string) {
