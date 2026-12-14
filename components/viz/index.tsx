@@ -42,6 +42,11 @@ import { SasSsa } from "./SasSsa";
 import { TriangleOrder } from "./TriangleOrder";
 import { Transversal } from "./Transversal";
 import { Varignon } from "./Varignon";
+import { Shear } from "./Shear";
+import { Pythagoras } from "./Pythagoras";
+import { Proportion } from "./Proportion";
+import { Similar } from "./Similar";
+import { Altitude } from "./Altitude";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -88,4 +93,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "triangle-order": TriangleOrder,
   transversal: Transversal,
   varignon: Varignon,
+  shear: Shear,
+  pythagoras: Pythagoras,
+  proportion: Proportion,
+  similar: Similar,
+  altitude: Altitude,
 };
