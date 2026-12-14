@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Runs before paint so the page never flashes the wrong theme. Dark is the default.
-const themeScript = `try{var t=localStorage.getItem("axiom-theme"),r=document.documentElement;if(t==="light"||t==="sepia"){r.classList.remove("dark");r.dataset.theme=t;if(t==="sepia")r.classList.add("sepia")}}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("axiom-theme"),r=document.documentElement;if(t==="light"){r.classList.remove("dark");r.dataset.theme="light"}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
