@@ -80,6 +80,12 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { IfThen } from "./IfThen";
+import { Venn } from "./Venn";
+import { TruthSet } from "./TruthSet";
+import { TruthTable } from "./TruthTable";
+import { Formula } from "./Formula";
+import { Mersenne } from "./Mersenne";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -162,4 +168,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "if-then": IfThen,
+  "venn": Venn,
+  "truth-set": TruthSet,
+  "truth-table": TruthTable,
+  "formula": Formula,
+  "mersenne": Mersenne,
 };

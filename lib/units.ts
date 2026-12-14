@@ -183,6 +183,90 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C1.1": [
+    {
+      id: "U1.1.1",
+      title: "Sentential logic",
+      lessons: [
+        { id: "L1.1.1.1", title: "What a proof is" },
+        { id: "L1.1.1.2", title: "Arguments and connectives" },
+        { id: "L1.1.1.3", title: "Truth tables" },
+        { id: "L1.1.1.4", title: "Variables and sets" },
+        { id: "L1.1.1.5", title: "Operations on sets" },
+        { id: "L1.1.1.6", title: "If and only if" },
+      ],
+    },
+    {
+      id: "U1.1.2",
+      title: "Quantificational logic",
+      lessons: [
+        { id: "L1.1.2.1", title: "Quantifiers" },
+        { id: "L1.1.2.2", title: "Equivalences with quantifiers" },
+        { id: "L1.1.2.3", title: "Families of sets" },
+      ],
+    },
+    {
+      id: "U1.1.3",
+      title: "Proofs",
+      lessons: [
+        { id: "L1.1.3.1", title: "Proof strategies" },
+        { id: "L1.1.3.2", title: "Negations and conditionals" },
+        { id: "L1.1.3.3", title: "Proofs with quantifiers" },
+        { id: "L1.1.3.4", title: "Conjunctions and biconditionals" },
+        { id: "L1.1.3.5", title: "Disjunctions and cases" },
+        { id: "L1.1.3.6", title: "Existence and uniqueness" },
+        { id: "L1.1.3.7", title: "Putting the strategies together" },
+      ],
+    },
+    {
+      id: "U1.1.4",
+      title: "Relations",
+      lessons: [
+        { id: "L1.1.4.1", title: "Ordered pairs and Cartesian products" },
+        { id: "L1.1.4.2", title: "Relations" },
+        { id: "L1.1.4.3", title: "Properties of relations" },
+        { id: "L1.1.4.4", title: "Orderings" },
+        { id: "L1.1.4.5", title: "Closures" },
+        { id: "L1.1.4.6", title: "Equivalence relations" },
+      ],
+    },
+    {
+      id: "U1.1.5",
+      title: "Functions",
+      lessons: [
+        { id: "L1.1.5.1", title: "Functions as sets of pairs" },
+        { id: "L1.1.5.2", title: "One-to-one and onto" },
+        { id: "L1.1.5.3", title: "Inverses of functions" },
+        { id: "L1.1.5.4", title: "Images and inverse images" },
+      ],
+    },
+    {
+      id: "U1.1.6",
+      title: "Mathematical induction",
+      lessons: [
+        { id: "L1.1.6.1", title: "Proof by induction" },
+        { id: "L1.1.6.2", title: "More induction" },
+        { id: "L1.1.6.3", title: "Recursion" },
+        { id: "L1.1.6.4", title: "Strong induction" },
+        { id: "L1.1.6.5", title: "Closures again" },
+      ],
+    },
+    {
+      id: "U1.1.7",
+      title: "Infinite sets",
+      lessons: [
+        { id: "L1.1.7.1", title: "Equinumerous sets" },
+        { id: "L1.1.7.2", title: "Countable and uncountable sets" },
+        { id: "L1.1.7.3", title: "The Cantor–Schröder–Bernstein theorem" },
+      ],
+    },
+  ],
+};
+
+/** How a course uses its textbooks: what it follows, and anything left to other courses. */
+export const courseNotes: Record<string, string> = {
+  "C1.1":
+    "Lessons follow Velleman, How to Prove It (second edition), section by section from the Introduction to section 7.3, and each ends with every exercise of its Velleman section. Hammack, Book of Proof (third edition), adds a choice of its exercises on the same ideas. Two of Hammack's chapters belong to later courses: chapter 3, on counting, to C1.5, and chapter 13, on proofs in calculus, to C1.3. Chartrand, Polimeni and Zhang, Mathematical Proofs, has not been supplied, so no lesson draws on it yet.",
 };
 
 export function findLesson(course: string, lessonId: string) {

@@ -53,6 +53,7 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
         <p className="lesson-facts">
           Lesson {position + 1} of {sequence.length} · {lesson.meta.minutes} minutes
         </p>
+        {lesson.meta.sources ? <p className="lesson-facts">{lesson.meta.sources}</p> : null}
       </header>
 
       <article className="lesson">

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Status } from "@/components/Status";
 import { allCourses, findCourse, programmes, usedBy } from "@/lib/curriculum";
 import { lessonExists } from "@/lib/lessons";
-import { units } from "@/lib/units";
+import { courseNotes, units } from "@/lib/units";
 
 export function generateStaticParams() {
   return allCourses.map((course) => ({ code: course.code }));
@@ -81,7 +81,13 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
               ))}
             </tbody>
           </table>
-        ) : (
+        ) : null}
+        {course.textbooks && courseNotes[course.code] ? (
+          <p className="faint" style={{ marginTop: 16 }}>
+            {courseNotes[course.code]}
+          </p>
+        ) : null}
+        {course.textbooks ? null : (
           <p className="faint" style={{ marginTop: 16 }}>
             This foundation course is short, and written by Claude without a textbook.
           </p>

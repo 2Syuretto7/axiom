@@ -19,6 +19,8 @@ export type LessonMeta = {
   needs: string[];
   usedBy: string[];
   meets: string[];
+  /** The textbook sections a lesson follows, for courses with textbooks. */
+  sources?: string;
 };
 
 /** A lesson is prose with interactive visualisations between it. */
@@ -62,6 +64,8 @@ export async function loadLesson(course: string, id: string) {
   const { data, content: source } = matter(fs.readFileSync(file, "utf8"));
   // A display formula written on one line as $$…$$ becomes a fenced block, so it is set as display maths.
   const content = source.replace(/^([ \t]*)\$\$(.+?)\$\$[ \t]*$/gm, "$1$$$$\n$1$2\n$1$$$$");
+  // In a numbered exercise, each part (a), (b), ... on its own indented line starts a new line.
+  const parts = content.replace(/([^\n])\n(?=[ \t]+\([a-z]\) )/g, "$1\\\n");
   const html = String(
     await unified()
       .use(remarkParse)
@@ -71,7 +75,7 @@ export async function loadLesson(course: string, id: string) {
       .use(rehypeRaw)
       .use(rehypeKatex)
       .use(rehypeStringify)
-      .process(content),
+      .process(parts),
   );
   // A paragraph that opens with a bold run-in head (Proof., Remark.) is marked, so it is set flush.
   const marked = html.replaceAll("<p><strong>", '<p class="run-in"><strong>');
