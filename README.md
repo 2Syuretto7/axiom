@@ -49,6 +49,8 @@ in print.
   its motion behind `prefers-reduced-motion`.
 - **Exercises are natural in number.** As many as the material asks for, neither padded nor cut.
 - **Sizes are natural.** Courses, units and lessons are as long as their material.
+- **Clear and simple.** Short sentences, plain words, one idea at a time. Cut anything that does
+  not help the learner understand.
 - **One voice, in Feynman's style.** Every lesson is written in Axiom's own consistent voice,
   independent of the voice of whatever textbook it follows: plain and conversational, curious,
   building from concrete cases to the idea, honest about what is hard or subtle, playful without
