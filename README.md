@@ -51,6 +51,8 @@ in print.
 - **Sizes are natural.** Courses, units and lessons are as long as their material.
 - **Clear and simple.** Short sentences, plain words, one idea at a time. Cut anything that does
   not help the learner understand.
+- **Slightly fun.** A light touch: a quick puzzle, a surprising fact, a small challenge in a
+  visualisation. Never at the cost of clarity or rigour.
 - **One voice, in Feynman's style.** Every lesson is written in Axiom's own consistent voice,
   independent of the voice of whatever textbook it follows: plain and conversational, curious,
   building from concrete cases to the idea, honest about what is hard or subtle, playful without
