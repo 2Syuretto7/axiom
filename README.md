@@ -38,7 +38,22 @@ in print.
   with LaTeX mathematics (rendered by KaTeX at build time), blocks as `<div class="block definition">`
   and similar, and solutions in `<details>`. Put display formulas on their
   own lines with a blank line either side (a one-line `$$…$$` is turned into a display block). Keep `katex` at the same version as `rehype-katex`'s.
+- `/signin`: sign-in, or the one-time sign-up while no account exists.
 - `/api/health`: returns `{ "ok": true }`.
+
+## Sign-in
+
+Axiom is private. `proxy.ts` sends every request without a valid session cookie to `/signin`;
+only that page, `/api/health`, icons, the manifest and built assets are open.
+
+- **One account.** `axiom_account` in Neon holds at most one row (its key must be `true`), with a
+  salted scrypt hash of the passphrase, never the passphrase. Sign-up needs a one-time setup code,
+  stored only as a SHA-256 hash in `axiom_setup` and deleted when the account is made; after
+  that, sign-up is closed.
+- **Stays signed in.** A signed, HttpOnly cookie lasts 400 days (the browser maximum) and is
+  renewed daily while in use, so each device stays signed in. The signing key is made at random
+  by the app and kept in `axiom_secret`; deleting that row signs out every device.
+- **Wrong tries.** Five wrong passphrases in a row pause sign-in for fifteen minutes.
 
 ## Lesson rules
 
