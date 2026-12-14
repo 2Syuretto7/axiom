@@ -227,7 +227,8 @@ export const units: Record<string, Unit[]> = {
         { id: "L1.1.4.3", title: "Properties of relations" },
         { id: "L1.1.4.4", title: "Orderings" },
         { id: "L1.1.4.5", title: "Closures" },
-        { id: "L1.1.4.6", title: "Equivalence relations" },
+        { id: "L1.1.4.6", title: "Equivalence relations and partitions" },
+        { id: "L1.1.4.7", title: "Arithmetic modulo m" },
       ],
     },
     {

@@ -80,6 +80,13 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { ModTable } from "./ModTable";
+import { Classes } from "./Classes";
+import { Closure } from "./Closure";
+import { Hasse } from "./Hasse";
+import { RelProps } from "./RelProps";
+import { Compose } from "./Compose";
+import { Pairs } from "./Pairs";
 import { EpsDelta } from "./EpsDelta";
 import { Unique } from "./Unique";
 import { Cases } from "./Cases";
@@ -175,6 +182,13 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "mod-table": ModTable,
+  "classes": Classes,
+  "closure": Closure,
+  "hasse": Hasse,
+  "rel-props": RelProps,
+  "compose": Compose,
+  "pairs": Pairs,
   "eps-delta": EpsDelta,
   "unique": Unique,
   "cases": Cases,
