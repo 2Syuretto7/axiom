@@ -36,6 +36,12 @@ import { SyntheticDivision } from "./SyntheticDivision";
 import { RemainderPlot } from "./RemainderPlot";
 import { RationalRoots } from "./RationalRoots";
 import { Pascal } from "./Pascal";
+import { Ruler } from "./Ruler";
+import { VerticalAngles } from "./VerticalAngles";
+import { SasSsa } from "./SasSsa";
+import { TriangleOrder } from "./TriangleOrder";
+import { Transversal } from "./Transversal";
+import { Varignon } from "./Varignon";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -76,4 +82,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "remainder-plot": RemainderPlot,
   "rational-roots": RationalRoots,
   "pascal": Pascal,
+  ruler: Ruler,
+  "vertical-angles": VerticalAngles,
+  "sas-ssa": SasSsa,
+  "triangle-order": TriangleOrder,
+  transversal: Transversal,
+  varignon: Varignon,
 };

@@ -89,6 +89,53 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C0.3": [
+    {
+      id: "U0.3.1",
+      title: "Axioms, congruence and parallels",
+      lessons: [
+        { id: "L0.3.1.1", title: "Points, lines and distance" },
+        { id: "L0.3.1.2", title: "Angles" },
+        { id: "L0.3.1.3", title: "Congruent triangles" },
+        { id: "L0.3.1.4", title: "Inequalities in triangles" },
+        { id: "L0.3.1.5", title: "Parallel lines" },
+        { id: "L0.3.1.6", title: "Quadrilaterals and polygons" },
+      ],
+    },
+    {
+      id: "U0.3.2",
+      title: "Similarity and Pythagoras",
+      lessons: [
+        { id: "L0.3.2.1", title: "Area" },
+        { id: "L0.3.2.2", title: "Pythagoras' theorem" },
+        { id: "L0.3.2.3", title: "The proportionality theorem" },
+        { id: "L0.3.2.4", title: "Similar triangles" },
+        { id: "L0.3.2.5", title: "Using similarity" },
+      ],
+    },
+    {
+      id: "U0.3.3",
+      title: "Circles",
+      lessons: [
+        { id: "L0.3.3.1", title: "Chords and tangents" },
+        { id: "L0.3.3.2", title: "Angles in circles" },
+        { id: "L0.3.3.3", title: "The power of a point" },
+        { id: "L0.3.3.4", title: "The centres of a triangle" },
+        { id: "L0.3.3.5", title: "The length and area of a circle" },
+      ],
+    },
+    {
+      id: "U0.3.4",
+      title: "Coordinates",
+      lessons: [
+        { id: "L0.3.4.1", title: "Coordinates and distance" },
+        { id: "L0.3.4.2", title: "Straight lines" },
+        { id: "L0.3.4.3", title: "Circles in coordinates" },
+        { id: "L0.3.4.4", title: "Proofs with coordinates" },
+        { id: "L0.3.4.5", title: "Transformations" },
+      ],
+    },
+  ],
 };
 
 export function findLesson(course: string, lessonId: string) {
