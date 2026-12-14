@@ -70,9 +70,10 @@ export function Plot({
 }
 
 /** An SVG path for y = f(x) across [a, b], broken wherever f is undefined or leaves the frame by far. */
-export function curve(f: (x: number) => number, a: number, b: number, s: Scale, n = 240, limit = 1e4): string {
+export function curve(f: (x: number) => number, a: number, b: number, s: Scale, n = 240, limit = 1e4, jump = Infinity): string {
   let d = "";
   let pen = false;
+  let last = NaN;
   for (let i = 0; i <= n; i++) {
     const t = a + ((b - a) * i) / n;
     const v = f(t);
@@ -80,8 +81,11 @@ export function curve(f: (x: number) => number, a: number, b: number, s: Scale, 
       pen = false;
       continue;
     }
+    // A leap between neighbouring samples larger than `jump` is a break in the graph, not a steep stretch.
+    if (pen && Math.abs(v - last) > jump) pen = false;
     d += `${pen ? "L" : "M"}${s.x(t).toFixed(2)} ${s.y(v).toFixed(2)} `;
     pen = true;
+    last = v;
   }
   return d;
 }

@@ -58,6 +58,13 @@ import { CircleLine } from "./CircleLine";
 import { Shoelace } from "./Shoelace";
 import { Transform } from "./Transform";
 
+import { ArrowDiagram } from "./ArrowDiagram";
+import { VerticalLine } from "./VerticalLine";
+import { ParabolaVertex } from "./ParabolaVertex";
+import { GraphTransform } from "./GraphTransform";
+import { InverseMirror } from "./InverseMirror";
+import { RationalGraph } from "./RationalGraph";
+
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -118,4 +125,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "circle-line": CircleLine,
   "shoelace": Shoelace,
   "transform": Transform,
+  "arrow-diagram": ArrowDiagram,
+  "vertical-line": VerticalLine,
+  "parabola-vertex": ParabolaVertex,
+  "graph-transform": GraphTransform,
+  "inverse-mirror": InverseMirror,
+  "rational-graph": RationalGraph,
 };
