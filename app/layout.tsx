@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 };
 
 // Runs before paint so the page never flashes the wrong theme. Dark is the default.
-const themeScript = `try{if(localStorage.getItem("axiom-theme")==="light"){document.documentElement.classList.remove("dark")}}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("axiom-theme"),r=document.documentElement;if(t==="light"||t==="sepia"){r.classList.remove("dark");r.dataset.theme=t;if(t==="sepia")r.classList.add("sepia")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`dark ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" data-theme="dark" className={`dark ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
