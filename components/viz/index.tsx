@@ -26,6 +26,11 @@ import { TwoLines } from "./TwoLines";
 import { ParabolaRoots } from "./ParabolaRoots";
 import { CompleteSquare } from "./CompleteSquare";
 import { Extraneous } from "./Extraneous";
+import { OrderFlip } from "./OrderFlip";
+import { IntervalLine } from "./IntervalLine";
+import { SignChart } from "./SignChart";
+import { AbsDistance } from "./AbsDistance";
+import { AmGm } from "./AmGm";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -56,4 +61,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "parabola-roots": ParabolaRoots,
   "complete-square": CompleteSquare,
   "extraneous": Extraneous,
+  "order-flip": OrderFlip,
+  "interval-line": IntervalLine,
+  "sign-chart": SignChart,
+  "abs-distance": AbsDistance,
+  "am-gm": AmGm,
 };
