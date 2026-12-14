@@ -52,6 +52,11 @@ import { InscribedAngle } from "./InscribedAngle";
 import { PowerPoint } from "./PowerPoint";
 import { Centres } from "./Centres";
 import { Archimedes } from "./Archimedes";
+import { DistanceGrid } from "./DistanceGrid";
+import { Gradient } from "./Gradient";
+import { CircleLine } from "./CircleLine";
+import { Shoelace } from "./Shoelace";
+import { Transform } from "./Transform";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -108,4 +113,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "power-point": PowerPoint,
   "centres": Centres,
   "archimedes": Archimedes,
+  "distance-grid": DistanceGrid,
+  "gradient": Gradient,
+  "circle-line": CircleLine,
+  "shoelace": Shoelace,
+  "transform": Transform,
 };
