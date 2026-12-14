@@ -70,6 +70,11 @@ import { GrowthRace } from "./GrowthRace";
 import { SlideRule } from "./SlideRule";
 import { DoublingTime } from "./DoublingTime";
 import { CompoundE } from "./CompoundE";
+import { TrigRatios } from "./TrigRatios";
+import { UnitCircle } from "./UnitCircle";
+import { TrigSolve } from "./TrigSolve";
+import { Rotation } from "./Rotation";
+import { TriangleSolver } from "./TriangleSolver";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -142,4 +147,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "slide-rule": SlideRule,
   "doubling-time": DoublingTime,
   "compound-e": CompoundE,
+  "trig-ratios": TrigRatios,
+  "unit-circle": UnitCircle,
+  "trig-solve": TrigSolve,
+  "rotation": Rotation,
+  "triangle-solver": TriangleSolver,
 };
