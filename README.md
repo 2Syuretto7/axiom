@@ -59,6 +59,10 @@ in print.
   losing rigour. It is an original voice in his manner; never quote or attribute words to him, and
   use no physics anecdotes or references unless the mathematics genuinely requires them.
   Definitions, theorems and proofs stay exact.
+- **One continuous story.** Definitions, theorems and proofs, worked examples and common slips
+  appear where the story needs them, under headings named for ideas ("Place value", "Why it
+  always works"), never gathered into sections by type. Only Recall, Exercises, Solutions and
+  Bridge stand apart.
 - **A simple header.** Course, title, and lesson number with time.
 - **Connections in prose.** A lesson's links to earlier and later work are written into its Recall
   and Bridge sections, as a textbook would, not listed. The page ends with the next lesson.
