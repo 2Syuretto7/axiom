@@ -11,7 +11,7 @@ Next.js (App Router) and TypeScript, hosted on Vercel. Neon Postgres will hold s
 ## Look and feel
 
 The frontend follows the UI/UX specification: two themes, Dark (the default) and Light,
-chosen in the header and kept in this browser, near-black surfaces, hairline structure, Geist and Geist Mono, square controls
+flipped by one button in the header and kept in this browser, near-black surfaces, hairline structure, Geist and Geist Mono, square controls
 with 2 px corners, one cobalt accent in place of the specification's violet, and the "burn"
 headline reveal with a reduced-motion fallback. Tokens are CSS custom properties at the top of
 `app/globals.css`; components use the semantic tokens (`--bg`, `--text`, `--border`, `--link`),
