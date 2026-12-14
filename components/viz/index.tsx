@@ -75,6 +75,11 @@ import { UnitCircle } from "./UnitCircle";
 import { TrigSolve } from "./TrigSolve";
 import { Rotation } from "./Rotation";
 import { TriangleSolver } from "./TriangleSolver";
+import { SequencePlot } from "./SequencePlot";
+import { SeriesPicture } from "./SeriesPicture";
+import { Telescope } from "./Telescope";
+import { EpsilonBand } from "./EpsilonBand";
+import { PartialSums } from "./PartialSums";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -152,4 +157,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "trig-solve": TrigSolve,
   "rotation": Rotation,
   "triangle-solver": TriangleSolver,
+  "sequence-plot": SequencePlot,
+  "series-picture": SeriesPicture,
+  "telescope": Telescope,
+  "epsilon-band": EpsilonBand,
+  "partial-sums": PartialSums,
 };
