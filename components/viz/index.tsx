@@ -80,6 +80,9 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { Csb } from "./Csb";
+import { Diagonal } from "./Diagonal";
+import { Pairing } from "./Pairing";
 import { Powers } from "./Powers";
 import { FactorTree } from "./FactorTree";
 import { Recurrence } from "./Recurrence";
@@ -191,6 +194,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "csb": Csb,
+  "diagonal": Diagonal,
+  "pairing": Pairing,
   "rel-powers": Powers,
   "factor-tree": FactorTree,
   "recurrence": Recurrence,
