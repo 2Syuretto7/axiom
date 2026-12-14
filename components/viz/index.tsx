@@ -31,6 +31,11 @@ import { IntervalLine } from "./IntervalLine";
 import { SignChart } from "./SignChart";
 import { AbsDistance } from "./AbsDistance";
 import { AmGm } from "./AmGm";
+import { PolyGrid } from "./PolyGrid";
+import { SyntheticDivision } from "./SyntheticDivision";
+import { RemainderPlot } from "./RemainderPlot";
+import { RationalRoots } from "./RationalRoots";
+import { Pascal } from "./Pascal";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -66,4 +71,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "sign-chart": SignChart,
   "abs-distance": AbsDistance,
   "am-gm": AmGm,
+  "poly-grid": PolyGrid,
+  "synthetic-division": SyntheticDivision,
+  "remainder-plot": RemainderPlot,
+  "rational-roots": RationalRoots,
+  "pascal": Pascal,
 };
