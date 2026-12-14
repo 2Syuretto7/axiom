@@ -216,6 +216,7 @@ export const units: Record<string, Unit[]> = {
         { id: "L1.1.3.5", title: "Disjunctions and cases" },
         { id: "L1.1.3.6", title: "Existence and uniqueness" },
         { id: "L1.1.3.7", title: "Putting the strategies together" },
+        { id: "L1.1.3.8", title: "Disproof" },
       ],
     },
     {
