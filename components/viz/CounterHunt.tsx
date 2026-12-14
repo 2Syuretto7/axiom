@@ -11,7 +11,7 @@ import { Choice, Controls, Readout, Viz } from "./parts";
 type Conj = { label: string; text: string; start: number; last: number; f: (n: number) => number; show: (n: number) => string };
 
 const CONJ: Record<string, Conj> = {
-  hammack: { label: "n² − n + 11", text: "For every integer n ≥ 0, n² − n + 11 is prime.", start: 0, last: 40, f: (n) => n * n - n + 11, show: (n) => `${n}² − ${n} + 11` },
+  hammack: { label: "n² − n + 11", text: "For every n ∈ ℤ, n² − n + 11 is prime. (Checked here from n = −3 upward, as in the table.)", start: -3, last: 40, f: (n) => n * n - n + 11, show: (n) => `${n}² − ${n} + 11` },
   euler: { label: "n² + n + 41", text: "For every integer n ≥ 0, n² + n + 41 is prime.", start: 0, last: 60, f: (n) => n * n + n + 41, show: (n) => `${n}² + ${n} + 41` },
   fermat: { label: "2^(2^n) + 1", text: "For every integer n ≥ 0, 2^(2^n) + 1 is prime (Fermat believed this).", start: 0, last: 5, f: (n) => 2 ** (2 ** n) + 1, show: (n) => `2^${2 ** n} + 1` },
 };

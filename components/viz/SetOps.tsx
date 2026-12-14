@@ -109,7 +109,7 @@ const H16: Record<string, Exercise> = {
     panels: [
       { label: "X", f: r3, note: "A filled rectangle, 2 wide and 1 tall." },
       { label: "X̄", f: not(r3), note: "Everything in the plane except that rectangle (its edges are in X, so not in X̄)." },
-      { label: "X̄ ∩ ([0, 2] × [0, 3])", f: and(not(r3), inRect(0, 2, 0, 3)), note: "The rectangle [0, 2] × [0, 3] with the corner [1, 2] × [1, 2] taken out of its right side." },
+      { label: "X̄ ∩ ([0, 2] × [0, 3])", f: and(not(r3), inRect(0, 2, 0, 3)), note: "The rectangle [0, 2] × [0, 3] with the square [1, 2] × [1, 2] cut out as a notch in the middle of its right side." },
     ],
   },
   "4": {
