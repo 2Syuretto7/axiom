@@ -20,6 +20,12 @@ import { AlgebraTiles } from "./AlgebraTiles";
 import { SquareIdentity } from "./SquareIdentity";
 import { FactorPairs } from "./FactorPairs";
 import { CancelCheck } from "./CancelCheck";
+import { Balance } from "./Balance";
+import { UndoChain } from "./UndoChain";
+import { TwoLines } from "./TwoLines";
+import { ParabolaRoots } from "./ParabolaRoots";
+import { CompleteSquare } from "./CompleteSquare";
+import { Extraneous } from "./Extraneous";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -44,4 +50,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "square-identity": SquareIdentity,
   "factor-pairs": FactorPairs,
   "cancel-check": CancelCheck,
+  "balance": Balance,
+  "undo-chain": UndoChain,
+  "two-lines": TwoLines,
+  "parabola-roots": ParabolaRoots,
+  "complete-square": CompleteSquare,
+  "extraneous": Extraneous,
 };
