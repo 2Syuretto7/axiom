@@ -80,6 +80,7 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { GivensGoal } from "./GivensGoal";
 import { Family } from "./Family";
 import { Negate } from "./Negate";
 import { Quantifiers } from "./Quantifiers";
@@ -171,6 +172,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "givens-goal": GivensGoal,
   "family": Family,
   "negate": Negate,
   "quantifiers": Quantifiers,
