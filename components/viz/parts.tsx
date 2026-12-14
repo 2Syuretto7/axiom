@@ -21,7 +21,9 @@ export function Stepper({
   const clamp = (n: number) => Math.min(max, Math.max(min, Math.round(n / step) * step));
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <span className="stepper-label">{label}</span>
+      <span className="stepper-label" style={/^[α-ω]$/.test(label) ? { textTransform: "none", fontSize: 14 } : undefined}>
+        {label}
+      </span>
       <button
         type="button"
         className="stepper-button"
@@ -91,7 +93,9 @@ export function NumberField({
 }) {
   return (
     <label className="stepper">
-      <span className="stepper-label">{label}</span>
+      <span className="stepper-label" style={/^[α-ω]$/.test(label) ? { textTransform: "none", fontSize: 14 } : undefined}>
+        {label}
+      </span>
       <input
         className="number-field"
         type="number"

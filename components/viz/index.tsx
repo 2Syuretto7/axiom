@@ -80,6 +80,9 @@ import { SeriesPicture } from "./SeriesPicture";
 import { Telescope } from "./Telescope";
 import { EpsilonBand } from "./EpsilonBand";
 import { PartialSums } from "./PartialSums";
+import { EpsDelta } from "./EpsDelta";
+import { Unique } from "./Unique";
+import { Cases } from "./Cases";
 import { GivensGoal } from "./GivensGoal";
 import { Family } from "./Family";
 import { Negate } from "./Negate";
@@ -172,6 +175,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "telescope": Telescope,
   "epsilon-band": EpsilonBand,
   "partial-sums": PartialSums,
+  "eps-delta": EpsDelta,
+  "unique": Unique,
+  "cases": Cases,
   "givens-goal": GivensGoal,
   "family": Family,
   "negate": Negate,

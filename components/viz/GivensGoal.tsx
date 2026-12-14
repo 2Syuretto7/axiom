@@ -60,11 +60,11 @@ export function GivensGoal({ set = "conditionals" }: { set?: string }) {
       </div>
       <Controls>
         {(step.options ?? []).map((o) => (
-          <button key={o.label} type="button" className="viz-button" onClick={() => setPath([...path, o.to])}>
+          <button key={o.label} type="button" className="choice-option viz-button" onClick={() => setPath([...path, o.to])}>
             {o.label}
           </button>
         ))}
-        <button type="button" className="viz-button" disabled={path.length < 2} onClick={() => setPath(path.slice(0, -1))}>
+        <button type="button" className="choice-option viz-button" disabled={path.length < 2} onClick={() => setPath(path.slice(0, -1))}>
           Back
         </button>
       </Controls>
