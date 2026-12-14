@@ -47,6 +47,11 @@ import { Pythagoras } from "./Pythagoras";
 import { Proportion } from "./Proportion";
 import { Similar } from "./Similar";
 import { Altitude } from "./Altitude";
+import { LineCircle } from "./LineCircle";
+import { InscribedAngle } from "./InscribedAngle";
+import { PowerPoint } from "./PowerPoint";
+import { Centres } from "./Centres";
+import { Archimedes } from "./Archimedes";
 
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
@@ -98,4 +103,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   proportion: Proportion,
   similar: Similar,
   altitude: Altitude,
+  "line-circle": LineCircle,
+  "inscribed-angle": InscribedAngle,
+  "power-point": PowerPoint,
+  "centres": Centres,
+  "archimedes": Archimedes,
 };
