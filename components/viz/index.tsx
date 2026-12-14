@@ -65,6 +65,12 @@ import { GraphTransform } from "./GraphTransform";
 import { InverseMirror } from "./InverseMirror";
 import { RationalGraph } from "./RationalGraph";
 
+import { ExpSqueeze } from "./ExpSqueeze";
+import { GrowthRace } from "./GrowthRace";
+import { SlideRule } from "./SlideRule";
+import { DoublingTime } from "./DoublingTime";
+import { CompoundE } from "./CompoundE";
+
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -131,4 +137,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "graph-transform": GraphTransform,
   "inverse-mirror": InverseMirror,
   "rational-graph": RationalGraph,
+  "exp-squeeze": ExpSqueeze,
+  "growth-race": GrowthRace,
+  "slide-rule": SlideRule,
+  "doubling-time": DoublingTime,
+  "compound-e": CompoundE,
 };
