@@ -54,7 +54,7 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
         <h2 id="textbooks" className="section-title">
           Textbooks
         </h2>
-        {course.textbooks ? (
+        {course.textbooks && course.textbooks.length > 0 ? (
           <table className="table" style={{ marginTop: 16 }}>
             <thead>
               <tr>
@@ -74,7 +74,7 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
                     {index === 0 ? (
                       <span className="tag">Anchor</span>
                     ) : (
-                      <span className="faint">Proofs and exercises</span>
+                      <span className="faint">Exercises</span>
                     )}
                   </td>
                 </tr>
@@ -92,6 +92,12 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
             This foundation course is short, and written by Claude without a textbook.
           </p>
         )}
+        {course.textbooks && course.textbooks.length === 0 ? (
+          <p className="faint" style={{ marginTop: 16 }}>
+            No textbook has been provided for this course yet. Its lessons will follow the textbooks
+            you provide.
+          </p>
+        ) : null}
       </section>
 
       <section className="section split" aria-label="Connections">

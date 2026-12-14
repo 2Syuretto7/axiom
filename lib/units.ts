@@ -266,7 +266,7 @@ export const units: Record<string, Unit[]> = {
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
   "C1.1":
-    "Lessons follow Velleman, How to Prove It (second edition), section by section from the Introduction to section 7.3, and each ends with every exercise of its Velleman section. Hammack, Book of Proof (third edition), adds a choice of its exercises on the same ideas. Two of Hammack's chapters belong to later courses: chapter 3, on counting, to C1.5, and chapter 13, on proofs in calculus, to C1.3. Chartrand, Polimeni and Zhang, Mathematical Proofs, has not been supplied, so no lesson draws on it yet.",
+    "Lessons follow Velleman, How to Prove It (second edition), section by section from the Introduction to section 7.3, and each ends with every exercise of its Velleman section. Hammack, Book of Proof (third edition), adds a choice of its exercises on the same ideas. Two of Hammack's chapters belong to later courses: chapter 3, on counting, to C1.5, and chapter 13, on proofs in calculus, to C1.3.",
 };
 
 export function findLesson(course: string, lessonId: string) {
