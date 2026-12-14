@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { MyLessonLink } from "@/components/MyLesson";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { SignOut } from "@/components/auth/SignOut";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="container footer-inner">
             <span className="eyebrow">Axiom · a personal university</span>
             <span>Six programmes, 48 courses, one learner.</span>
+            <SignOut />
           </div>
         </footer>
       </body>
