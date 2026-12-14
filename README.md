@@ -49,8 +49,12 @@ in print.
   its motion behind `prefers-reduced-motion`.
 - **Exercises are natural in number.** As many as the material asks for, neither padded nor cut.
 - **Sizes are natural.** Courses, units and lessons are as long as their material.
-- **One voice.** Every lesson is written in Axiom's own consistent voice, independent of the voice
-  of whatever textbook it follows.
+- **One voice, in Feynman's style.** Every lesson is written in Axiom's own consistent voice,
+  independent of the voice of whatever textbook it follows: plain and conversational, curious,
+  building from concrete cases to the idea, honest about what is hard or subtle, playful without
+  losing rigour. It is an original voice in his manner; never quote or attribute words to him, and
+  use no physics anecdotes or references unless the mathematics genuinely requires them.
+  Definitions, theorems and proofs stay exact.
 - **A simple header.** Course, title, and lesson number with time.
 - **Connections in prose.** A lesson's links to earlier and later work are written into its Recall
   and Bridge sections, as a textbook would, not listed. The page ends with the next lesson.
