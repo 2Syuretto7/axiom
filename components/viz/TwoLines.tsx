@@ -52,7 +52,7 @@ export function TwoLines() {
           <>
             <Line a={a1} b={b1} c={c1} s={s} cls="tone-a" />
             <Line a={a2} b={b2} c={c2} s={s} cls="tone-b" />
-            {D !== 0 ? <circle cx={s.x(x)} cy={s.y(y)} r={5} fill="var(--text)" /> : null}
+            {D !== 0 ? <circle cx={s.x(x)} cy={s.y(y)} r={5} fill="var(--ink)" /> : null}
           </>
         )}
       </Plot>

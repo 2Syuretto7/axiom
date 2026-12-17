@@ -94,7 +94,7 @@ export function OneOnto() {
             const bad = clash && (clash[0] === x || clash[1] === x);
             return (
               <g key={x}>
-                <circle cx={60} cy={ay(i)} r={12} fill="var(--bg)" stroke={bad ? "var(--error)" : "currentColor"} strokeWidth={bad ? 2.5 : 1.5} />
+                <circle cx={60} cy={ay(i)} r={12} fill="var(--canvas)" stroke={bad ? "var(--error)" : "currentColor"} strokeWidth={bad ? 2.5 : 1.5} />
                 <text x={60} y={ay(i) + 4} textAnchor="middle" className="geo-small">
                   {x}
                 </text>
@@ -105,7 +105,7 @@ export function OneOnto() {
             const bad = missed.includes(y);
             return (
               <g key={y}>
-                <circle cx={240} cy={by(j)} r={12} fill="var(--bg)" stroke={bad ? "var(--error)" : "currentColor"} strokeWidth={bad ? 2.5 : 1.5} strokeDasharray={bad ? "4 3" : undefined} />
+                <circle cx={240} cy={by(j)} r={12} fill="var(--canvas)" stroke={bad ? "var(--error)" : "currentColor"} strokeWidth={bad ? 2.5 : 1.5} strokeDasharray={bad ? "4 3" : undefined} />
                 <text x={240} y={by(j) + 4} textAnchor="middle" className="geo-small">
                   {y}
                 </text>

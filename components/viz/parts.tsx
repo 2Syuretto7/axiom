@@ -49,10 +49,14 @@ export function Stepper({
   );
 }
 
-export function Viz({ children, label = "Try it" }: { children: React.ReactNode; label?: string }) {
+/** An interactive visual: a plain framed block labelled INTERACTIVE, with an optional name. */
+export function Viz({ children, label }: { children: React.ReactNode; label?: string }) {
   return (
-    <figure className="viz">
-      <p className="eyebrow">{label}</p>
+    <figure className="viz block-frame">
+      <p className="block-label">
+        <span className="block-kind">Interactive</span>
+        {label ? <span className="block-name"> · {label}</span> : null}
+      </p>
       {children}
     </figure>
   );

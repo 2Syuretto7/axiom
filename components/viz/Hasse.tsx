@@ -107,8 +107,8 @@ export function Hasse() {
           const on = B.includes(e);
           return (
             <g key={e} role="button" tabIndex={0} aria-pressed={on} aria-label={`${t} ${on ? "in" : "not in"} B`} onClick={() => toggle(e)} onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && toggle(e)} style={{ cursor: "pointer" }}>
-              <rect x={p.x - w / 2} y={p.y - 15} width={w} height={30} rx={15} fill={on ? "var(--link)" : "var(--bg)"} stroke={on ? "var(--link)" : "currentColor"} strokeWidth={1.5} />
-              <text x={p.x} y={p.y + 5} textAnchor="middle" className="geo-small" style={{ fill: on ? "var(--bg)" : "currentColor" }}>
+              <rect x={p.x - w / 2} y={p.y - 15} width={w} height={30} rx={15} fill={on ? "var(--link)" : "var(--canvas)"} stroke={on ? "var(--link)" : "currentColor"} strokeWidth={1.5} />
+              <text x={p.x} y={p.y + 5} textAnchor="middle" className="geo-small" style={{ fill: on ? "var(--canvas)" : "currentColor" }}>
                 {t}
               </text>
             </g>

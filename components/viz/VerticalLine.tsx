@@ -77,7 +77,7 @@ export function VerticalLine() {
             {ys
               .filter((y) => Math.abs(y) <= 5)
               .map((y) => (
-                <circle key={y} cx={s.x(a)} cy={s.y(y)} r={6} fill={n > 1 ? "var(--error)" : "var(--text)"} />
+                <circle key={y} cx={s.x(a)} cy={s.y(y)} r={6} fill={n > 1 ? "var(--error)" : "var(--ink)"} />
               ))}
           </>
         )}

@@ -99,9 +99,9 @@ export function Unique({ eq = "frac" }: { eq?: string }) {
         {(s) => (
           <>
             <path d={curve(e.g, -5, 5, s, 1200, 40, e.jump)} fill="none" stroke="var(--link)" strokeWidth={2.5} />
-            <line x1={s.x(-5)} x2={s.x(5)} y1={s.y(x)} y2={s.y(x)} stroke="var(--text-faint)" strokeDasharray="6 4" strokeWidth={1.5} />
+            <line x1={s.x(-5)} x2={s.x(5)} y1={s.y(x)} y2={s.y(x)} stroke="var(--ink-faint)" strokeDasharray="6 4" strokeWidth={1.5} />
             {inFrame.map((y) => (
-              <circle key={y} cx={s.x(y)} cy={s.y(x)} r={6} fill="var(--bg)" stroke="var(--success)" strokeWidth={3} />
+              <circle key={y} cx={s.x(y)} cy={s.y(x)} r={6} fill="var(--canvas)" stroke="var(--success)" strokeWidth={3} />
             ))}
           </>
         )}

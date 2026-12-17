@@ -38,7 +38,7 @@ export function RemainderPlot() {
               <circle key={x} cx={s.x(x)} cy={s.y(0)} r={4} fill="var(--success)" />
             ))}
             <line x1={s.x(a)} x2={s.x(a)} y1={s.y(0)} y2={s.y(Math.max(-20, Math.min(20, pa)))} stroke="currentColor" strokeDasharray="3 3" />
-            {Math.abs(pa) <= 20 ? <circle cx={s.x(a)} cy={s.y(pa)} r={6} fill="var(--text)" /> : null}
+            {Math.abs(pa) <= 20 ? <circle cx={s.x(a)} cy={s.y(pa)} r={6} fill="var(--ink)" /> : null}
           </>
         )}
       </Plot>

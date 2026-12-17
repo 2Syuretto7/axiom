@@ -158,12 +158,12 @@ export function ImagePre() {
               cx={60}
               cy={ay(i) + 10}
               r={r}
-              fill={selA(i) ? (mode === "image" ? "var(--link)" : "var(--success)") : "var(--bg)"}
+              fill={selA(i) ? (mode === "image" ? "var(--link)" : "var(--success)") : "var(--canvas)"}
               stroke={ringA(i) ? "var(--error)" : "currentColor"}
               strokeWidth={ringA(i) ? 2.5 : 1.3}
               strokeDasharray={ringA(i) ? "4 3" : undefined}
             />
-            <text x={60} y={ay(i) + 14} textAnchor="middle" className="geo-small" style={{ fill: selA(i) ? "var(--bg)" : "currentColor" }}>
+            <text x={60} y={ay(i) + 14} textAnchor="middle" className="geo-small" style={{ fill: selA(i) ? "var(--canvas)" : "currentColor" }}>
               {e.A[i]}
             </text>
           </g>
@@ -187,12 +187,12 @@ export function ImagePre() {
               cx={240}
               cy={by(j) + 10}
               r={r}
-              fill={selB(j) ? (mode === "image" ? "var(--success)" : "var(--link)") : "var(--bg)"}
+              fill={selB(j) ? (mode === "image" ? "var(--success)" : "var(--link)") : "var(--canvas)"}
               stroke={ringB(j) ? "var(--error)" : "currentColor"}
               strokeWidth={ringB(j) ? 2.5 : 1.3}
               strokeDasharray={ringB(j) ? "4 3" : undefined}
             />
-            <text x={240} y={by(j) + 14} textAnchor="middle" className="geo-small" style={{ fill: selB(j) ? "var(--bg)" : "currentColor" }}>
+            <text x={240} y={by(j) + 14} textAnchor="middle" className="geo-small" style={{ fill: selB(j) ? "var(--canvas)" : "currentColor" }}>
               {e.B[j]}
             </text>
           </g>

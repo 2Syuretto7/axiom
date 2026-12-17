@@ -33,8 +33,8 @@ export function Balance({ a: a0 = "5", b: b0 = "3", c: c0 = "2", d: d0 = "15" }:
         <polygon points="170,120 190,120 180,70" fill="currentColor" opacity={0.5} />
         <g style={{ transform: `rotate(${tilt}deg)`, transformOrigin: "180px 70px", transition: "transform 300ms" }} className="balance-beam">
           <line x1={40} x2={320} y1={70} y2={70} stroke="currentColor" strokeWidth={3} />
-          <rect x={30} y={40} width={90} height={28} fill="var(--bg)" stroke="var(--link)" />
-          <rect x={240} y={40} width={90} height={28} fill="var(--bg)" stroke="var(--link)" />
+          <rect x={30} y={40} width={90} height={28} fill="var(--canvas)" stroke="var(--link)" />
+          <rect x={240} y={40} width={90} height={28} fill="var(--canvas)" stroke="var(--link)" />
           <text x={75} y={59} textAnchor="middle" fontSize={14} fill="currentColor">{fmt(left)}</text>
           <text x={285} y={59} textAnchor="middle" fontSize={14} fill="currentColor">{fmt(right)}</text>
         </g>

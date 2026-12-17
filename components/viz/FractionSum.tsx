@@ -11,7 +11,7 @@ function Bar({ y, top, bottom, parts, color }: { y: number; top: number; bottom:
   return (
     <g>
       {Array.from({ length: parts }, (_, i) => (
-        <rect key={i} x={20 + i * w} y={y} width={w} height={28} fill={i < top * per ? color : "var(--bg)"} stroke="currentColor" strokeOpacity={i % per === 0 ? 0.8 : 0.25} />
+        <rect key={i} x={20 + i * w} y={y} width={w} height={28} fill={i < top * per ? color : "var(--canvas)"} stroke="currentColor" strokeOpacity={i % per === 0 ? 0.8 : 0.25} />
       ))}
     </g>
   );
@@ -37,13 +37,13 @@ export function FractionSum({ a: a0 = "1", b: b0 = "3", c: c0 = "1", d: d0 = "4"
       </Controls>
       <svg viewBox={`0 0 ${W} 120`} role="img" aria-label={`${a}/${b} and ${c}/${d}, each cut into ${L} equal pieces`}>
         <Bar y={0} top={a} bottom={b} parts={L} color="var(--link)" />
-        <Bar y={40} top={c} bottom={d} parts={L} color="var(--text-faint)" />
+        <Bar y={40} top={c} bottom={d} parts={L} color="var(--ink-faint)" />
         <g>
           {Array.from({ length: L }, (_, i) => {
             const w = (W - 40) / L;
             const first = a * (L / b);
             return (
-              <rect key={i} x={20 + i * w} y={84} width={w} height={28} fill={i < first ? "var(--link)" : i < top ? "var(--text-faint)" : "var(--bg)"} stroke="currentColor" strokeOpacity={0.35} />
+              <rect key={i} x={20 + i * w} y={84} width={w} height={28} fill={i < first ? "var(--link)" : i < top ? "var(--ink-faint)" : "var(--canvas)"} stroke="currentColor" strokeOpacity={0.35} />
             );
           })}
           {top > L ? <text x={W - 16} y={103} fontSize={13} fill="currentColor">+{top - L}</text> : null}

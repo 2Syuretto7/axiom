@@ -45,7 +45,7 @@ function Graph({ name, nodes, edges, w, h, caption }: { name: string; nodes: Nod
         })}
         {nodes.map((n) => (
           <g key={n.id}>
-            <circle cx={n.x} cy={n.y} r={r} fill="var(--bg)" stroke="currentColor" strokeWidth={1.5} />
+            <circle cx={n.x} cy={n.y} r={r} fill="var(--canvas)" stroke="currentColor" strokeWidth={1.5} />
             <text x={n.x} y={n.y + 5} textAnchor="middle" className="geo-small" style={{ fontStyle: /[a-z]/.test(n.id) ? "italic" : undefined }}>
               {n.id}
             </text>

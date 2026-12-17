@@ -86,7 +86,7 @@ export function FactorTree() {
           const leaf = !t.kids;
           return (
             <g key={i}>
-              <circle cx={x} cy={y} r={15} fill={leaf ? "var(--success-fill)" : "var(--bg)"} stroke={leaf ? "var(--success)" : "currentColor"} strokeWidth={leaf ? 2 : 1.2} />
+              <circle cx={x} cy={y} r={15} fill={leaf ? "var(--success-fill)" : "var(--canvas)"} stroke={leaf ? "var(--success)" : "currentColor"} strokeWidth={leaf ? 2 : 1.2} />
               <text x={x} y={y + 4} textAnchor="middle" className="geo-small" style={{ fontSize: t.v >= 100 ? 10 : 12 }}>
                 {t.v}
               </text>

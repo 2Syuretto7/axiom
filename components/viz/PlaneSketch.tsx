@@ -224,7 +224,7 @@ export function PlaneSketch({ set: which = "h11" }: { set?: string }) {
             </clipPath>
           </defs>
           {three ? null : ticks.map((t) => (
-            <g key={t} stroke="var(--rule, #8884)" strokeWidth={1}>
+            <g key={t} stroke="var(--hairline)" strokeWidth={1}>
               <line x1={px(t)} y1={0} x2={px(t)} y2={W} />
               <line x1={0} y1={py(t)} x2={W} y2={py(t)} />
             </g>

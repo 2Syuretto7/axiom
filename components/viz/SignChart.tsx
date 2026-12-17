@@ -45,8 +45,8 @@ export function SignChart({ p: p0 = "-1", q: q0 = "3" }: Record<string, string>)
                 <line key={r.name} x1={s.x(r.from)} x2={s.x(r.to)} y1={s.y(0)} y2={s.y(0)} stroke="var(--success)" strokeWidth={8} opacity={0.6} />
               ))}
             <path d={curve(f, -8, 8, s)} fill="none" stroke="var(--link)" strokeWidth={2} />
-            <circle cx={s.x(p)} cy={s.y(0)} r={5} fill="var(--bg)" stroke="currentColor" strokeWidth={2} />
-            <circle cx={s.x(q)} cy={s.y(0)} r={5} fill="var(--bg)" stroke="currentColor" strokeWidth={2} />
+            <circle cx={s.x(p)} cy={s.y(0)} r={5} fill="var(--canvas)" stroke="currentColor" strokeWidth={2} />
+            <circle cx={s.x(q)} cy={s.y(0)} r={5} fill="var(--canvas)" stroke="currentColor" strokeWidth={2} />
           </>
         )}
       </Plot>

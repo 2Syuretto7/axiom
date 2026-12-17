@@ -23,7 +23,7 @@ export function CompleteSquare({ b: b0 = "6", c: c0 = "5" }: Record<string, stri
       </Controls>
       <p className="mono-line">x² + {fmt(b)}x {c < 0 ? "−" : "+"} {fmt(Math.abs(c))} = 0</p>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} style={{ maxWidth: "100%" }} role="img" aria-label={`An x by x square with two strips ${h} wide, and a missing ${h} by ${h} corner`}>
-        <rect x={off} y={off} width={X * u} height={X * u} fill="var(--text-faint)" opacity={0.35} stroke="currentColor" />
+        <rect x={off} y={off} width={X * u} height={X * u} fill="var(--ink-faint)" opacity={0.35} stroke="currentColor" />
         <rect x={off + X * u} y={off} width={h * u} height={X * u} fill="var(--link)" opacity={0.45} stroke="currentColor" />
         <rect x={off} y={off + X * u} width={X * u} height={h * u} fill="var(--link)" opacity={0.45} stroke="currentColor" />
         <rect x={off + X * u} y={off + X * u} width={h * u} height={h * u} fill="var(--success)" opacity={0.3} stroke="currentColor" strokeDasharray="4 3" />

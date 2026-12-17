@@ -95,7 +95,7 @@ export function Compose() {
         {[A, B, C].map((set, k) =>
           set.map((v, i) => (
             <g key={`${k}${v}`}>
-              <circle cx={colX[k]} cy={rowY(i)} r={11} fill="var(--bg)" stroke="currentColor" strokeWidth={1.5} />
+              <circle cx={colX[k]} cy={rowY(i)} r={11} fill="var(--canvas)" stroke="currentColor" strokeWidth={1.5} />
               <text x={colX[k]} y={rowY(i) + 4} textAnchor="middle" className="geo-small">
                 {v}
               </text>

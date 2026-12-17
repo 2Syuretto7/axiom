@@ -153,13 +153,13 @@ export function InverseGraph({ fn = "lin" }: { fn?: string }) {
               <line x1={s.x(-5)} y1={s.y(-5)} x2={s.x(5)} y2={s.y(5)} stroke="currentColor" opacity={0.3} strokeDasharray="2 4" />
               <path d={mirror} fill="none" stroke="var(--success)" strokeWidth={2} strokeDasharray="7 5" />
               <path d={curve(g, e.lo, e.hi, s, 600, 40)} fill="none" stroke="var(--link)" strokeWidth={2.5} />
-              <line x1={s.x(-5)} x2={s.x(5)} y1={s.y(y)} y2={s.y(y)} stroke="var(--text-faint)" strokeDasharray="6 4" strokeWidth={1.5} opacity={inB ? 1 : 0.35} />
+              <line x1={s.x(-5)} x2={s.x(5)} y1={s.y(y)} y2={s.y(y)} stroke="var(--ink-faint)" strokeDasharray="6 4" strokeWidth={1.5} opacity={inB ? 1 : 0.35} />
               {sols
                 .filter((x) => Math.abs(x) <= 5)
                 .map((x) => (
                   <g key={x}>
-                    <circle cx={s.x(x)} cy={s.y(y)} r={6} fill="var(--bg)" stroke="var(--link)" strokeWidth={3} />
-                    <circle cx={s.x(y)} cy={s.y(x)} r={5} fill="var(--bg)" stroke="var(--success)" strokeWidth={2.5} />
+                    <circle cx={s.x(x)} cy={s.y(y)} r={6} fill="var(--canvas)" stroke="var(--link)" strokeWidth={3} />
+                    <circle cx={s.x(y)} cy={s.y(x)} r={5} fill="var(--canvas)" stroke="var(--success)" strokeWidth={2.5} />
                   </g>
                 ))}
             </>

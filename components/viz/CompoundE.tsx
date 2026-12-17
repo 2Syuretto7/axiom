@@ -82,7 +82,7 @@ export function CompoundE() {
                 <path d={curve((x) => 1 + x, -2, 2, s)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeDasharray="5 4" opacity={0.45} />
                 <path d={curve((x) => 1 + k * x, -2, 2, s)} fill="none" stroke="var(--success)" strokeWidth={1.5} />
                 <path d={curve((x) => a ** x, -2, 2, s)} fill="none" stroke="var(--link)" strokeWidth={2.5} />
-                <circle cx={s.x(0)} cy={s.y(1)} r={5} fill="var(--text)" />
+                <circle cx={s.x(0)} cy={s.y(1)} r={5} fill="var(--ink)" />
               </>
             )}
           </Plot>

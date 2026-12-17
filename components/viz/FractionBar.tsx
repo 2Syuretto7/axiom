@@ -34,7 +34,7 @@ export function FractionBar({ m: m0 = "3", n: n0 = "4", refine = "" }: Record<st
                 y={bar * 46}
                 width={w}
                 height={36}
-                fill={idx < shaded ? "var(--link)" : "var(--bg)"}
+                fill={idx < shaded ? "var(--link)" : "var(--canvas)"}
                 stroke={i % k === 0 ? "currentColor" : "currentColor"}
                 strokeOpacity={i % k === 0 ? 0.8 : 0.3}
               />

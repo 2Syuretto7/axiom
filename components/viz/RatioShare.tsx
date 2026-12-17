@@ -23,7 +23,7 @@ export function RatioShare({ a: a0 = "2", b: b0 = "3", total: t0 = "500" }: Reco
       <svg viewBox={`0 0 ${W} 70`} role="img" aria-label={`₹${total} shared in the ratio ${a} to ${b}`}>
         {Array.from({ length: a + b }, (_, i) => (
           <g key={i}>
-            <rect x={20 + i * w} y={0} width={w} height={36} fill={i < a ? "var(--link)" : "var(--text-faint)"} stroke="var(--bg)" strokeWidth={2} />
+            <rect x={20 + i * w} y={0} width={w} height={36} fill={i < a ? "var(--link)" : "var(--ink-faint)"} stroke="var(--canvas)" strokeWidth={2} />
             <text x={20 + i * w + w / 2} y={58} fontSize={12} textAnchor="middle" fill="currentColor" opacity={0.7}>
               {fmt(part)}
             </text>

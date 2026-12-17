@@ -85,7 +85,7 @@ export function TrigSolve() {
             <path d={curve(F[fn], -6.6, 6.6, s, 1200, 50, 3)} fill="none" stroke="var(--link)" strokeWidth={2.5} />
             <line x1={s.x(-6.6)} x2={s.x(6.6)} y1={s.y(val)} y2={s.y(val)} stroke="var(--success)" strokeWidth={1.5} />
             {shown.map((x) => (
-              <circle key={x} cx={s.x(x)} cy={s.y(val)} r={alpha !== null && Math.abs(x - alpha) < 1e-6 ? 7 : 4.5} fill={alpha !== null && Math.abs(x - alpha) < 1e-6 ? "var(--text)" : "var(--success)"} />
+              <circle key={x} cx={s.x(x)} cy={s.y(val)} r={alpha !== null && Math.abs(x - alpha) < 1e-6 ? 7 : 4.5} fill={alpha !== null && Math.abs(x - alpha) < 1e-6 ? "var(--ink)" : "var(--success)"} />
             ))}
           </>
         )}

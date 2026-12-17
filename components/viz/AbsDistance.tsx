@@ -43,8 +43,8 @@ export function AbsDistance({ a: a0 = "2", r: r0 = "3" }: Record<string, string>
             {n % 2 === 0 ? <text x={x(n)} y={76} textAnchor="middle" fontSize={11} fill="currentColor" opacity={0.7}>{fmt(n)}</text> : null}
           </g>
         ))}
-        <circle cx={x(a - r)} cy={50} r={6} fill="var(--bg)" stroke="var(--success)" strokeWidth={2} />
-        <circle cx={x(a + r)} cy={50} r={6} fill="var(--bg)" stroke="var(--success)" strokeWidth={2} />
+        <circle cx={x(a - r)} cy={50} r={6} fill="var(--canvas)" stroke="var(--success)" strokeWidth={2} />
+        <circle cx={x(a + r)} cy={50} r={6} fill="var(--canvas)" stroke="var(--success)" strokeWidth={2} />
         <circle cx={x(a)} cy={50} r={5} fill="var(--link)" />
         <path d={`M${x(Math.min(a, t))} 26 H ${x(Math.max(a, t))}`} stroke="var(--link)" strokeWidth={2} />
         <text x={(x(a) + x(t)) / 2} y={20} textAnchor="middle" fontSize={12} fill="currentColor">{fmt(d)}</text>
