@@ -89,7 +89,7 @@ export function Digraph({ m, added, size = 260 }: { m: M; added?: M; size?: numb
       )}
       {N.map((x, i) => (
         <g key={x}>
-          <circle cx={pos[i].x} cy={pos[i].y} r={r} fill="var(--bg)" stroke="currentColor" strokeWidth={1.5} />
+          <circle cx={pos[i].x} cy={pos[i].y} r={r} fill="var(--canvas)" stroke="currentColor" strokeWidth={1.5} />
           <text x={pos[i].x} y={pos[i].y + 5} textAnchor="middle" className="geo-small">
             {x}
           </text>

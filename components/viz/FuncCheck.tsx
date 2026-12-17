@@ -83,7 +83,7 @@ export function FuncCheck() {
           )}
           {A.map((x, i) => (
             <g key={x}>
-              <circle cx={60} cy={ay(i)} r={12} fill="var(--bg)" stroke={outs[i].length === 1 ? "currentColor" : "var(--error)"} strokeWidth={outs[i].length === 1 ? 1.5 : 2.5} />
+              <circle cx={60} cy={ay(i)} r={12} fill="var(--canvas)" stroke={outs[i].length === 1 ? "currentColor" : "var(--error)"} strokeWidth={outs[i].length === 1 ? 1.5 : 2.5} />
               <text x={60} y={ay(i) + 4} textAnchor="middle" className="geo-small">
                 {x}
               </text>
@@ -91,7 +91,7 @@ export function FuncCheck() {
           ))}
           {B.map((y, j) => (
             <g key={y}>
-              <circle cx={240} cy={by(j)} r={12} fill="var(--bg)" stroke="currentColor" strokeWidth={1.5} />
+              <circle cx={240} cy={by(j)} r={12} fill="var(--canvas)" stroke="currentColor" strokeWidth={1.5} />
               <text x={240} y={by(j) + 4} textAnchor="middle" className="geo-small">
                 {y}
               </text>

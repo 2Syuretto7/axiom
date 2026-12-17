@@ -96,7 +96,7 @@ function ShiftSubtract({ n, x }: { n: number; x: number }) {
           const inner = k >= 1;
           return (
             <g key={`s${k}`}>
-              <rect x={50 + k * box + 2} y={2} width={box - 4} height={box - 4} rx={4} fill={inner ? "var(--text-faint)" : "var(--link)"} opacity={inner ? 0.18 : 0.3} />
+              <rect x={50 + k * box + 2} y={2} width={box - 4} height={box - 4} rx={4} fill={inner ? "var(--ink-faint)" : "var(--link)"} opacity={inner ? 0.18 : 0.3} />
               <text x={50 + k * box + box / 2} y={box / 2 + 5} textAnchor="middle" className="geo-small">
                 {xp(k)}
               </text>
@@ -107,7 +107,7 @@ function ShiftSubtract({ n, x }: { n: number; x: number }) {
           const inner = k + 1 <= n - 1;
           return (
             <g key={`t${k}`}>
-              <rect x={50 + (k + 1) * box + 2} y={box + 24 + 2} width={box - 4} height={box - 4} rx={4} fill={inner ? "var(--text-faint)" : "var(--success)"} opacity={inner ? 0.18 : 0.35} />
+              <rect x={50 + (k + 1) * box + 2} y={box + 24 + 2} width={box - 4} height={box - 4} rx={4} fill={inner ? "var(--ink-faint)" : "var(--success)"} opacity={inner ? 0.18 : 0.35} />
               <text x={50 + (k + 1) * box + box / 2} y={box + 24 + box / 2 + 5} textAnchor="middle" className="geo-small">
                 {xp(k + 1)}
               </text>

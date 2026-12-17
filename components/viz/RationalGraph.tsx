@@ -43,7 +43,7 @@ export function RationalGraph() {
             ))}
             <path d={curve(f, -7, 7, s, 1400, 40, 8)} fill="none" stroke="var(--link)" strokeWidth={2.5} />
             {holes.map((h) => (
-              <circle key={h} cx={s.x(h)} cy={s.y(holeY(h))} r={5} fill="var(--bg)" stroke="var(--link)" strokeWidth={2} />
+              <circle key={h} cx={s.x(h)} cy={s.y(holeY(h))} r={5} fill="var(--canvas)" stroke="var(--link)" strokeWidth={2} />
             ))}
             {zeroShown ? <circle cx={s.x(r)} cy={s.y(0)} r={5} fill="var(--success)" /> : null}
           </>

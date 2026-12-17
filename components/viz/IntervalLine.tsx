@@ -59,7 +59,7 @@ export function IntervalLine({ a: a0 = "-2", b: b0 = "3", c: c0 = "9" }: Record<
             {n % 2 === 0 ? <text x={x(n)} y={56} textAnchor="middle" fontSize={11} fill="currentColor" opacity={0.7}>{fmt(n)}</text> : null}
           </g>
         ))}
-        {a !== 0 && bound >= LO && bound <= HI ? <circle cx={x(bound)} cy={30} r={7} fill={closed ? "var(--link)" : "var(--bg)"} stroke="var(--link)" strokeWidth={2} /> : null}
+        {a !== 0 && bound >= LO && bound <= HI ? <circle cx={x(bound)} cy={30} r={7} fill={closed ? "var(--link)" : "var(--canvas)"} stroke="var(--link)" strokeWidth={2} /> : null}
         <path d={`M${x(t)} 8 l -6 -8 h 12 z`} fill={ok ? "var(--success)" : "var(--error)"} />
       </svg>
       <Controls>

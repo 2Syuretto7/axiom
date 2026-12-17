@@ -9,6 +9,7 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { rehypeBlocks } from "./blocks";
 
 const root = path.join(process.cwd(), "content", "lessons");
 
@@ -74,10 +75,10 @@ export async function loadLesson(course: string, id: string) {
       .use(remarkRehype, { allowDangerousHtml: true })
       .use(rehypeRaw)
       .use(rehypeKatex)
+      .use(rehypeBlocks)
       .use(rehypeStringify)
       .process(parts),
   );
-  // A paragraph that opens with a bold run-in head (Proof., Remark.) is marked, so it is set flush.
-  const marked = html.replaceAll("<p><strong>", '<p class="run-in"><strong>');
-  return { meta: data as LessonMeta, parts: splitParts(marked) };
+  return { meta: data as LessonMeta, parts: splitParts(html) };
 }
+

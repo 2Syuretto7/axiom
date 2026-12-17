@@ -1,12 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 
-const KEY = "axiom-lesson";
-const FIRST = { href: "/courses/C0.1/L0.1.1.1", title: "Counting and place value" };
+// The lesson the learner is on, remembered in this browser, so "Lesson" always opens it.
 
-type Place = { href: string; title: string };
+const KEY = "axiom-lesson";
+const EVENT = "axiom-lesson";
+export const FIRST_LESSON = { href: "/courses/C0.1/L0.1.1.1", title: "Counting and place value" };
+
+export type Place = { href: string; title: string };
 
 function read(): string {
   try {
@@ -18,45 +20,41 @@ function read(): string {
 
 function subscribe(change: () => void) {
   window.addEventListener("storage", change);
-  window.addEventListener("axiom-lesson", change);
+  window.addEventListener(EVENT, change);
   return () => {
     window.removeEventListener("storage", change);
-    window.removeEventListener("axiom-lesson", change);
+    window.removeEventListener(EVENT, change);
   };
 }
 
-function useMyLesson(): Place {
+/** The remembered place, or null before the browser has been read or when nothing is kept. */
+export function useStoredLesson(): Place | null {
   const raw = useSyncExternalStore(subscribe, read, () => "");
   try {
     const place = JSON.parse(raw) as Place;
     if (place.href && place.title) return place;
   } catch {}
-  return FIRST;
+  return null;
 }
 
-/** Remembers the lesson the learner is on, so every "My lesson" link goes straight to it. */
+export function useMyLesson(): Place {
+  return useStoredLesson() ?? FIRST_LESSON;
+}
+
+export function forgetLesson() {
+  try {
+    localStorage.removeItem(KEY);
+    window.dispatchEvent(new Event(EVENT));
+  } catch {}
+}
+
+/** Remembers the lesson the learner is on. */
 export function RememberLesson({ href, title }: Place) {
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify({ href, title }));
-      window.dispatchEvent(new Event("axiom-lesson"));
+      window.dispatchEvent(new Event(EVENT));
     } catch {}
   }, [href, title]);
   return null;
-}
-
-/** A link straight to the learner's current lesson; the first lesson until they have opened one. */
-export function MyLessonLink({ className, withTitle = false }: { className?: string; withTitle?: boolean }) {
-  const place = useMyLesson();
-  return (
-    <Link href={place.href} className={className}>
-      {withTitle ? (
-        <>
-          My lesson <span className="chevron" aria-hidden="true">›</span>
-        </>
-      ) : (
-        "My lesson"
-      )}
-    </Link>
-  );
 }

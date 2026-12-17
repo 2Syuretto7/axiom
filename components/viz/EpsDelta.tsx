@@ -67,7 +67,7 @@ export function EpsDelta() {
               <rect x={s.x(q.c - del)} y={s.y(y1)} width={s.x(q.c + del) - s.x(q.c - del)} height={s.y(y0) - s.y(y1)} fill="var(--link)" opacity={0.1} />
               <polyline points={pts(x0, x1)} fill="none" stroke="currentColor" opacity={0.35} strokeWidth={2} />
               <polyline points={pts(q.c - del, q.c + del)} fill="none" stroke={wins ? "var(--success)" : "var(--error)"} strokeWidth={3} />
-              <circle cx={s.x(q.c)} cy={s.y(q.L)} r={5} fill="var(--bg)" stroke="currentColor" strokeWidth={2} />
+              <circle cx={s.x(q.c)} cy={s.y(q.L)} r={5} fill="var(--canvas)" stroke="currentColor" strokeWidth={2} />
             </>
           );
         }}

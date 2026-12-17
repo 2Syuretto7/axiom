@@ -24,7 +24,7 @@ export function SquareIdentity({ a: a0 = "5", b: b0 = "2", mode: m0 = "sum" }: R
           <Stepper label="b" value={b} min={1} max={5} onChange={setB} />
         </Controls>
         <svg viewBox={`0 0 ${s * u + 2 * off} ${s * u + 2 * off}`} width={s * u + 2 * off} style={{ maxWidth: "100%" }} role="img" aria-label={`A square of side ${s} split into ${a} squared, two ${a} by ${b} rectangles and ${b} squared`}>
-          <rect x={off} y={off} width={a * u} height={a * u} fill="var(--text-faint)" opacity={0.35} stroke="currentColor" />
+          <rect x={off} y={off} width={a * u} height={a * u} fill="var(--ink-faint)" opacity={0.35} stroke="currentColor" />
           <rect x={off + a * u} y={off} width={b * u} height={a * u} fill="var(--link)" opacity={0.45} stroke="currentColor" />
           <rect x={off} y={off + a * u} width={a * u} height={b * u} fill="var(--link)" opacity={0.45} stroke="currentColor" />
           <rect x={off + a * u} y={off + a * u} width={b * u} height={b * u} fill="var(--success)" opacity={0.45} stroke="currentColor" />

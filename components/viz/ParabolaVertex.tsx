@@ -35,7 +35,7 @@ export function ParabolaVertex() {
             {roots.map((r) => (
               <circle key={r} cx={s.x(r)} cy={s.y(0)} r={5} fill="var(--success)" />
             ))}
-            <circle cx={s.x(h)} cy={s.y(k)} r={6} fill="var(--text)" />
+            <circle cx={s.x(h)} cy={s.y(k)} r={6} fill="var(--ink)" />
           </>
         )}
       </Plot>

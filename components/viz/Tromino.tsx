@@ -65,7 +65,7 @@ export function Tromino() {
                 y={y * c}
                 width={c}
                 height={c}
-                fill={isHole ? "currentColor" : t === undefined ? "var(--bg)" : `hsl(${hue(t)} 65% 55% / 0.55)`}
+                fill={isHole ? "currentColor" : t === undefined ? "var(--canvas)" : `hsl(${hue(t)} 65% 55% / 0.55)`}
                 stroke="currentColor"
                 strokeOpacity={0.25}
                 style={{ cursor: "pointer" }}

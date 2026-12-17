@@ -100,7 +100,7 @@ export function Dominoes() {
         <Choice label="Statement P(n)" value={key} onChange={choose} options={Object.entries(CLAIMS).map(([v, q]) => ({ value: v, label: q.label }))} />
       </Controls>
       <div style={{ display: "flex", justifyContent: "center", margin: "6px 0 10px" }}>
-        <button type="button" className="choice-option" style={{ border: "1px solid var(--border-input)", padding: "6px 14px" }} onClick={push} disabled={running}>
+        <button type="button" className="choice-option" style={{ border: "1px solid var(--input)", padding: "6px 14px" }} onClick={push} disabled={running}>
           Push the first domino, P({c.base})
         </button>
       </div>

@@ -10,15 +10,24 @@ Next.js (App Router) and TypeScript, hosted on Vercel. Neon Postgres will hold s
 
 ## Look and feel
 
-The frontend follows the UI/UX specification: two themes, Dark (the default) and Light,
-flipped by one button in the header and kept in this browser, near-black surfaces, hairline structure, Geist and Geist Mono, square controls
-with 2 px corners, one cobalt accent in place of the specification's violet, and the "burn"
-headline reveal with a reduced-motion fallback. Tokens are CSS custom properties at the top of
-`app/globals.css`; components use the semantic tokens (`--bg`, `--text`, `--border`, `--link`),
-never raw colours. Tables become stacked key and value rows below 1024 px. Text follows a good printed
-textbook: titles, headings and displayed equations are centred; running text sits in a centred
-column, justified and hyphenated, with indented paragraphs; tables and lists align as they would
-in print.
+The frontend follows the Frontend UI/UX specification of 17 December 2026: a quiet, engineered
+document, dark first, monochrome with one cyan accent (OKLCH hue 212), square, drawn with 1 px
+hairlines, in Geist and Geist Mono. It is built with Tailwind CSS 4; the specification's token
+layer is at the top of `app/globals.css`, and components use the semantic tokens (`bg-canvas`,
+`text-ink-faint`, `border-hairline`), never raw colours. Lesson text is styled in `app/lesson.css`
+and the visualisations' own pieces in `app/viz.css`.
+
+- **Shell.** A fixed 56 px top bar: the wordmark (home) on the left, Programmes, Lesson and
+  Settings on the right from 768 px, and a Menu that drops down below that. Signed-out pages show
+  the wordmark alone.
+- **Themes.** Dark (the default), Light or Match device, chosen in Settings and kept in this
+  browser. An inline script applies the choice before first paint.
+- **Lessons.** A 680 px reading column. `lib/blocks.ts` turns each `<div class="block ...">` into
+  a framed block whose run-in head becomes its mono label (EXAMPLE 2 · a median), each
+  `<details>` into a SHOW ANSWER line, and each table into a scrolling wrapper.
+- **Motion.** The headline burn, label roll, button wipe and menu drop run only without
+  reduced motion.
+- **Focus.** As the specification's owner chose, nothing shows keyboard focus.
 
 ## Commands
 
@@ -31,13 +40,14 @@ in print.
 ## Pages
 
 - `/`: the title and a "My lesson" button that opens the lesson you are on (remembered in this browser).
-- `/programmes`: a contents list of the six programmes and their courses.
+- `/programmes`: the six programmes and their courses, with how much of each is written.
 - `/courses/<code>`: a course's textbooks (only those Arnav has provided, never others), what it needs and what uses it, and its units
   and lessons (from `lib/units.ts`).
 - `/courses/<code>/<lesson>`: a lesson, written in Markdown in `content/lessons/<code>/<lesson>.md`
   with LaTeX mathematics (rendered by KaTeX at build time), blocks as `<div class="block definition">`
   and similar, and solutions in `<details>`. Put display formulas on their
   own lines with a blank line either side (a one-line `$$…$$` is turned into a display block). Keep `katex` at the same version as `rehype-katex`'s.
+- `/settings`: the theme, the place this device remembers, and sign-out.
 - `/signin`: sign-in, or the one-time sign-up while no account exists.
 - `/api/health`: returns `{ "ok": true }`.
 
@@ -82,3 +92,6 @@ only that page, `/api/health`, icons, the manifest and built assets are open.
 - **Connections in prose.** A lesson's links to earlier and later work are written into its Recall
   and Bridge sections, as a textbook would, not listed. The page ends with the next lesson.
 - No explain-it-back or teach-it-back exercises.
+- **Sources at the end.** An exercise taken from a textbook names its source at the end of the
+  question, in brackets: "... find two more perfect numbers. (Velleman, Introduction, exercise 5)".
+  Never at the start.

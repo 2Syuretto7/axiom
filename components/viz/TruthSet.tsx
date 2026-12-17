@@ -69,8 +69,8 @@ export function TruthSet() {
           ? s.real.segs.map((g, i) => (
               <g key={i}>
                 <line x1={clampX(g.a)} y1={35} x2={clampX(g.b)} y2={35} stroke="var(--link)" strokeWidth={5} />
-                {Number.isFinite(g.a) ? <circle cx={X(g.a)} cy={35} r={5} fill={g.openA ? "var(--bg-raised)" : "var(--link)"} stroke="var(--link)" strokeWidth={2} /> : null}
-                {Number.isFinite(g.b) ? <circle cx={X(g.b)} cy={35} r={5} fill={g.openB ? "var(--bg-raised)" : "var(--link)"} stroke="var(--link)" strokeWidth={2} /> : null}
+                {Number.isFinite(g.a) ? <circle cx={X(g.a)} cy={35} r={5} fill={g.openA ? "var(--raised)" : "var(--link)"} stroke="var(--link)" strokeWidth={2} /> : null}
+                {Number.isFinite(g.b) ? <circle cx={X(g.b)} cy={35} r={5} fill={g.openB ? "var(--raised)" : "var(--link)"} stroke="var(--link)" strokeWidth={2} /> : null}
               </g>
             ))
           : null}

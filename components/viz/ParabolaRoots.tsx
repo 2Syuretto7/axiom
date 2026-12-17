@@ -31,7 +31,7 @@ export function ParabolaRoots({ p: p0 = "-1", q: q0 = "3" }: Record<string, stri
             <path d={curve(f, -8, 8, s)} fill="none" stroke="var(--link)" strokeWidth={2} />
             <circle cx={s.x(p)} cy={s.y(0)} r={5} fill="var(--success)" />
             <circle cx={s.x(q)} cy={s.y(0)} r={5} fill="var(--success)" />
-            {Math.abs(fx) <= 12 ? <circle cx={s.x(x)} cy={s.y(fx)} r={5} fill="var(--text)" /> : null}
+            {Math.abs(fx) <= 12 ? <circle cx={s.x(x)} cy={s.y(fx)} r={5} fill="var(--ink)" /> : null}
             <line x1={s.x(x)} x2={s.x(x)} y1={s.y(0)} y2={s.y(Math.max(-12, Math.min(12, fx)))} stroke="currentColor" strokeDasharray="3 3" opacity={0.6} />
           </>
         )}
