@@ -36,7 +36,7 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
   return (
     <Frame className="flex-1 pt-12 pb-20 sm:pt-20">
       <RememberLesson href={`/courses/${code}/${id}`} title={place.lesson.title} />
-      <article className="max-w-reading">
+      <article className="lesson-page max-w-[760px]">
         <header className="border-b border-hairline pb-10">
           <Eyebrow>
             {code} · Lesson {position + 1} of {sequence.length} · {lesson.meta.minutes} min
@@ -82,7 +82,7 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
               <p className="mt-3 text-lead text-ink-secondary">This is the last lesson of {course.title}.</p>
             </>
           )}
-          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-small">
+          <p className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-small">
             {previous && lessonExists(code, previous.id) ? (
               <Link
                 href={`/courses/${code}/${previous.id}`}
