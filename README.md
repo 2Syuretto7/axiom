@@ -22,7 +22,9 @@ and the visualisations' own pieces in `app/viz.css`.
   the wordmark alone.
 - **Themes.** Dark (the default), Light or Match device, chosen in Settings and kept in this
   browser. An inline script applies the choice before first paint.
-- **Lessons.** A 680 px reading column. `lib/blocks.ts` turns each `<div class="block ...">` into
+- **Lessons.** Set as a printed textbook, as before the new design: a centred 760 px column;
+  the title, headings, displayed formulas, tables and visualisations centred; running text
+  justified and hyphenated, with indented paragraphs. `lib/blocks.ts` turns each `<div class="block ...">` into
   a framed block whose run-in head becomes its mono label (EXAMPLE 2 · a median), each
   `<details>` into a SHOW ANSWER line, and each table into a scrolling wrapper.
 - **Motion.** The headline burn, label roll, button wipe and menu drop run only without
