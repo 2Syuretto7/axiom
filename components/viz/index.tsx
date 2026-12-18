@@ -195,6 +195,11 @@ import { CrossProduct } from "./CrossProduct";
 import { LinePlane } from "./LinePlane";
 import { QuadricSurface } from "./QuadricSurface";
 import { SpaceCoordinates } from "./SpaceCoordinates";
+import { SpaceCurve } from "./SpaceCurve";
+import { TangentVector } from "./TangentVector";
+import { OsculatingCircle } from "./OsculatingCircle";
+import { AccelerationParts } from "./AccelerationParts";
+import { KeplerOrbit } from "./KeplerOrbit";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -393,4 +398,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "line-plane": LinePlane,
   "quadric-surface": QuadricSurface,
   "space-coordinates": SpaceCoordinates,
+  "space-curve": SpaceCurve,
+  "tangent-vector": TangentVector,
+  "osculating-circle": OsculatingCircle,
+  "acceleration-parts": AccelerationParts,
+  "kepler-orbit": KeplerOrbit,
 };
