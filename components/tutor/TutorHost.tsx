@@ -4,9 +4,13 @@ import { useEffect } from "react";
 import { TutorPanel } from "./TutorPanel";
 import { useTutor } from "./TutorContext";
 
+/** A speech bubble, drawn like the other line icons: 1.5 px stroke, square caps, currentColor. */
+const ASK_ICON =
+  '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true" focusable="false"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" stroke-linejoin="miter"/><path d="M5.5 6.75h5"/></svg>';
+
 /**
  * The tutor on a lesson page: it mounts the panel when open, and gives each exercise of the
- * lesson an "Ask the tutor" button, which makes that question the active one.
+ * lesson an "Ask the tutor" icon, which makes that question the active one.
  */
 export function TutorHost({ lessonId, questions }: { lessonId: string; questions: number[] }) {
   const { registerHost, open, active, setActive } = useTutor();
@@ -34,10 +38,12 @@ export function TutorHost({ lessonId, questions }: { lessonId: string; questions
       Array.from(ol.children).forEach((li, i) => {
         const number = first + i;
         if (!questions.includes(number)) return;
+        // A small icon at the end of the question's text: an icon to look at, not a button.
         const button = document.createElement("button");
         button.type = "button";
         button.className = "tutor-ask-question";
-        button.textContent = "Ask the tutor";
+        button.innerHTML = ASK_ICON;
+        button.title = "Ask the tutor";
         button.setAttribute("aria-label", `Ask the tutor about question ${number}`);
         button.addEventListener("click", () =>
           setActive(
@@ -45,7 +51,8 @@ export function TutorHost({ lessonId, questions }: { lessonId: string; questions
             { open: true },
           ),
         );
-        li.append(button);
+        const lastText = li.querySelector(":scope > p:last-of-type") ?? li;
+        lastText.append(" ", button);
         added.push(button);
       });
     }
