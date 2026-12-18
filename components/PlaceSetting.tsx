@@ -10,8 +10,8 @@ export function PlaceSetting() {
     <div>
       <p className="max-w-measure text-ink-secondary" aria-live="polite">
         {stored
-          ? `This device remembers your place: ${stored.title}. My lesson on the home page opens it.`
-          : "This device has no place kept yet. My lesson on the home page opens the first lesson until you open another."}
+          ? `This device remembers your place: ${stored.title}. Learn on the home page opens it.`
+          : "This device has no place kept yet. Learn on the home page opens the first lesson until you open another."}
       </p>
       {stored ? (
         <div className="mt-5">

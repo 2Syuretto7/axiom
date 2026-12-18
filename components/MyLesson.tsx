@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 
-// The lesson the learner is on, remembered in this browser, so "My lesson" always opens it.
+// The lesson the learner is on, remembered in this browser, so "Learn" always opens it.
 
 const KEY = "axiom-lesson";
 const EVENT = "axiom-lesson";
