@@ -318,6 +318,38 @@ import { DivisorLattice } from "./DivisorLattice";
 import { MertensWalk } from "./MertensWalk";
 import { HyperbolaPoints } from "./HyperbolaPoints";
 import { WeekdayFinder } from "./WeekdayFinder";
+import { PhiArray } from "./PhiArray";
+import { ReducedResidues } from "./ReducedResidues";
+import { FractionDenominators } from "./FractionDenominators";
+import { OrderGrid } from "./OrderGrid";
+import { OrderCount } from "./OrderCount";
+import { PrimitiveRootCensus } from "./PrimitiveRootCensus";
+import { IndexTable } from "./IndexTable";
+import { ResidueSquares } from "./ResidueSquares";
+import { GaussLemma } from "./GaussLemma";
+import { ReciprocityLattice } from "./ReciprocityLattice";
+import { HenselLift } from "./HenselLift";
+import { JacobiSteps } from "./JacobiSteps";
+import { RsaToy } from "./RsaToy";
+import { KnapsackCipher } from "./KnapsackCipher";
+import { ElGamalToy } from "./ElGamalToy";
+import { AbundancyPlot } from "./AbundancyPlot";
+import { AliquotChain } from "./AliquotChain";
+import { FermatFactors } from "./FermatFactors";
+import { PythagoreanTriples } from "./PythagoreanTriples";
+import { FermatNearMiss } from "./FermatNearMiss";
+import { TwoSquaresCircle } from "./TwoSquaresCircle";
+import { FourSquaresDescent } from "./FourSquaresDescent";
+import { FibonacciGcd } from "./FibonacciGcd";
+import { Zeckendorf } from "./Zeckendorf";
+import { CfConvergents } from "./CfConvergents";
+import { CfExpansion } from "./CfExpansion";
+import { PellSolver } from "./PellSolver";
+import { FordCircles } from "./FordCircles";
+import { ApproxQuality } from "./ApproxQuality";
+import { PollardRho } from "./PollardRho";
+import { CoinFlip } from "./CoinFlip";
+import { PrimeCounting } from "./PrimeCounting";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -639,4 +671,36 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "mertens-walk": MertensWalk,
   "hyperbola-points": HyperbolaPoints,
   "weekday-finder": WeekdayFinder,
+  "phi-array": PhiArray,
+  "reduced-residues": ReducedResidues,
+  "fraction-denominators": FractionDenominators,
+  "order-grid": OrderGrid,
+  "order-count": OrderCount,
+  "primitive-root-census": PrimitiveRootCensus,
+  "index-table": IndexTable,
+  "residue-squares": ResidueSquares,
+  "gauss-lemma": GaussLemma,
+  "reciprocity-lattice": ReciprocityLattice,
+  "hensel-lift": HenselLift,
+  "jacobi-steps": JacobiSteps,
+  "rsa-toy": RsaToy,
+  "knapsack-cipher": KnapsackCipher,
+  "elgamal-toy": ElGamalToy,
+  "abundancy-plot": AbundancyPlot,
+  "aliquot-chain": AliquotChain,
+  "fermat-factors": FermatFactors,
+  "pythagorean-triples": PythagoreanTriples,
+  "fermat-near-miss": FermatNearMiss,
+  "two-squares-circle": TwoSquaresCircle,
+  "four-squares-descent": FourSquaresDescent,
+  "fibonacci-gcd": FibonacciGcd,
+  "zeckendorf": Zeckendorf,
+  "cf-convergents": CfConvergents,
+  "cf-expansion": CfExpansion,
+  "pell-solver": PellSolver,
+  "ford-circles": FordCircles,
+  "approx-quality": ApproxQuality,
+  "pollard-rho": PollardRho,
+  "coin-flip": CoinFlip,
+  "prime-counting": PrimeCounting,
 };
