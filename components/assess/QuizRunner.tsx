@@ -67,7 +67,7 @@ export function QuizRunner({
           <p className="mt-3 max-w-measure text-ink-secondary">
             {result.passed
               ? "Passed. This unit is complete, and its questions will come back in your reviews to keep them fresh."
-              : `Not yet: ${result.pass} of ${result.outOf} passes. Read the worked answers below, look back at the lessons they point to, and take the quiz again when you are ready.`}
+              : `Not yet: ${result.pass} of ${result.outOf} passes. Read the worked answers below and look back at the lessons they point to. The questions you missed come back in review tomorrow, and your plan brings the retake two days from now.`}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-6">
             {result.passed && next ? <ArrowLink href={next.href}>{next.title}</ArrowLink> : null}

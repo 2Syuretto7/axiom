@@ -1,30 +1,20 @@
 import { body, guard, json, refuse } from "@/lib/assess/http";
 import { findQuestion, publicQuestion, questionKey } from "@/lib/assess/load";
 import { isRight, nextReview, readResponse } from "@/lib/assess/mark";
-import { passedUnits, reviewBoxes, reviewQueue, saveMarkedAttempt, scheduleReviews } from "@/lib/assess/store";
+import { eligibleReviews } from "@/lib/assess/review";
+import { reviewBoxes, saveMarkedAttempt, scheduleReviews } from "@/lib/assess/store";
 import { findCourse } from "@/lib/curriculum";
 import { units } from "@/lib/units";
 
 const SIZE = 10;
 
-/** Questions in review whose unit is complete (a unit's quiz is passed), with when each is due. */
-async function eligible() {
-  const [queue, passed] = await Promise.all([reviewQueue(), passedUnits()]);
-  return queue.flatMap((item) => {
-    const found = findQuestion(item.questionId);
-    if (!found || found.question.type === "written") return [];
-    if (!passed.has(`${found.course}/${found.assessment}`)) return [];
-    return [{ ...item, ...found }];
-  });
-}
-
 const unitTitle = (course: string, unit: string) => units[course]?.find((u) => u.id === unit)?.title ?? unit;
 
-/** Today's review: up to ten due questions from units already complete, oldest first, shuffled. */
+/** Today's review: up to ten due questions from units whose quiz has been sat, oldest first, shuffled. */
 export async function GET(request: Request) {
   const refused = await guard(request);
   if (refused) return refused;
-  const items = await eligible();
+  const items = await eligibleReviews();
   const now = Date.now();
   const due = items.filter((i) => new Date(i.dueAt).getTime() <= now);
   const set = due.slice(0, SIZE);
@@ -53,7 +43,7 @@ export async function POST(request: Request) {
   const b = await body(request);
   const raw = b?.responses;
   if (!raw || typeof raw !== "object") return refuse(400, "Send your answers.");
-  const allowed = new Set((await eligible()).map((i) => i.questionId));
+  const allowed = new Set((await eligibleReviews()).map((i) => i.questionId));
   const entries = Object.entries(raw as Record<string, unknown>).slice(0, SIZE);
   const results = entries.flatMap(([id, value]) => {
     const found = allowed.has(id) ? findQuestion(id) : null;

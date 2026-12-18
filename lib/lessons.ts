@@ -96,6 +96,8 @@ export async function loadLesson(course: string, id: string) {
       .use(rehypeStringify)
       .process(parts),
   );
-  return { meta: data as LessonMeta, parts: splitParts(html) };
+  // The study plan links straight to a lesson's stretch problems on its problem days.
+  const anchored = html.replace(/<h3>(Stretch problems|Challenge)<\/h3>/, '<h3 id="stretch">$1</h3>');
+  return { meta: data as LessonMeta, parts: splitParts(anchored) };
 }
 

@@ -214,11 +214,11 @@ export async function courseProgress(course: string) {
   }));
 }
 
-/** The quiz units passed in any course, as "<course>/<unit>". */
-export async function passedUnits(): Promise<Set<string>> {
+/** The quiz units sat at least once in any course, as "<course>/<unit>". */
+export async function attemptedUnits(): Promise<Set<string>> {
   await ensureTables();
   const rows = (await sql()`SELECT DISTINCT course, assessment FROM assess_attempts
-    WHERE kind = 'quiz' AND passed`) as { course: string; assessment: string }[];
+    WHERE kind = 'quiz' AND submitted_at IS NOT NULL`) as { course: string; assessment: string }[];
   return new Set(rows.map((r) => `${r.course}/${r.assessment}`));
 }
 
