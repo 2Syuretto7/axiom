@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fitSize } from "@/components/tutor/photos";
 import { PACE, safeCut, step } from "@/components/tutor/reveal";
-import { parseLessonSource } from "@/lib/tutor/lesson";
+import { findQuestion, isSolutionId, parseLessonSource } from "@/lib/tutor/lesson";
 import { parseTranscript, renderMarkdown, renderTranscript } from "@/lib/tutor/render";
 
 describe("shrinking photos", () => {
@@ -130,5 +130,15 @@ Next.`;
     expect(markdown).not.toContain("factorial");
     expect(markdown).toContain("[An interactive visualisation, pascal, sits here.]");
     expect(markdown).toContain("## Bridge");
+  });
+
+  it("finds a question from its exercise or its worked solution, and only the solution counts as solved", () => {
+    const lesson = { ...parseLessonSource(source), lessonId: "C1.1/L1.1.1.1", course: "C1.1", id: "L1.1.1.1", title: "T", ideas: [] };
+    expect(findQuestion(lesson, "ex-2")?.number).toBe(2);
+    expect(findQuestion(lesson, "sol-2")?.number).toBe(2);
+    expect(findQuestion(lesson, "sol-9")).toBeNull();
+    expect(isSolutionId("sol-2")).toBe(true);
+    expect(isSolutionId("ex-2")).toBe(false);
+    expect(isSolutionId(null)).toBe(false);
   });
 });

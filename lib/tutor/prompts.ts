@@ -111,6 +111,8 @@ export const LEVEL_RULES = [
 export const LINES = {
   hintQuestion: `This turn: hint mode. The question is not yet solved. Choose the size of hint yourself, from where the learner stands, up to the next step (level 3): ${LEVEL_RULES[3]}`,
   openSolved: "This turn: open mode. The learner has solved this question, so discuss it freely.",
+  openSolution:
+    "This turn: open mode. The learner asks from this question's worked solution, which they are reading now, so the question counts as solved. Discuss the solution freely: explain any step of it, why it holds, and other ways to solve the question.",
   openLesson:
     "This turn: open mode, about the lesson. Explain anything in it fully, including text the learner pastes from it. If they ask about one of the lesson's practice questions that they have not yet solved, help with it as in hint mode: explain the ideas, check their working and describe the next step, but never give that question's final answer or a full solution.",
   seeksAnswer:
