@@ -74,8 +74,8 @@ only that page, `/api/health`, icons, the manifest and built assets are open.
 ## Tutor
 
 A chat beside each lesson, built from the Tutor specification of 17 December 2026. It gives hints
-of whatever size the learner needs and never the answer, until the learner's own working reaches
-it or they press Solution. The server decides the mode, the largest hint and whether a draft is
+of whatever size the learner needs and never the answer or a solution: there is no Solution button,
+and the tutor discusses a question openly only once the learner's own working reaches the answer. The server decides the mode, the largest hint and whether a draft is
 shown; the model only writes.
 
 - **Where it is.** "Tutor" in the top bar of a lesson page opens a 360 px column (from 1024 px)

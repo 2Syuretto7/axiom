@@ -29,7 +29,6 @@ export async function GET(request: Request) {
       hintLevel: m.hintLevel,
     })),
     solved: Boolean(conversation?.solved),
-    solutionShown: Boolean(conversation?.solutionShown),
     notice: hasApiKey() ? null : MISSING_KEY,
   });
 }

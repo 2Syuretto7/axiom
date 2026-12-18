@@ -94,7 +94,6 @@ export type Conversation = {
   key: { answer: string; alsoAccepted: string[]; kind: KeyKind; solution: string; source: "host" | "tutor"; confident: boolean } | null;
   hintLevel: number;
   solved: boolean;
-  solutionShown: boolean;
 };
 
 type ConversationRow = {
@@ -128,7 +127,6 @@ function toConversation(row: ConversationRow): Conversation {
         : null,
     hintLevel: row.tutor_hint_level,
     solved: row.solved_at !== null,
-    solutionShown: row.solution_shown_at !== null,
   };
 }
 
@@ -165,10 +163,6 @@ export async function setKey(id: string, key: NonNullable<Conversation["key"]>) 
 
 export async function markSolved(id: string) {
   await sql()`UPDATE tutor_conversations SET solved_at = coalesce(solved_at, now()) WHERE id = ${id}`;
-}
-
-export async function markSolutionShown(id: string) {
-  await sql()`UPDATE tutor_conversations SET solution_shown_at = coalesce(solution_shown_at, now()) WHERE id = ${id}`;
 }
 
 export type StoredMessage = {
@@ -243,7 +237,7 @@ export async function saveTurn(turn: TurnRecord): Promise<{ learnerId: string; t
   if (turn.raiseHintTo && turn.raiseHintTo > 0) {
     statements.push(db`UPDATE tutor_conversations
       SET tutor_hint_level = greatest(tutor_hint_level, ${Math.min(3, turn.raiseHintTo)})
-      WHERE id = ${turn.conversationId} AND solved_at IS NULL AND solution_shown_at IS NULL`);
+      WHERE id = ${turn.conversationId} AND solved_at IS NULL`);
   }
   await db.transaction(statements);
   return { learnerId, tutorId };

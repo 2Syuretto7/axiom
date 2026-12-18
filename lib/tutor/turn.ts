@@ -31,7 +31,6 @@ export type TurnEvent =
       learnerHtml: string;
       hintLevel: number | null;
       solved: boolean;
-      solutionShown: boolean;
     }
   | { type: "error"; message: string };
 
@@ -42,7 +41,6 @@ export type TurnInput = {
   lessonQuestion: LessonQuestion | null;
   message: string;
   work: string | null;
-  solution: boolean;
   transcript: { text: string; question: string; photoIds: string[]; images: string[] } | null;
 };
 
@@ -91,7 +89,7 @@ function learnerLines(input: TurnInput): { n: number; text: string }[] {
     .map((text, i) => ({ n: i + 1, text }));
 }
 
-type Mode = "hint" | "open" | "solution";
+type Mode = "hint" | "open";
 
 export function turnBlock(opts: {
   ideas: string[];
@@ -296,19 +294,19 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
   const system = [TUTOR_INSTRUCTIONS, contextBlock(lesson, questionText, conv, lessonQuestion)];
   const transcriptText = input.transcript?.text ?? null;
   const images = input.transcript?.images ?? [];
-  const learnerContent = input.solution ? "Solution" : input.message;
+  const learnerContent = input.message;
   const learnerHtml =
-    (input.solution ? "<p>Solution</p>" : input.message ? renderMarkdown(input.message) : "") +
+    (input.message ? renderMarkdown(input.message) : "") +
     (transcriptText ? renderTranscript(transcriptText) : "");
   const effort = conv.key?.kind === "proof" ? ("high" as const) : undefined;
   const learnerRecord = {
-    kind: input.solution ? ("solution_request" as const) : transcriptText ? ("transcript" as const) : ("message" as const),
+    kind: transcriptText ? ("transcript" as const) : ("message" as const),
     content: learnerContent,
     transcript: transcriptText,
     photoIds: input.transcript?.photoIds ?? [],
   };
 
-  const finish = async (reply: string, meta: { intent: string | null; hintLevel: number | null; leakCheck: string | null }, state: { solved: boolean; solutionShown: boolean }) => {
+  const finish = async (reply: string, meta: { intent: string | null; hintLevel: number | null; leakCheck: string | null }, state: { solved: boolean }) => {
     const { tutorId } = await store.saveTurn({
       place,
       conversationId: conv.id,
@@ -319,9 +317,9 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
     emit({ type: "done", id: tutorId, html: renderMarkdown(reply), learnerHtml, hintLevel: meta.hintLevel, ...state });
   };
 
-  const stream = async (job: "reply" | "solution", turnText: string, e?: "high") => {
+  const stream = async (turnText: string, e?: "high") => {
     const { text } = await call({
-      job,
+      job: "reply",
       system,
       messages: finalMessages(history, `${turnText}\n\n${wrap("learner_message", input.message)}`, images),
       onText: (t) => emit({ type: "text", text: t }),
@@ -330,25 +328,13 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
     return text;
   };
 
-  // Solution mode: only from the button. It streams as written, with no guard.
-  if (input.solution && isQuestion) {
-    emit({ type: "mode", mode: "open" });
-    const extra = [LINES.solution];
-    if (!confident) extra.push(LINES.keyNotConfident);
-    const text = await stream(
-      "solution",
-      turnBlock({ ideas: lesson.ideas, work: input.work, transcript: transcriptText, modeLine: null, seeksAnswer: false, intent: "current_question", extra }),
-    );
-    await store.markSolutionShown(conv.id);
-    await finish(text, { intent: "current_question", hintLevel: null, leakCheck: null }, { solved: conv.solved, solutionShown: true });
-    return;
-  }
-
+  // The tutor gives hints only, never a solution: until the learner solves the question
+  // themselves, every turn about it is in hint mode.
   const intent: Intent = input.message.trim()
     ? await readIntent(call, lesson, questionText, input.message)
     : { intent: "current_question", seeks_answer: false };
 
-  let mode: Mode = !isQuestion || conv.solved || conv.solutionShown ? "open" : "hint";
+  let mode: Mode = !isQuestion || conv.solved ? "open" : "hint";
   const extra: string[] = [];
   let solvedNow = false;
 
@@ -371,18 +357,17 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
       }
     }
   }
-  if (isQuestion && !confident && !conv.solved && !conv.solutionShown) extra.push(LINES.keyNotConfident);
+  if (isQuestion && !confident && !conv.solved) extra.push(LINES.keyNotConfident);
 
   emit({ type: "mode", mode: mode === "open" ? "open" : "hint" });
 
   if (mode === "open") {
-    const modeLine = !isQuestion ? LINES.openLesson : solvedNow || conv.solved ? LINES.openSolved : LINES.openShown;
+    const modeLine = !isQuestion ? LINES.openLesson : LINES.openSolved;
     const text = await stream(
-      "reply",
       turnBlock({ ideas: lesson.ideas, work: input.work, transcript: transcriptText, modeLine, seeksAnswer: false, intent: intent.intent, extra }),
       effort,
     );
-    await finish(text, { intent: intent.intent, hintLevel: null, leakCheck: null }, { solved: conv.solved || solvedNow, solutionShown: conv.solutionShown });
+    await finish(text, { intent: intent.intent, hintLevel: null, leakCheck: null }, { solved: conv.solved || solvedNow });
     return;
   }
 
@@ -447,5 +432,5 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
     }
   }
   emit({ type: "text", text: reply });
-  await finish(reply, { intent: intent.intent, hintLevel: level, leakCheck }, { solved: false, solutionShown: false });
+  await finish(reply, { intent: intent.intent, hintLevel: level, leakCheck }, { solved: false });
 }
