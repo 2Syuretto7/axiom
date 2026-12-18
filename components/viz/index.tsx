@@ -208,6 +208,13 @@ import { ChainRulePath } from "./ChainRulePath";
 import { GradientCompass } from "./GradientCompass";
 import { CriticalPoints } from "./CriticalPoints";
 import { LagrangeTouch } from "./LagrangeTouch";
+import { RiemannBoxes } from "./RiemannBoxes";
+import { RegionSlicer } from "./RegionSlicer";
+import { PolarGrid } from "./PolarGrid";
+import { TripleSlices } from "./TripleSlices";
+import { VolumeElement } from "./VolumeElement";
+import { BalancePlate } from "./BalancePlate";
+import { JacobianMap } from "./JacobianMap";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -419,4 +426,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "gradient-compass": GradientCompass,
   "critical-points": CriticalPoints,
   "lagrange": LagrangeTouch,
+  "riemann-boxes": RiemannBoxes,
+  "region-slicer": RegionSlicer,
+  "polar-grid": PolarGrid,
+  "triple-slices": TripleSlices,
+  "volume-element": VolumeElement,
+  "balance-plate": BalancePlate,
+  "jacobian-map": JacobianMap,
 };
