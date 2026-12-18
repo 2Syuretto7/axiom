@@ -689,10 +689,167 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C1.4": [
+    {
+      id: "U1.4.1",
+      title: "Preliminaries",
+      lessons: [
+        { id: "L1.4.1.1", title: "Induction and well-ordering" },
+        { id: "L1.4.1.2", title: "The binomial theorem" },
+      ],
+    },
+    {
+      id: "U1.4.2",
+      title: "Divisibility",
+      lessons: [
+        { id: "L1.4.2.1", title: "The division algorithm" },
+        { id: "L1.4.2.2", title: "The greatest common divisor" },
+        { id: "L1.4.2.3", title: "The Euclidean algorithm" },
+        { id: "L1.4.2.4", title: "The equation ax + by = c" },
+      ],
+    },
+    {
+      id: "U1.4.3",
+      title: "Primes and their distribution",
+      lessons: [
+        { id: "L1.4.3.1", title: "The fundamental theorem of arithmetic" },
+        { id: "L1.4.3.2", title: "The sieve of Eratosthenes and the infinitude of primes" },
+        { id: "L1.4.3.3", title: "The Goldbach conjecture and primes in progressions" },
+      ],
+    },
+    {
+      id: "U1.4.4",
+      title: "Congruences",
+      lessons: [
+        { id: "L1.4.4.1", title: "Basic properties of congruence" },
+        { id: "L1.4.4.2", title: "Number bases and divisibility tests" },
+        { id: "L1.4.4.3", title: "Linear congruences and the Chinese remainder theorem" },
+      ],
+    },
+    {
+      id: "U1.4.5",
+      title: "Fermat's theorem",
+      lessons: [
+        { id: "L1.4.5.1", title: "Fermat's little theorem and pseudoprimes" },
+        { id: "L1.4.5.2", title: "Wilson's theorem" },
+        { id: "L1.4.5.3", title: "The Fermat–Kraitchik factorization method" },
+      ],
+    },
+    {
+      id: "U1.4.6",
+      title: "Number-theoretic functions",
+      lessons: [
+        { id: "L1.4.6.1", title: "The number and sum of divisors" },
+        { id: "L1.4.6.2", title: "The Möbius inversion formula" },
+        { id: "L1.4.6.3", title: "The greatest integer function" },
+        { id: "L1.4.6.4", title: "An application to the calendar" },
+      ],
+    },
+    {
+      id: "U1.4.7",
+      title: "Euler's generalization of Fermat's theorem",
+      lessons: [
+        { id: "L1.4.7.1", title: "Euler's phi-function" },
+        { id: "L1.4.7.2", title: "Euler's theorem" },
+        { id: "L1.4.7.3", title: "Some properties of the phi-function" },
+      ],
+    },
+    {
+      id: "U1.4.8",
+      title: "Primitive roots and indices",
+      lessons: [
+        { id: "L1.4.8.1", title: "The order of an integer modulo n" },
+        { id: "L1.4.8.2", title: "Primitive roots for primes" },
+        { id: "L1.4.8.3", title: "Composite numbers having primitive roots" },
+        { id: "L1.4.8.4", title: "The theory of indices" },
+      ],
+    },
+    {
+      id: "U1.4.9",
+      title: "Quadratic reciprocity",
+      lessons: [
+        { id: "L1.4.9.1", title: "Euler's criterion" },
+        { id: "L1.4.9.2", title: "The Legendre symbol" },
+        { id: "L1.4.9.3", title: "Quadratic reciprocity" },
+        { id: "L1.4.9.4", title: "Quadratic congruences with composite moduli" },
+        { id: "L1.4.9.5", title: "The Jacobi symbol" },
+      ],
+    },
+    {
+      id: "U1.4.10",
+      title: "Cryptography",
+      lessons: [
+        { id: "L1.4.10.1", title: "From Caesar cipher to public-key cryptography" },
+        { id: "L1.4.10.2", title: "The knapsack cryptosystem" },
+        { id: "L1.4.10.3", title: "The ElGamal cryptosystem" },
+      ],
+    },
+    {
+      id: "U1.4.11",
+      title: "Numbers of special form",
+      lessons: [
+        { id: "L1.4.11.1", title: "Perfect numbers" },
+        { id: "L1.4.11.2", title: "Mersenne primes and amicable numbers" },
+        { id: "L1.4.11.3", title: "Fermat numbers" },
+      ],
+    },
+    {
+      id: "U1.4.12",
+      title: "Nonlinear Diophantine equations",
+      lessons: [
+        { id: "L1.4.12.1", title: "Pythagorean triples" },
+        { id: "L1.4.12.2", title: "Fermat's last theorem" },
+      ],
+    },
+    {
+      id: "U1.4.13",
+      title: "Sums of squares",
+      lessons: [
+        { id: "L1.4.13.1", title: "Sums of two squares" },
+        { id: "L1.4.13.2", title: "Sums of more than two squares" },
+      ],
+    },
+    {
+      id: "U1.4.14",
+      title: "Fibonacci numbers",
+      lessons: [
+        { id: "L1.4.14.1", title: "The Fibonacci sequence" },
+        { id: "L1.4.14.2", title: "Identities involving Fibonacci numbers" },
+      ],
+    },
+    {
+      id: "U1.4.15",
+      title: "Continued fractions",
+      lessons: [
+        { id: "L1.4.15.1", title: "Finite continued fractions" },
+        { id: "L1.4.15.2", title: "Infinite continued fractions" },
+        { id: "L1.4.15.3", title: "Pell's equation" },
+      ],
+    },
+    {
+      id: "U1.4.16",
+      title: "Farey fractions and rational approximation",
+      lessons: [
+        { id: "L1.4.16.1", title: "Farey sequences" },
+        { id: "L1.4.16.2", title: "Rational approximation" },
+      ],
+    },
+    {
+      id: "U1.4.17",
+      title: "Primes in the twentieth century",
+      lessons: [
+        { id: "L1.4.17.1", title: "Primality testing and factorization" },
+        { id: "L1.4.17.2", title: "Remote coin flipping" },
+        { id: "L1.4.17.3", title: "The prime number theorem and the zeta function" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C1.4":
+    "Lessons follow Burton, Elementary Number Theory (seventh edition), chapter by chapter from chapter 1 to chapter 16, and each ends with a choice of Burton's problems, numbered as in the book, with problems from Niven, Zuckerman and Montgomery, An Introduction to the Theory of Numbers (fifth edition), on the same ideas. Burton's historical sections (2.1, 4.1, 5.1, 7.1, 11.1, 13.1, 14.1, 15.1 and 16.1) are folded into the lessons that follow them. Hardy and Wright, An Introduction to the Theory of Numbers (fourth edition), has no exercises; it supplies second proofs and the deeper statements, and with Niven chapter 6 it is the source of unit 16, on Farey fractions and rational approximation. Unit 9 adds the Jacobi symbol from Niven section 3.3. The rest of Niven and Hardy and Wright belongs to C3.7: binary and ternary quadratic forms, elliptic curves, algebraic numbers and quadratic fields, Dirichlet series and primes in progressions, partitions, and the geometry of numbers.",
   "C1.3":
     "Lessons follow Spivak, Calculus (fourth edition), chapter by chapter from chapter 1 to chapter 30, and each ends with a choice of Spivak's problems, numbered as in the book, with exercises from Apostol, Calculus Volume 1 (second edition), on the same ideas. Spivak's starred chapter 17, on planetary motion, is left out, since C1.2 (L1.2.13.4) derives Kepler's laws. Units 19 to 23 then follow Apostol, Calculus Volume 2 (second edition), chapters 8 to 12, the calculus of several variables done with proofs. The rest of Apostol belongs to later courses: linear spaces and linear maps (Volume 1 chapters 15 and 16, Volume 2 chapters 1 to 5) to C2.1 and C2.2, differential equations (Volume 1 chapter 8, Volume 2 chapters 6 and 7) to C2.7, probability (Volume 2 chapters 13 and 14) to C2.8, and numerical analysis (Volume 2 chapter 15) to C3.10. Apostol's own route to the integral, through step functions, and his vector algebra (Volume 1 chapters 12 to 14) are drawn on where they help.",
   "C1.2":

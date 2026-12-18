@@ -299,6 +299,12 @@ import { HatboxBands } from "./HatboxBands";
 import { FluxGrid } from "./FluxGrid";
 import { StokesCaps } from "./StokesCaps";
 import { DivBox } from "./DivBox";
+import { LucasBound } from "./LucasBound";
+import { PascalMod } from "./PascalMod";
+import { RemainderLine } from "./RemainderLine";
+import { LinearCombinations } from "./LinearCombinations";
+import { EuclidSquares } from "./EuclidSquares";
+import { LatticeLine } from "./LatticeLine";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -601,4 +607,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "flux-grid": FluxGrid,
   "stokes-caps": StokesCaps,
   "div-box": DivBox,
+  "lucas-bound": LucasBound,
+  "pascal-mod": PascalMod,
+  "remainder-line": RemainderLine,
+  "linear-combinations": LinearCombinations,
+  "euclid-squares": EuclidSquares,
+  "lattice-line": LatticeLine,
 };
