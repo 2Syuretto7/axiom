@@ -53,6 +53,7 @@ const HINT_TAGS = ["", "Hint · Nudge", "Hint · Strategy", "Hint · Step"];
 function modeLine(active: Active, solved: boolean) {
   if (active.scope.kind === "lesson") return "Ask about anything in this lesson.";
   const where = active.label ? `${active.label}. ` : "";
+  if (active.scope.questionId.startsWith("sol-")) return `${where}Ask anything about it.`;
   if (solved) return `${where}Solved. Ask anything about it.`;
   return `${where}Hints only, never the answer, until you solve it.`;
 }

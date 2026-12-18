@@ -1,3 +1,4 @@
+import { isSolutionId } from "@/lib/tutor/lesson";
 import { hasApiKey, json, MISSING_KEY, parseScope, refuse, resolvePlace, signedIn } from "@/lib/tutor/http";
 import { renderMarkdown, renderTranscript } from "@/lib/tutor/render";
 import { findConversation, loadMessages } from "@/lib/tutor/store";
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
       photoIds: m.photoIds,
       hintLevel: m.hintLevel,
     })),
-    solved: Boolean(conversation?.solved),
+    solved: Boolean(conversation?.solved) || isSolutionId(resolved.place.questionId),
     notice: hasApiKey() ? null : MISSING_KEY,
   });
 }

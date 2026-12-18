@@ -75,7 +75,10 @@ only that page, `/api/health`, icons, the manifest and built assets are open.
 
 A chat beside each lesson, built from the Tutor specification of 17 December 2026. It gives hints
 of whatever size the learner needs and never the answer or a solution: there is no Solution button,
-and the tutor discusses a question openly only once the learner's own working reaches the answer. The server decides the mode, the largest hint and whether a draft is
+and the tutor discusses a question openly only once the learner's own working reaches the answer.
+Each exercise has an "Ask the tutor" icon, and so does each worked solution: from the exercise the
+question is unsolved and the tutor gives hints only; from the worked solution it counts as solved
+and the tutor discusses the solution freely (a separate conversation, question id `sol-N`). The server decides the mode, the largest hint and whether a draft is
 shown; the model only writes.
 
 - **Where it is.** "Tutor" in the top bar of a lesson page opens a 360 px column (from 1024 px)

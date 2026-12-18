@@ -2,7 +2,7 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { callJson, CutOffError, OutageError, RefusalError, type Caller } from "./claude";
 import { codeCheck, type Key } from "./codeCheck";
-import type { LessonQuestion, TutorLesson } from "./lesson";
+import { isSolutionId, type LessonQuestion, type TutorLesson } from "./lesson";
 import {
   CHECK_WORKING_INSTRUCTIONS,
   INTENT_INSTRUCTIONS,
@@ -274,6 +274,10 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
       conv = { ...conv, question: q };
     }
   }
+  // Asked from the worked solution, the question counts as solved; from the exercise, it is
+  // unsolved until the learner's own working reaches the answer.
+  const fromSolution = isSolutionId(place.questionId);
+  if (fromSolution) conv = { ...conv, solved: true };
   const questionText = isQuestion ? conv.question : null;
 
   // The answer key: the private solve, once per question.
@@ -362,7 +366,7 @@ async function turn(input: TurnInput, call: Caller, emit: (e: TurnEvent) => void
   emit({ type: "mode", mode: mode === "open" ? "open" : "hint" });
 
   if (mode === "open") {
-    const modeLine = !isQuestion ? LINES.openLesson : LINES.openSolved;
+    const modeLine = !isQuestion ? LINES.openLesson : fromSolution ? LINES.openSolution : LINES.openSolved;
     const text = await stream(
       turnBlock({ ideas: lesson.ideas, work: input.work, transcript: transcriptText, modeLine, seeksAnswer: false, intent: intent.intent, extra }),
       effort,

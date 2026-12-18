@@ -221,6 +221,30 @@ describe("a turn", () => {
     expect(calls.map((c) => c.job)).toEqual(["intent", "reply"]);
   });
 
+  it("treats a question asked from its worked solution as solved, and discusses the solution", async () => {
+    const { events, calls } = await run(
+      { place: { lessonId: lesson.lessonId, questionId: "sol-4" }, message: "Why does step 2 hold?" },
+      { intent: [intent()], reply: ["Because $2^5 - 1 = 31$ is prime, Euclid's formula applies."] },
+    );
+    expect(events[0]).toEqual({ type: "mode", mode: "open" });
+    expect(events.at(-1)).toMatchObject({ type: "done", solved: true, hintLevel: null });
+    expect(calls.map((c) => c.job)).toEqual(["intent", "reply"]);
+    const turn = calls.at(-1)!.messages.at(-1)!.content as { text: string }[];
+    expect(turn.at(-1)!.text).toContain(LINES.openSolution);
+    expect(db.solved).toBe(false);
+  });
+
+  it("treats a question asked from the exercise as unsolved: hints only", async () => {
+    const { events, calls } = await run(
+      { message: "Why does Euclid's formula work here?" },
+      { intent: [intent()], check_working: [verdict("none")], reply: ["Think about which primes $n$ make $2^n - 1$ prime."], leak_check: [leak(1)] },
+    );
+    expect(events[0]).toEqual({ type: "mode", mode: "hint" });
+    expect(calls.map((c) => c.job)).toContain("leak_check");
+    const turn = calls.find((c) => c.job === "reply")!.messages.at(-1)!.content as { text: string }[];
+    expect(turn.at(-1)!.text).toContain(LINES.hintQuestion);
+  });
+
   it("gives hints only, never the solution, even when the learner asks for it", async () => {
     const { events, calls, saved } = await run(
       { message: "Just give me the full solution." },

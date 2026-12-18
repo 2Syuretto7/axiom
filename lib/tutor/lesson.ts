@@ -184,10 +184,17 @@ export function loadTutorLesson(lessonId: string): TutorLesson | null {
 }
 
 export function findQuestion(lesson: TutorLesson, questionId: string): LessonQuestion | null {
-  const m = /^ex-(\d+)$/.exec(questionId);
+  const m = /^(?:ex|sol)-(\d+)$/.exec(questionId);
   if (!m) return null;
   return lesson.questions.find((q) => q.number === Number(m[1])) ?? null;
 }
+
+/**
+ * A lesson question asked about from its worked solution ("sol-4") rather than from the
+ * exercise ("ex-4"). The learner is reading the solution, so the question counts as solved and
+ * the tutor discusses the solution freely. From the exercise, it stays unsolved: hints only.
+ */
+export const isSolutionId = (questionId: string | null) => questionId !== null && /^sol-\d+$/.test(questionId);
 
 /** A question the learner brings themselves (from a photo or a message) has an id like this. */
 export const isOwnQuestionId = (questionId: string) => /^own-[a-z0-9]{6,32}$/.test(questionId);
