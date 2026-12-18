@@ -33,6 +33,7 @@ export function NivenBump() {
   I = I / (3 * N);
   const bound = Math.PI * Math.exp(n * Math.log(a) - lf);
   const peak = h(0.5);
+  // The plot is scaled to height 1: the grid of Plot cannot cope with heights like 10¹².
   return (
     <Viz label="why π² cannot be a fraction">
       <Controls>
@@ -41,8 +42,8 @@ export function NivenBump() {
       <Controls>
         <Stepper label="n" value={ni} min={0} max={NS.length - 1} onChange={setNi} format={(j) => String(NS[j])} />
       </Controls>
-      <Plot xmin={-0.05} xmax={1.05} ymin={-0.05 * Math.max(peak, 1e-9)} ymax={1.15 * Math.max(peak, 1e-9)} width={460} height={240} label={`The integrand π aⁿ fₙ(x) sin(πx) on [0, 1] for n = ${n}; its largest value is ${show(peak)}.`}>
-        {(s) => <path d={curve(h, 0, 1, s, 300, Infinity)} fill="none" stroke="currentColor" strokeWidth={2} />}
+      <Plot xmin={-0.05} xmax={1.05} ymin={-0.05} ymax={1.15} width={460} height={240} label={`The integrand π aⁿ fₙ(x) sin(πx) on [0, 1] for n = ${n}, scaled so that its largest value, ${show(peak)}, has height 1.`}>
+        {(s) => <path d={curve((x) => h(x) / peak, 0, 1, s, 300)} fill="none" stroke="currentColor" strokeWidth={2} />}
       </Plot>
       <p className="mono-line">
         π∫₀¹ aⁿfₙ(x) sin πx dx = {show(I)} · bound πaⁿ/n! = {show(bound)}
