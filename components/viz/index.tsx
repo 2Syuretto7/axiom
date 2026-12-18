@@ -249,6 +249,8 @@ import { ConvexChord } from "./ConvexChord";
 import { CauchyCurve } from "./CauchyCurve";
 import { SlopeCone } from "./SlopeCone";
 import { QuotientSigns } from "./QuotientSigns";
+import { InverseQuotient } from "./InverseQuotient";
+import { InverseEpsilon } from "./InverseEpsilon";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -501,4 +503,6 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "slope-cone": SlopeCone,
   "cauchy-curve": CauchyCurve,
   "convex-chord": ConvexChord,
+  "inverse-epsilon": InverseEpsilon,
+  "inverse-quotient": InverseQuotient,
 };
