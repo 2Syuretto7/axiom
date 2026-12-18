@@ -295,6 +295,10 @@ import { StepSandwich } from "./StepSandwich";
 import { OrderSwap } from "./OrderSwap";
 import { SweptArea } from "./SweptArea";
 import { GaussianSqueeze } from "./GaussianSqueeze";
+import { HatboxBands } from "./HatboxBands";
+import { FluxGrid } from "./FluxGrid";
+import { StokesCaps } from "./StokesCaps";
+import { DivBox } from "./DivBox";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -593,4 +597,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "order-swap": OrderSwap,
   "swept-area": SweptArea,
   "gaussian-squeeze": GaussianSqueeze,
+  "hatbox-bands": HatboxBands,
+  "flux-grid": FluxGrid,
+  "stokes-caps": StokesCaps,
+  "div-box": DivBox,
 };
