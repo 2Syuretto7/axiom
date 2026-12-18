@@ -237,6 +237,11 @@ import { SegmentParam } from "./SegmentParam";
 import { ZoomLimit } from "./ZoomLimit";
 import { Thomae } from "./Thomae";
 import { InfinityBand } from "./InfinityBand";
+import { SignPersistence } from "./SignPersistence";
+import { FixedPoint } from "./FixedPoint";
+import { SupBisect } from "./SupBisect";
+import { BisectionRoot } from "./BisectionRoot";
+import { UniformDelta } from "./UniformDelta";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -477,4 +482,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "zoom-limit": ZoomLimit,
   "thomae": Thomae,
   "infinity-band": InfinityBand,
+  "sign-persistence": SignPersistence,
+  "fixed-point": FixedPoint,
+  "sup-bisect": SupBisect,
+  "bisection-root": BisectionRoot,
+  "uniform-delta": UniformDelta,
 };
