@@ -174,6 +174,11 @@ import { DirectionField } from "./DirectionField";
 import { CoffeeCooling } from "./CoffeeCooling";
 import { LogisticGrowth } from "./LogisticGrowth";
 import { LinearResponse } from "./LinearResponse";
+import { SequenceLimit } from "./SequenceLimit";
+import { IntegralTest } from "./IntegralTest";
+import { SeriesComparison } from "./SeriesComparison";
+import { AlternatingSeries } from "./AlternatingSeries";
+import { RatioRoot } from "./RatioRoot";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -351,4 +356,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "coffee-cooling": CoffeeCooling,
   "logistic-growth": LogisticGrowth,
   "linear-response": LinearResponse,
+  "sequence-limit": SequenceLimit,
+  "integral-test": IntegralTest,
+  "series-comparison": SeriesComparison,
+  "alternating-series": AlternatingSeries,
+  "ratio-root": RatioRoot,
 };

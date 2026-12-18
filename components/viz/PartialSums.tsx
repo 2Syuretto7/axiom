@@ -4,75 +4,72 @@ import { useState } from "react";
 import { Choice, Controls, Readout, Stepper, Viz } from "./parts";
 import { Plot, fmt } from "./plot";
 
-type Key = "geo" | "harm" | "sq" | "alt" | "fact" | "flip";
-const SER: Record<Key, { name: string; term: (k: number) => number; limit: number | null; lname: string; ymax: number; ymin: number }> = {
-  geo: { name: "Σ 1/2ᵏ", term: (k) => 1 / 2 ** k, limit: 1, lname: "1", ymin: 0, ymax: 1.3 },
-  harm: { name: "Σ 1/k", term: (k) => 1 / k, limit: null, lname: "", ymin: 0, ymax: 5 },
-  sq: { name: "Σ 1/k²", term: (k) => 1 / (k * k), limit: (Math.PI * Math.PI) / 6, lname: "π²/6", ymin: 0, ymax: 2 },
-  alt: { name: "Σ (−1)ᵏ⁺¹/k", term: (k) => (k % 2 ? 1 : -1) / k, limit: Math.LN2, lname: "ln 2", ymin: 0, ymax: 1.2 },
-  fact: { name: "Σ 1/(k − 1)!", term: (k) => 1 / fact(k - 1), limit: Math.E, lname: "e", ymin: 0, ymax: 3 },
-  flip: { name: "Σ (−1)ᵏ⁺¹", term: (k) => (k % 2 ? 1 : -1), limit: null, lname: "", ymin: -0.5, ymax: 1.5 },
+type Key = "geo" | "harm" | "tele" | "sq" | "alt" | "grandi";
+const RS = [-0.9, -0.5, 0.3, 0.5, 0.8, 0.95, 1, 1.1];
+const NAMES: Record<Key, string> = {
+  geo: "geometric Σ rⁿ⁻¹",
+  harm: "harmonic Σ 1/n",
+  tele: "telescoping Σ 1/(n(n + 1))",
+  sq: "Σ 1/n²",
+  alt: "alternating Σ (−1)ⁿ⁺¹/n",
+  grandi: "1 − 1 + 1 − 1 + ⋯",
 };
-function fact(m: number) {
-  let p = 1;
-  for (let i = 2; i <= m; i++) p *= i;
-  return p;
-}
 
-/** Partial sums S₁, S₂, ... of an infinite series as dots: some settle on a number, some do not. */
+/** Partial sums Sₙ of a series, drawn as points against n, with the sum (when there is one) as a horizontal line. */
 export function PartialSums() {
   const [key, setKey] = useState<Key>("geo");
-  const [n, setN] = useState(10);
-  const q = SER[key];
+  const [ri, setRi] = useState(3);
+  const [N, setN] = useState(30);
+  const r = RS[ri];
+  const term = (n: number): number => {
+    switch (key) {
+      case "geo": return Math.pow(r, n - 1);
+      case "harm": return 1 / n;
+      case "tele": return 1 / (n * (n + 1));
+      case "sq": return 1 / (n * n);
+      case "alt": return (n % 2 ? 1 : -1) / n;
+      default: return n % 2 ? 1 : -1;
+    }
+  };
   const sums: number[] = [];
-  let s0 = 0;
-  for (let k = 1; k <= n; k++) {
-    s0 += q.term(k);
-    sums.push(s0);
-  }
-  const Sn = sums[n - 1];
-  let comment = "";
-  if (q.limit !== null) comment = `S${sub(n)} = ${fmt(Sn, 6)}, which is ${fmt(Math.abs(q.limit - Sn), 6)} from ${q.lname === fmt(q.limit) ? q.lname : `${q.lname} ≈ ${fmt(q.limit, 6)}`}. The partial sums close in on it.`;
-  else if (key === "harm")
-    comment = `S${sub(n)} = ${fmt(Sn, 4)}. The terms shrink to 0, yet the sums never settle: they pass every number eventually, just very slowly (they first pass 10 at the 12,367th term).`;
-  else comment = `The partial sums jump 1, 0, 1, 0, … for ever, so the series has no sum. Its terms do not even shrink to 0.`;
+  let acc = 0;
+  for (let n = 1; n <= N; n++) { acc += term(n); sums.push(acc); }
+  const limit: number | null =
+    key === "geo" ? (Math.abs(r) < 1 ? 1 / (1 - r) : null)
+    : key === "tele" ? 1
+    : key === "sq" ? (Math.PI * Math.PI) / 6
+    : key === "alt" ? Math.log(2)
+    : null;
+  const lo = Math.min(0, ...sums, limit ?? 0);
+  const hi = Math.max(1, ...sums, limit ?? 0);
+  const pad = (hi - lo) * 0.08;
+  const note =
+    key === "geo" ? (Math.abs(r) < 1 ? `|r| < 1, so Sₙ = (1 − rⁿ)/(1 − r) → 1/(1 − r) = ${fmt(1 / (1 - r), 4)}.` : `|r| ≥ 1, so the terms do not shrink to 0 and the series diverges.`)
+    : key === "harm" ? "The terms shrink to 0, yet the partial sums grow without bound, like ln n: after 30 terms they have only reached about 4, after a million about 14."
+    : key === "tele" ? "Since 1/(n(n + 1)) = 1/n − 1/(n + 1), the sum collapses: Sₙ = 1 − 1/(n + 1) → 1."
+    : key === "sq" ? "The partial sums increase and stay below 2, so they converge; Euler found the limit π²/6 ≈ 1.6449."
+    : key === "alt" ? "The partial sums zig-zag, each step smaller than the last, and close in on ln 2 ≈ 0.6931."
+    : "The partial sums are 1, 0, 1, 0, …, which have no limit: the series diverges, though the partial sums are bounded.";
   return (
-    <Viz>
+    <Viz label="partial sums of a series">
       <Controls>
-        <Choice label="Series" value={key} onChange={setKey} options={(Object.keys(SER) as Key[]).map((k) => ({ value: k, label: SER[k].name }))} />
+        <Choice label="Series" value={key} onChange={setKey} options={(Object.keys(NAMES) as Key[]).map((k) => ({ value: k, label: NAMES[k] }))} />
+        {key === "geo" ? <Stepper label="r" value={ri} min={0} max={RS.length - 1} onChange={setRi} format={(i) => String(RS[i])} /> : null}
+        <Stepper label="terms N" value={N} min={5} max={100} step={5} onChange={setN} />
       </Controls>
-      <Controls>
-        <Stepper label="Terms n" value={n} min={1} max={60} step={1} onChange={setN} />
-      </Controls>
-      <Plot xmin={0} xmax={61} ymin={q.ymin} ymax={q.ymax} height={280} label={`Partial sums of ${q.name} for n from 1 to ${n}. The last is ${fmt(Sn, 4)}.`}>
+      <p className="mono-line">
+        S_{N} = {fmt(sums[N - 1], 6)} · <span className="hot">{limit === null ? "no sum: the series diverges" : `sum ${fmt(limit, 6)}, error ${(limit - sums[N - 1]).toExponential(2)}`}</span>
+      </p>
+      <Plot xmin={0} xmax={N + 1} ymin={lo - pad} ymax={hi + pad} width={520} height={280} label={`The first ${N} partial sums of ${NAMES[key]}.`}>
         {(s) => (
           <>
-            {q.limit !== null ? (
-              <>
-                <line x1={s.x(0)} x2={s.x(61)} y1={s.y(q.limit)} y2={s.y(q.limit)} stroke="var(--success)" strokeDasharray="5 4" />
-                <text x={s.x(61) - 4} y={s.y(q.limit) - 6} className="geo-small" textAnchor="end">
-                  {q.lname}
-                </text>
-              </>
-            ) : null}
-            {sums.map((v, i) => (
-              <circle key={i} cx={s.x(i + 1)} cy={s.y(v)} r={i === n - 1 ? 5 : 3} fill="var(--link)" opacity={i === n - 1 ? 1 : 0.75} />
-            ))}
+            {limit !== null ? <line x1={s.x(0)} x2={s.x(N + 1)} y1={s.y(limit)} y2={s.y(limit)} stroke="var(--success)" strokeWidth={1.4} strokeDasharray="5 4" /> : null}
+            <path d={"M" + sums.map((v, i) => `${s.x(i + 1)},${s.y(v)}`).join("L")} fill="none" stroke="var(--link)" strokeWidth={1} opacity={0.5} />
+            {sums.map((v, i) => <circle key={i} cx={s.x(i + 1)} cy={s.y(v)} r={2.8} fill="var(--link)" />)}
           </>
         )}
       </Plot>
-      <p className="mono-line">
-        Sₙ = {q.name.replace("Σ ", "")} added for k = 1 to {n} = <span className="hot">{fmt(Sn, 6)}</span>
-      </p>
-      <Readout>{comment}</Readout>
+      <Readout>{`A series converges when its partial sums Sₙ = a₁ + ⋯ + aₙ converge. ${note}`}</Readout>
     </Viz>
   );
-}
-
-const SUBS = "₀₁₂₃₄₅₆₇₈₉";
-function sub(n: number) {
-  return String(n)
-    .split("")
-    .map((c) => SUBS[Number(c)])
-    .join("");
 }
