@@ -128,6 +128,14 @@ import { LimitExplorer } from "./LimitExplorer";
 import { Squeeze } from "./Squeeze";
 import { Ivt } from "./Ivt";
 import { EpsDeltaGame } from "./EpsDeltaGame";
+import { LocalLinearity } from "./LocalLinearity";
+import { DerivativeGraph } from "./DerivativeGraph";
+import { ProductRuleArea } from "./ProductRuleArea";
+import { MotionLine } from "./MotionLine";
+import { ChainRates } from "./ChainRates";
+import { InverseSlope } from "./InverseSlope";
+import { ImplicitTangent } from "./ImplicitTangent";
+import { ExpSlope } from "./ExpSlope";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -259,4 +267,12 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "squeeze": Squeeze,
   "ivt": Ivt,
   "eps-delta-game": EpsDeltaGame,
+  "local-linearity": LocalLinearity,
+  "derivative-graph": DerivativeGraph,
+  "product-rule-area": ProductRuleArea,
+  "motion-line": MotionLine,
+  "chain-rates": ChainRates,
+  "inverse-slope": InverseSlope,
+  "implicit-tangent": ImplicitTangent,
+  "exp-slope": ExpSlope,
 };
