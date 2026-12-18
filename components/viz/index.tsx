@@ -305,6 +305,12 @@ import { RemainderLine } from "./RemainderLine";
 import { LinearCombinations } from "./LinearCombinations";
 import { EuclidSquares } from "./EuclidSquares";
 import { LatticeLine } from "./LatticeLine";
+import { EuclidNumbers } from "./EuclidNumbers";
+import { GoldbachPairs } from "./GoldbachPairs";
+import { ResidueClock } from "./ResidueClock";
+import { PowerLadder } from "./PowerLadder";
+import { CrtGrid } from "./CrtGrid";
+import { SmallestPrimeTree } from "./SmallestPrimeTree";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -613,4 +619,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "linear-combinations": LinearCombinations,
   "euclid-squares": EuclidSquares,
   "lattice-line": LatticeLine,
+  "euclid-numbers": EuclidNumbers,
+  "goldbach-pairs": GoldbachPairs,
+  "residue-clock": ResidueClock,
+  "power-ladder": PowerLadder,
+  "crt-grid": CrtGrid,
+  "smallest-prime-tree": SmallestPrimeTree,
 };
