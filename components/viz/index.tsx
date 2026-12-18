@@ -259,6 +259,9 @@ import { AverageSqueeze } from "./AverageSqueeze";
 import { NivenBump } from "./NivenBump";
 import { ArctanLimit } from "./ArctanLimit";
 import { SectorArea } from "./SectorArea";
+import { LogScaling } from "./LogScaling";
+import { EulerSteps } from "./EulerSteps";
+import { ExpBeatsPower } from "./ExpBeatsPower";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -521,4 +524,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "sector-area": SectorArea,
   "arctan-limit": ArctanLimit,
   "niven-bump": NivenBump,
+  "log-scaling": LogScaling,
+  "euler-steps": EulerSteps,
+  "exp-beats-power": ExpBeatsPower,
 };
