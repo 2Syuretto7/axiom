@@ -183,6 +183,11 @@ import { PowerSeries } from "./PowerSeries";
 import { SeriesCalculus } from "./SeriesCalculus";
 import { TaylorPolynomial } from "./TaylorPolynomial";
 import { BinomialSeries } from "./BinomialSeries";
+import { ParametricCurve } from "./ParametricCurve";
+import { ParametricCalculus } from "./ParametricCalculus";
+import { PolarCurve } from "./PolarCurve";
+import { PolarArea } from "./PolarArea";
+import { ConicFocus } from "./ConicFocus";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -369,4 +374,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "series-calculus": SeriesCalculus,
   "taylor-polynomial": TaylorPolynomial,
   "binomial-series": BinomialSeries,
+  "parametric-curve": ParametricCurve,
+  "parametric-calculus": ParametricCalculus,
+  "polar-curve": PolarCurve,
+  "polar-area": PolarArea,
+  "conic-focus": ConicFocus,
 };
