@@ -91,7 +91,7 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
           <dd className="font-mono text-ink">{course.code}</dd>
           <dt className="text-ink-secondary">Programme</dt>
           <dd className="text-ink">
-            <Link href={`/programmes#${programme.code}`} className="text-link underline-offset-4 hover:underline">
+            <Link href={`/map#${programme.code}`} className="text-link underline-offset-4 hover:underline">
               {programme.code} {programme.title}
             </Link>
           </dd>
