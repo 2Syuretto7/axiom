@@ -242,6 +242,9 @@ import { FixedPoint } from "./FixedPoint";
 import { SupBisect } from "./SupBisect";
 import { BisectionRoot } from "./BisectionRoot";
 import { UniformDelta } from "./UniformDelta";
+import { SecantZoom } from "./SecantZoom";
+import { ProductRectangle } from "./ProductRectangle";
+import { ChainFactor } from "./ChainFactor";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -487,4 +490,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "sup-bisect": SupBisect,
   "bisection-root": BisectionRoot,
   "uniform-delta": UniformDelta,
+  "secant-zoom": SecantZoom,
+  "product-rectangle": ProductRectangle,
+  "chain-factor": ChainFactor,
 };
