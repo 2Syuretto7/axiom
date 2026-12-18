@@ -270,6 +270,11 @@ import { MachinPi } from "./MachinPi";
 import { FactorialE } from "./FactorialE";
 import { CobwebIteration } from "./CobwebIteration";
 import { PeakPoints } from "./PeakPoints";
+import { FactorialPower } from "./FactorialPower";
+import { RearrangeTarget } from "./RearrangeTarget";
+import { UniformTube } from "./UniformTube";
+import { SawtoothSum } from "./SawtoothSum";
+import { RadiusWall } from "./RadiusWall";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -543,4 +548,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "factorial-e": FactorialE,
   "cobweb-iteration": CobwebIteration,
   "peak-points": PeakPoints,
+  "factorial-power": FactorialPower,
+  "rearrange-target": RearrangeTarget,
+  "uniform-tube": UniformTube,
+  "sawtooth-sum": SawtoothSum,
+  "radius-wall": RadiusWall,
 };
