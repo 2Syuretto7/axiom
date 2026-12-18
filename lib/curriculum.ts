@@ -42,7 +42,7 @@ export const programmes: Programme[] = [
     summary: "Logic, proof, calculus, number theory and discrete mathematics.",
     courses: [
       c("C1.1", "Logic, sets and proof", ["Velleman, How to Prove It", "Hammack, Book of Proof"], ["C0.2"]),
-      c("C1.2", "Calculus I: computation and intuition", [], ["C0.4"]),
+      c("C1.2", "Calculus I: computation and intuition", ["Strang and Herman, Calculus Volume 1 (OpenStax)", "Strang and Herman, Calculus Volume 2 (OpenStax)", "Strang and Herman, Calculus Volume 3 (OpenStax)"], ["C0.4"]),
       c("C1.3", "Calculus II: calculus with proofs", [], ["C1.1", "C1.2"]),
       c("C1.4", "Elementary number theory", [], ["C1.1"]),
       c("C1.5", "Discrete mathematics", [], ["C1.1"]),

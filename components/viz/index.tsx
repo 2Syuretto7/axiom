@@ -117,6 +117,11 @@ import { TruthTable } from "./TruthTable";
 import { Formula } from "./Formula";
 import { Mersenne } from "./Mersenne";
 
+import { EvenOdd } from "./EvenOdd";
+import { PowerFamily } from "./PowerFamily";
+import { Sinusoid } from "./Sinusoid";
+import { RestrictInverse } from "./RestrictInverse";
+import { ExpLog } from "./ExpLog";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -237,4 +242,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "truth-table": TruthTable,
   "formula": Formula,
   "mersenne": Mersenne,
+  "even-odd": EvenOdd,
+  "power-family": PowerFamily,
+  "sinusoid": Sinusoid,
+  "restrict-inverse": RestrictInverse,
+  "exp-log": ExpLog,
 };
