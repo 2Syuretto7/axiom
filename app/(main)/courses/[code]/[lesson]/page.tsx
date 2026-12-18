@@ -9,6 +9,7 @@ import { ArrowLink } from "@/components/ui/Button";
 import { Eyebrow, Frame } from "@/components/ui/Frame";
 import { findCourse } from "@/lib/curriculum";
 import { lessonExists, loadLesson, writtenLessons } from "@/lib/lessons";
+import { loadExam, loadQuiz } from "@/lib/assess/load";
 import { loadTutorLesson } from "@/lib/tutor/lesson";
 import { findLesson, lessonSequence, units } from "@/lib/units";
 
@@ -34,6 +35,9 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
   const position = sequence.findIndex((l) => l.id === id);
   const previous = sequence[position - 1];
   const next = sequence[position + 1];
+  const endsUnit = place.index === place.unit.lessons.length - 1;
+  const quiz = endsUnit && loadQuiz(code, place.unit.id) ? place.unit : null;
+  const exam = !next && loadExam(code);
 
   return (
     <Frame className="flex-1 pt-12 pb-20 sm:pt-20">
@@ -71,6 +75,23 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
         </div>
 
         <nav aria-label="Lessons" className="mt-14 border-t border-hairline pt-10">
+          {quiz ? (
+            <div className="mb-10">
+              <Eyebrow>End of the unit</Eyebrow>
+              <p className="mt-3 text-lead">
+                <ArrowLink href={`/courses/${code}/quiz/${quiz.id}`}>Unit quiz: {quiz.title}</ArrowLink>
+              </p>
+              <p className="mt-2 text-small text-ink-faint">Pass it to complete the unit.</p>
+            </div>
+          ) : null}
+          {exam ? (
+            <div className="mb-10">
+              <Eyebrow>End of the course</Eyebrow>
+              <p className="mt-3 text-lead">
+                <ArrowLink href={`/courses/${code}/exam`}>The course exam</ArrowLink>
+              </p>
+            </div>
+          ) : null}
           {next ? (
             <>
               <Eyebrow>Next lesson</Eyebrow>
@@ -82,12 +103,12 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
                 )}
               </p>
             </>
-          ) : (
+          ) : !exam ? (
             <>
               <Eyebrow>End of the course</Eyebrow>
               <p className="mt-3 text-lead text-ink-secondary">This is the last lesson of {course.title}.</p>
             </>
-          )}
+          ) : null}
           <p className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-small">
             {previous && lessonExists(code, previous.id) ? (
               <Link

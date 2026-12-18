@@ -8,7 +8,7 @@ export const TUTOR_TAB_ID = "tutor-tab";
 export const TUTOR_PANEL_ID = "tutor-panel";
 
 /** A lesson page is the only page with a tutor. */
-const hasTutor = (pathname: string) => /^\/courses\/[^/]+\/[^/]+$/.test(pathname);
+const hasTutor = (pathname: string) => /^\/courses\/[^/]+\/L[^/]+$/.test(pathname);
 
 /** "Tutor", a text link after the page links. It opens or closes the panel. */
 export function TutorTab() {
