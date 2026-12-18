@@ -245,6 +245,10 @@ import { UniformDelta } from "./UniformDelta";
 import { SecantZoom } from "./SecantZoom";
 import { ProductRectangle } from "./ProductRectangle";
 import { ChainFactor } from "./ChainFactor";
+import { ConvexChord } from "./ConvexChord";
+import { CauchyCurve } from "./CauchyCurve";
+import { SlopeCone } from "./SlopeCone";
+import { QuotientSigns } from "./QuotientSigns";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -493,4 +497,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "secant-zoom": SecantZoom,
   "product-rectangle": ProductRectangle,
   "chain-factor": ChainFactor,
+  "quotient-signs": QuotientSigns,
+  "slope-cone": SlopeCone,
+  "cauchy-curve": CauchyCurve,
+  "convex-chord": ConvexChord,
 };
