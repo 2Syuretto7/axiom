@@ -169,6 +169,11 @@ import { PartialFractions } from "./PartialFractions";
 import { IntegralFunction } from "./IntegralFunction";
 import { NumericalRules } from "./NumericalRules";
 import { ImproperIntegral } from "./ImproperIntegral";
+import { SolutionFamily } from "./SolutionFamily";
+import { DirectionField } from "./DirectionField";
+import { CoffeeCooling } from "./CoffeeCooling";
+import { LogisticGrowth } from "./LogisticGrowth";
+import { LinearResponse } from "./LinearResponse";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -341,4 +346,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "integral-function": IntegralFunction,
   "numerical-rules": NumericalRules,
   "improper-integral": ImproperIntegral,
+  "solution-family": SolutionFamily,
+  "direction-field": DirectionField,
+  "coffee-cooling": CoffeeCooling,
+  "logistic-growth": LogisticGrowth,
+  "linear-response": LinearResponse,
 };
