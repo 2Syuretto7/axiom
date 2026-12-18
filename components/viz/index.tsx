@@ -188,6 +188,13 @@ import { ParametricCalculus } from "./ParametricCalculus";
 import { PolarCurve } from "./PolarCurve";
 import { PolarArea } from "./PolarArea";
 import { ConicFocus } from "./ConicFocus";
+import { VectorSum } from "./VectorSum";
+import { SpaceDistance } from "./SpaceDistance";
+import { DotProjection } from "./DotProjection";
+import { CrossProduct } from "./CrossProduct";
+import { LinePlane } from "./LinePlane";
+import { QuadricSurface } from "./QuadricSurface";
+import { SpaceCoordinates } from "./SpaceCoordinates";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -379,4 +386,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "polar-curve": PolarCurve,
   "polar-area": PolarArea,
   "conic-focus": ConicFocus,
+  "vector-sum": VectorSum,
+  "space-distance": SpaceDistance,
+  "dot-projection": DotProjection,
+  "cross-product": CrossProduct,
+  "line-plane": LinePlane,
+  "quadric-surface": QuadricSurface,
+  "space-coordinates": SpaceCoordinates,
 };
