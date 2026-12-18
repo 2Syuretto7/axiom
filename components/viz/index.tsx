@@ -318,6 +318,21 @@ import { DivisorLattice } from "./DivisorLattice";
 import { MertensWalk } from "./MertensWalk";
 import { HyperbolaPoints } from "./HyperbolaPoints";
 import { WeekdayFinder } from "./WeekdayFinder";
+import { PhiArray } from "./PhiArray";
+import { ReducedResidues } from "./ReducedResidues";
+import { FractionDenominators } from "./FractionDenominators";
+import { OrderGrid } from "./OrderGrid";
+import { OrderCount } from "./OrderCount";
+import { PrimitiveRootCensus } from "./PrimitiveRootCensus";
+import { IndexTable } from "./IndexTable";
+import { ResidueSquares } from "./ResidueSquares";
+import { GaussLemma } from "./GaussLemma";
+import { ReciprocityLattice } from "./ReciprocityLattice";
+import { HenselLift } from "./HenselLift";
+import { JacobiSteps } from "./JacobiSteps";
+import { RsaToy } from "./RsaToy";
+import { KnapsackCipher } from "./KnapsackCipher";
+import { ElGamalToy } from "./ElGamalToy";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -639,4 +654,19 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "mertens-walk": MertensWalk,
   "hyperbola-points": HyperbolaPoints,
   "weekday-finder": WeekdayFinder,
+  "phi-array": PhiArray,
+  "reduced-residues": ReducedResidues,
+  "fraction-denominators": FractionDenominators,
+  "order-grid": OrderGrid,
+  "order-count": OrderCount,
+  "primitive-root-census": PrimitiveRootCensus,
+  "index-table": IndexTable,
+  "residue-squares": ResidueSquares,
+  "gauss-lemma": GaussLemma,
+  "reciprocity-lattice": ReciprocityLattice,
+  "hensel-lift": HenselLift,
+  "jacobi-steps": JacobiSteps,
+  "rsa-toy": RsaToy,
+  "knapsack-cipher": KnapsackCipher,
+  "elgamal-toy": ElGamalToy,
 };
