@@ -122,6 +122,12 @@ import { PowerFamily } from "./PowerFamily";
 import { Sinusoid } from "./Sinusoid";
 import { RestrictInverse } from "./RestrictInverse";
 import { ExpLog } from "./ExpLog";
+import { Riemann } from "./Riemann";
+import { SecantTangent } from "./SecantTangent";
+import { LimitExplorer } from "./LimitExplorer";
+import { Squeeze } from "./Squeeze";
+import { Ivt } from "./Ivt";
+import { EpsDeltaGame } from "./EpsDeltaGame";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -247,4 +253,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "sinusoid": Sinusoid,
   "restrict-inverse": RestrictInverse,
   "exp-log": ExpLog,
+  "riemann": Riemann,
+  "secant-tangent": SecantTangent,
+  "limit-explorer": LimitExplorer,
+  "squeeze": Squeeze,
+  "ivt": Ivt,
+  "eps-delta-game": EpsDeltaGame,
 };
