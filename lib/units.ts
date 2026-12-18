@@ -477,10 +477,224 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C1.3": [
+    {
+      id: "U1.3.1",
+      title: "Numbers",
+      lessons: [
+        { id: "L1.3.1.1", title: "The basic properties of numbers" },
+        { id: "L1.3.1.2", title: "Order and inequalities" },
+        { id: "L1.3.1.3", title: "Absolute value and the triangle inequality" },
+        { id: "L1.3.1.4", title: "Induction and the natural numbers" },
+        { id: "L1.3.1.5", title: "Rational and irrational numbers" },
+      ],
+    },
+    {
+      id: "U1.3.2",
+      title: "Functions and graphs",
+      lessons: [
+        { id: "L1.3.2.1", title: "Functions" },
+        { id: "L1.3.2.2", title: "Graphs" },
+      ],
+    },
+    {
+      id: "U1.3.3",
+      title: "Limits",
+      lessons: [
+        { id: "L1.3.3.1", title: "The definition of a limit" },
+        { id: "L1.3.3.2", title: "The limit theorems" },
+        { id: "L1.3.3.3", title: "One-sided limits and limits at infinity" },
+      ],
+    },
+    {
+      id: "U1.3.4",
+      title: "Continuity and completeness",
+      lessons: [
+        { id: "L1.3.4.1", title: "Continuous functions" },
+        { id: "L1.3.4.2", title: "Three hard theorems" },
+        { id: "L1.3.4.3", title: "Least upper bounds" },
+        { id: "L1.3.4.4", title: "Proofs of the three hard theorems" },
+        { id: "L1.3.4.5", title: "Uniform continuity" },
+      ],
+    },
+    {
+      id: "U1.3.5",
+      title: "Derivatives",
+      lessons: [
+        { id: "L1.3.5.1", title: "The derivative" },
+        { id: "L1.3.5.2", title: "Differentiation rules and their proofs" },
+        { id: "L1.3.5.3", title: "The chain rule" },
+      ],
+    },
+    {
+      id: "U1.3.6",
+      title: "Significance of the derivative",
+      lessons: [
+        { id: "L1.3.6.1", title: "Maxima, minima and Rolle's theorem" },
+        { id: "L1.3.6.2", title: "The mean value theorem and its consequences" },
+        { id: "L1.3.6.3", title: "Cauchy's mean value theorem and l'Hôpital's rule" },
+        { id: "L1.3.6.4", title: "Convexity" },
+      ],
+    },
+    {
+      id: "U1.3.7",
+      title: "Inverse functions",
+      lessons: [
+        { id: "L1.3.7.1", title: "Inverse functions and continuity" },
+        { id: "L1.3.7.2", title: "Derivatives of inverse functions" },
+      ],
+    },
+    {
+      id: "U1.3.8",
+      title: "Integrals",
+      lessons: [
+        { id: "L1.3.8.1", title: "Upper and lower sums" },
+        { id: "L1.3.8.2", title: "Integrable functions" },
+        { id: "L1.3.8.3", title: "Properties of the integral" },
+      ],
+    },
+    {
+      id: "U1.3.9",
+      title: "The fundamental theorem of calculus",
+      lessons: [
+        { id: "L1.3.9.1", title: "The first fundamental theorem" },
+        { id: "L1.3.9.2", title: "The second fundamental theorem and improper integrals" },
+      ],
+    },
+    {
+      id: "U1.3.10",
+      title: "The trigonometric functions",
+      lessons: [
+        { id: "L1.3.10.1", title: "Defining sine and cosine" },
+        { id: "L1.3.10.2", title: "The inverse trigonometric functions" },
+        { id: "L1.3.10.3", title: "π is irrational" },
+      ],
+    },
+    {
+      id: "U1.3.11",
+      title: "The logarithm and exponential functions",
+      lessons: [
+        { id: "L1.3.11.1", title: "The logarithm" },
+        { id: "L1.3.11.2", title: "The exponential function" },
+        { id: "L1.3.11.3", title: "How fast log and exp grow" },
+      ],
+    },
+    {
+      id: "U1.3.12",
+      title: "Integration in elementary terms",
+      lessons: [
+        { id: "L1.3.12.1", title: "Substitution and integration by parts" },
+        { id: "L1.3.12.2", title: "Rational functions and partial fractions" },
+        { id: "L1.3.12.3", title: "Reducing integrals to rational functions" },
+      ],
+    },
+    {
+      id: "U1.3.13",
+      title: "Approximation by polynomials",
+      lessons: [
+        { id: "L1.3.13.1", title: "Taylor polynomials" },
+        { id: "L1.3.13.2", title: "Taylor's theorem and the remainder" },
+        { id: "L1.3.13.3", title: "e is irrational and transcendental" },
+      ],
+    },
+    {
+      id: "U1.3.14",
+      title: "Infinite sequences",
+      lessons: [
+        { id: "L1.3.14.1", title: "Convergence of sequences" },
+        { id: "L1.3.14.2", title: "Bolzano–Weierstrass and Cauchy sequences" },
+      ],
+    },
+    {
+      id: "U1.3.15",
+      title: "Infinite series",
+      lessons: [
+        { id: "L1.3.15.1", title: "Convergence tests" },
+        { id: "L1.3.15.2", title: "Absolute convergence and rearrangements" },
+      ],
+    },
+    {
+      id: "U1.3.16",
+      title: "Uniform convergence and power series",
+      lessons: [
+        { id: "L1.3.16.1", title: "Pointwise and uniform convergence" },
+        { id: "L1.3.16.2", title: "Uniform limits, integrals and derivatives" },
+        { id: "L1.3.16.3", title: "Power series" },
+      ],
+    },
+    {
+      id: "U1.3.17",
+      title: "Complex numbers",
+      lessons: [
+        { id: "L1.3.17.1", title: "Complex numbers" },
+        { id: "L1.3.17.2", title: "Complex functions" },
+        { id: "L1.3.17.3", title: "Complex power series" },
+      ],
+    },
+    {
+      id: "U1.3.18",
+      title: "The real numbers",
+      lessons: [
+        { id: "L1.3.18.1", title: "Fields" },
+        { id: "L1.3.18.2", title: "Construction of the real numbers" },
+        { id: "L1.3.18.3", title: "Uniqueness of the real numbers" },
+      ],
+    },
+    {
+      id: "U1.3.19",
+      title: "Differential calculus of scalar and vector fields",
+      lessons: [
+        { id: "L1.3.19.1", title: "Open sets, limits and continuity in n-space" },
+        { id: "L1.3.19.2", title: "Directional derivatives and the total derivative" },
+        { id: "L1.3.19.3", title: "The chain rule and the Jacobian matrix" },
+        { id: "L1.3.19.4", title: "Conditions for differentiability and mixed partials" },
+      ],
+    },
+    {
+      id: "U1.3.20",
+      title: "Applications of the differential calculus",
+      lessons: [
+        { id: "L1.3.20.1", title: "Implicit functions" },
+        { id: "L1.3.20.2", title: "Extrema and the second-derivative test" },
+        { id: "L1.3.20.3", title: "Extrema with constraints" },
+      ],
+    },
+    {
+      id: "U1.3.21",
+      title: "Line integrals",
+      lessons: [
+        { id: "L1.3.21.1", title: "Line integrals and work" },
+        { id: "L1.3.21.2", title: "Gradients and path independence" },
+        { id: "L1.3.21.3", title: "When a vector field is a gradient" },
+      ],
+    },
+    {
+      id: "U1.3.22",
+      title: "Multiple integrals",
+      lessons: [
+        { id: "L1.3.22.1", title: "Double integrals" },
+        { id: "L1.3.22.2", title: "Iterated integrals and regions" },
+        { id: "L1.3.22.3", title: "Green's theorem" },
+        { id: "L1.3.22.4", title: "Change of variables" },
+      ],
+    },
+    {
+      id: "U1.3.23",
+      title: "Surface integrals",
+      lessons: [
+        { id: "L1.3.23.1", title: "Surfaces and surface area" },
+        { id: "L1.3.23.2", title: "Surface integrals" },
+        { id: "L1.3.23.3", title: "Stokes' theorem" },
+        { id: "L1.3.23.4", title: "The divergence theorem" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C1.3":
+    "Lessons follow Spivak, Calculus (fourth edition), chapter by chapter from chapter 1 to chapter 30, and each ends with a choice of Spivak's problems, numbered as in the book, with exercises from Apostol, Calculus Volume 1 (second edition), on the same ideas. Spivak's starred chapter 17, on planetary motion, is left out, since C1.2 (L1.2.13.4) derives Kepler's laws. Units 19 to 23 then follow Apostol, Calculus Volume 2 (second edition), chapters 8 to 12, the calculus of several variables done with proofs. The rest of Apostol belongs to later courses: linear spaces and linear maps (Volume 1 chapters 15 and 16, Volume 2 chapters 1 to 5) to C2.1 and C2.2, differential equations (Volume 1 chapter 8, Volume 2 chapters 6 and 7) to C2.7, probability (Volume 2 chapters 13 and 14) to C2.8, and numerical analysis (Volume 2 chapter 15) to C3.10. Apostol's own route to the integral, through step functions, and his vector algebra (Volume 1 chapters 12 to 14) are drawn on where they help.",
   "C1.2":
     "Lessons follow Strang and Herman's Calculus (OpenStax), Volumes 1 to 3, section by section, and each ends with a choice of exercises from its section, numbered as in the book. Where the volumes overlap, each section is taught once: Volume 1 chapters 5 and 6 are the same as Volume 2 chapters 1 and 2 (units 5 and 6 here), and Volume 2 chapter 7 is the same as Volume 3 chapter 1 (unit 11). Exercise numbers in those units are Volume 1's and Volume 2's. Unit 1 reviews C0.4 at the book's pace, so it moves quickly.",
   "C1.1":
