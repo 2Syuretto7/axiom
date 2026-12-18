@@ -162,6 +162,13 @@ import { CentroidBalance } from "./CentroidBalance";
 import { LogBounds } from "./LogBounds";
 import { GrowthDecay } from "./GrowthDecay";
 import { Catenary } from "./Catenary";
+import { PartsArea } from "./PartsArea";
+import { TrigOrthogonality } from "./TrigOrthogonality";
+import { TrigSubstitution } from "./TrigSubstitution";
+import { PartialFractions } from "./PartialFractions";
+import { IntegralFunction } from "./IntegralFunction";
+import { NumericalRules } from "./NumericalRules";
+import { ImproperIntegral } from "./ImproperIntegral";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -327,4 +334,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "log-bounds": LogBounds,
   "growth-decay": GrowthDecay,
   "catenary": Catenary,
+  "parts-area": PartsArea,
+  "trig-orthogonality": TrigOrthogonality,
+  "trig-substitution": TrigSubstitution,
+  "partial-fractions": PartialFractions,
+  "integral-function": IntegralFunction,
+  "numerical-rules": NumericalRules,
+  "improper-integral": ImproperIntegral,
 };
