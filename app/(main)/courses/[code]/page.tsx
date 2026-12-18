@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AssessRow, ExamStatus, QuizStatus, ReviewDue, UnitComplete, UnitsComplete } from "@/components/assess/CourseStatus";
 import { ButtonLink } from "@/components/ui/Button";
 import { Eyebrow, Page, PageHeader } from "@/components/ui/Frame";
 import { RowList } from "@/components/ui/RowList";
 import { StatusLabel, Tag } from "@/components/ui/Status";
 import { allCourses, findCourse, programmes, usedBy, type Course } from "@/lib/curriculum";
+import { loadExam, loadQuiz, totalMarks } from "@/lib/assess/load";
 import { lessonExists, writtenLessons } from "@/lib/lessons";
 import { courseNotes, lessonSequence, units } from "@/lib/units";
 
@@ -55,6 +57,8 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
   const written = writtenLessons(course.code);
   const firstWritten = sequence.find((l) => written.includes(l.id));
   const complete = sequence.length > 0 && written.length >= sequence.length;
+  const quizzes = (units[course.code] ?? []).filter((u) => loadQuiz(course.code, u.id)).length;
+  const exam = loadExam(course.code);
 
   const lead =
     course.textbooks === null
@@ -83,6 +87,7 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
           <ButtonLink href={`/courses/${course.code}/${firstWritten.id}`}>Open the first lesson</ButtonLink>
         </div>
       ) : null}
+      {quizzes ? <ReviewDue course={course.code} /> : null}
 
       <section aria-labelledby="facts" className="mt-12">
         <SectionLabel id="facts">Facts</SectionLabel>
@@ -99,6 +104,14 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
           <dd className="font-mono text-ink">
             {written.length} of {sequence.length}
           </dd>
+          {quizzes ? (
+            <>
+              <dt className="text-ink-secondary">Units complete</dt>
+              <dd className="font-mono text-ink">
+                <UnitsComplete course={course.code} total={units[course.code]?.length ?? 0} />
+              </dd>
+            </>
+          ) : null}
           <dt className="text-ink-secondary">Prerequisites</dt>
           <dd className="font-mono text-ink">{course.needs.length}</dd>
         </dl>
@@ -149,9 +162,12 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
         {units[course.code] ? (
           units[course.code].map((unit) => (
             <section key={unit.id} aria-labelledby={unit.id} className="mt-8 first-of-type:mt-4">
-              <Eyebrow>
-                {unit.id} · {unit.lessons.length} lessons
-              </Eyebrow>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <Eyebrow>
+                  {unit.id} · {unit.lessons.length} lessons
+                </Eyebrow>
+                <UnitComplete course={course.code} unit={unit.id} />
+              </div>
               <h3 id={unit.id} className="mt-2 text-section-title">
                 {unit.title}
               </h3>
@@ -173,6 +189,15 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
                     };
                   })}
                 />
+                {loadQuiz(course.code, unit.id) ? (
+                  <AssessRow
+                    href={`/courses/${course.code}/quiz/${unit.id}`}
+                    label="QZ"
+                    title="Unit quiz"
+                    secondary={`${loadQuiz(course.code, unit.id)!.questions.length} questions`}
+                    status={<QuizStatus course={course.code} unit={unit.id} />}
+                  />
+                ) : null}
               </div>
             </section>
           ))
@@ -182,6 +207,24 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
           </p>
         )}
       </section>
+
+      {exam ? (
+        <section aria-labelledby="exam" className="mt-12">
+          <SectionLabel id="exam">Exam</SectionLabel>
+          <p className="mt-4 max-w-measure text-ink-secondary">
+            A timed paper on the whole course, set like a university final. Its solutions stay hidden until you hand it in.
+          </p>
+          <div className="mt-6 border-t border-hairline">
+            <AssessRow
+              href={`/courses/${course.code}/exam`}
+              label="EX"
+              title={exam.title}
+              secondary={`${exam.minutes ?? 180} min · ${totalMarks(exam)} marks`}
+              status={<ExamStatus course={course.code} />}
+            />
+          </div>
+        </section>
+      ) : null}
     </Page>
   );
 }

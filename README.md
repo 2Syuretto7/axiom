@@ -50,6 +50,9 @@ and the visualisations' own pieces in `app/viz.css`.
   with LaTeX mathematics (rendered by KaTeX at build time), blocks as `<div class="block definition">`
   and similar, and solutions in `<details>`. Put display formulas on their
   own lines with a blank line either side (a one-line `$$…$$` is turned into a display block). Keep `katex` at the same version as `rehype-katex`'s.
+- `/courses/<code>/quiz/<unit>`: a unit's quiz (see Quizzes, exams and review).
+- `/courses/<code>/exam`: a course's timed exam.
+- `/review`: the spaced review of questions from completed units.
 - `/settings`: the theme, the place this device remembers, and sign-out.
 - `/signin`: sign-in, or the one-time sign-up while no account exists.
 - `/api/health`: returns `{ "ok": true }`.
@@ -93,6 +96,31 @@ shown; the model only writes.
 - **Set-up.** Needs `ANTHROPIC_API_KEY` in the environment (and `DATABASE_URL`, as for sign-in).
   Its tables are made on first use. Every model call is metered in `ai_usage`.
 - **Tests.** `npm test` runs the unit tests, which replay recorded model responses.
+
+## Quizzes, exams and review
+
+Each unit ends with a quiz, and each course with an exam. They are written in Markdown beside the
+lessons: `content/assessments/<course>/<unit>.md` is a unit's quiz and
+`content/assessments/<course>/exam.md` the course's exam. The format is described at the top of
+`lib/assess/parse.ts`: one `## <n> · <type>` heading per question, of type `choice`, `multi`,
+`number`, `set`, `text` or `written` (exams only), with `- [x]` options or an `Answer:` line,
+a `### Why` worked answer, and for written questions a `### Mark scheme`. `npm test` checks every
+file: it parses, its formulas typeset, and each accepted answer is marked right.
+
+- **Unit quizzes.** About ten fresh questions, not taken from the lessons, marked on the server as
+  soon as they are handed in. Passing (the `pass` count in the front matter) completes the unit;
+  the course page shows each unit's quiz and marks a passed unit Complete. They can be retaken.
+- **Course exams.** Timed (`minutes`), set like a university paper. The browser gets the questions
+  only when the clock starts and the solutions only after hand-in. Answers are saved as they are
+  written; when time runs out the exam is closed with what was saved, even if the page was closed.
+  Short answers are marked at once; written answers, typed or photographed, are marked by the
+  examiner (Opus, high effort, `lib/assess/written.ts`) against the model solution and mark
+  scheme, one request per answer. The pass mark is `pass` marks.
+- **Spaced review.** Every quiz answer puts its question in a box: right moves it up and further
+  away (1, 2, 4, 8, 16, 32, 64 days), wrong brings it back tomorrow. `/review` serves up to ten
+  due questions from completed units.
+- **Records.** In Neon: `assess_attempts`, `assess_answers`, `assess_review` and
+  `assess_photos`, made on first use. A unit is complete once one of its quiz attempts passed.
 
 ## Lesson rules
 
