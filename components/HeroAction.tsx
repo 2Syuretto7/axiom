@@ -11,7 +11,7 @@ export function HeroAction() {
     <>
       <div className="follow-in mt-10 short:mt-6" style={{ ["--delay" as string]: "520ms" }}>
         <ButtonLink href={place.href} variant="primary">
-          My lesson
+          Learn
         </ButtonLink>
       </div>
       <p className="follow-in mt-4 text-small text-ink-faint" style={{ ["--delay" as string]: "620ms" }}>

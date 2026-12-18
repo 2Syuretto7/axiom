@@ -42,7 +42,7 @@ and the visualisations' own pieces in `app/viz.css`.
 
 ## Pages
 
-- `/`: the title and a "My lesson" button that opens the lesson you are on (remembered in this browser).
+- `/`: the title and a "Learn" button that opens the lesson you are on (remembered in this browser).
 - `/programmes`: the six programmes and their courses, with how much of each is written.
 - `/courses/<code>`: a course's textbooks (only those Arnav has provided, never others), what it needs and what uses it, and its units
   and lessons (from `lib/units.ts`).
