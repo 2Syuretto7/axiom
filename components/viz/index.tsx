@@ -179,6 +179,10 @@ import { IntegralTest } from "./IntegralTest";
 import { SeriesComparison } from "./SeriesComparison";
 import { AlternatingSeries } from "./AlternatingSeries";
 import { RatioRoot } from "./RatioRoot";
+import { PowerSeries } from "./PowerSeries";
+import { SeriesCalculus } from "./SeriesCalculus";
+import { TaylorPolynomial } from "./TaylorPolynomial";
+import { BinomialSeries } from "./BinomialSeries";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -361,4 +365,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "series-comparison": SeriesComparison,
   "alternating-series": AlternatingSeries,
   "ratio-root": RatioRoot,
+  "power-series": PowerSeries,
+  "series-calculus": SeriesCalculus,
+  "taylor-polynomial": TaylorPolynomial,
+  "binomial-series": BinomialSeries,
 };
