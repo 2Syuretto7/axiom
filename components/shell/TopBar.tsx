@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Frame } from "@/components/ui/Frame";
+import { TutorTab } from "@/components/tutor/TutorTab";
 import { NavLinks } from "./NavLinks";
 import { PhoneMenu } from "./PhoneMenu";
 
@@ -16,6 +17,7 @@ export function TopBar({ signedOut = false, wide = false }: { signedOut?: boolea
           {signedOut ? null : (
             <div className="flex items-center gap-6">
               <NavLinks />
+              <TutorTab />
               <PhoneMenu />
             </div>
           )}
