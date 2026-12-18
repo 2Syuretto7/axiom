@@ -215,6 +215,14 @@ import { TripleSlices } from "./TripleSlices";
 import { VolumeElement } from "./VolumeElement";
 import { BalancePlate } from "./BalancePlate";
 import { JacobianMap } from "./JacobianMap";
+import { VectorField } from "./VectorField";
+import { LineIntegral } from "./LineIntegral";
+import { PathIndependence } from "./PathIndependence";
+import { GreenCells } from "./GreenCells";
+import { CurlDiv } from "./CurlDiv";
+import { SurfaceIntegral } from "./SurfaceIntegral";
+import { StokesSurfaces } from "./StokesSurfaces";
+import { DivergenceBoxes } from "./DivergenceBoxes";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -433,4 +441,12 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "volume-element": VolumeElement,
   "balance-plate": BalancePlate,
   "jacobian-map": JacobianMap,
+  "vector-field": VectorField,
+  "line-integral": LineIntegral,
+  "path-independence": PathIndependence,
+  "green-cells": GreenCells,
+  "curl-div": CurlDiv,
+  "surface-integral": SurfaceIntegral,
+  "stokes-surfaces": StokesSurfaces,
+  "divergence-boxes": DivergenceBoxes,
 };
