@@ -251,6 +251,9 @@ import { SlopeCone } from "./SlopeCone";
 import { QuotientSigns } from "./QuotientSigns";
 import { InverseQuotient } from "./InverseQuotient";
 import { InverseEpsilon } from "./InverseEpsilon";
+import { InfSum } from "./InfSum";
+import { GapSum } from "./GapSum";
+import { PartitionRefine } from "./PartitionRefine";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -505,4 +508,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "convex-chord": ConvexChord,
   "inverse-epsilon": InverseEpsilon,
   "inverse-quotient": InverseQuotient,
+  "partition-refine": PartitionRefine,
+  "gap-sum": GapSum,
+  "inf-sum": InfSum,
 };
