@@ -278,6 +278,9 @@ import { RadiusWall } from "./RadiusWall";
 import { ComplexRoots } from "./ComplexRoots";
 import { ModulusLandscape } from "./ModulusLandscape";
 import { EulerSpiral } from "./EulerSpiral";
+import { FiniteFieldTables } from "./FiniteFieldTables";
+import { DedekindCut } from "./DedekindCut";
+import { SumOfCuts } from "./SumOfCuts";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -559,4 +562,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "complex-roots": ComplexRoots,
   "modulus-landscape": ModulusLandscape,
   "euler-spiral": EulerSpiral,
+  "finite-field-tables": FiniteFieldTables,
+  "dedekind-cut": DedekindCut,
+  "sum-of-cuts": SumOfCuts,
 };
