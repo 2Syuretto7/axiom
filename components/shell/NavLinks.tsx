@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { barLink, navItems } from "./nav";
 
 export function isCurrent(pathname: string, href: string) {
-  return pathname === href || (href === "/programmes" && pathname.startsWith("/courses/") && pathname.split("/").length === 3);
+  return pathname === href || (href === "/map" && pathname.startsWith("/courses/") && pathname.split("/").length === 3);
 }
 
 /** The bar's page links, from 768 px. */

@@ -6,7 +6,7 @@ import { allCourses, programmes, type Course } from "@/lib/curriculum";
 import { writtenLessons } from "@/lib/lessons";
 import { lessonSequence } from "@/lib/units";
 
-export const metadata: Metadata = { title: "Programmes · Axiom" };
+export const metadata: Metadata = { title: "Map · Axiom" };
 
 function courseState(course: Course) {
   const planned = lessonSequence(course.code).length;
@@ -16,7 +16,7 @@ function courseState(course: Course) {
   return <StatusLabel state="planned">Planned</StatusLabel>;
 }
 
-export default function ProgrammesPage() {
+export default function MapPage() {
   const written = allCourses.reduce((sum, c) => sum + writtenLessons(c.code).length, 0);
   const coursesWritten = allCourses.filter((c) => {
     const planned = lessonSequence(c.code).length;
@@ -28,7 +28,7 @@ export default function ProgrammesPage() {
       <PageHeader
         flush
         eyebrow="Curriculum"
-        title="Programmes"
+        title="Map"
         description="Six programmes, taken in order. Each course builds on those before it."
       />
       <div className="mt-4 flex flex-wrap gap-2">
