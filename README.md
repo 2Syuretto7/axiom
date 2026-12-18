@@ -38,6 +38,7 @@ and the visualisations' own pieces in `app/viz.css`.
 | `npm run dev`   | Local development server |
 | `npm run build` | Production build         |
 | `npm run lint`  | Lint                     |
+| `npm test`      | Unit tests               |
 
 ## Pages
 
@@ -66,6 +67,32 @@ only that page, `/api/health`, icons, the manifest and built assets are open.
   renewed daily while in use, so each device stays signed in. The signing key is made at random
   by the app and kept in `axiom_secret`; deleting that row signs out every device.
 - **Wrong tries.** Five wrong passphrases in a row pause sign-in for fifteen minutes.
+
+## Tutor
+
+A chat beside each lesson, built from the Tutor specification of 17 December 2026. It gives hints
+of whatever size the learner needs and never the answer, until the learner's own working reaches
+it or they press Solution. The server decides the mode, the largest hint and whether a draft is
+shown; the model only writes.
+
+- **Where it is.** "Tutor" in the top bar of a lesson page opens a 360 px column (from 1024 px)
+  or an 85dvh bottom sheet. Each exercise of the lesson gets an "Ask the tutor" button, which makes
+  it the active question. "New question" starts a conversation about a question of the learner's
+  own, typed or photographed.
+- **Questions and keys.** A lesson's questions are the numbered items under "## Exercises"; their
+  authored hints and worked solutions come from the `<details>` blocks under "## Solutions"
+  (`lib/tutor/lesson.ts`). The tutor's copy of the lesson has every answer taken out. A question
+  is solved privately once (Opus, high effort) to get its final answer; for a lesson exercise the
+  lesson's own worked solution is the key.
+- **The guard.** Every hint passes a code check for the answer and the worked solution, then a
+  judge (Sonnet); one rewrite; then the question's own hint, the refusal or the lesson pointer.
+  Prompts and fixed words are word for word in `lib/tutor/prompts.ts`.
+- **Photos.** Up to six photos a message, shrunk in the browser, read and transcribed (Opus), and
+  confirmed or fixed by the learner before any reply. Photos are kept in Postgres
+  (`tutor_photos`), served only to the signed-in learner.
+- **Set-up.** Needs `ANTHROPIC_API_KEY` in the environment (and `DATABASE_URL`, as for sign-in).
+  Its tables are made on first use. Every model call is metered in `ai_usage`.
+- **Tests.** `npm test` runs the unit tests, which replay recorded model responses.
 
 ## Lesson rules
 

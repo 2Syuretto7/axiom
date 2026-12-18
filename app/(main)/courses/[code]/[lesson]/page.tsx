@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RememberLesson } from "@/components/MyLesson";
+import { TutorHost } from "@/components/tutor/TutorHost";
 import { visualisations } from "@/components/viz";
 import { ArrowLink } from "@/components/ui/Button";
 import { Eyebrow, Frame } from "@/components/ui/Frame";
 import { findCourse } from "@/lib/curriculum";
 import { lessonExists, loadLesson, writtenLessons } from "@/lib/lessons";
+import { loadTutorLesson } from "@/lib/tutor/lesson";
 import { findLesson, lessonSequence, units } from "@/lib/units";
 
 export function generateStaticParams() {
@@ -36,6 +38,10 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
   return (
     <Frame className="flex-1 pt-12 pb-20 sm:pt-20">
       <RememberLesson href={`/courses/${code}/${id}`} title={place.lesson.title} />
+      <TutorHost
+        lessonId={`${code}/${id}`}
+        questions={loadTutorLesson(`${code}/${id}`)?.questions.map((q) => q.number) ?? []}
+      />
       <article className="lesson-page max-w-[760px]">
         <header className="border-b border-hairline pb-10">
           <Eyebrow>
