@@ -76,7 +76,7 @@ it or they press Solution. The server decides the mode, the largest hint and whe
 shown; the model only writes.
 
 - **Where it is.** "Tutor" in the top bar of a lesson page opens a 360 px column (from 1024 px)
-  or an 85dvh bottom sheet. Each exercise of the lesson gets an "Ask the tutor" button, which makes
+  or an 85dvh bottom sheet. Each exercise of the lesson gets an "Ask the tutor" icon at the end of its text, which makes
   it the active question. "New question" starts a conversation about a question of the learner's
   own, typed or photographed.
 - **Questions and keys.** A lesson's questions are the numbered items under "## Exercises"; their
