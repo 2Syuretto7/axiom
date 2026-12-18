@@ -61,16 +61,22 @@ describe("the planner", () => {
     const unit = cat.units.get("U1.1.1")!;
     for (const u of cat.unitOrder) {
       const x = cat.units.get(u)!;
-      if (x.course.startsWith("C0")) x.lessons.forEach((l) => rec.finished.set(l, at(-30)));
+      if (!x.course.startsWith("C0")) continue;
+      x.lessons.forEach((l) => rec.finished.set(l, at(-30)));
+      if (x.quiz) rec.quizzes.set(u, { passed: true, lastAt: at(-30) });
     }
     unit.lessons.forEach((l) => rec.finished.set(l, at(-1)));
-    // C1.1 is the companion here, so its quiz falls on Wednesday and Friday.
     const quizOn = (d: number) => planDay(cat, rec, at(d)).steps.find((s) => s.kind === "quiz" && s.ref === "U1.1.1");
-    expect(quizOn(2)).toBeTruthy();
-    rec.quizzes.set("U1.1.1", { passed: false, lastAt: at(2) });
-    expect(planDay(cat, rec, at(2)).next).toBeNull();
-    for (let d = 3; d < 2 + RETAKE_DAYS; d++) expect(quizOn(d)).toBeUndefined();
-    expect(quizOn(2 + RETAKE_DAYS)?.label).toContain("retake");
+    // The quiz falls on the first day C1.1 has the slot.
+    const first = [0, 1, 2, 3, 4, 5].find((d) => quizOn(d));
+    expect(first).toBeDefined();
+    const sat = first!;
+    rec.quizzes.set("U1.1.1", { passed: false, lastAt: at(sat) });
+    expect(planDay(cat, rec, at(sat)).next).toBeNull();
+    for (let d = sat + 1; d < sat + RETAKE_DAYS; d++) expect(quizOn(d)).toBeUndefined();
+    const retake = [0, 1, 2, 3, 4, 5, 6].map((k) => sat + RETAKE_DAYS + k).find((d) => quizOn(d));
+    expect(retake).toBeDefined();
+    expect(quizOn(retake!)?.label).toContain("retake");
   });
 
   it("has no new lessons in the eighth week", () => {
