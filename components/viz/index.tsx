@@ -311,6 +311,13 @@ import { ResidueClock } from "./ResidueClock";
 import { PowerLadder } from "./PowerLadder";
 import { CrtGrid } from "./CrtGrid";
 import { SmallestPrimeTree } from "./SmallestPrimeTree";
+import { FermatShuffle } from "./FermatShuffle";
+import { WilsonPairs } from "./WilsonPairs";
+import { FermatSquares } from "./FermatSquares";
+import { DivisorLattice } from "./DivisorLattice";
+import { MertensWalk } from "./MertensWalk";
+import { HyperbolaPoints } from "./HyperbolaPoints";
+import { WeekdayFinder } from "./WeekdayFinder";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -625,4 +632,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "power-ladder": PowerLadder,
   "crt-grid": CrtGrid,
   "smallest-prime-tree": SmallestPrimeTree,
+  "fermat-shuffle": FermatShuffle,
+  "wilson-pairs": WilsonPairs,
+  "fermat-squares": FermatSquares,
+  "divisor-lattice": DivisorLattice,
+  "mertens-walk": MertensWalk,
+  "hyperbola-points": HyperbolaPoints,
+  "weekday-finder": WeekdayFinder,
 };
