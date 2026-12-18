@@ -9,6 +9,7 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { visit } from "unist-util-visit";
 import { rehypeBlocks } from "./blocks";
 
 const root = path.join(process.cwd(), "content", "lessons");
@@ -46,6 +47,21 @@ function splitParts(html: string): LessonPart[] {
   return parts;
 }
 
+/** A full-size fraction (\dfrac) inside a line of running text towers over the line, pushes the
+ *  lines around it apart and can break onto a line of its own. In a formula set inline it is set
+ *  as an ordinary inline fraction; displayed formulas, and inline environments such as cases, keep it. */
+function inlineFractions() {
+  return (tree: Parameters<typeof visit>[0]) => {
+    visit(tree, "inlineMath", (node: { value: string; data?: { hChildren?: { type: string; value?: string }[] } }) => {
+      if (node.value.includes("\\begin")) return;
+      const tex = node.value.replace(/\\dfrac(?![a-zA-Z])/g, "\\frac");
+      node.value = tex;
+      // remark-math has already copied the source into the HTML it will hand to KaTeX.
+      for (const child of node.data?.hChildren ?? []) if (child.type === "text") child.value = tex;
+    });
+  };
+}
+
 export function lessonExists(course: string, id: string): boolean {
   return fs.existsSync(path.join(root, course, `${id}.md`));
 }
@@ -72,6 +88,7 @@ export async function loadLesson(course: string, id: string) {
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkMath)
+      .use(inlineFractions)
       .use(remarkRehype, { allowDangerousHtml: true })
       .use(rehypeRaw)
       .use(rehypeKatex)
