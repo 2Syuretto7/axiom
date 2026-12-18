@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { useMyLesson } from "@/components/MyLesson";
 import { barLink, navItems } from "./nav";
 import { isCurrent } from "./NavLinks";
 
@@ -11,7 +10,6 @@ import { isCurrent } from "./NavLinks";
 export function PhoneMenu() {
   const dialog = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
-  const lesson = useMyLesson();
   const items = [{ label: "Home", detail: "Start", href: "/" }, ...navItems];
 
   const close = () => dialog.current?.close();
@@ -42,12 +40,11 @@ export function PhoneMenu() {
           <nav aria-label="Main">
             <ul className="py-2">
               {items.map((item) => {
-                const href = item.href === "lesson" ? lesson.href : item.href;
-                const current = item.href === "/" ? pathname === "/" : isCurrent(pathname, item.href, lesson.href);
+                const current = item.href === "/" ? pathname === "/" : isCurrent(pathname, item.href);
                 return (
                   <li key={item.label}>
                     <Link
-                      href={href}
+                      href={item.href}
                       onClick={close}
                       aria-current={current ? "page" : undefined}
                       className={`-mx-3 flex h-11 items-center justify-between gap-4 px-3 ${

@@ -17,8 +17,8 @@ layer is at the top of `app/globals.css`, and components use the semantic tokens
 `text-ink-faint`, `border-hairline`), never raw colours. Lesson text is styled in `app/lesson.css`
 and the visualisations' own pieces in `app/viz.css`.
 
-- **Shell.** A fixed 56 px top bar: the wordmark (home) on the left, Programmes, Lesson and
-  Settings on the right from 768 px, and a Menu that drops down below that. Signed-out pages show
+- **Shell.** A fixed 56 px top bar: the wordmark (home) on the left, Map and Settings on
+  the right from 768 px, and a Menu that drops down below that. Signed-out pages show
   the wordmark alone.
 - **Themes.** Dark (the default), Light or Match device, chosen in Settings and kept in this
   browser. An inline script applies the choice before first paint.

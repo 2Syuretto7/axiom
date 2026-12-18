@@ -1,9 +1,8 @@
-export type NavItem = { label: string; detail: string; href: string | "lesson" };
+export type NavItem = { label: string; detail: string; href: string };
 
 /** The bar's page links, a handful of short single words. Home is the wordmark. */
 export const navItems: NavItem[] = [
-  { label: "Programmes", detail: "All courses", href: "/programmes" },
-  { label: "Lesson", detail: "Your next step", href: "lesson" },
+  { label: "Map", detail: "All courses", href: "/programmes" },
   { label: "Settings", detail: "Account", href: "/settings" },
 ];
 
