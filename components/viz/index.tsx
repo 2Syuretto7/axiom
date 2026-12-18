@@ -136,6 +136,16 @@ import { ChainRates } from "./ChainRates";
 import { InverseSlope } from "./InverseSlope";
 import { ImplicitTangent } from "./ImplicitTangent";
 import { ExpSlope } from "./ExpSlope";
+import { RelatedRates } from "./RelatedRates";
+import { TangentApprox } from "./TangentApprox";
+import { ExtremeHunt } from "./ExtremeHunt";
+import { MeanValue } from "./MeanValue";
+import { ShapeSigns } from "./ShapeSigns";
+import { EndBehaviour } from "./EndBehaviour";
+import { BoxFold } from "./BoxFold";
+import { LhopitalZoom } from "./LhopitalZoom";
+import { NewtonSteps } from "./NewtonSteps";
+import { AntiderivativeFamily } from "./AntiderivativeFamily";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -275,4 +285,14 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "inverse-slope": InverseSlope,
   "implicit-tangent": ImplicitTangent,
   "exp-slope": ExpSlope,
+  "related-rates": RelatedRates,
+  "tangent-approx": TangentApprox,
+  "extreme-hunt": ExtremeHunt,
+  "mean-value": MeanValue,
+  "shape-signs": ShapeSigns,
+  "end-behaviour": EndBehaviour,
+  "box-fold": BoxFold,
+  "lhopital-zoom": LhopitalZoom,
+  "newton-steps": NewtonSteps,
+  "antiderivative-family": AntiderivativeFamily,
 };
