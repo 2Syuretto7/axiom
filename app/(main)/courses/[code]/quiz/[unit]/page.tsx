@@ -4,9 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { QuizRunner } from "@/components/assess/QuizRunner";
 import { Page, PageHeader } from "@/components/ui/Frame";
-import { loadExam, loadQuiz, publicQuestion, writtenAssessments } from "@/lib/assess/load";
+import { loadQuiz, publicQuestion, writtenAssessments } from "@/lib/assess/load";
 import { findCourse } from "@/lib/curriculum";
-import { lessonExists } from "@/lib/lessons";
 import { units } from "@/lib/units";
 
 export function generateStaticParams() {
@@ -31,13 +30,8 @@ export default async function QuizPage(props: PageProps<"/courses/[code]/quiz/[u
   if (!course || index < 0 || !quiz) notFound();
   const unit = courseUnits[index];
 
-  const nextUnit = courseUnits[index + 1];
-  const nextLesson = nextUnit?.lessons.find((l) => lessonExists(code, l.id));
-  const next = nextLesson
-    ? { href: `/courses/${code}/${nextLesson.id}`, title: `Next unit: ${nextUnit.title}` }
-    : !nextUnit && loadExam(code)
-      ? { href: `/courses/${code}/exam`, title: `The course exam` }
-      : null;
+  // What follows a passed quiz is the study plan's choice, which may be another course.
+  const next = { href: "/learn", title: "Continue with today’s plan" };
 
   return (
     <Page>

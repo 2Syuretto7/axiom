@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RememberLesson } from "@/components/MyLesson";
+import { FinishLesson } from "@/components/plan/FinishLesson";
 import { TutorHost } from "@/components/tutor/TutorHost";
 import { visualisations } from "@/components/viz";
 import { ArrowLink } from "@/components/ui/Button";
@@ -75,6 +76,7 @@ export default async function LessonPage(props: PageProps<"/courses/[code]/[less
         </div>
 
         <nav aria-label="Lessons" className="mt-14 border-t border-hairline pt-10">
+          <FinishLesson lesson={id} />
           {quiz ? (
             <div className="mb-10">
               <Eyebrow>End of the unit</Eyebrow>
