@@ -256,6 +256,9 @@ import { GapSum } from "./GapSum";
 import { PartitionRefine } from "./PartitionRefine";
 import { TelescopeMVT } from "./TelescopeMVT";
 import { AverageSqueeze } from "./AverageSqueeze";
+import { NivenBump } from "./NivenBump";
+import { ArctanLimit } from "./ArctanLimit";
+import { SectorArea } from "./SectorArea";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -515,4 +518,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "inf-sum": InfSum,
   "average-squeeze": AverageSqueeze,
   "telescope-mvt": TelescopeMVT,
+  "sector-area": SectorArea,
+  "arctan-limit": ArctanLimit,
+  "niven-bump": NivenBump,
 };
