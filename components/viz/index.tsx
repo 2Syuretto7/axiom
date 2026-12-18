@@ -200,6 +200,14 @@ import { TangentVector } from "./TangentVector";
 import { OsculatingCircle } from "./OsculatingCircle";
 import { AccelerationParts } from "./AccelerationParts";
 import { KeplerOrbit } from "./KeplerOrbit";
+import { SurfaceContour } from "./SurfaceContour";
+import { PathLimit } from "./PathLimit";
+import { PartialSlice } from "./PartialSlice";
+import { TangentPlane } from "./TangentPlane";
+import { ChainRulePath } from "./ChainRulePath";
+import { GradientCompass } from "./GradientCompass";
+import { CriticalPoints } from "./CriticalPoints";
+import { LagrangeTouch } from "./LagrangeTouch";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -403,4 +411,12 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "osculating-circle": OsculatingCircle,
   "acceleration-parts": AccelerationParts,
   "kepler-orbit": KeplerOrbit,
+  "surface-contour": SurfaceContour,
+  "path-limit": PathLimit,
+  "partial-slice": PartialSlice,
+  "tangent-plane": TangentPlane,
+  "chain-rule-path": ChainRulePath,
+  "gradient-compass": GradientCompass,
+  "critical-points": CriticalPoints,
+  "lagrange": LagrangeTouch,
 };
