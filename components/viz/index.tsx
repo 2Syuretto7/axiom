@@ -262,6 +262,12 @@ import { SectorArea } from "./SectorArea";
 import { LogScaling } from "./LogScaling";
 import { EulerSteps } from "./EulerSteps";
 import { ExpBeatsPower } from "./ExpBeatsPower";
+import { WallisProduct } from "./WallisProduct";
+import { CoverUp } from "./CoverUp";
+import { TanHalf } from "./TanHalf";
+import { RemainderRatio } from "./RemainderRatio";
+import { MachinPi } from "./MachinPi";
+import { FactorialE } from "./FactorialE";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -527,4 +533,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "log-scaling": LogScaling,
   "euler-steps": EulerSteps,
   "exp-beats-power": ExpBeatsPower,
+  "wallis-product": WallisProduct,
+  "cover-up": CoverUp,
+  "tan-half": TanHalf,
+  "remainder-ratio": RemainderRatio,
+  "machin-pi": MachinPi,
+  "factorial-e": FactorialE,
 };
