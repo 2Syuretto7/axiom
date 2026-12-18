@@ -5,7 +5,7 @@ import { recordUsage } from "./store";
 // One call function on the Anthropic Messages API, always streamed. Every call records its
 // job, model, tokens and cost, whatever the outcome; losing the record never loses the reply.
 
-export type Job = "reply" | "solution" | "intent" | "leak_check" | "read_photos" | "solve" | "check_working" | "mark_written";
+export type Job = "reply" | "intent" | "leak_check" | "read_photos" | "solve" | "check_working" | "mark_written";
 
 type Effort = "low" | "medium" | "high";
 
@@ -17,7 +17,6 @@ export const HAIKU = "claude-haiku-5-5";
 
 export const JOBS: Record<Job, JobSettings> = {
   reply: { model: OPUS, effort: "medium", maxTokens: 32_000, fallback: true },
-  solution: { model: OPUS, effort: "high", maxTokens: 32_000, fallback: true },
   intent: { model: HAIKU, effort: "low", maxTokens: 1_000, fallback: false },
   leak_check: { model: SONNET, effort: "low", maxTokens: 4_000, fallback: true },
   read_photos: { model: OPUS, effort: "high", maxTokens: 16_000, fallback: true },

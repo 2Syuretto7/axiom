@@ -11,7 +11,6 @@ const db = vi.hoisted(() => ({
   conv: null as Conversation | null,
   saved: [] as unknown[],
   solved: false,
-  shown: false,
 }));
 
 vi.mock("@/lib/tutor/store", () => ({
@@ -20,9 +19,6 @@ vi.mock("@/lib/tutor/store", () => ({
   setKey: vi.fn(async () => {}),
   markSolved: vi.fn(async () => {
     db.solved = true;
-  }),
-  markSolutionShown: vi.fn(async () => {
-    db.shown = true;
   }),
   loadMessages: vi.fn(async () => []),
   saveTurn: vi.fn(async (t: unknown) => {
@@ -56,7 +52,6 @@ const keyed = (over: Partial<Conversation> = {}): Conversation => ({
   key: { answer: "496", alsoAccepted: ["8128"], kind: "number", solution: question.solution, source: "host", confident: true },
   hintLevel: 0,
   solved: false,
-  solutionShown: false,
   ...over,
 });
 
@@ -85,7 +80,7 @@ async function run(input: Partial<Parameters<typeof runTurn>[0]>, script: Script
   const { caller, calls } = fake(script);
   const events: { type: string; [k: string]: unknown }[] = [];
   await runTurn(
-    { place: scopeQ, lesson, lessonQuestion: question, message: "I'm stuck", work: null, solution: false, transcript: null, ...input },
+    { place: scopeQ, lesson, lessonQuestion: question, message: "I'm stuck", work: null, transcript: null, ...input },
     caller,
     (e) => events.push(e),
   );
@@ -96,7 +91,6 @@ beforeEach(() => {
   db.conv = keyed();
   db.saved = [];
   db.solved = false;
-  db.shown = false;
 });
 
 describe("a turn", () => {
@@ -227,12 +221,19 @@ describe("a turn", () => {
     expect(calls.map((c) => c.job)).toEqual(["intent", "reply"]);
   });
 
-  it("writes the solution only from the button, streamed with no guard", async () => {
-    const { events, calls, saved } = await run({ message: "", solution: true }, { solution: ["Step 1: … so $496$."] });
-    expect(calls.map((c) => c.job)).toEqual(["solution"]);
-    expect(db.shown).toBe(true);
-    expect(events.at(-1)).toMatchObject({ type: "done", solutionShown: true });
-    expect(saved.tutor.content).toContain("496");
+  it("gives hints only, never the solution, even when the learner asks for it", async () => {
+    const { events, calls, saved } = await run(
+      { message: "Just give me the full solution." },
+      { intent: [intent("current_question", true)], check_working: [verdict("none")], reply: ["I give hints only, never the answer. Which primes $n$ make $2^n - 1$ prime?"], leak_check: [leak(1)] },
+    );
+    expect(events[0]).toEqual({ type: "mode", mode: "hint" });
+    expect(calls.map((c) => c.job)).not.toContain("solution");
+    const reply = calls.find((c) => c.job === "reply")!;
+    const turn = reply.messages.at(-1)!.content as { text: string }[];
+    expect(turn.at(-1)!.text).toContain(LINES.seeksAnswer);
+    expect(LINES.seeksAnswer).not.toMatch(/Solution button/);
+    expect(reply.system[0]).not.toMatch(/Solution mode|Solution button/);
+    expect(saved.tutor).toMatchObject({ hintLevel: 1, leakCheck: "passed" });
   });
 
   it("solves a question privately once when the host has no key, and says when the key is not confident", async () => {

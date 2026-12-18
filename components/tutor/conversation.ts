@@ -39,7 +39,6 @@ export type State = {
   status: string | null;
   notice: string | null;
   solved: boolean;
-  solutionShown: boolean;
   /** Text to put back in the box after a failure. */
   restore: string | null;
   replied: number;
@@ -72,7 +71,6 @@ export class Conversation {
     status: null,
     notice: null,
     solved: false,
-    solutionShown: false,
     restore: null,
     replied: 0,
   };
@@ -133,7 +131,6 @@ export class Conversation {
           loaded: true,
           messages: [...messages, ...this.state.messages],
           solved: body.solved,
-          solutionShown: body.solutionShown,
           notice: this.state.notice ?? body.notice,
         });
       } catch {
@@ -147,27 +144,26 @@ export class Conversation {
   /** Runs a turn: the learner's line at once, then the reply as it arrives. */
   async send(opts: {
     message: string;
-    solution?: boolean;
     transcript?: { id: string; text: string };
     learnerKey?: string;
     typeset?: (md: string) => string;
   }) {
     if (this.state.busy) return;
-    const { message, solution = false, transcript } = opts;
-    if (!message.trim() && !solution && !transcript) return;
+    const { message, transcript } = opts;
+    if (!message.trim() && !transcript) return;
     const replyKey = newKey("reply");
     const learnerKey = opts.learnerKey ?? newKey("you");
     const typeset = opts.typeset;
 
     this.set({ busy: true, notice: null, status: STATUS.thinking, restore: null });
     if (!opts.learnerKey) {
-      const shown = solution ? "Solution" : message;
+      const shown = message;
       this.setMessages((m) => [
         ...m,
         {
           key: learnerKey,
           role: "learner",
-          kind: solution ? "solution_request" : "message",
+          kind: "message",
           html: typeset ? typeset(shown) : `<p>${escapeHtml(shown)}</p>`,
           source: null,
           complete: true,
@@ -186,7 +182,7 @@ export class Conversation {
       this.setMessages((m) =>
         m.filter((x) => x.key !== replyKey && (transcript ? true : x.key !== learnerKey)),
       );
-      this.set({ busy: false, status: null, notice, restore: transcript || solution ? null : message });
+      this.set({ busy: false, status: null, notice, restore: transcript ? null : message });
     };
 
     let res: Response;
@@ -198,7 +194,6 @@ export class Conversation {
           scope: this.scope,
           message,
           work: null,
-          ...(solution ? { solution: true } : {}),
           ...(transcript ? { transcriptId: transcript.id, transcript: transcript.text } : {}),
         }),
       });
@@ -258,7 +253,6 @@ export class Conversation {
               busy: false,
               status: null,
               solved: event.solved,
-              solutionShown: event.solutionShown,
               replied: this.state.replied + 1,
             });
           }

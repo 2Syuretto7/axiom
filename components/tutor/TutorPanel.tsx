@@ -50,12 +50,11 @@ function useReducedMotion() {
 
 const HINT_TAGS = ["", "Hint · Nudge", "Hint · Strategy", "Hint · Step"];
 
-function modeLine(active: Active, solved: boolean, shown: boolean) {
+function modeLine(active: Active, solved: boolean) {
   if (active.scope.kind === "lesson") return "Ask about anything in this lesson.";
   const where = active.label ? `${active.label}. ` : "";
   if (solved) return `${where}Solved. Ask anything about it.`;
-  if (shown) return `${where}Solution shown. Ask anything about it.`;
-  return `${where}Hints, never the answer, until you solve it or press Solution.`;
+  return `${where}Hints only, never the answer, until you solve it.`;
 }
 
 const ownId = () => `own-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
@@ -80,7 +79,7 @@ export function TutorPanel({ active }: { active: Active }) {
   const revealWaiters = useRef<(() => void)[]>([]);
 
   const isQuestion = active.scope.kind === "question";
-  const hintMode = isQuestion && !state.solved && !state.solutionShown;
+  const hintMode = isQuestion && !state.solved;
 
   // The messages already there when the panel mounts take no entrance.
   useEffect(() => {
@@ -300,22 +299,12 @@ export function TutorPanel({ active }: { active: Active }) {
         </button>
       </header>
 
-      <p className="tutor-mode-line">{modeLine(active, state.solved, state.solutionShown)}</p>
+      <p className="tutor-mode-line">{modeLine(active, state.solved)}</p>
 
       <div className="tutor-aside">
         {isQuestion ? (
           <button type="button" className="tutor-text-button" onClick={() => setActive({ scope: { kind: "lesson", lessonId: active.scope.lessonId }, label: null })}>
             Talk about the lesson instead
-          </button>
-        ) : null}
-        {hintMode ? (
-          <button
-            type="button"
-            className="tutor-text-button"
-            disabled={state.busy}
-            onClick={() => conv.send({ message: "", solution: true, typeset: typesetMd })}
-          >
-            Solution
           </button>
         ) : null}
         <button

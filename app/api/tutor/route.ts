@@ -26,16 +26,14 @@ export async function POST(request: Request) {
   const scope = parseScope(body.scope);
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const work = typeof body.work === "string" && body.work.trim() ? body.work : null;
-  const solution = body.solution === true;
   const transcriptId = typeof body.transcriptId === "string" ? body.transcriptId : null;
   const transcriptText = typeof body.transcript === "string" ? body.transcript : null;
   const valid =
     scope &&
     message.length <= MESSAGE_LIMIT &&
-    (message.length > 0 || solution || transcriptId) &&
+    (message.length > 0 || transcriptId) &&
     (work === null || work.length <= WORK_LIMIT) &&
-    (transcriptText === null || transcriptText.length <= WORK_LIMIT) &&
-    !(solution && scope.kind !== "question");
+    (transcriptText === null || transcriptText.length <= WORK_LIMIT);
   if (!valid) return refuse(400, `Keep a message under ${MESSAGE_LIMIT} characters.`);
 
   if (!hasApiKey()) return refuse(503, MISSING_KEY);
@@ -82,7 +80,7 @@ export async function POST(request: Request) {
   });
 
   const done = runTurn(
-    { ...resolved, message: words, work, solution, transcript },
+    { ...resolved, message: words, work, transcript },
     callClaude,
     send,
   ).finally(() => {
