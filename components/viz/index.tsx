@@ -288,6 +288,9 @@ import { MixedPartialsSquare } from "./MixedPartialsSquare";
 import { ImplicitWindow } from "./ImplicitWindow";
 import { HessianClassify } from "./HessianClassify";
 import { MultiplierAngle } from "./MultiplierAngle";
+import { WorkAlongPath } from "./WorkAlongPath";
+import { PotentialTally } from "./PotentialTally";
+import { WindingLoop } from "./WindingLoop";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -579,4 +582,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "implicit-window": ImplicitWindow,
   "hessian-classify": HessianClassify,
   "multiplier-angle": MultiplierAngle,
+  "work-along-path": WorkAlongPath,
+  "potential-tally": PotentialTally,
+  "winding-loop": WindingLoop,
 };
