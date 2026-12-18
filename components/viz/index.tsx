@@ -227,6 +227,11 @@ import { CharacteristicRoots } from "./CharacteristicRoots";
 import { ForcedResponse } from "./ForcedResponse";
 import { SpringMass } from "./SpringMass";
 import { SeriesSolution } from "./SeriesSolution";
+import { AxiomChain } from "./AxiomChain";
+import { MeansLadder } from "./MeansLadder";
+import { TriangleGap } from "./TriangleGap";
+import { CubesSquare } from "./CubesSquare";
+import { RootTwoDescent } from "./RootTwoDescent";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -457,4 +462,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "forced-response": ForcedResponse,
   "spring-mass": SpringMass,
   "series-solution": SeriesSolution,
+  "axiom-chain": AxiomChain,
+  "means-ladder": MeansLadder,
+  "triangle-gap": TriangleGap,
+  "cubes-square": CubesSquare,
+  "root-two-descent": RootTwoDescent,
 };
