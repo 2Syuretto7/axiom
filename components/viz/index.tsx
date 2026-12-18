@@ -234,6 +234,9 @@ import { CubesSquare } from "./CubesSquare";
 import { RootTwoDescent } from "./RootTwoDescent";
 import { EvenOddSplit } from "./EvenOddSplit";
 import { SegmentParam } from "./SegmentParam";
+import { ZoomLimit } from "./ZoomLimit";
+import { Thomae } from "./Thomae";
+import { InfinityBand } from "./InfinityBand";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -471,4 +474,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "root-two-descent": RootTwoDescent,
   "even-odd-split": EvenOddSplit,
   "segment-param": SegmentParam,
+  "zoom-limit": ZoomLimit,
+  "thomae": Thomae,
+  "infinity-band": InfinityBand,
 };
