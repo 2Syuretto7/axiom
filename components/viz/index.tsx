@@ -153,6 +153,15 @@ import { NetChange } from "./NetChange";
 import { SubstitutionMap } from "./SubstitutionMap";
 import { LogArea } from "./LogArea";
 import { InverseTrigArea } from "./InverseTrigArea";
+import { BetweenCurves } from "./BetweenCurves";
+import { DiskWasher } from "./DiskWasher";
+import { CylindricalShells } from "./CylindricalShells";
+import { ArcLength } from "./ArcLength";
+import { PumpingWork } from "./PumpingWork";
+import { CentroidBalance } from "./CentroidBalance";
+import { LogBounds } from "./LogBounds";
+import { GrowthDecay } from "./GrowthDecay";
+import { Catenary } from "./Catenary";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -309,4 +318,13 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "substitution-map": SubstitutionMap,
   "log-area": LogArea,
   "inverse-trig-area": InverseTrigArea,
+  "between-curves": BetweenCurves,
+  "disk-washer": DiskWasher,
+  "cylindrical-shells": CylindricalShells,
+  "arc-length": ArcLength,
+  "pumping-work": PumpingWork,
+  "centroid-balance": CentroidBalance,
+  "log-bounds": LogBounds,
+  "growth-decay": GrowthDecay,
+  "catenary": Catenary,
 };
