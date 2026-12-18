@@ -232,6 +232,8 @@ import { MeansLadder } from "./MeansLadder";
 import { TriangleGap } from "./TriangleGap";
 import { CubesSquare } from "./CubesSquare";
 import { RootTwoDescent } from "./RootTwoDescent";
+import { EvenOddSplit } from "./EvenOddSplit";
+import { SegmentParam } from "./SegmentParam";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -467,4 +469,6 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "triangle-gap": TriangleGap,
   "cubes-square": CubesSquare,
   "root-two-descent": RootTwoDescent,
+  "even-odd-split": EvenOddSplit,
+  "segment-param": SegmentParam,
 };
