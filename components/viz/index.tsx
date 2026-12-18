@@ -268,6 +268,8 @@ import { TanHalf } from "./TanHalf";
 import { RemainderRatio } from "./RemainderRatio";
 import { MachinPi } from "./MachinPi";
 import { FactorialE } from "./FactorialE";
+import { CobwebIteration } from "./CobwebIteration";
+import { PeakPoints } from "./PeakPoints";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -539,4 +541,6 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "remainder-ratio": RemainderRatio,
   "machin-pi": MachinPi,
   "factorial-e": FactorialE,
+  "cobweb-iteration": CobwebIteration,
+  "peak-points": PeakPoints,
 };
