@@ -291,6 +291,10 @@ import { MultiplierAngle } from "./MultiplierAngle";
 import { WorkAlongPath } from "./WorkAlongPath";
 import { PotentialTally } from "./PotentialTally";
 import { WindingLoop } from "./WindingLoop";
+import { StepSandwich } from "./StepSandwich";
+import { OrderSwap } from "./OrderSwap";
+import { SweptArea } from "./SweptArea";
+import { GaussianSqueeze } from "./GaussianSqueeze";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -585,4 +589,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "work-along-path": WorkAlongPath,
   "potential-tally": PotentialTally,
   "winding-loop": WindingLoop,
+  "step-sandwich": StepSandwich,
+  "order-swap": OrderSwap,
+  "swept-area": SweptArea,
+  "gaussian-squeeze": GaussianSqueeze,
 };
