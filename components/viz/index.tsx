@@ -146,6 +146,13 @@ import { BoxFold } from "./BoxFold";
 import { LhopitalZoom } from "./LhopitalZoom";
 import { NewtonSteps } from "./NewtonSteps";
 import { AntiderivativeFamily } from "./AntiderivativeFamily";
+import { UpperLowerSums } from "./UpperLowerSums";
+import { SignedArea } from "./SignedArea";
+import { Accumulation } from "./Accumulation";
+import { NetChange } from "./NetChange";
+import { SubstitutionMap } from "./SubstitutionMap";
+import { LogArea } from "./LogArea";
+import { InverseTrigArea } from "./InverseTrigArea";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -295,4 +302,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "lhopital-zoom": LhopitalZoom,
   "newton-steps": NewtonSteps,
   "antiderivative-family": AntiderivativeFamily,
+  "upper-lower-sums": UpperLowerSums,
+  "signed-area": SignedArea,
+  "accumulation": Accumulation,
+  "net-change": NetChange,
+  "substitution-map": SubstitutionMap,
+  "log-area": LogArea,
+  "inverse-trig-area": InverseTrigArea,
 };
