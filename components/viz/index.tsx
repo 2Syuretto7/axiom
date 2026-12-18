@@ -223,6 +223,10 @@ import { CurlDiv } from "./CurlDiv";
 import { SurfaceIntegral } from "./SurfaceIntegral";
 import { StokesSurfaces } from "./StokesSurfaces";
 import { DivergenceBoxes } from "./DivergenceBoxes";
+import { CharacteristicRoots } from "./CharacteristicRoots";
+import { ForcedResponse } from "./ForcedResponse";
+import { SpringMass } from "./SpringMass";
+import { SeriesSolution } from "./SeriesSolution";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<string, ComponentType<Record<string, string>>> = {
   odometer: Odometer,
@@ -449,4 +453,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "surface-integral": SurfaceIntegral,
   "stokes-surfaces": StokesSurfaces,
   "divergence-boxes": DivergenceBoxes,
+  "characteristic-roots": CharacteristicRoots,
+  "forced-response": ForcedResponse,
+  "spring-mass": SpringMass,
+  "series-solution": SeriesSolution,
 };
