@@ -9,6 +9,7 @@ import { StatusLabel, Tag } from "@/components/ui/Status";
 import { allCourses, findCourse, programmes, usedBy, type Course } from "@/lib/curriculum";
 import { loadExam, loadQuiz, totalMarks } from "@/lib/assess/load";
 import { lessonExists, writtenLessons } from "@/lib/lessons";
+import { firstUses, loadCatalogue } from "@/lib/plan/catalogue";
 import { courseNotes, lessonSequence, units } from "@/lib/units";
 
 export function generateStaticParams() {
@@ -29,7 +30,17 @@ function SectionLabel({ id, children }: { id: string; children: React.ReactNode 
   );
 }
 
-function CourseList({ courses, empty, label }: { courses: Course[]; empty: string; label: string }) {
+function CourseList({
+  courses,
+  empty,
+  label,
+  notes,
+}: {
+  courses: Course[];
+  empty: string;
+  label: string;
+  notes?: Map<string, string>;
+}) {
   if (courses.length === 0) return <p className="mt-4 text-ink-secondary">{empty}</p>;
   return (
     <ul aria-label={label} className="mt-4 border-t border-hairline">
@@ -38,7 +49,10 @@ function CourseList({ courses, empty, label }: { courses: Course[]; empty: strin
           <Link href={`/courses/${c.code}`} prefetch={false} className="text-ink underline-offset-4 hover:underline">
             {c.title}
           </Link>
-          <span className="font-mono text-mono text-ink-secondary">{c.code}</span>
+          <span className="font-mono text-mono text-ink-secondary">
+            {notes?.get(c.code) ? `${notes.get(c.code)} · ` : ""}
+            {c.code}
+          </span>
         </li>
       ))}
     </ul>
@@ -53,6 +67,11 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
   const programme = programmes.find((p) => p.courses.includes(course))!;
   const needs = course.needs.map((need) => findCourse(need)).filter((c) => c !== undefined);
   const consumers = usedBy(course.code);
+  // When each needed course is first used, so it is clear which ones can run alongside this one.
+  const uses = firstUses(loadCatalogue(), course.code);
+  const needNotes = new Map(
+    [...uses].map(([other, unit]) => [other, unit === 1 ? "from the start" : `from unit ${unit}`]),
+  );
   const sequence = lessonSequence(course.code);
   const written = writtenLessons(course.code);
   const firstWritten = sequence.find((l) => written.includes(l.id));
@@ -149,7 +168,13 @@ export default async function CoursePage(props: PageProps<"/courses/[code]">) {
       <div className="mt-12 grid gap-12 lg:grid-cols-2">
         <section aria-labelledby="needs">
           <SectionLabel id="needs">Needs</SectionLabel>
-          <CourseList courses={needs} label="Courses this one needs" empty="Nothing. This is where Axiom begins." />
+          <CourseList courses={needs} notes={needNotes} label="Courses this one needs" empty="Nothing. This is where Axiom begins." />
+          {needs.length ? (
+            <p className="mt-4 max-w-measure text-small text-ink-secondary">
+              Each lesson opens once the lessons it builds on are done, so this course can run alongside the courses it
+              needs later.
+            </p>
+          ) : null}
         </section>
         <section aria-labelledby="used-by">
           <SectionLabel id="used-by">Used by</SectionLabel>

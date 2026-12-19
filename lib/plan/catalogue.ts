@@ -48,6 +48,25 @@ const STRETCH = /^### (Stretch problems|Challenge)\s*$/m;
 
 let cached: Catalogue | null = null;
 
+/**
+ * For each other course that a course's written lessons draw on, the first unit (from 1) that
+ * does: unit 1 means the course needs it from the start; a later unit means it can start before.
+ */
+export function firstUses(cat: Catalogue, course: string): Map<string, number> {
+  const unitIds = cat.unitOrder.filter((u) => cat.units.get(u)!.course === course);
+  const uses = new Map<string, number>();
+  for (const l of cat.lessons.values()) {
+    if (l.course !== course) continue;
+    const at = unitIds.indexOf(l.unit) + 1;
+    for (const n of l.needs) {
+      const other = cat.lessons.get(n)?.course ?? cat.units.get(cat.planned.get(n) ?? "")?.course;
+      if (!other || other === course) continue;
+      uses.set(other, Math.min(uses.get(other) ?? Infinity, at));
+    }
+  }
+  return uses;
+}
+
 export function loadCatalogue(): Catalogue {
   if (cached && process.env.NODE_ENV === "production") return cached;
   const lessons = new Map<string, PlanLesson>();
