@@ -1,4 +1,13 @@
 import type { ComponentType } from "react";
+import { EgfWords } from "./EgfWords";
+import { RaneyLemma } from "./RaneyLemma";
+import { ChangeFormula } from "./ChangeFormula";
+import { RationalExpansion } from "./RationalExpansion";
+import { SeriesManoeuvres } from "./SeriesManoeuvres";
+import { ChangeRecurrence } from "./ChangeRecurrence";
+import { DominoTilings } from "./DominoTilings";
+import { OddDistinct } from "./OddDistinct";
+import { GeneratingProduct } from "./GeneratingProduct";
 import { MasterTheorem } from "./MasterTheorem";
 import { ParticularSolution } from "./ParticularSolution";
 import { LinearRecurrence } from "./LinearRecurrence";
@@ -825,4 +834,13 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "linear-recurrence": LinearRecurrence,
   "particular-solution": ParticularSolution,
   "master-theorem": MasterTheorem,
+  "generating-product": GeneratingProduct,
+  "odd-distinct": OddDistinct,
+  "domino-tilings": DominoTilings,
+  "change-recurrence": ChangeRecurrence,
+  "series-manoeuvres": SeriesManoeuvres,
+  "rational-expansion": RationalExpansion,
+  "change-formula": ChangeFormula,
+  "raney-lemma": RaneyLemma,
+  "egf-words": EgfWords,
 };
