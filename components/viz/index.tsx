@@ -1,4 +1,8 @@
 import type { ComponentType } from "react";
+import { KarnaughMap } from "./KarnaughMap";
+import { AdderCircuit } from "./AdderCircuit";
+import { MintermExpansion } from "./MintermExpansion";
+import { BooleanCube } from "./BooleanCube";
 import { FanoCode } from "./FanoCode";
 import { LatinSquares } from "./LatinSquares";
 import { KirkmanWalks } from "./KirkmanWalks";
@@ -927,4 +931,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "kirkman-walks": KirkmanWalks,
   "latin-squares": LatinSquares,
   "fano-code": FanoCode,
+  "boolean-cube": BooleanCube,
+  "minterm-expansion": MintermExpansion,
+  "adder-circuit": AdderCircuit,
+  "karnaugh-map": KarnaughMap,
 };
