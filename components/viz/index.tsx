@@ -1,4 +1,19 @@
 import type { ComponentType } from "react";
+import { OneTimePad } from "./OneTimePad";
+import { TuringMachine } from "./TuringMachine";
+import { RegularSet } from "./RegularSet";
+import { AutomatonRun } from "./AutomatonRun";
+import { MealyMachine } from "./MealyMachine";
+import { GrammarDerivation } from "./GrammarDerivation";
+import { KarnaughMap } from "./KarnaughMap";
+import { AdderCircuit } from "./AdderCircuit";
+import { MintermExpansion } from "./MintermExpansion";
+import { BooleanCube } from "./BooleanCube";
+import { FanoCode } from "./FanoCode";
+import { LatinSquares } from "./LatinSquares";
+import { KirkmanWalks } from "./KirkmanWalks";
+import { AffinePlane } from "./AffinePlane";
+import { FinitePlane } from "./FinitePlane";
 import { MapColouring } from "./MapColouring";
 import { GreedyColouring } from "./GreedyColouring";
 import { FloodIsland } from "./FloodIsland";
@@ -917,4 +932,19 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "flood-island": FloodIsland,
   "greedy-colouring": GreedyColouring,
   "map-colouring": MapColouring,
+  "finite-plane": FinitePlane,
+  "affine-plane": AffinePlane,
+  "kirkman-walks": KirkmanWalks,
+  "latin-squares": LatinSquares,
+  "fano-code": FanoCode,
+  "boolean-cube": BooleanCube,
+  "minterm-expansion": MintermExpansion,
+  "adder-circuit": AdderCircuit,
+  "karnaugh-map": KarnaughMap,
+  "grammar-derivation": GrammarDerivation,
+  "mealy-machine": MealyMachine,
+  "automaton-run": AutomatonRun,
+  "regular-set": RegularSet,
+  "turing-machine": TuringMachine,
+  "one-time-pad": OneTimePad,
 };
