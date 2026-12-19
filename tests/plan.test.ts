@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { loadCatalogue } from "../lib/plan/catalogue";
-import { CYCLE_WEEKS, dayNumber, mondayOf, planDay, RETAKE_DAYS, weekday, type Records } from "../lib/plan/schedule";
+import { allCourses, findCourse } from "../lib/curriculum";
+import {
+  CYCLE_WEEKS,
+  dayNumber,
+  MAX_COURSES,
+  MIN_COURSES,
+  mondayOf,
+  planDay,
+  RETAKE_DAYS,
+  weekday,
+  type Records,
+} from "../lib/plan/schedule";
 
 const cat = loadCatalogue();
 const DAY = 86_400_000;
@@ -66,8 +77,13 @@ describe("the planner", () => {
       if (x.quiz) rec.quizzes.set(u, { passed: true, lastAt: at(-30) });
     }
     unit.lessons.forEach((l) => rec.finished.set(l, at(-1)));
-    const quizOn = (d: number) => planDay(cat, rec, at(d)).steps.find((s) => s.kind === "quiz" && s.ref === "U1.1.1");
-    // The quiz falls on the first day C1.1 has the slot.
+    // Each day, do any lesson the plan offers from other courses, and note whether the quiz is due.
+    const quizOn = (d: number) => {
+      const today = planDay(cat, rec, at(d));
+      for (const s of today.steps) if (s.kind === "lesson" && !s.done) rec.finished.set(s.ref!, at(d));
+      return today.steps.find((s) => s.kind === "quiz" && s.ref === "U1.1.1");
+    };
+    // The quiz falls on the first day C1.1 has its turn.
     const first = [0, 1, 2, 3, 4, 5].find((d) => quizOn(d));
     expect(first).toBeDefined();
     const sat = first!;
@@ -76,7 +92,7 @@ describe("the planner", () => {
     for (let d = sat + 1; d < sat + RETAKE_DAYS; d++) expect(quizOn(d)).toBeUndefined();
     const retake = [0, 1, 2, 3, 4, 5, 6].map((k) => sat + RETAKE_DAYS + k).find((d) => quizOn(d));
     expect(retake).toBeDefined();
-    expect(quizOn(retake!)?.label).toContain("retake");
+    expect(planDay(cat, rec, at(retake!)).steps.find((s) => s.ref === "U1.1.1")?.label).toContain("retake");
   });
 
   it("has no new lessons in the eighth week", () => {
@@ -92,16 +108,20 @@ describe("a whole journey", () => {
   const rec = fresh();
   const order: string[] = [];
   const courseByDay: string[] = [];
+  const underWay: string[][] = [];
+  const openAtLesson: number[] = [];
   let days = 0;
   for (; days < 4000 && rec.finished.size < cat.lessons.size; days++) {
     const now = at(days);
     const today = planDay(cat, rec, now);
+    underWay.push(today.courses);
     for (const s of today.steps) {
       if (s.done) continue;
       if (s.kind === "lesson") {
         rec.finished.set(s.ref!, now);
         order.push(s.ref!);
         courseByDay.push(s.course!);
+        openAtLesson.push(today.turns.length);
       } else if (s.kind === "quiz") rec.quizzes.set(s.ref!, { passed: true, lastAt: now });
       else if (s.kind === "exam") rec.exams.set(s.course!, { passed: true, lastAt: now, open: false });
       else if (s.kind === "problems") rec.marks.add(`${today.day}/problems/${s.ref}`);
@@ -121,15 +141,57 @@ describe("a whole journey", () => {
     }
   });
 
-  it("runs two courses side by side", () => {
-    let switches = 0;
-    for (let i = 1; i < courseByDay.length; i++) if (courseByDay[i] !== courseByDay[i - 1]) switches++;
-    expect(switches).toBeGreaterThan(40);
+  it("never has more than six courses under way", () => {
+    expect(Math.max(...underWay.map((c) => c.length))).toBeLessThanOrEqual(MAX_COURSES);
+  });
+
+  it("runs at least four courses at once when the written lessons allow it", () => {
+    expect(Math.max(...underWay.map((c) => c.length))).toBeGreaterThanOrEqual(MIN_COURSES);
+  });
+
+  it("opens new courses before the ones they draw on are finished", () => {
+    // C0.2 and C0.3 both build on C0.1 and on each other only in places, so they run side by side.
+    const together = underWay.some((c) => c.includes("C0.2") && c.includes("C0.3") && c.includes("C1.1"));
+    expect(together).toBe(true);
+  });
+
+  it("interleaves the courses under way", () => {
+    // Over any seven lessons in a row taken while three or more courses had work ready, at least
+    // three different courses appear. (Seven, not five: a course with a long chain ahead may come
+    // round up to twice as often.)
+    let checked = 0;
+    for (let i = 0; i + 7 <= courseByDay.length; i++) {
+      if (openAtLesson.slice(i, i + 7).some((n) => n < 3)) continue;
+      checked++;
+      expect(new Set(courseByDay.slice(i, i + 7)).size, `lessons ${i} to ${i + 6}`).toBeGreaterThanOrEqual(3);
+    }
+    expect(checked).toBeGreaterThan(100);
   });
 
   it("varies the order of units where the needs allow", () => {
     const units = [...new Set(order.map((id) => cat.lessons.get(id)!.unit))].filter((u) => u.startsWith("U1.2."));
     const curriculum = cat.unitOrder.filter((u) => u.startsWith("U1.2.") && units.includes(u));
     expect(units).not.toEqual(curriculum);
+  });
+});
+
+describe("the course graph", () => {
+  // Every course a lesson draws on must be among its course's needs, directly or through another
+  // need, so the Map and course pages tell the truth about what each course builds on.
+  const reach = (code: string, seen = new Set<string>()): Set<string> => {
+    for (const n of findCourse(code)?.needs ?? []) if (!seen.has(n)) reach(n, seen.add(n));
+    return seen;
+  };
+  it("lists every course a lesson draws on", () => {
+    for (const course of allCourses) {
+      const needs = reach(course.code);
+      for (const l of cat.lessons.values()) {
+        if (l.course !== course.code) continue;
+        for (const n of l.needs) {
+          const other = cat.lessons.get(n)?.course;
+          if (other && other !== course.code) expect(needs.has(other), `${l.id} needs ${n}`).toBe(true);
+        }
+      }
+    }
   });
 });

@@ -59,6 +59,11 @@ function Day({ today }: { today: Today }) {
           </div>
         </div>
       ) : null}
+      {today.courses.length ? (
+        <p className="mt-10 text-small text-ink-faint">
+          Under way: {today.courses.join(", ")}. They take turns, one piece of work a day.
+        </p>
+      ) : null}
       <Pace today={today} />
       <p className="mt-10 text-small">
         <ArrowLink href="/">Home</ArrowLink>

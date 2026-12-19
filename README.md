@@ -132,17 +132,23 @@ file: it parses, its formulas typeset, and each accepted answer is marked right.
 Learn is automatic. `lib/plan/schedule.ts` decides each day's session from the study records, as a
 pure function of the records and the date (India Standard Time), so a day's plan is stable;
 `tests/plan.test.ts` walks a learner through every written lesson to check that it never stalls,
-never opens a lesson before its needs, and varies the order.
+never opens a lesson before its needs, keeps four to six courses under way where the written lessons
+allow, interleaves them, and varies the order. It also checks that each course's `needs` in
+`lib/curriculum.ts` covers every course its lessons draw on.
 
 - **Order.** A lesson is ready when the lesson before it in its unit is finished and every lesson
   in its front matter's `needs` is finished; a need in another unit also needs that unit complete
   (its quiz passed, or every lesson finished if it has no quiz). Keep `needs` accurate: it is the
   plan's prerequisite graph. Units go in any order the needs allow; after a unit, the plan prefers
   one that does not build on it, so separate strands of a course take turns.
-- **Two courses.** The main course has the longest chain of estimated minutes still ahead of it;
-  the companion is the next. A new course waits while two under way have work ready. Monday,
-  Tuesday and Thursday are main days, Wednesday and Friday companion days, Saturday is stretch
-  problems from a recent lesson, and Sunday is rest. Due review always comes first.
+- **Four to six courses.** A new course opens while fewer than four courses under way have work
+  ready, and never while six are under way; the course with the longest chain of estimated minutes
+  ahead opens first. Because the plan works lesson by lesson, a course opens as soon as its first
+  lessons' needs are met and runs alongside the courses it draws on later (the course page says
+  from which unit each need is first used). Monday to Friday each take one piece of work from the
+  open course that has waited longest, a wait counted up to twice for the course with the longest
+  chain ahead; Saturday is stretch problems from a recent lesson, and Sunday is rest. Due review
+  always comes first. Learn lists the courses under way.
 - **Gates.** A unit whose lessons are all finished asks for its quiz; a failed quiz is retaken two
   days later. Every eighth week is a review week: no new lessons, only review, stretch problems,
   quiz retakes and any course exam that is due.

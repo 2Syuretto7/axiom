@@ -1,7 +1,7 @@
 import type { Catalogue, PlanLesson } from "./catalogue";
 
 // The study planner. Given what has been done, it says what today's session is: due review first,
-// then one piece of work from one of two courses run side by side, chosen by the day of the week.
+// then one piece of work from one of the four to six courses under way, taken in turn.
 // It is a pure function of the records and the date, so the same day always gives the same plan.
 //
 // - Order. A lesson is ready when the lesson before it in its unit is finished and every lesson in
@@ -9,10 +9,14 @@ import type { Catalogue, PlanLesson } from "./catalogue";
 //   (its quiz passed, or every lesson finished if it has no quiz). Units inside a course go in any
 //   order the needs allow; on finishing one, the planner prefers a unit that does not build on it,
 //   so separate strands take turns.
-// - Two courses. The main course is the one with the longest chain of work still ahead of it
-//   (estimated minutes along the needs); the companion is the next. A new course waits while two
-//   others under way have work ready. Main on Monday, Tuesday and
-//   Thursday, companion on Wednesday and Friday, stretch problems on Saturday, rest on Sunday.
+// - Four to six courses. A new course opens while fewer than four courses under way have work
+//   ready, and never while six are under way (started, with written work left). Courses whose
+//   chain of work ahead is longest (estimated minutes along the needs) open first. A course can
+//   open as soon as its first lessons' needs are met, before the courses it builds on are finished.
+// - Interleaving. Each study day, Monday to Friday, takes the next piece of the open course that
+//   has gone longest without study (counting days before today, so a day's choice holds all day),
+//   with that wait counted up to twice for the course with the longest chain ahead, so the critical
+//   path comes round more often. Stretch problems on Saturday, rest on Sunday.
 // - Gates. A unit whose lessons are all finished asks for its quiz. A failed quiz is retaken two
 //   days later; meanwhile its missed questions come back in review.
 // - Rhythm. Every eighth week has no new lessons: review, stretch problems, quiz retakes and any
@@ -35,10 +39,14 @@ export const weekday = (day: number) => (day + 4) % 7;
 export const mondayOf = (day: number) => day - ((weekday(day) + 6) % 7);
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-type Slot = "rest" | "main" | "companion" | "problems";
-const SLOTS: Slot[] = ["rest", "main", "main", "companion", "main", "companion", "problems"];
+type Slot = "rest" | "study" | "problems";
+const SLOTS: Slot[] = ["rest", "study", "study", "study", "study", "study", "problems"];
 
 export const RETAKE_DAYS = 2;
+/** Courses run side by side: new ones open until this many have work ready... */
+export const MIN_COURSES = 4;
+/** ...but never beyond this many under way. */
+export const MAX_COURSES = 6;
 export const CYCLE_WEEKS = 8;
 
 export type Records = {
@@ -87,8 +95,10 @@ export type Today = {
   line: string;
   /** Tomorrow's work, in a few words. */
   tomorrow: string;
-  main: string | null;
-  companion: string | null;
+  /** The courses with work ready, in the order their turns come. */
+  turns: string[];
+  /** Every course under way: those with work ready, then those waiting on another course. */
+  courses: string[];
   pace: { doneMinutes: number; totalMinutes: number; weeksLeft: number | null };
 };
 
@@ -227,22 +237,81 @@ class Planner {
     return best?.unit ?? null;
   }
 
-  /** Courses with work available, the one with the longest chain ahead first. */
-  streams(allowLessons = true): { course: string; item: Item }[] {
+  /** The courses in curriculum order. */
+  get courses(): string[] {
+    return [...new Set(this.cat.unitOrder.map((u) => this.cat.units.get(u)!.course))];
+  }
+
+  /** The longest chain of work still ahead in each course, in minutes. */
+  lead(): Map<string, number> {
     const lead = new Map<string, number>();
     for (const l of this.cat.lessons.values()) {
       if (this.finished(l.id)) continue;
       lead.set(l.course, Math.max(lead.get(l.course) ?? 0, this.chain.get(l.id) ?? 0));
     }
-    const courses = [...new Set([...this.cat.unitOrder].map((u) => this.cat.units.get(u)!.course))];
-    const open = courses
+    return lead;
+  }
+
+  started(course: string): boolean {
+    for (const id of this.rec.finished.keys()) if (this.cat.lessons.get(id)?.course === course) return true;
+    return false;
+  }
+
+  /** Started, with a written lesson still to finish or a unit quiz still to pass. */
+  underWay(course: string): boolean {
+    if (!this.started(course)) return false;
+    return this.courseUnits(course).some((u) => {
+      const unit = this.cat.units.get(u)!;
+      const lessonsLeft = unit.lessons.some((id) => this.cat.lessons.has(id) && !this.finished(id));
+      return lessonsLeft || (unit.quiz && this.lessonsDone(u) && !this.rec.quizzes.get(u)?.passed);
+    });
+  }
+
+  /** The last day before today with a lesson finished or a quiz sat in the course, or -Infinity. */
+  lastStudied(course: string): number {
+    let last = -Infinity;
+    for (const [id, at] of this.rec.finished) {
+      const d = dayNumber(at);
+      if (d < this.today && this.cat.lessons.get(id)?.course === course) last = Math.max(last, d);
+    }
+    for (const [unit, q] of this.rec.quizzes) {
+      const d = dayNumber(q.lastAt);
+      if (d < this.today && this.cat.units.get(unit)?.course === course) last = Math.max(last, d);
+    }
+    return last;
+  }
+
+  /**
+   * The open courses with work available, in the order they take their turns: the longest wait
+   * since last studied first, weighted towards the longer chain ahead. New courses open while fewer than
+   * MIN_COURSES under way have work ready, up to MAX_COURSES under way.
+   */
+  streams(allowLessons = true): { course: string; item: Item }[] {
+    const lead = this.lead();
+    const available = this.courses
       .map((course) => ({ course, item: this.courseItem(course, allowLessons) }))
       .filter((s): s is { course: string; item: Item } => !!s.item);
-    // Two courses at a time: a new course waits while two that are under way have work ready.
-    const started = (course: string) =>
-      [...this.rec.finished.keys()].some((id) => this.cat.lessons.get(id)?.course === course);
-    const going = open.filter((s) => started(s.course));
-    return (going.length >= 2 ? going : open).sort((a, b) => (lead.get(b.course) ?? 0) - (lead.get(a.course) ?? 0));
+    const going = available.filter((s) => this.started(s.course));
+    let underWay = this.courses.filter((c) => this.underWay(c)).length;
+    const chosen = [...going];
+    const waiting = available
+      .filter((s) => !this.started(s.course))
+      .sort((a, b) => (lead.get(b.course) ?? 0) - (lead.get(a.course) ?? 0));
+    for (const s of waiting) {
+      if (chosen.length >= MIN_COURSES || underWay >= MAX_COURSES) break;
+      chosen.push(s);
+      underWay++;
+    }
+    // Days since each course was last studied, stretched by up to twice for the course with the
+    // longest chain ahead, so the critical path comes round more often without starving the rest.
+    const longest = Math.max(1, ...chosen.map((s) => lead.get(s.course) ?? 0));
+    const urgency = (course: string) =>
+      (this.today - this.lastStudied(course)) * (1 + (lead.get(course) ?? 0) / longest);
+    const score = new Map(chosen.map((s) => [s.course, urgency(s.course)]));
+    const order = (x: number, y: number) => (x === y ? 0 : x > y ? -1 : 1);
+    return chosen.sort(
+      (a, b) => order(score.get(a.course)!, score.get(b.course)!) || (lead.get(b.course) ?? 0) - (lead.get(a.course) ?? 0),
+    );
   }
 
   examsDue(): string[] {
@@ -333,8 +402,6 @@ function dayWork(p: Planner, day: number): Step[] {
     return steps;
   }
   const streams = p.streams();
-  const main = streams[0];
-  const companion = streams[1];
   if (slot === "problems") {
     const problems = p.problems();
     if (problems) {
@@ -342,8 +409,7 @@ function dayWork(p: Planner, day: number): Step[] {
       return steps;
     }
   }
-  const chosen = slot === "companion" ? (companion ?? main) : (main ?? companion);
-  if (chosen) steps.push(p.step(chosen.item));
+  if (streams[0]) steps.push(p.step(streams[0].item));
   return steps;
 }
 
@@ -388,9 +454,13 @@ export function planDay(cat: Catalogue, rec: Records, now: Date): Today {
   steps.sort((a, b) => inProgress(b) - inProgress(a));
 
   const next = steps.find((s) => !s.done) ?? null;
-  // More work when today is done: the main course's next piece, but never a new lesson in a review week.
+  // More work when today is done: the next course's next piece, but never a new lesson in a review week.
   const more = consolidation ? p.streams(false) : streams;
-  const keepGoing = next || !more.length ? null : p.step(more[0].item);
+  // Prefer a course not yet studied today, so extra work also takes turns.
+  const studiedToday = (course: string) =>
+    [...rec.finished].some(([id, at]) => dayNumber(at) === today && cat.lessons.get(id)?.course === course);
+  const extra = more.find((s) => !studiedToday(s.course)) ?? more[0];
+  const keepGoing = next || !extra ? null : p.step(extra.item);
 
   const tomorrowWork = dayWork(new Planner(cat, rec, today + 1), today + 1);
   const tomorrow =
@@ -435,8 +505,8 @@ export function planDay(cat: Catalogue, rec: Records, now: Date): Today {
     keepGoing,
     line,
     tomorrow,
-    main: streams[0]?.course ?? null,
-    companion: streams[1]?.course ?? null,
+    turns: streams.map((s) => s.course),
+    courses: [...new Set([...streams.map((s) => s.course), ...p.courses.filter((c) => p.underWay(c))])],
     pace: { doneMinutes, totalMinutes, weeksLeft },
   };
 }

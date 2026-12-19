@@ -2,6 +2,11 @@
 // P0 is written by Claude without textbooks (textbooks: null). Every later course lists only
 // the textbooks Arnav has provided for it, and no others; the first is the anchor that lessons
 // follow section by section. An empty list means none has been provided yet.
+//
+// A course's `needs` are the courses it builds on. They are not a queue: the study plan works lesson
+// by lesson from each lesson's own `needs`, so a course opens as soon as its first lessons' needs
+// are met and runs alongside the courses it draws on later. For written courses `npm test` checks
+// that every course a lesson draws on is here, directly or through another need.
 
 export type Course = {
   code: string;
@@ -32,7 +37,7 @@ export const programmes: Programme[] = [
     courses: [
       c("C0.1", "Arithmetic and pre-algebra", null),
       c("C0.2", "Algebra", null, ["C0.1"]),
-      c("C0.3", "Euclidean geometry", null, ["C0.1"]),
+      c("C0.3", "Euclidean geometry", null, ["C0.1", "C0.2"]),
       c("C0.4", "Functions, trigonometry and pre-calculus", null, ["C0.2", "C0.3"]),
     ],
   },
@@ -41,11 +46,11 @@ export const programmes: Programme[] = [
     title: "Bridge to proof",
     summary: "Logic, proof, calculus, number theory and discrete mathematics.",
     courses: [
-      c("C1.1", "Logic, sets and proof", ["Velleman, How to Prove It", "Hammack, Book of Proof"], ["C0.2"]),
-      c("C1.2", "Calculus I: computation and intuition", ["Strang and Herman, Calculus Volume 1 (OpenStax)", "Strang and Herman, Calculus Volume 2 (OpenStax)", "Strang and Herman, Calculus Volume 3 (OpenStax)"], ["C0.4"]),
+      c("C1.1", "Logic, sets and proof", ["Velleman, How to Prove It", "Hammack, Book of Proof"], ["C0.2", "C0.4"]),
+      c("C1.2", "Calculus I: computation and intuition", ["Strang and Herman, Calculus Volume 1 (OpenStax)", "Strang and Herman, Calculus Volume 2 (OpenStax)", "Strang and Herman, Calculus Volume 3 (OpenStax)"], ["C0.4", "C1.1"]),
       c("C1.3", "Calculus II: calculus with proofs", ["Spivak, Calculus (fourth edition)", "Apostol, Calculus Volume 1 (second edition)", "Apostol, Calculus Volume 2 (second edition)"], ["C1.1", "C1.2"]),
       c("C1.4", "Elementary number theory", ["Burton, Elementary Number Theory (seventh edition)", "Niven, Zuckerman and Montgomery, An Introduction to the Theory of Numbers (fifth edition)", "Hardy and Wright, An Introduction to the Theory of Numbers (fourth edition)"], ["C1.1"]),
-      c("C1.5", "Discrete mathematics", ["Rosen, Discrete Mathematics and Its Applications (eighth edition)", "Graham, Knuth and Patashnik, Concrete Mathematics (second edition)", "Lovász, Pelikán and Vesztergombi, Discrete Mathematics: Elementary and Beyond"], ["C1.1"]),
+      c("C1.5", "Discrete mathematics", ["Rosen, Discrete Mathematics and Its Applications (eighth edition)", "Graham, Knuth and Patashnik, Concrete Mathematics (second edition)", "Lovász, Pelikán and Vesztergombi, Discrete Mathematics: Elementary and Beyond"], ["C1.1", "C1.4"]),
     ],
   },
   {
