@@ -1,4 +1,10 @@
 import type { ComponentType } from "react";
+import { TopologicalSort } from "./TopologicalSort";
+import { CongruenceClasses } from "./CongruenceClasses";
+import { Warshall } from "./Warshall";
+import { RelationPowers } from "./RelationPowers";
+import { SieveFormula } from "./SieveFormula";
+import { InclusionVenn } from "./InclusionVenn";
 import { FibonacciMiles } from "./FibonacciMiles";
 import { BernoulliSums } from "./BernoulliSums";
 import { HarmonicSums } from "./HarmonicSums";
@@ -855,4 +861,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "harmonic-sums": HarmonicSums,
   "bernoulli-sums": BernoulliSums,
   "fibonacci-miles": FibonacciMiles,
+  "inclusion-venn": InclusionVenn,
+  "sieve-formula": SieveFormula,
+  "relation-powers": RelationPowers,
+  "warshall": Warshall,
+  "congruence-classes": CongruenceClasses,
+  "topological-sort": TopologicalSort,
 };
