@@ -1,3 +1,13 @@
+import { ExpFlow } from "./ExpFlow";
+import { ExpSeries } from "./ExpSeries";
+import { SpringModes } from "./SpringModes";
+import { PhasePortrait } from "./PhasePortrait";
+import { OwlStages } from "./OwlStages";
+import { DiscreteTrajectories } from "./DiscreteTrajectories";
+import { TwoStateMarkov } from "./TwoStateMarkov";
+import { MarkovChain } from "./MarkovChain";
+import { StabilityCircle } from "./StabilityCircle";
+import { RecurrencePlane } from "./RecurrencePlane";
 import { RotationScaling } from "./RotationScaling";
 import { EigenCoordinates } from "./EigenCoordinates";
 import { EigenPowers } from "./EigenPowers";
@@ -1056,4 +1066,14 @@ export const visualisations: Record<
   "eigen-powers": EigenPowers,
   "eigen-coordinates": EigenCoordinates,
   "rotation-scaling": RotationScaling,
+  "recurrence-plane": RecurrencePlane,
+  "stability-circle": StabilityCircle,
+  "markov-chain": MarkovChain,
+  "two-state-markov": TwoStateMarkov,
+  "discrete-trajectories": DiscreteTrajectories,
+  "owl-stages": OwlStages,
+  "phase-portrait": PhasePortrait,
+  "spring-modes": SpringModes,
+  "exp-series": ExpSeries,
+  "exp-flow": ExpFlow,
 };
