@@ -1,3 +1,13 @@
+import { TwoReflections } from "./TwoReflections";
+import { RotationAxis3D } from "./RotationAxis3D";
+import { NormalTest } from "./NormalTest";
+import { SpectralDecomp } from "./SpectralDecomp";
+import { JordanPerturb } from "./JordanPerturb";
+import { SimilarityOrbit } from "./SimilarityOrbit";
+import { FourierEnergy } from "./FourierEnergy";
+import { UnitaryEigen } from "./UnitaryEigen";
+import { HermitianEigen } from "./HermitianEigen";
+import { ComplexLength } from "./ComplexLength";
 import { ExpFlow } from "./ExpFlow";
 import { ExpSeries } from "./ExpSeries";
 import { SpringModes } from "./SpringModes";
@@ -1076,4 +1086,14 @@ export const visualisations: Record<
   "spring-modes": SpringModes,
   "exp-series": ExpSeries,
   "exp-flow": ExpFlow,
+  "complex-length": ComplexLength,
+  "hermitian-eigen": HermitianEigen,
+  "unitary-eigen": UnitaryEigen,
+  "fourier-energy": FourierEnergy,
+  "similarity-orbit": SimilarityOrbit,
+  "jordan-perturb": JordanPerturb,
+  "spectral-decomp": SpectralDecomp,
+  "normal-test": NormalTest,
+  "rotation-axis-3d": RotationAxis3D,
+  "two-reflections": TwoReflections,
 };
