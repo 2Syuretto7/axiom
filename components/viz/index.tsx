@@ -1,4 +1,7 @@
 import type { ComponentType } from "react";
+import { Hanoi } from "./Hanoi";
+import { LineRegions } from "./LineRegions";
+import { Josephus } from "./Josephus";
 import { ColumnArithmetic } from "./ColumnArithmetic";
 import { Distributive } from "./Distributive";
 import { DivisionDots } from "./DivisionDots";
@@ -703,4 +706,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "pollard-rho": PollardRho,
   "coin-flip": CoinFlip,
   "prime-counting": PrimeCounting,
+  "hanoi": Hanoi,
+  "line-regions": LineRegions,
+  "josephus": Josephus,
 };

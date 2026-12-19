@@ -45,7 +45,7 @@ export const programmes: Programme[] = [
       c("C1.2", "Calculus I: computation and intuition", ["Strang and Herman, Calculus Volume 1 (OpenStax)", "Strang and Herman, Calculus Volume 2 (OpenStax)", "Strang and Herman, Calculus Volume 3 (OpenStax)"], ["C0.4"]),
       c("C1.3", "Calculus II: calculus with proofs", ["Spivak, Calculus (fourth edition)", "Apostol, Calculus Volume 1 (second edition)", "Apostol, Calculus Volume 2 (second edition)"], ["C1.1", "C1.2"]),
       c("C1.4", "Elementary number theory", ["Burton, Elementary Number Theory (seventh edition)", "Niven, Zuckerman and Montgomery, An Introduction to the Theory of Numbers (fifth edition)", "Hardy and Wright, An Introduction to the Theory of Numbers (fourth edition)"], ["C1.1"]),
-      c("C1.5", "Discrete mathematics", [], ["C1.1"]),
+      c("C1.5", "Discrete mathematics", ["Rosen, Discrete Mathematics and Its Applications (eighth edition)", "Graham, Knuth and Patashnik, Concrete Mathematics (second edition)", "Lovász, Pelikán and Vesztergombi, Discrete Mathematics: Elementary and Beyond"], ["C1.1"]),
     ],
   },
   {

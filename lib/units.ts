@@ -844,10 +844,241 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C1.5": [
+    {
+      id: "U1.5.1",
+      title: "Recurrent problems",
+      lessons: [
+        { id: "L1.5.1.1", title: "The Tower of Hanoi" },
+        { id: "L1.5.1.2", title: "Lines in the plane" },
+        { id: "L1.5.1.3", title: "The Josephus problem" },
+      ],
+    },
+    {
+      id: "U1.5.2",
+      title: "Sums",
+      lessons: [
+        { id: "L1.5.2.1", title: "Sequences and sigma notation" },
+        { id: "L1.5.2.2", title: "Sums and recurrences" },
+        { id: "L1.5.2.3", title: "Manipulating sums" },
+        { id: "L1.5.2.4", title: "Multiple sums" },
+        { id: "L1.5.2.5", title: "General methods" },
+        { id: "L1.5.2.6", title: "Finite calculus" },
+        { id: "L1.5.2.7", title: "Infinite sums" },
+      ],
+    },
+    {
+      id: "U1.5.3",
+      title: "Integer functions",
+      lessons: [
+        { id: "L1.5.3.1", title: "Floors and ceilings" },
+        { id: "L1.5.3.2", title: "Floor and ceiling applications" },
+        { id: "L1.5.3.3", title: "Floor and ceiling recurrences" },
+        { id: "L1.5.3.4", title: "Mod: the binary operation" },
+        { id: "L1.5.3.5", title: "Floor and ceiling sums" },
+      ],
+    },
+    {
+      id: "U1.5.4",
+      title: "Algorithms and their growth",
+      lessons: [
+        { id: "L1.5.4.1", title: "Algorithms" },
+        { id: "L1.5.4.2", title: "The growth of functions" },
+        { id: "L1.5.4.3", title: "Manipulating O" },
+        { id: "L1.5.4.4", title: "The complexity of algorithms" },
+      ],
+    },
+    {
+      id: "U1.5.5",
+      title: "Recursion",
+      lessons: [
+        { id: "L1.5.5.1", title: "Recursive definitions and structural induction" },
+        { id: "L1.5.5.2", title: "Recursive algorithms" },
+        { id: "L1.5.5.3", title: "Program correctness" },
+      ],
+    },
+    {
+      id: "U1.5.6",
+      title: "Counting",
+      lessons: [
+        { id: "L1.5.6.1", title: "The sum and product rules" },
+        { id: "L1.5.6.2", title: "Subsets and sequences" },
+        { id: "L1.5.6.3", title: "Permutations and combinations" },
+        { id: "L1.5.6.4", title: "The pigeonhole principle" },
+        { id: "L1.5.6.5", title: "Estimating: factorials, logarithms and the twin paradox" },
+      ],
+    },
+    {
+      id: "U1.5.7",
+      title: "Binomial coefficients",
+      lessons: [
+        { id: "L1.5.7.1", title: "The binomial theorem" },
+        { id: "L1.5.7.2", title: "Identities in Pascal's triangle" },
+        { id: "L1.5.7.3", title: "The shape of Pascal's triangle" },
+        { id: "L1.5.7.4", title: "Binomial identities in practice" },
+        { id: "L1.5.7.5", title: "Tricks of the trade" },
+      ],
+    },
+    {
+      id: "U1.5.8",
+      title: "Counting with repetition",
+      lessons: [
+        { id: "L1.5.8.1", title: "Anagrams, presents and money" },
+        { id: "L1.5.8.2", title: "Generating permutations and combinations" },
+      ],
+    },
+    {
+      id: "U1.5.9",
+      title: "Discrete probability",
+      lessons: [
+        { id: "L1.5.9.1", title: "Events and probabilities" },
+        { id: "L1.5.9.2", title: "Conditional probability and independence" },
+        { id: "L1.5.9.3", title: "Bayes' theorem" },
+        { id: "L1.5.9.4", title: "Expected value" },
+        { id: "L1.5.9.5", title: "Variance and the laws of large numbers" },
+      ],
+    },
+    {
+      id: "U1.5.10",
+      title: "Recurrence relations",
+      lessons: [
+        { id: "L1.5.10.1", title: "Modelling with recurrences" },
+        { id: "L1.5.10.2", title: "Fibonacci's exercise" },
+        { id: "L1.5.10.3", title: "Linear homogeneous recurrences" },
+        { id: "L1.5.10.4", title: "Nonhomogeneous recurrences" },
+        { id: "L1.5.10.5", title: "Divide and conquer" },
+      ],
+    },
+    {
+      id: "U1.5.11",
+      title: "Generating functions",
+      lessons: [
+        { id: "L1.5.11.1", title: "Generating functions for counting" },
+        { id: "L1.5.11.2", title: "Domino theory and change" },
+        { id: "L1.5.11.3", title: "Basic manoeuvres" },
+        { id: "L1.5.11.4", title: "Solving recurrences" },
+        { id: "L1.5.11.5", title: "Special generating functions and convolutions" },
+        { id: "L1.5.11.6", title: "Exponential generating functions" },
+      ],
+    },
+    {
+      id: "U1.5.12",
+      title: "Special numbers",
+      lessons: [
+        { id: "L1.5.12.1", title: "Stirling numbers" },
+        { id: "L1.5.12.2", title: "Eulerian numbers" },
+        { id: "L1.5.12.3", title: "Harmonic numbers" },
+        { id: "L1.5.12.4", title: "Harmonic summation" },
+        { id: "L1.5.12.5", title: "Bernoulli numbers" },
+        { id: "L1.5.12.6", title: "Fibonacci numbers again" },
+      ],
+    },
+    {
+      id: "U1.5.13",
+      title: "Inclusion and exclusion",
+      lessons: [
+        { id: "L1.5.13.1", title: "The principle of inclusion and exclusion" },
+        { id: "L1.5.13.2", title: "Applications of inclusion and exclusion" },
+      ],
+    },
+    {
+      id: "U1.5.14",
+      title: "Relations",
+      lessons: [
+        { id: "L1.5.14.1", title: "Relations and databases" },
+        { id: "L1.5.14.2", title: "Representing relations and their closures" },
+        { id: "L1.5.14.3", title: "Equivalence relations" },
+        { id: "L1.5.14.4", title: "Partial orderings" },
+      ],
+    },
+    {
+      id: "U1.5.15",
+      title: "Graphs",
+      lessons: [
+        { id: "L1.5.15.1", title: "Graphs and graph models" },
+        { id: "L1.5.15.2", title: "Degrees and special graphs" },
+        { id: "L1.5.15.3", title: "Representing graphs and isomorphism" },
+      ],
+    },
+    {
+      id: "U1.5.16",
+      title: "Paths and connectivity",
+      lessons: [
+        { id: "L1.5.16.1", title: "Connectivity" },
+        { id: "L1.5.16.2", title: "Euler and Hamilton paths" },
+        { id: "L1.5.16.3", title: "Shortest paths and the travelling salesman" },
+      ],
+    },
+    {
+      id: "U1.5.17",
+      title: "Trees",
+      lessons: [
+        { id: "L1.5.17.1", title: "Trees" },
+        { id: "L1.5.17.2", title: "Counting trees" },
+        { id: "L1.5.17.3", title: "Applications of trees" },
+        { id: "L1.5.17.4", title: "Tree traversal" },
+        { id: "L1.5.17.5", title: "Spanning trees" },
+        { id: "L1.5.17.6", title: "Minimum spanning trees" },
+      ],
+    },
+    {
+      id: "U1.5.18",
+      title: "Matchings",
+      lessons: [
+        { id: "L1.5.18.1", title: "Matchings and Hall's theorem" },
+        { id: "L1.5.18.2", title: "Finding a perfect matching" },
+      ],
+    },
+    {
+      id: "U1.5.19",
+      title: "Planar graphs and colouring",
+      lessons: [
+        { id: "L1.5.19.1", title: "Combinatorics in geometry" },
+        { id: "L1.5.19.2", title: "Planar graphs and Euler's formula" },
+        { id: "L1.5.19.3", title: "Graph colouring" },
+        { id: "L1.5.19.4", title: "Map colouring and the four colour theorem" },
+      ],
+    },
+    {
+      id: "U1.5.20",
+      title: "Finite geometries, designs and codes",
+      lessons: [
+        { id: "L1.5.20.1", title: "Small exotic worlds" },
+        { id: "L1.5.20.2", title: "Finite affine and projective planes" },
+        { id: "L1.5.20.3", title: "Block designs and Steiner systems" },
+        { id: "L1.5.20.4", title: "Latin squares" },
+        { id: "L1.5.20.5", title: "Codes" },
+      ],
+    },
+    {
+      id: "U1.5.21",
+      title: "Boolean algebra",
+      lessons: [
+        { id: "L1.5.21.1", title: "Boolean functions" },
+        { id: "L1.5.21.2", title: "Representing Boolean functions" },
+        { id: "L1.5.21.3", title: "Logic gates" },
+        { id: "L1.5.21.4", title: "Minimizing circuits" },
+      ],
+    },
+    {
+      id: "U1.5.22",
+      title: "Modelling computation",
+      lessons: [
+        { id: "L1.5.22.1", title: "Languages and grammars" },
+        { id: "L1.5.22.2", title: "Finite-state machines with output" },
+        { id: "L1.5.22.3", title: "Finite automata" },
+        { id: "L1.5.22.4", title: "Language recognition" },
+        { id: "L1.5.22.5", title: "Turing machines" },
+        { id: "L1.5.22.6", title: "Complexity and cryptography" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C1.5":
+    "Lessons follow Rosen, Discrete Mathematics and Its Applications (eighth edition), in the order of its chapters from section 2.4 to chapter 13, and each ends with a choice of Rosen's exercises, numbered as in the book, with exercises from the other two books on the same ideas. Graham, Knuth and Patashnik, Concrete Mathematics (second edition), leads units 1 to 3 (its chapters 1 to 3, on recurrent problems, sums and integer functions), and its sections 5.1 to 5.4, 6.1 to 6.6, 7.1 to 7.7, 8.1 and 8.2, and 9.1 to 9.3 go into the units on binomial coefficients, special numbers, generating functions, probability and growth. Lovász, Pelikán and Vesztergombi, Discrete Mathematics: Elementary and Beyond, runs alongside throughout, and leads unit 18, on matchings, and unit 20, on finite geometries, designs and codes (its chapters 10 and 14). Parts of the three books are taught in other courses: logic, sets, functions, induction and cardinality (Rosen chapter 1, sections 2.1 to 2.3, 2.5, 5.1 and 5.2; Lovász sections 1.2 and 2.1) in C1.1; number theory and its cryptography (Rosen chapter 4; Lovász chapter 6 and sections 15.5 and 15.6; Concrete Mathematics chapter 4) in C1.4, with the rest of Concrete Mathematics chapter 4 in C3.7; matrices (Rosen 2.6) in C2.1; probability generating functions, coin flipping and hashing (Concrete Mathematics 8.3 to 8.5) in C2.8; and hypergeometric functions, continuants and the later asymptotics (Concrete Mathematics 5.5 to 5.8, 6.7 and 9.4 to 9.6) in C3.8.",
   "C1.4":
     "Lessons follow Burton, Elementary Number Theory (seventh edition), chapter by chapter from chapter 1 to chapter 16, and each ends with a choice of Burton's problems, numbered as in the book, with problems from Niven, Zuckerman and Montgomery, An Introduction to the Theory of Numbers (fifth edition), on the same ideas. Burton's historical sections (2.1, 4.1, 5.1, 7.1, 11.1, 13.1, 14.1, 15.1 and 16.1) are folded into the lessons that follow them. Hardy and Wright, An Introduction to the Theory of Numbers (fourth edition), has no exercises; it supplies second proofs and the deeper statements, and with Niven chapter 6 it is the source of unit 16, on Farey fractions and rational approximation. Unit 9 adds the Jacobi symbol from Niven section 3.3. The rest of Niven and Hardy and Wright belongs to C3.7: binary and ternary quadratic forms, elliptic curves, algebraic numbers and quadratic fields, Dirichlet series and primes in progressions, partitions, and the geometry of numbers.",
   "C1.3":
