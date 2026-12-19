@@ -1,4 +1,12 @@
 import type { ComponentType } from "react";
+import { PruferCode } from "./PruferCode";
+import { TreeGrow } from "./TreeGrow";
+import { TspTours } from "./TspTours";
+import { DijkstraSteps } from "./DijkstraSteps";
+import { HamiltonSearch } from "./HamiltonSearch";
+import { EulerTrail } from "./EulerTrail";
+import { CutVertices } from "./CutVertices";
+import { WalkCount } from "./WalkCount";
 import { GraphIsomorphism } from "./GraphIsomorphism";
 import { DegreeParty } from "./DegreeParty";
 import { PrecedenceGraph } from "./PrecedenceGraph";
@@ -873,4 +881,12 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "precedence-graph": PrecedenceGraph,
   "degree-party": DegreeParty,
   "graph-isomorphism": GraphIsomorphism,
+  "walk-count": WalkCount,
+  "cut-vertices": CutVertices,
+  "euler-trail": EulerTrail,
+  "hamilton-search": HamiltonSearch,
+  "dijkstra-steps": DijkstraSteps,
+  "tsp-tours": TspTours,
+  "tree-grow": TreeGrow,
+  "prufer-code": PruferCode,
 };
