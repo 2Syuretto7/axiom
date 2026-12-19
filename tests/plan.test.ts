@@ -122,7 +122,12 @@ describe("a whole journey", () => {
         order.push(s.ref!);
         courseByDay.push(s.course!);
         openAtLesson.push(today.turns.length);
-      } else if (s.kind === "quiz") rec.quizzes.set(s.ref!, { passed: true, lastAt: now });
+      } else if (s.kind === "quiz") {
+        rec.quizzes.set(s.ref!, { passed: true, lastAt: now });
+        // A quiz is its course's turn for the day, as a lesson is.
+        courseByDay.push(s.course!);
+        openAtLesson.push(today.turns.length);
+      }
       else if (s.kind === "exam") rec.exams.set(s.course!, { passed: true, lastAt: now, open: false });
       else if (s.kind === "problems") rec.marks.add(`${today.day}/problems/${s.ref}`);
     }
@@ -156,9 +161,9 @@ describe("a whole journey", () => {
   });
 
   it("interleaves the courses under way", () => {
-    // Over any seven lessons in a row taken while three or more courses had work ready, at least
-    // three different courses appear. (Seven, not five: a course with a long chain ahead may come
-    // round up to twice as often.)
+    // Over any seven turns in a row (lessons and unit quizzes) taken while three or more courses had
+    // work ready, at least three different courses appear. (Seven, not five: a course with a long
+    // chain ahead may come round up to twice as often.)
     let checked = 0;
     for (let i = 0; i + 7 <= courseByDay.length; i++) {
       if (openAtLesson.slice(i, i + 7).some((n) => n < 3)) continue;
