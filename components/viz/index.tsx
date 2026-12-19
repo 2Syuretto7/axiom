@@ -1,4 +1,11 @@
 import type { ComponentType } from "react";
+import { SortComparisons } from "./SortComparisons";
+import { TimeBudget } from "./TimeBudget";
+import { AsymptoticError } from "./AsymptoticError";
+import { LogVsPower } from "./LogVsPower";
+import { BigOWitness } from "./BigOWitness";
+import { GreedyChange } from "./GreedyChange";
+import { BinarySearch } from "./BinarySearch";
 import { FloorReciprocity } from "./FloorReciprocity";
 import { EqualGroups } from "./EqualGroups";
 import { MergeSortCost } from "./MergeSortCost";
@@ -731,4 +738,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "merge-sort-cost": MergeSortCost,
   "equal-groups": EqualGroups,
   "floor-reciprocity": FloorReciprocity,
+  "binary-search": BinarySearch,
+  "greedy-change": GreedyChange,
+  "big-o-witness": BigOWitness,
+  "log-vs-power": LogVsPower,
+  "asymptotic-error": AsymptoticError,
+  "time-budget": TimeBudget,
+  "sort-comparisons": SortComparisons,
 };
