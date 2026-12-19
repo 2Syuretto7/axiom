@@ -1,3 +1,11 @@
+import { SubspaceSum } from "./SubspaceSum";
+import { CoordinateGrid } from "./CoordinateGrid";
+import { BasisSift } from "./BasisSift";
+import { IndependenceTest } from "./IndependenceTest";
+import { CompleteSolution } from "./CompleteSolution";
+import { RrefSpecial } from "./RrefSpecial";
+import { ColumnNull } from "./ColumnNull";
+import { SubspaceTest } from "./SubspaceTest";
 import { LeontiefRounds } from "./LeontiefRounds";
 import { SmallPivot } from "./SmallPivot";
 import { SecondDifference } from "./SecondDifference";
@@ -981,4 +989,12 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "second-difference": SecondDifference,
   "small-pivot": SmallPivot,
   "leontief-rounds": LeontiefRounds,
+  "subspace-test": SubspaceTest,
+  "column-null": ColumnNull,
+  "rref-special": RrefSpecial,
+  "complete-solution": CompleteSolution,
+  "independence-test": IndependenceTest,
+  "basis-sift": BasisSift,
+  "coordinate-grid": CoordinateGrid,
+  "subspace-sum": SubspaceSum,
 };
