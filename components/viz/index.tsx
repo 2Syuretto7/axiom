@@ -1,3 +1,13 @@
+import { FftSteps } from "./FftSteps";
+import { RootsOfUnity } from "./RootsOfUnity";
+import { FourierApprox } from "./FourierApprox";
+import { GramSchmidt } from "./GramSchmidt";
+import { OrthogonalMap } from "./OrthogonalMap";
+import { LeastSquaresFit } from "./LeastSquaresFit";
+import { PlaneProjection } from "./PlaneProjection";
+import { LineProjection } from "./LineProjection";
+import { OrthogonalSplit } from "./OrthogonalSplit";
+import { RightAngleTest } from "./RightAngleTest";
 import { HomogeneousMoves } from "./HomogeneousMoves";
 import { ChangeOfBasis } from "./ChangeOfBasis";
 import { PolyMatrix } from "./PolyMatrix";
@@ -1014,4 +1024,14 @@ export const visualisations: Record<
   "poly-matrix": PolyMatrix,
   "change-of-basis": ChangeOfBasis,
   "homogeneous-moves": HomogeneousMoves,
+  "right-angle-test": RightAngleTest,
+  "orthogonal-split": OrthogonalSplit,
+  "line-projection": LineProjection,
+  "plane-projection": PlaneProjection,
+  "least-squares-fit": LeastSquaresFit,
+  "orthogonal-map": OrthogonalMap,
+  "gram-schmidt": GramSchmidt,
+  "fourier-approx": FourierApprox,
+  "roots-of-unity": RootsOfUnity,
+  "fft-steps": FftSteps,
 };
