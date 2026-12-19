@@ -1,4 +1,8 @@
 import type { ComponentType } from "react";
+import { DiagonalCrossings } from "./DiagonalCrossings";
+import { LowestPoints } from "./LowestPoints";
+import { AugmentSteps } from "./AugmentSteps";
+import { HallMatching } from "./HallMatching";
 import { MstGreedy } from "./MstGreedy";
 import { QueensBacktrack } from "./QueensBacktrack";
 import { SearchTrees } from "./SearchTrees";
@@ -903,4 +907,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "search-trees": SearchTrees,
   "queens-backtrack": QueensBacktrack,
   "mst-greedy": MstGreedy,
+  "hall-matching": HallMatching,
+  "augment-steps": AugmentSteps,
+  "lowest-points": LowestPoints,
+  "diagonal-crossings": DiagonalCrossings,
 };
