@@ -1,3 +1,10 @@
+import { SorRadius } from "./SorRadius";
+import { SplittingIteration } from "./SplittingIteration";
+import { GershgorinDiscs } from "./GershgorinDiscs";
+import { QrIteration } from "./QrIteration";
+import { PowerIteration } from "./PowerIteration";
+import { ConditionGrowth } from "./ConditionGrowth";
+import { ConditionLines } from "./ConditionLines";
 import { FemEigen } from "./FemEigen";
 import { FemHats } from "./FemHats";
 import { RayleighTrial } from "./RayleighTrial";
@@ -1138,4 +1145,11 @@ export const visualisations: Record<
   "rayleigh-trial": RayleighTrial,
   "fem-hats": FemHats,
   "fem-eigen": FemEigen,
+  "condition-lines": ConditionLines,
+  "condition-growth": ConditionGrowth,
+  "power-iteration": PowerIteration,
+  "qr-iteration": QrIteration,
+  "gershgorin-discs": GershgorinDiscs,
+  "splitting-iteration": SplittingIteration,
+  "sor-radius": SorRadius,
 };
