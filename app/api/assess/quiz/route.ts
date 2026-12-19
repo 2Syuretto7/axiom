@@ -1,9 +1,10 @@
 import { body, guard, json, refuse } from "@/lib/assess/http";
 import { loadQuiz, questionId, questionKey } from "@/lib/assess/load";
-import { isRight, nextReview, readResponse } from "@/lib/assess/mark";
-import { reviewBoxes, saveMarkedAttempt, scheduleReviews } from "@/lib/assess/store";
+import { isRight, readResponse } from "@/lib/assess/mark";
+import { saveMarkedAttempt } from "@/lib/assess/store";
+import { addTopics, quizMissed } from "@/lib/review/store";
 
-/** Marks a unit quiz at once, saves the attempt, and puts its questions into review. */
+/** Marks a unit quiz at once, saves the attempt, and puts its unit into review. */
 export async function POST(request: Request) {
   const refused = await guard(request);
   if (refused) return refused;
@@ -37,8 +38,9 @@ export async function POST(request: Request) {
     maxScore: results.length,
     passed,
   });
-  const boxes = await reviewBoxes(results.map((r) => r.id));
-  await scheduleReviews(results.map((r) => ({ questionId: r.id, ...nextReview(boxes.get(r.id) ?? 0, r.right) })));
+  // The unit joins review; any miss brings its fast round back tomorrow, ahead of a retake.
+  await addTopics([{ course, unit }]);
+  if (score < results.length) await quizMissed(course, unit);
 
   return json(200, {
     ok: true,

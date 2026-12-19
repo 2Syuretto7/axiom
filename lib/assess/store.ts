@@ -155,40 +155,6 @@ export async function saveMarkedAttempt(a: {
   return id;
 }
 
-/** Moves each question to its next review box. */
-export async function scheduleReviews(items: { questionId: string; box: number; due: Date }[]) {
-  if (!items.length) return;
-  await ensureTables();
-  const db = sql();
-  await db.transaction(
-    items.map(
-      (i) => db`INSERT INTO assess_review (question_id, box, due_at, seen_at) VALUES (${i.questionId}, ${i.box}, ${i.due.toISOString()}, now())
-        ON CONFLICT (question_id) DO UPDATE SET box = excluded.box, due_at = excluded.due_at, seen_at = now()`,
-    ),
-  );
-}
-
-export async function reviewBoxes(questionIds: string[]): Promise<Map<string, number>> {
-  if (!questionIds.length) return new Map();
-  await ensureTables();
-  const rows = (await sql()`SELECT question_id, box FROM assess_review WHERE question_id = ANY(${questionIds}::text[])`) as {
-    question_id: string;
-    box: number;
-  }[];
-  return new Map(rows.map((r) => [r.question_id, r.box]));
-}
-
-/** Every question in review: when each is due. */
-export async function reviewQueue(): Promise<{ questionId: string; box: number; dueAt: string }[]> {
-  await ensureTables();
-  const rows = (await sql()`SELECT question_id, box, due_at FROM assess_review ORDER BY due_at, question_id`) as {
-    question_id: string;
-    box: number;
-    due_at: string | Date;
-  }[];
-  return rows.map((r) => ({ questionId: r.question_id, box: r.box, dueAt: iso(r.due_at)! }));
-}
-
 /** For each quiz and exam of a course: attempts, best score, and whether one passed. */
 export async function courseProgress(course: string) {
   await ensureTables();

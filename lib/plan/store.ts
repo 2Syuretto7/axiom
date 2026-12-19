@@ -1,6 +1,6 @@
 import "server-only";
 import { sql } from "@/lib/auth/db";
-import { reviewDueCount } from "@/lib/assess/review";
+import { reviewDueCount } from "@/lib/review/session";
 import { ensureTables as ensureAssessTables } from "@/lib/assess/store";
 import { dayKey, dayNumber, mondayOf, type Records } from "./schedule";
 
@@ -64,7 +64,7 @@ export async function loadRecords(now = new Date()): Promise<Records> {
     db`SELECT max(submitted_at) AS last_at FROM assess_attempts WHERE kind = 'review'` as unknown as Promise<{ last_at: string | Date | null }[]>,
     db`SELECT day, kind, ref FROM plan_marks WHERE day >= ${since}` as unknown as Promise<{ day: string; kind: string; ref: string }[]>,
     startDay(now),
-    reviewDueCount(now.getTime()),
+    reviewDueCount(now),
   ]);
   return {
     finished: new Map(finished.map((r) => [r.lesson, date(r.finished_at)])),

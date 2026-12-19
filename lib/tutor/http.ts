@@ -1,7 +1,7 @@
 import "server-only";
 import { COOKIE, readToken } from "@/lib/auth/token";
 import { hasApiKey } from "./claude";
-import { findQuestion, isOwnQuestionId, loadTutorLesson, type LessonQuestion, type TutorLesson } from "./lesson";
+import { findQuestion, isOwnQuestionId, isReviewQuestionId, loadTutorLesson, type LessonQuestion, type TutorLesson } from "./lesson";
 import type { Place } from "./store";
 
 // The checks every tutor request passes, in the specification's order, each with its answer.
@@ -60,7 +60,7 @@ export function resolvePlace(scope: Scope): ResolvedPlace | null {
   if (!lesson) return null;
   if (scope.kind === "lesson") return { place: { lessonId: scope.lessonId, questionId: null }, lesson, lessonQuestion: null };
   const lessonQuestion = findQuestion(lesson, scope.questionId);
-  if (!lessonQuestion && !isOwnQuestionId(scope.questionId)) return null;
+  if (!lessonQuestion && !isOwnQuestionId(scope.questionId) && !isReviewQuestionId(scope.questionId)) return null;
   return { place: { lessonId: scope.lessonId, questionId: scope.questionId }, lesson, lessonQuestion };
 }
 
