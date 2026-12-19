@@ -1,4 +1,9 @@
 import type { ComponentType } from "react";
+import { FanoCode } from "./FanoCode";
+import { LatinSquares } from "./LatinSquares";
+import { KirkmanWalks } from "./KirkmanWalks";
+import { AffinePlane } from "./AffinePlane";
+import { FinitePlane } from "./FinitePlane";
 import { MapColouring } from "./MapColouring";
 import { GreedyColouring } from "./GreedyColouring";
 import { FloodIsland } from "./FloodIsland";
@@ -917,4 +922,9 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "flood-island": FloodIsland,
   "greedy-colouring": GreedyColouring,
   "map-colouring": MapColouring,
+  "finite-plane": FinitePlane,
+  "affine-plane": AffinePlane,
+  "kirkman-walks": KirkmanWalks,
+  "latin-squares": LatinSquares,
+  "fano-code": FanoCode,
 };
