@@ -1,3 +1,9 @@
+import { MatrixVectorTwoWays } from "./MatrixVectorTwoWays";
+import { EliminationSteps } from "./EliminationSteps";
+import { ThreePlanes } from "./ThreePlanes";
+import { RowColumnPictures } from "./RowColumnPictures";
+import { SpanSpace } from "./SpanSpace";
+import { CombinationTarget } from "./CombinationTarget";
 import type { ComponentType } from "react";
 import { OneTimePad } from "./OneTimePad";
 import { TuringMachine } from "./TuringMachine";
@@ -947,4 +953,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "regular-set": RegularSet,
   "turing-machine": TuringMachine,
   "one-time-pad": OneTimePad,
+  "combination-target": CombinationTarget,
+  "span-space": SpanSpace,
+  "row-column-pictures": RowColumnPictures,
+  "three-planes": ThreePlanes,
+  "elimination-steps": EliminationSteps,
+  "matrix-vector-two-ways": MatrixVectorTwoWays,
 };

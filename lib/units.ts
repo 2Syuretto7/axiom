@@ -1073,10 +1073,180 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C2.1": [
+    {
+      id: "U2.1.1",
+      title: "Linear equations",
+      lessons: [
+        { id: "L2.1.1.1", title: "Vectors and linear combinations" },
+        { id: "L2.1.1.2", title: "The geometry of linear equations" },
+        { id: "L2.1.1.3", title: "Gaussian elimination" },
+        { id: "L2.1.1.4", title: "Matrix notation and Ax = b" },
+      ],
+    },
+    {
+      id: "U2.1.2",
+      title: "Matrices and their factors",
+      lessons: [
+        { id: "L2.1.2.1", title: "Matrix multiplication" },
+        { id: "L2.1.2.2", title: "Triangular factors: A = LU" },
+        { id: "L2.1.2.3", title: "Row exchanges and PA = LU" },
+        { id: "L2.1.2.4", title: "Inverses" },
+        { id: "L2.1.2.5", title: "Transposes and symmetric matrices" },
+        { id: "L2.1.2.6", title: "Special matrices and applications" },
+      ],
+    },
+    {
+      id: "U2.1.3",
+      title: "Vector spaces",
+      lessons: [
+        { id: "L2.1.3.1", title: "Vector spaces and subspaces" },
+        { id: "L2.1.3.2", title: "The column space and the nullspace" },
+        { id: "L2.1.3.3", title: "Echelon forms and Ax = 0" },
+        { id: "L2.1.3.4", title: "The complete solution of Ax = b" },
+        { id: "L2.1.3.5", title: "Linear independence" },
+        { id: "L2.1.3.6", title: "Basis and dimension" },
+        { id: "L2.1.3.7", title: "Coordinate systems" },
+        { id: "L2.1.3.8", title: "Sums, intersections and products of spaces" },
+      ],
+    },
+    {
+      id: "U2.1.4",
+      title: "The four subspaces and linear transformations",
+      lessons: [
+        { id: "L2.1.4.1", title: "The four fundamental subspaces" },
+        { id: "L2.1.4.2", title: "Rank and the invertible matrix theorem" },
+        { id: "L2.1.4.3", title: "Graphs and networks" },
+        { id: "L2.1.4.4", title: "Linear transformations" },
+        { id: "L2.1.4.5", title: "The matrix of a linear transformation" },
+        { id: "L2.1.4.6", title: "Change of basis" },
+        { id: "L2.1.4.7", title: "Computer graphics" },
+      ],
+    },
+    {
+      id: "U2.1.5",
+      title: "Orthogonality",
+      lessons: [
+        { id: "L2.1.5.1", title: "Lengths, dot products and orthogonal vectors" },
+        { id: "L2.1.5.2", title: "Orthogonal subspaces and complements" },
+        { id: "L2.1.5.3", title: "Cosines and projections onto lines" },
+        { id: "L2.1.5.4", title: "Projections onto subspaces" },
+        { id: "L2.1.5.5", title: "Least squares" },
+        { id: "L2.1.5.6", title: "Orthonormal bases and orthogonal matrices" },
+        { id: "L2.1.5.7", title: "Gram–Schmidt and A = QR" },
+        { id: "L2.1.5.8", title: "Inner product spaces and Fourier series" },
+        { id: "L2.1.5.9", title: "The fast Fourier transform" },
+      ],
+    },
+    {
+      id: "U2.1.6",
+      title: "Determinants",
+      lessons: [
+        { id: "L2.1.6.1", title: "What a determinant must do" },
+        { id: "L2.1.6.2", title: "The properties of the determinant" },
+        { id: "L2.1.6.3", title: "Formulas for the determinant" },
+        { id: "L2.1.6.4", title: "Cofactors, minors and rank" },
+        { id: "L2.1.6.5", title: "Cramer's rule, inverses and volume" },
+      ],
+    },
+    {
+      id: "U2.1.7",
+      title: "Eigenvalues and eigenvectors",
+      lessons: [
+        { id: "L2.1.7.1", title: "Eigenvalues and eigenvectors" },
+        { id: "L2.1.7.2", title: "The characteristic polynomial" },
+        { id: "L2.1.7.3", title: "Diagonalization" },
+        { id: "L2.1.7.4", title: "Eigenvectors and linear transformations" },
+        { id: "L2.1.7.5", title: "Complex eigenvalues" },
+      ],
+    },
+    {
+      id: "U2.1.8",
+      title: "Eigenvalues in motion",
+      lessons: [
+        { id: "L2.1.8.1", title: "Difference equations and powers of a matrix" },
+        { id: "L2.1.8.2", title: "Markov chains" },
+        { id: "L2.1.8.3", title: "Discrete dynamical systems" },
+        { id: "L2.1.8.4", title: "Differential equations" },
+        { id: "L2.1.8.5", title: "The exponential of a matrix" },
+      ],
+    },
+    {
+      id: "U2.1.9",
+      title: "Complex matrices and similarity",
+      lessons: [
+        { id: "L2.1.9.1", title: "Complex vectors and Hermitian matrices" },
+        { id: "L2.1.9.2", title: "Adjoints and unitary matrices" },
+        { id: "L2.1.9.3", title: "Similarity transformations" },
+        { id: "L2.1.9.4", title: "Schur's theorem and the spectral theorem" },
+        { id: "L2.1.9.5", title: "Orthogonal matrices and rigid motions" },
+      ],
+    },
+    {
+      id: "U2.1.10",
+      title: "Positive definite matrices and quadratic forms",
+      lessons: [
+        { id: "L2.1.10.1", title: "Minima, maxima and saddle points" },
+        { id: "L2.1.10.2", title: "Tests for positive definiteness" },
+        { id: "L2.1.10.3", title: "Quadratic forms and principal axes" },
+        { id: "L2.1.10.4", title: "Sylvester's law of inertia" },
+        { id: "L2.1.10.5", title: "Constrained optimization and the minimax principle" },
+      ],
+    },
+    {
+      id: "U2.1.11",
+      title: "The singular value decomposition",
+      lessons: [
+        { id: "L2.1.11.1", title: "The singular value decomposition" },
+        { id: "L2.1.11.2", title: "The polar decomposition and the pseudoinverse" },
+        { id: "L2.1.11.3", title: "Applications of the SVD" },
+      ],
+    },
+    {
+      id: "U2.1.12",
+      title: "Minimum principles and finite elements",
+      lessons: [
+        { id: "L2.1.12.1", title: "Minimum principles" },
+        { id: "L2.1.12.2", title: "The finite element method" },
+      ],
+    },
+    {
+      id: "U2.1.13",
+      title: "Computations with matrices",
+      lessons: [
+        { id: "L2.1.13.1", title: "Matrix norm and condition number" },
+        { id: "L2.1.13.2", title: "Computing eigenvalues" },
+        { id: "L2.1.13.3", title: "Iterative methods for Ax = b" },
+      ],
+    },
+    {
+      id: "U2.1.14",
+      title: "The geometry of vector spaces",
+      lessons: [
+        { id: "L2.1.14.1", title: "Affine combinations and affine independence" },
+        { id: "L2.1.14.2", title: "Convex combinations and hyperplanes" },
+        { id: "L2.1.14.3", title: "Polytopes" },
+        { id: "L2.1.14.4", title: "Curves and surfaces" },
+      ],
+    },
+    {
+      id: "U2.1.15",
+      title: "Linear programming and game theory",
+      lessons: [
+        { id: "L2.1.15.1", title: "Linear inequalities" },
+        { id: "L2.1.15.2", title: "The simplex method" },
+        { id: "L2.1.15.3", title: "The dual problem" },
+        { id: "L2.1.15.4", title: "Network models" },
+        { id: "L2.1.15.5", title: "Game theory" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.1":
+    "Lessons follow Strang, Linear Algebra and Its Applications (fourth edition), section by section from chapter 1 to chapter 8, and each ends with a choice of Strang's problems, numbered as in the book, with exercises from the other two books on the same ideas. Lay, Lay and McDonald, Linear Algebra and Its Applications (fifth edition), runs alongside throughout: its echelon forms, coordinate systems, change of basis, Markov chains, dynamical systems, quadratic forms and applications of the SVD go into the matching lessons, and its chapter 8, on the geometry of vector spaces, is unit 14. Treil, Linear Algebra Done Wrong, supplies the abstract side: vector spaces in general, linear transformations, the construction of the determinant, adjoints, Schur's theorem and the spectral theorem, the polar decomposition, Sylvester's law of inertia and the minimax principle (its chapters 1 to 7). Strang's appendix A, on sums, intersections and products of spaces, is lesson 3.8. Parts of the books are taught elsewhere: the Jordan form is stated here (Strang 5.6) and proved in C2.2, with Strang's appendix B and Treil's chapters 8 and 9 (dual spaces, tensors, the Cayley–Hamilton theorem, generalised eigenspaces and the Jordan decomposition); Lay's chapters 9 and 10, on optimisation and Markov chains, are published only online and are not in the supplied book, so unit 15 follows Strang's chapter 8 alone.",
   "C1.5":
     "Lessons follow Rosen, Discrete Mathematics and Its Applications (eighth edition), in the order of its chapters from section 2.4 to chapter 13, and each ends with a choice of Rosen's exercises, numbered as in the book, with exercises from the other two books on the same ideas. Graham, Knuth and Patashnik, Concrete Mathematics (second edition), leads units 1 to 3 (its chapters 1 to 3, on recurrent problems, sums and integer functions), and its sections 5.1 to 5.4, 6.1 to 6.6, 7.1 to 7.7, 8.1 and 8.2, and 9.1 to 9.3 go into the units on binomial coefficients, special numbers, generating functions, probability and growth. Lovász, Pelikán and Vesztergombi, Discrete Mathematics: Elementary and Beyond, runs alongside throughout, and leads unit 18, on matchings, and unit 20, on finite geometries, designs and codes (its chapters 10 and 14). Parts of the three books are taught in other courses: logic, sets, functions, induction and cardinality (Rosen chapter 1, sections 2.1 to 2.3, 2.5, 5.1 and 5.2; Lovász sections 1.2 and 2.1) in C1.1; number theory and its cryptography (Rosen chapter 4; Lovász chapter 6 and sections 15.5 and 15.6; Concrete Mathematics chapter 4) in C1.4, with the rest of Concrete Mathematics chapter 4 in C3.7; matrices (Rosen 2.6) in C2.1; probability generating functions, coin flipping and hashing (Concrete Mathematics 8.3 to 8.5) in C2.8; and hypergeometric functions, continuants and the later asymptotics (Concrete Mathematics 5.5 to 5.8, 6.7 and 9.4 to 9.6) in C3.8.",
   "C1.4":
