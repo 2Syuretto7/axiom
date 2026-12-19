@@ -1,3 +1,8 @@
+import { FemEigen } from "./FemEigen";
+import { FemHats } from "./FemHats";
+import { RayleighTrial } from "./RayleighTrial";
+import { ConstraintLine } from "./ConstraintLine";
+import { EnergyBowl } from "./EnergyBowl";
 import { PcaScatter } from "./PcaScatter";
 import { LowRankImage } from "./LowRankImage";
 import { PseudoInverse } from "./PseudoInverse";
@@ -1128,4 +1133,9 @@ export const visualisations: Record<
   pseudoinverse: PseudoInverse,
   "low-rank-image": LowRankImage,
   "pca-scatter": PcaScatter,
+  "energy-bowl": EnergyBowl,
+  "constraint-line": ConstraintLine,
+  "rayleigh-trial": RayleighTrial,
+  "fem-hats": FemHats,
+  "fem-eigen": FemEigen,
 };
