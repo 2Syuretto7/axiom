@@ -1,3 +1,13 @@
+import { Interlacing } from "./Interlacing";
+import { RayleighCircle } from "./RayleighCircle";
+import { GeneralizedEigen } from "./GeneralizedEigen";
+import { PivotBisection } from "./PivotBisection";
+import { QuadricSlices } from "./QuadricSlices";
+import { PrincipalAxes } from "./PrincipalAxes";
+import { GramCholesky } from "./GramCholesky";
+import { PdTests } from "./PdTests";
+import { HessianSlice } from "./HessianSlice";
+import { QuadraticSurface } from "./QuadraticSurface";
 import { TwoReflections } from "./TwoReflections";
 import { RotationAxis3D } from "./RotationAxis3D";
 import { NormalTest } from "./NormalTest";
@@ -1096,4 +1106,14 @@ export const visualisations: Record<
   "normal-test": NormalTest,
   "rotation-axis-3d": RotationAxis3D,
   "two-reflections": TwoReflections,
+  "quadratic-surface": QuadraticSurface,
+  "hessian-slice": HessianSlice,
+  "pd-tests": PdTests,
+  "gram-cholesky": GramCholesky,
+  "principal-axes": PrincipalAxes,
+  "quadric-slices": QuadricSlices,
+  "pivot-bisection": PivotBisection,
+  "generalized-eigen": GeneralizedEigen,
+  "rayleigh-circle": RayleighCircle,
+  interlacing: Interlacing,
 };
