@@ -1,4 +1,15 @@
 import type { ComponentType } from "react";
+import { FloorReciprocity } from "./FloorReciprocity";
+import { EqualGroups } from "./EqualGroups";
+import { MergeSortCost } from "./MergeSortCost";
+import { SpectrumPartition } from "./SpectrumPartition";
+import { FloorCeiling } from "./FloorCeiling";
+import { DifferenceTable } from "./DifferenceTable";
+import { SumVsIntegral } from "./SumVsIntegral";
+import { SumGrid } from "./SumGrid";
+import { PerturbSum } from "./PerturbSum";
+import { QuicksortAverage } from "./QuicksortAverage";
+import { SigmaSum } from "./SigmaSum";
 import { Hanoi } from "./Hanoi";
 import { LineRegions } from "./LineRegions";
 import { Josephus } from "./Josephus";
@@ -709,4 +720,15 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "hanoi": Hanoi,
   "line-regions": LineRegions,
   "josephus": Josephus,
+  "sigma-sum": SigmaSum,
+  "quicksort-average": QuicksortAverage,
+  "perturb-sum": PerturbSum,
+  "sum-grid": SumGrid,
+  "sum-vs-integral": SumVsIntegral,
+  "difference-table": DifferenceTable,
+  "floor-ceiling": FloorCeiling,
+  "spectrum-partition": SpectrumPartition,
+  "merge-sort-cost": MergeSortCost,
+  "equal-groups": EqualGroups,
+  "floor-reciprocity": FloorReciprocity,
 };
