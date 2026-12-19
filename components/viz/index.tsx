@@ -1,4 +1,18 @@
 import type { ComponentType } from "react";
+import { StirlingRatio } from "./StirlingRatio";
+import { BirthdayBounds } from "./BirthdayBounds";
+import { RamseySix } from "./RamseySix";
+import { MonotoneSubsequence } from "./MonotoneSubsequence";
+import { GapSeating } from "./GapSeating";
+import { OrderedUnordered } from "./OrderedUnordered";
+import { PowerDigits } from "./PowerDigits";
+import { SubsetCode } from "./SubsetCode";
+import { TreeDiagram } from "./TreeDiagram";
+import { LoopInvariant } from "./LoopInvariant";
+import { MergeSortTrace } from "./MergeSortTrace";
+import { FibCallTree } from "./FibCallTree";
+import { EuclidLame } from "./EuclidLame";
+import { FullBinaryTrees } from "./FullBinaryTrees";
 import { SortComparisons } from "./SortComparisons";
 import { TimeBudget } from "./TimeBudget";
 import { AsymptoticError } from "./AsymptoticError";
@@ -745,4 +759,18 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "asymptotic-error": AsymptoticError,
   "time-budget": TimeBudget,
   "sort-comparisons": SortComparisons,
+  "full-binary-trees": FullBinaryTrees,
+  "euclid-lame": EuclidLame,
+  "fib-call-tree": FibCallTree,
+  "merge-sort-trace": MergeSortTrace,
+  "loop-invariant": LoopInvariant,
+  "tree-diagram": TreeDiagram,
+  "subset-code": SubsetCode,
+  "power-digits": PowerDigits,
+  "ordered-unordered": OrderedUnordered,
+  "gap-seating": GapSeating,
+  "monotone-subsequence": MonotoneSubsequence,
+  "ramsey-six": RamseySix,
+  "birthday-bounds": BirthdayBounds,
+  "stirling-ratio": StirlingRatio,
 };
