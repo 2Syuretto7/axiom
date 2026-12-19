@@ -1,3 +1,9 @@
+import { PcaScatter } from "./PcaScatter";
+import { LowRankImage } from "./LowRankImage";
+import { PseudoInverse } from "./PseudoInverse";
+import { PolarDecomp } from "./PolarDecomp";
+import { SvdVsEigen } from "./SvdVsEigen";
+import { SvdCircle } from "./SvdCircle";
 import { Interlacing } from "./Interlacing";
 import { RayleighCircle } from "./RayleighCircle";
 import { GeneralizedEigen } from "./GeneralizedEigen";
@@ -1116,4 +1122,10 @@ export const visualisations: Record<
   "generalized-eigen": GeneralizedEigen,
   "rayleigh-circle": RayleighCircle,
   interlacing: Interlacing,
+  "svd-circle": SvdCircle,
+  "svd-vs-eigen": SvdVsEigen,
+  "polar-decomp": PolarDecomp,
+  pseudoinverse: PseudoInverse,
+  "low-rank-image": LowRankImage,
+  "pca-scatter": PcaScatter,
 };
