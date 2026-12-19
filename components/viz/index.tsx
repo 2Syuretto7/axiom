@@ -1,4 +1,11 @@
 import type { ComponentType } from "react";
+import { CoinLaw } from "./CoinLaw";
+import { RunningAverage } from "./RunningAverage";
+import { BayesTest } from "./BayesTest";
+import { BinomialDistribution } from "./BinomialDistribution";
+import { BitStringEvents } from "./BitStringEvents";
+import { MontyHall } from "./MontyHall";
+import { TwoDice } from "./TwoDice";
 import { LexOrder } from "./LexOrder";
 import { BallsAndBoxes } from "./BallsAndBoxes";
 import { StarsAndBars } from "./StarsAndBars";
@@ -797,4 +804,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "stars-and-bars": StarsAndBars,
   "balls-and-boxes": BallsAndBoxes,
   "lex-order": LexOrder,
+  "two-dice": TwoDice,
+  "monty-hall": MontyHall,
+  "bit-string-events": BitStringEvents,
+  "binomial-distribution": BinomialDistribution,
+  "bayes-test": BayesTest,
+  "running-average": RunningAverage,
+  "coin-law": CoinLaw,
 };
