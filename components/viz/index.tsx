@@ -1,4 +1,7 @@
 import type { ComponentType } from "react";
+import { MapColouring } from "./MapColouring";
+import { GreedyColouring } from "./GreedyColouring";
+import { FloodIsland } from "./FloodIsland";
 import { DiagonalCrossings } from "./DiagonalCrossings";
 import { LowestPoints } from "./LowestPoints";
 import { AugmentSteps } from "./AugmentSteps";
@@ -911,4 +914,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "augment-steps": AugmentSteps,
   "lowest-points": LowestPoints,
   "diagonal-crossings": DiagonalCrossings,
+  "flood-island": FloodIsland,
+  "greedy-colouring": GreedyColouring,
+  "map-colouring": MapColouring,
 };
