@@ -1,3 +1,9 @@
+import { AreaScaling } from "./AreaScaling";
+import { MinorRank } from "./MinorRank";
+import { CofactorExpansion } from "./CofactorExpansion";
+import { BigFormula } from "./BigFormula";
+import { DetByElimination } from "./DetByElimination";
+import { ParallelogramArea } from "./ParallelogramArea";
 import { FftSteps } from "./FftSteps";
 import { RootsOfUnity } from "./RootsOfUnity";
 import { FourierApprox } from "./FourierApprox";
@@ -1034,4 +1040,10 @@ export const visualisations: Record<
   "fourier-approx": FourierApprox,
   "roots-of-unity": RootsOfUnity,
   "fft-steps": FftSteps,
+  "parallelogram-area": ParallelogramArea,
+  "det-by-elimination": DetByElimination,
+  "big-formula": BigFormula,
+  "cofactor-expansion": CofactorExpansion,
+  "minor-rank": MinorRank,
+  "area-scaling": AreaScaling,
 };
