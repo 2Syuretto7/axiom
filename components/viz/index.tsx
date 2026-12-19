@@ -1,3 +1,10 @@
+import { BezierJoin } from "./BezierJoin";
+import { BezierCasteljau } from "./BezierCasteljau";
+import { PolytopeCounts } from "./PolytopeCounts";
+import { PolytopeMax } from "./PolytopeMax";
+import { SeparatingLine } from "./SeparatingLine";
+import { ConvexHull } from "./ConvexHull";
+import { BarycentricCoords } from "./BarycentricCoords";
 import { SorRadius } from "./SorRadius";
 import { SplittingIteration } from "./SplittingIteration";
 import { GershgorinDiscs } from "./GershgorinDiscs";
@@ -1152,4 +1159,11 @@ export const visualisations: Record<
   "gershgorin-discs": GershgorinDiscs,
   "splitting-iteration": SplittingIteration,
   "sor-radius": SorRadius,
+  "barycentric-coords": BarycentricCoords,
+  "convex-hull": ConvexHull,
+  "separating-line": SeparatingLine,
+  "polytope-max": PolytopeMax,
+  "polytope-counts": PolytopeCounts,
+  "bezier-casteljau": BezierCasteljau,
+  "bezier-join": BezierJoin,
 };
