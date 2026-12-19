@@ -1,4 +1,11 @@
 import type { ComponentType } from "react";
+import { MasterTheorem } from "./MasterTheorem";
+import { ParticularSolution } from "./ParticularSolution";
+import { LinearRecurrence } from "./LinearRecurrence";
+import { GoldenRatio } from "./GoldenRatio";
+import { FibonacciParadox } from "./FibonacciParadox";
+import { StringRecurrence } from "./StringRecurrence";
+import { TalkSchedule } from "./TalkSchedule";
 import { CoinLaw } from "./CoinLaw";
 import { RunningAverage } from "./RunningAverage";
 import { BayesTest } from "./BayesTest";
@@ -811,4 +818,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "bayes-test": BayesTest,
   "running-average": RunningAverage,
   "coin-law": CoinLaw,
+  "talk-schedule": TalkSchedule,
+  "string-recurrence": StringRecurrence,
+  "fibonacci-paradox": FibonacciParadox,
+  "golden-ratio": GoldenRatio,
+  "linear-recurrence": LinearRecurrence,
+  "particular-solution": ParticularSolution,
+  "master-theorem": MasterTheorem,
 };
