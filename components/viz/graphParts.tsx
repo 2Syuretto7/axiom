@@ -31,6 +31,7 @@ export function GraphView({
   selected,
   radius = 13,
   ariaLabel = "graph",
+  vertexFill,
 }: {
   pos: Pt[];
   labels?: string[];
@@ -47,6 +48,8 @@ export function GraphView({
   selected?: number | null;
   radius?: number;
   ariaLabel?: string;
+  /** Optional fill colour for each vertex (for colourings); null leaves the default. */
+  vertexFill?: (string | null)[];
 }) {
   const r = radius;
   return (
@@ -97,14 +100,15 @@ export function GraphView({
       {pos.map(([x, y], v) => {
         const hot = hotVertices?.has(v);
         const mark = markVertices?.has(v);
+        const own = vertexFill?.[v] ?? null;
         return (
           <g key={v} onClick={onVertexClick ? () => onVertexClick(v) : undefined} style={onVertexClick ? { cursor: "pointer" } : undefined}>
             <circle
               cx={x}
               cy={y}
               r={r}
-              fill={hot ? "var(--link)" : mark ? "currentColor" : "var(--canvas)"}
-              fillOpacity={mark && !hot ? 0.2 : 1}
+              fill={own ?? (hot ? "var(--link)" : mark ? "currentColor" : "var(--canvas)")}
+              fillOpacity={own ? 0.45 : mark && !hot ? 0.2 : 1}
               stroke={selected === v ? "var(--link)" : "currentColor"}
               strokeWidth={selected === v ? 3 : 1.5}
             />
