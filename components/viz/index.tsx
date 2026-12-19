@@ -1,4 +1,8 @@
 import type { ComponentType } from "react";
+import { LexOrder } from "./LexOrder";
+import { BallsAndBoxes } from "./BallsAndBoxes";
+import { StarsAndBars } from "./StarsAndBars";
+import { AnagramCounter } from "./AnagramCounter";
 import { HatCheck } from "./HatCheck";
 import { NewtonSeries } from "./NewtonSeries";
 import { BinomialSums } from "./BinomialSums";
@@ -789,4 +793,8 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "binomial-sums": BinomialSums,
   "newton-series": NewtonSeries,
   "hat-check": HatCheck,
+  "anagram-counter": AnagramCounter,
+  "stars-and-bars": StarsAndBars,
+  "balls-and-boxes": BallsAndBoxes,
+  "lex-order": LexOrder,
 };
