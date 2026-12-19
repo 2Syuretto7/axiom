@@ -1,4 +1,7 @@
 import type { ComponentType } from "react";
+import { GraphIsomorphism } from "./GraphIsomorphism";
+import { DegreeParty } from "./DegreeParty";
+import { PrecedenceGraph } from "./PrecedenceGraph";
 import { TopologicalSort } from "./TopologicalSort";
 import { CongruenceClasses } from "./CongruenceClasses";
 import { Warshall } from "./Warshall";
@@ -867,4 +870,7 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "warshall": Warshall,
   "congruence-classes": CongruenceClasses,
   "topological-sort": TopologicalSort,
+  "precedence-graph": PrecedenceGraph,
+  "degree-party": DegreeParty,
+  "graph-isomorphism": GraphIsomorphism,
 };
