@@ -1,4 +1,10 @@
 import type { ComponentType } from "react";
+import { FibonacciMiles } from "./FibonacciMiles";
+import { BernoulliSums } from "./BernoulliSums";
+import { HarmonicSums } from "./HarmonicSums";
+import { CardOverhang } from "./CardOverhang";
+import { EulerianAscents } from "./EulerianAscents";
+import { StirlingTriangles } from "./StirlingTriangles";
 import { EgfWords } from "./EgfWords";
 import { RaneyLemma } from "./RaneyLemma";
 import { ChangeFormula } from "./ChangeFormula";
@@ -843,4 +849,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "change-formula": ChangeFormula,
   "raney-lemma": RaneyLemma,
   "egf-words": EgfWords,
+  "stirling-triangles": StirlingTriangles,
+  "eulerian-ascents": EulerianAscents,
+  "card-overhang": CardOverhang,
+  "harmonic-sums": HarmonicSums,
+  "bernoulli-sums": BernoulliSums,
+  "fibonacci-miles": FibonacciMiles,
 };
