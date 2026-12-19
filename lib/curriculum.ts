@@ -58,7 +58,7 @@ export const programmes: Programme[] = [
     title: "Undergraduate core",
     summary: "Linear algebra, analysis, algebra, ODEs and probability.",
     courses: [
-      c("C2.1", "Linear algebra I", [], ["C1.1", "C0.4"]),
+      c("C2.1", "Linear algebra I", ["Strang, Linear Algebra and Its Applications (fourth edition)", "Lay, Lay and McDonald, Linear Algebra and Its Applications (fifth edition)", "Treil, Linear Algebra Done Wrong"], ["C0.4", "C1.1", "C1.3"]),
       c("C2.2", "Linear algebra II", [], ["C2.1"]),
       c("C2.3", "Real analysis I", [], ["C1.3"]),
       c("C2.4", "Real analysis II: metric spaces and series of functions", [], ["C2.3"]),
