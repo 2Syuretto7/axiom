@@ -1,4 +1,12 @@
 import type { ComponentType } from "react";
+import { HatCheck } from "./HatCheck";
+import { NewtonSeries } from "./NewtonSeries";
+import { BinomialSums } from "./BinomialSums";
+import { MiddleEntry } from "./MiddleEntry";
+import { RowShape } from "./RowShape";
+import { LatticePaths } from "./LatticePaths";
+import { PascalTriangle } from "./PascalTriangle";
+import { BinomialExpansion } from "./BinomialExpansion";
 import { StirlingRatio } from "./StirlingRatio";
 import { BirthdayBounds } from "./BirthdayBounds";
 import { RamseySix } from "./RamseySix";
@@ -773,4 +781,12 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "ramsey-six": RamseySix,
   "birthday-bounds": BirthdayBounds,
   "stirling-ratio": StirlingRatio,
+  "binomial-expansion": BinomialExpansion,
+  "pascal-triangle": PascalTriangle,
+  "lattice-paths": LatticePaths,
+  "row-shape": RowShape,
+  "middle-entry": MiddleEntry,
+  "binomial-sums": BinomialSums,
+  "newton-series": NewtonSeries,
+  "hat-check": HatCheck,
 };
