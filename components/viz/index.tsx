@@ -1,3 +1,10 @@
+import { MatrixGame } from "./MatrixGame";
+import { MarriageMatch } from "./MarriageMatch";
+import { MaxFlow } from "./MaxFlow";
+import { DualityGap } from "./DualityGap";
+import { FarkasCone } from "./FarkasCone";
+import { SimplexSteps } from "./SimplexSteps";
+import { LpFeasible } from "./LpFeasible";
 import { BezierJoin } from "./BezierJoin";
 import { BezierCasteljau } from "./BezierCasteljau";
 import { PolytopeCounts } from "./PolytopeCounts";
@@ -1166,4 +1173,11 @@ export const visualisations: Record<
   "polytope-counts": PolytopeCounts,
   "bezier-casteljau": BezierCasteljau,
   "bezier-join": BezierJoin,
+  "lp-feasible": LpFeasible,
+  "simplex-steps": SimplexSteps,
+  "farkas-cone": FarkasCone,
+  "duality-gap": DualityGap,
+  "max-flow": MaxFlow,
+  "marriage-match": MarriageMatch,
+  "matrix-game": MatrixGame,
 };

@@ -60,3 +60,21 @@ export function inConvex(poly: P2[], p: P2): boolean {
   }
   return true;
 }
+
+/** Clip a convex polygon to the half-plane a·x ≤ c (Sutherland–Hodgman for one edge). */
+export function clipHalfPlane(poly: P2[], a: P2, c: number): P2[] {
+  const out: P2[] = [];
+  const f = (p: P2) => a[0] * p[0] + a[1] * p[1] - c;
+  for (let i = 0; i < poly.length; i++) {
+    const p = poly[i];
+    const q = poly[(i + 1) % poly.length];
+    const fp = f(p);
+    const fq = f(q);
+    if (fp <= 1e-12) out.push(p);
+    if ((fp < -1e-12 && fq > 1e-12) || (fp > 1e-12 && fq < -1e-12)) {
+      const t = fp / (fp - fq);
+      out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+    }
+  }
+  return out;
+}
