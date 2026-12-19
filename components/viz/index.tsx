@@ -1,4 +1,11 @@
 import type { ComponentType } from "react";
+import { MstGreedy } from "./MstGreedy";
+import { QueensBacktrack } from "./QueensBacktrack";
+import { SearchTrees } from "./SearchTrees";
+import { TreeTraversal } from "./TreeTraversal";
+import { NimGame } from "./NimGame";
+import { HuffmanBuild } from "./HuffmanBuild";
+import { BstInsert } from "./BstInsert";
 import { PruferCode } from "./PruferCode";
 import { TreeGrow } from "./TreeGrow";
 import { TspTours } from "./TspTours";
@@ -889,4 +896,11 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "tsp-tours": TspTours,
   "tree-grow": TreeGrow,
   "prufer-code": PruferCode,
+  "bst-insert": BstInsert,
+  "huffman-build": HuffmanBuild,
+  "nim-game": NimGame,
+  "tree-traversal": TreeTraversal,
+  "search-trees": SearchTrees,
+  "queens-backtrack": QueensBacktrack,
+  "mst-greedy": MstGreedy,
 };
