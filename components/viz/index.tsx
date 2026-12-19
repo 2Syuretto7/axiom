@@ -1,3 +1,8 @@
+import { RotationScaling } from "./RotationScaling";
+import { EigenCoordinates } from "./EigenCoordinates";
+import { EigenPowers } from "./EigenPowers";
+import { CharPoly } from "./CharPoly";
+import { EigenHunt } from "./EigenHunt";
 import { AreaScaling } from "./AreaScaling";
 import { MinorRank } from "./MinorRank";
 import { CofactorExpansion } from "./CofactorExpansion";
@@ -1046,4 +1051,9 @@ export const visualisations: Record<
   "cofactor-expansion": CofactorExpansion,
   "minor-rank": MinorRank,
   "area-scaling": AreaScaling,
+  "eigen-hunt": EigenHunt,
+  "char-poly": CharPoly,
+  "eigen-powers": EigenPowers,
+  "eigen-coordinates": EigenCoordinates,
+  "rotation-scaling": RotationScaling,
 };
