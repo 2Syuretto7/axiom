@@ -1,4 +1,10 @@
 import type { ComponentType } from "react";
+import { OneTimePad } from "./OneTimePad";
+import { TuringMachine } from "./TuringMachine";
+import { RegularSet } from "./RegularSet";
+import { AutomatonRun } from "./AutomatonRun";
+import { MealyMachine } from "./MealyMachine";
+import { GrammarDerivation } from "./GrammarDerivation";
 import { KarnaughMap } from "./KarnaughMap";
 import { AdderCircuit } from "./AdderCircuit";
 import { MintermExpansion } from "./MintermExpansion";
@@ -935,4 +941,10 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "minterm-expansion": MintermExpansion,
   "adder-circuit": AdderCircuit,
   "karnaugh-map": KarnaughMap,
+  "grammar-derivation": GrammarDerivation,
+  "mealy-machine": MealyMachine,
+  "automaton-run": AutomatonRun,
+  "regular-set": RegularSet,
+  "turing-machine": TuringMachine,
+  "one-time-pad": OneTimePad,
 };
