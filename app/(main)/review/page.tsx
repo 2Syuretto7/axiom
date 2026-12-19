@@ -1,6 +1,6 @@
 import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
-import { ReviewRunner } from "@/components/assess/ReviewRunner";
+import { ReviewRunner } from "@/components/review/ReviewRunner";
 import { ArrowLink } from "@/components/ui/Button";
 import { Page, PageHeader } from "@/components/ui/Frame";
 
@@ -13,7 +13,7 @@ export default function ReviewPage() {
         <PageHeader
           eyebrow="Spaced review"
           title="Review"
-          description="Questions from the units you have completed, brought back just as you are about to forget them."
+          description="New questions on the units you have completed: a fast round on the clock, then a slow round to think through."
           quiet
         />
         <ReviewRunner />

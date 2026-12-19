@@ -15,6 +15,9 @@ export const SERVER_TAGS = [
   "learner_attempts",
   "held_back_draft",
   "draft",
+  "real_question",
+  "real_exercise",
+  "already_written",
 ] as const;
 
 const tagPattern = new RegExp(`<(\\/?\\s*(?:${SERVER_TAGS.join("|")})\\b[^<>]*)>`, "gi");

@@ -53,7 +53,7 @@ and the visualisations' own pieces in `app/viz.css`.
   own lines with a blank line either side (a one-line `$$…$$` is turned into a display block). Keep `katex` at the same version as `rehype-katex`'s.
 - `/courses/<code>/quiz/<unit>`: a unit's quiz (see Quizzes, exams and review).
 - `/courses/<code>/exam`: a course's timed exam.
-- `/review`: the spaced review of questions from completed units.
+- `/review`: review of completed units: a timed fast round and an untimed slow round.
 - `/settings`: the theme, the place this device remembers, and sign-out.
 - `/signin`: sign-in, or the one-time sign-up while no account exists.
 - `/api/health`: returns `{ "ok": true }`.
@@ -120,12 +120,31 @@ file: it parses, its formulas typeset, and each accepted answer is marked right.
   Short answers are marked at once; written answers, typed or photographed, are marked by the
   examiner (Opus, high effort, `lib/assess/written.ts`) against the model solution and mark
   scheme, one request per answer. The pass mark is `pass` marks.
-- **Spaced review.** Every quiz answer puts its question in a box: right moves it up and further
-  away (1, 2, 4, 8, 16, 32, 64 days), wrong brings it back tomorrow. `/review` serves up to ten
-  due questions from units whose quiz has been sat, so a failed quiz's missed questions come back
-  before its retake.
-- **Records.** In Neon: `assess_attempts`, `assess_answers`, `assess_review` and
-  `assess_photos`, made on first use. A unit is complete once one of its quiz attempts passed.
+- **Review.** Each unit whose quiz has been sat is a topic in review, with two tracks spaced
+  apart (1, 2, 4, 8, 16, 32, 64 days): fast and slow. `/review` holds a fast round and a slow
+  round, built in `lib/review/`.
+  - **Fast round (System One).** Up to ten short questions with one exact answer (a choice, a
+    number, a formula or a word), each on a timer of 20 to 60 seconds. Each starts covered,
+    showing only its unit and time; Start fetches the question from the server and starts the
+    clock at once. When time runs out the answer locks and is marked as it stands; a question
+    left running when the page closed counts as blank. All right moves the topic up a box; any
+    miss brings it back tomorrow, and so does a quiz with a miss.
+  - **Slow round (System Two).** One or two untimed problems, a proof or a calculation of several
+    steps, worked with the tutor beside the lesson they were modelled on. The tutor checks the
+    working as for a lesson exercise, gives hints only, and marks it solved once the working
+    reaches the answer. Solved with at most a nudge moves the topic up a box; with a bigger hint
+    it keeps its box; given up (the worked solution is then shown) brings it back tomorrow.
+  - **Never a repeat.** Every review question is new, written by Opus and modelled on a real one:
+    a quiz question for the fast round, a lesson exercise and its worked solution for the slow.
+    A second, independent pass (Sonnet for fast, Opus for slow) solves each without seeing the
+    answer. A fast question is shown only when code finds the two answers agree (numbers by
+    value, formulas at random points by `lib/review/expr.ts`, with the writer's own arithmetic
+    checked too); a slow problem only when the solve is confident and any short answer agrees.
+    Each question is used once, and a unique index on its text keeps it from coming back.
+  - **Buffer.** A few checked questions per topic are written ahead, after each visit to
+    `/review`, so a timer never waits on a model.
+- **Records.** In Neon: `assess_attempts`, `assess_answers` and `assess_photos`, and for review
+  `review_topics`, `review_items` and `review_writing`, made on first use. A unit is complete once one of its quiz attempts passed.
 
 ## Study plan
 

@@ -5,7 +5,17 @@ import { recordUsage } from "./store";
 // One call function on the Anthropic Messages API, always streamed. Every call records its
 // job, model, tokens and cost, whatever the outcome; losing the record never loses the reply.
 
-export type Job = "reply" | "intent" | "leak_check" | "read_photos" | "solve" | "check_working" | "mark_written";
+export type Job =
+  | "reply"
+  | "intent"
+  | "leak_check"
+  | "read_photos"
+  | "solve"
+  | "check_working"
+  | "mark_written"
+  | "review_write_fast"
+  | "review_solve_fast"
+  | "review_write_slow";
 
 type Effort = "low" | "medium" | "high";
 
@@ -23,6 +33,9 @@ export const JOBS: Record<Job, JobSettings> = {
   solve: { model: OPUS, effort: "high", maxTokens: 32_000, fallback: true },
   check_working: { model: SONNET, effort: "medium", maxTokens: 4_000, fallback: true },
   mark_written: { model: OPUS, effort: "high", maxTokens: 32_000, fallback: true },
+  review_write_fast: { model: OPUS, effort: "medium", maxTokens: 16_000, fallback: true },
+  review_solve_fast: { model: SONNET, effort: "medium", maxTokens: 8_000, fallback: true },
+  review_write_slow: { model: OPUS, effort: "high", maxTokens: 32_000, fallback: true },
 };
 
 /** Per million tokens, November 2026: input, output, cache read. Cache writes cost 1.25 × input. */

@@ -198,3 +198,6 @@ export const isSolutionId = (questionId: string | null) => questionId !== null &
 
 /** A question the learner brings themselves (from a photo or a message) has an id like this. */
 export const isOwnQuestionId = (questionId: string) => /^own-[a-z0-9]{6,32}$/.test(questionId);
+
+/** A slow review problem, worked with the tutor beside the lesson it was modelled on. */
+export const isReviewQuestionId = (questionId: string) => /^rv-[0-9a-f]{32}$/.test(questionId);
