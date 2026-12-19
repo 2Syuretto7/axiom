@@ -1,3 +1,22 @@
+import { SubspaceSum } from "./SubspaceSum";
+import { CoordinateGrid } from "./CoordinateGrid";
+import { BasisSift } from "./BasisSift";
+import { IndependenceTest } from "./IndependenceTest";
+import { CompleteSolution } from "./CompleteSolution";
+import { RrefSpecial } from "./RrefSpecial";
+import { ColumnNull } from "./ColumnNull";
+import { SubspaceTest } from "./SubspaceTest";
+import { LeontiefRounds } from "./LeontiefRounds";
+import { SmallPivot } from "./SmallPivot";
+import { SecondDifference } from "./SecondDifference";
+import { SymmetricLdl } from "./SymmetricLdl";
+import { TransposeProduct } from "./TransposeProduct";
+import { InverseUndo } from "./InverseUndo";
+import { GaussJordan } from "./GaussJordan";
+import { PluBuild } from "./PluBuild";
+import { LuBuild } from "./LuBuild";
+import { ProductFourWays } from "./ProductFourWays";
+import { ComposeMaps } from "./ComposeMaps";
 import { MatrixVectorTwoWays } from "./MatrixVectorTwoWays";
 import { EliminationSteps } from "./EliminationSteps";
 import { ThreePlanes } from "./ThreePlanes";
@@ -959,4 +978,23 @@ export const visualisations: Record<string, ComponentType<Record<string, string>
   "three-planes": ThreePlanes,
   "elimination-steps": EliminationSteps,
   "matrix-vector-two-ways": MatrixVectorTwoWays,
+  "compose-maps": ComposeMaps,
+  "product-four-ways": ProductFourWays,
+  "lu-build": LuBuild,
+  "plu-build": PluBuild,
+  "gauss-jordan": GaussJordan,
+  "inverse-undo": InverseUndo,
+  "transpose-product": TransposeProduct,
+  "symmetric-ldl": SymmetricLdl,
+  "second-difference": SecondDifference,
+  "small-pivot": SmallPivot,
+  "leontief-rounds": LeontiefRounds,
+  "subspace-test": SubspaceTest,
+  "column-null": ColumnNull,
+  "rref-special": RrefSpecial,
+  "complete-solution": CompleteSolution,
+  "independence-test": IndependenceTest,
+  "basis-sift": BasisSift,
+  "coordinate-grid": CoordinateGrid,
+  "subspace-sum": SubspaceSum,
 };
