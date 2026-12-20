@@ -13,10 +13,10 @@ import type { Catalogue, PlanLesson } from "./catalogue";
 //   ready, and never while six are under way (started, with written work left). Courses whose
 //   chain of work ahead is longest (estimated minutes along the needs) open first. A course can
 //   open as soon as its first lessons' needs are met, before the courses it builds on are finished.
-// - Interleaving. Each study day, Monday to Friday, takes the next piece of the open course that
-//   has gone longest without study (counting days before today, so a day's choice holds all day),
+// - Interleaving. There are no rest days: every day has a session. Sunday to Friday each take the
+//   next piece of the open course that has gone longest without study (counting days before today, so a day's choice holds all day),
 //   with that wait counted up to twice for the course with the longest chain ahead, so the critical
-//   path comes round more often. Stretch problems on Saturday, rest on Sunday.
+//   path comes round more often. Stretch problems on Saturday.
 // - Gates. A unit whose lessons are all finished asks for its quiz. A failed quiz is retaken two
 //   days later; meanwhile its missed questions come back in review.
 // - Rhythm. Every eighth week has no new lessons: review, stretch problems, quiz retakes and any
@@ -39,8 +39,8 @@ export const weekday = (day: number) => (day + 4) % 7;
 export const mondayOf = (day: number) => day - ((weekday(day) + 6) % 7);
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-type Slot = "rest" | "study" | "problems";
-const SLOTS: Slot[] = ["rest", "study", "study", "study", "study", "study", "problems"];
+type Slot = "study" | "problems";
+const SLOTS: Slot[] = ["study", "study", "study", "study", "study", "study", "problems"];
 
 export const RETAKE_DAYS = 2;
 /** Courses run side by side: new ones open until this many have work ready... */
@@ -85,11 +85,10 @@ export type Today = {
   week: number;
   /** A week with no new lessons. */
   consolidation: boolean;
-  rest: boolean;
   steps: Step[];
   /** The first step not done, if any. */
   next: Step | null;
-  /** When today is done or a rest day: more work, if wanted. */
+  /** When today is done: more work, if wanted. */
   keepGoing: Step | null;
   /** One line for the home page. */
   line: string;
@@ -388,7 +387,6 @@ function weekOf(rec: Records, day: number) {
 function dayWork(p: Planner, day: number): Step[] {
   const { consolidation } = weekOf(p.rec, day);
   const slot = SLOTS[weekday(day)];
-  if (slot === "rest") return [];
   const steps: Step[] = [];
   for (const [course, exam] of p.rec.exams) {
     if (exam.open) steps.push(examStep(p, course));
@@ -432,12 +430,11 @@ export function planDay(cat: Catalogue, rec: Records, now: Date): Today {
   const today = dayNumber(now);
   const p = new Planner(cat, rec, today);
   const { week, consolidation } = weekOf(rec, today);
-  const rest = SLOTS[weekday(today)] === "rest";
   const streams = p.streams();
 
   const steps: Step[] = [];
   const reviewedToday = !!rec.lastReviewAt && dayNumber(rec.lastReviewAt) === today;
-  if (!rest && (rec.reviewDue > 0 || reviewedToday)) {
+  if ((rec.reviewDue > 0 || reviewedToday)) {
     steps.push({
       kind: "review",
       label: rec.reviewDue > 0 ? `${rec.reviewDue} review question${rec.reviewDue === 1 ? "" : "s"}` : "Review",
@@ -463,16 +460,10 @@ export function planDay(cat: Catalogue, rec: Records, now: Date): Today {
   const keepGoing = next || !extra ? null : p.step(extra.item);
 
   const tomorrowWork = dayWork(new Planner(cat, rec, today + 1), today + 1);
-  const tomorrow =
-    SLOTS[weekday(today + 1)] === "rest"
-      ? "rest"
-      : tomorrowWork.length
-        ? tomorrowWork.map((s) => s.label).join(", then ")
-        : "review";
+  const tomorrow = tomorrowWork.length ? tomorrowWork.map((s) => s.label).join(", then ") : "review";
 
   let line: string;
-  if (rest) line = `${WEEKDAYS[weekday(today)]} is a rest day. Tomorrow: ${lower(tomorrow)}.`;
-  else if (next) {
+  if (next) {
     const todo = steps.filter((s) => !s.done).map((s, i) => (i === 0 ? s.label : lower(s.label)));
     line = `${consolidation ? "Review week. " : ""}Today: ${todo.join(", then ")}.`;
   } else if (steps.length) line = `Done for today. Tomorrow: ${lower(tomorrow)}.`;
@@ -499,7 +490,6 @@ export function planDay(cat: Catalogue, rec: Records, now: Date): Today {
     weekday: WEEKDAYS[weekday(today)],
     week,
     consolidation,
-    rest,
     steps,
     next,
     keepGoing,

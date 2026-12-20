@@ -51,11 +51,13 @@ describe("the planner", () => {
     expect(today.next?.href).toBe("/review");
   });
 
-  it("rests on Sunday", () => {
-    const today = planDay(cat, fresh(), at(6));
-    expect(today.rest).toBe(true);
-    expect(today.next).toBeNull();
-    expect(today.keepGoing?.kind).toBe("lesson");
+  it("has no rest days: every day of the week offers a session", () => {
+    for (let d = 0; d < 7; d++) {
+      const today = planDay(cat, fresh(), at(d));
+      expect(today.next).not.toBeNull();
+      expect(today.line).not.toMatch(/rest/i);
+      expect(today.tomorrow).not.toBe("rest");
+    }
   });
 
   it("is done for the day once a lesson is finished, and offers more", () => {
