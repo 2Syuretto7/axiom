@@ -227,6 +227,9 @@ import { RamseySix } from "./RamseySix";
 import { MonotoneSubsequence } from "./MonotoneSubsequence";
 import { TailEnvelope } from "./TailEnvelope";
 import { ContractiveSteps } from "./ContractiveSteps";
+import { IteratedSums } from "./IteratedSums";
+import { CantorSet } from "./CantorSet";
+import { PointTypes } from "./PointTypes";
 import { GapSeating } from "./GapSeating";
 import { OrderedUnordered } from "./OrderedUnordered";
 import { PowerDigits } from "./PowerDigits";
@@ -999,6 +1002,9 @@ export const visualisations: Record<
   "monotone-subsequence": MonotoneSubsequence,
   "tail-envelope": TailEnvelope,
   "contractive-steps": ContractiveSteps,
+  "iterated-sums": IteratedSums,
+  "cantor-set": CantorSet,
+  "point-types": PointTypes,
   "ramsey-six": RamseySix,
   "birthday-bounds": BirthdayBounds,
   "stirling-ratio": StirlingRatio,
