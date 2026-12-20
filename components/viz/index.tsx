@@ -234,6 +234,8 @@ import { FiniteSubcover } from "./FiniteSubcover";
 import { ExtremeValue } from "./ExtremeValue";
 import { MonotoneJumps } from "./MonotoneJumps";
 import { DyadicChords } from "./DyadicChords";
+import { QuadratureError } from "./QuadratureError";
+import { GaugePartition } from "./GaugePartition";
 import { GapSeating } from "./GapSeating";
 import { OrderedUnordered } from "./OrderedUnordered";
 import { PowerDigits } from "./PowerDigits";
@@ -1013,6 +1015,8 @@ export const visualisations: Record<
   "extreme-value": ExtremeValue,
   "monotone-jumps": MonotoneJumps,
   "dyadic-chords": DyadicChords,
+  "quadrature-error": QuadratureError,
+  "gauge-partition": GaugePartition,
   "ramsey-six": RamseySix,
   "birthday-bounds": BirthdayBounds,
   "stirling-ratio": StirlingRatio,
