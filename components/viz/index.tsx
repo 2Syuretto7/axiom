@@ -225,6 +225,8 @@ import { StirlingRatio } from "./StirlingRatio";
 import { BirthdayBounds } from "./BirthdayBounds";
 import { RamseySix } from "./RamseySix";
 import { MonotoneSubsequence } from "./MonotoneSubsequence";
+import { TailEnvelope } from "./TailEnvelope";
+import { ContractiveSteps } from "./ContractiveSteps";
 import { GapSeating } from "./GapSeating";
 import { OrderedUnordered } from "./OrderedUnordered";
 import { PowerDigits } from "./PowerDigits";
@@ -995,6 +997,8 @@ export const visualisations: Record<
   "ordered-unordered": OrderedUnordered,
   "gap-seating": GapSeating,
   "monotone-subsequence": MonotoneSubsequence,
+  "tail-envelope": TailEnvelope,
+  "contractive-steps": ContractiveSteps,
   "ramsey-six": RamseySix,
   "birthday-bounds": BirthdayBounds,
   "stirling-ratio": StirlingRatio,
