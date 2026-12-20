@@ -9,6 +9,7 @@ import { KrylovEigen } from "./KrylovEigen";
 import { EigenSplit } from "./EigenSplit";
 import { GramSchmidtInner } from "./GramSchmidtInner";
 import { FunctionApprox } from "./FunctionApprox";
+import { RayleighQuotient } from "./RayleighQuotient";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1200,4 +1201,5 @@ export const visualisations: Record<
   "eigen-split": EigenSplit,
   "gram-schmidt-inner": GramSchmidtInner,
   "function-approx": FunctionApprox,
+  "rayleigh-quotient": RayleighQuotient,
 };
