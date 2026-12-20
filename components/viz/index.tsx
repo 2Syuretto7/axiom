@@ -6,6 +6,7 @@ import { QuotientLines } from "./QuotientLines";
 import { DualBasisGrid } from "./DualBasisGrid";
 import { LagrangeBasis } from "./LagrangeBasis";
 import { KrylovEigen } from "./KrylovEigen";
+import { EigenSplit } from "./EigenSplit";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1194,4 +1195,5 @@ export const visualisations: Record<
   "dual-basis-grid": DualBasisGrid,
   "lagrange-basis": LagrangeBasis,
   "krylov-eigen": KrylovEigen,
+  "eigen-split": EigenSplit,
 };
