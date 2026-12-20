@@ -232,6 +232,8 @@ import { CantorSet } from "./CantorSet";
 import { PointTypes } from "./PointTypes";
 import { FiniteSubcover } from "./FiniteSubcover";
 import { ExtremeValue } from "./ExtremeValue";
+import { MonotoneJumps } from "./MonotoneJumps";
+import { DyadicChords } from "./DyadicChords";
 import { GapSeating } from "./GapSeating";
 import { OrderedUnordered } from "./OrderedUnordered";
 import { PowerDigits } from "./PowerDigits";
@@ -1009,6 +1011,8 @@ export const visualisations: Record<
   "point-types": PointTypes,
   "finite-subcover": FiniteSubcover,
   "extreme-value": ExtremeValue,
+  "monotone-jumps": MonotoneJumps,
+  "dyadic-chords": DyadicChords,
   "ramsey-six": RamseySix,
   "birthday-bounds": BirthdayBounds,
   "stirling-ratio": StirlingRatio,
