@@ -11,6 +11,7 @@ import { GramSchmidtInner } from "./GramSchmidtInner";
 import { FunctionApprox } from "./FunctionApprox";
 import { RayleighQuotient } from "./RayleighQuotient";
 import { LowRankApprox } from "./LowRankApprox";
+import { JordanChains } from "./JordanChains";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1204,4 +1205,5 @@ export const visualisations: Record<
   "function-approx": FunctionApprox,
   "rayleigh-quotient": RayleighQuotient,
   "low-rank-approx": LowRankApprox,
+  "jordan-chains": JordanChains,
 };
