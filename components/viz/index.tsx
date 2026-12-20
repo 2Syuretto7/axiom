@@ -2,6 +2,8 @@ import { MatrixGame } from "./MatrixGame";
 import { DirectSumLines } from "./DirectSumLines";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { FundamentalTheorem } from "./FundamentalTheorem";
+import { QuotientLines } from "./QuotientLines";
+import { DualBasisGrid } from "./DualBasisGrid";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1186,4 +1188,6 @@ export const visualisations: Record<
   "direct-sum-lines": DirectSumLines,
   "exchange-steps": ExchangeSteps,
   "fundamental-theorem": FundamentalTheorem,
+  "quotient-lines": QuotientLines,
+  "dual-basis-grid": DualBasisGrid,
 };
