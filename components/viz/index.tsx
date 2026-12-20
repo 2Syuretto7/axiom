@@ -12,6 +12,12 @@ import { FunctionApprox } from "./FunctionApprox";
 import { RayleighQuotient } from "./RayleighQuotient";
 import { LowRankApprox } from "./LowRankApprox";
 import { JordanChains } from "./JordanChains";
+import { CyclicAnnihilator } from "./CyclicAnnihilator";
+import { LorentzBoost } from "./LorentzBoost";
+import { PermutationSign } from "./PermutationSign";
+import { KroneckerProduct } from "./KroneckerProduct";
+import { NormBalls } from "./NormBalls";
+import { ErgodicAverages } from "./ErgodicAverages";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1206,4 +1212,10 @@ export const visualisations: Record<
   "rayleigh-quotient": RayleighQuotient,
   "low-rank-approx": LowRankApprox,
   "jordan-chains": JordanChains,
+  "cyclic-annihilator": CyclicAnnihilator,
+  "lorentz-boost": LorentzBoost,
+  "permutation-sign": PermutationSign,
+  "kronecker-product": KroneckerProduct,
+  "norm-balls": NormBalls,
+  "ergodic-averages": ErgodicAverages,
 };
