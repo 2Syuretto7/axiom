@@ -28,11 +28,7 @@ export function LearnRunner() {
 }
 
 function Day({ today }: { today: Today }) {
-  const headline = today.rest
-    ? `${today.weekday} is a rest day.`
-    : today.steps.length
-      ? "Done for today."
-      : "Nothing is due today.";
+  const headline = today.steps.length ? "Done for today." : "Nothing is due today.";
   return (
     <div className="max-w-measure">
       <Eyebrow>
@@ -53,7 +49,7 @@ function Day({ today }: { today: Today }) {
       ) : null}
       {today.keepGoing ? (
         <div className="mt-10">
-          <p className="text-small text-ink-faint">{today.rest ? "If you want to study anyway:" : "If you want to keep going:"}</p>
+          <p className="text-small text-ink-faint">If you want to keep going:</p>
           <div className="mt-3">
             <ButtonLink href={today.keepGoing.href}>{today.keepGoing.label}</ButtonLink>
           </div>

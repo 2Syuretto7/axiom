@@ -43,7 +43,7 @@ and the visualisations' own pieces in `app/viz.css`.
 ## Pages
 
 - `/`: the title, a "Learn" button and today's session in one line (see Study plan).
-- `/learn`: where Learn goes. It opens the next step of today's session at once, or shows the day when it is done or a rest day.
+- `/learn`: where Learn goes. It opens the next step of today's session at once, or shows the day when it is done. There are no rest days: every day offers a session.
 - `/map`: the Map, the six programmes and their courses, with how much of each is written.
 - `/courses/<code>`: a course's textbooks (only those Arnav has provided, never others), what it needs and what uses it, and its units
   and lessons (from `lib/units.ts`).
@@ -164,9 +164,9 @@ allow, interleaves them, and varies the order. It also checks that each course's
   ready, and never while six are under way; the course with the longest chain of estimated minutes
   ahead opens first. Because the plan works lesson by lesson, a course opens as soon as its first
   lessons' needs are met and runs alongside the courses it draws on later (the course page says
-  from which unit each need is first used). Monday to Friday each take one piece of work from the
+  from which unit each need is first used). Sunday to Friday each take one piece of work from the
   open course that has waited longest, a wait counted up to twice for the course with the longest
-  chain ahead; Saturday is stretch problems from a recent lesson, and Sunday is rest. Due review
+  chain ahead; Saturday is stretch problems from a recent lesson. There are no rest days: you decide when to study. Due review
   always comes first. Learn lists the courses under way.
 - **Gates.** A unit whose lessons are all finished asks for its quiz; a failed quiz is retaken two
   days later. Every eighth week is a review week: no new lessons, only review, stretch problems,
