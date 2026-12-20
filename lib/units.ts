@@ -1408,10 +1408,141 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C2.3": [
+    {
+      id: "U2.3.1",
+      title: "The real numbers",
+      lessons: [
+        { id: "L2.3.1.1", title: "Why the rationals are not enough" },
+        { id: "L2.3.1.2", title: "Sets, functions and induction" },
+        { id: "L2.3.1.3", title: "The algebraic and order properties of R" },
+        { id: "L2.3.1.4", title: "The axiom of completeness" },
+        { id: "L2.3.1.5", title: "The Archimedean property and density" },
+        { id: "L2.3.1.6", title: "Intervals, nested intervals and decimals" },
+        { id: "L2.3.1.7", title: "Constructing R from Q by cuts" },
+      ],
+    },
+    {
+      id: "U2.3.2",
+      title: "Cardinality",
+      lessons: [
+        { id: "L2.3.2.1", title: "Finite and infinite sets" },
+        { id: "L2.3.2.2", title: "Countable sets" },
+        { id: "L2.3.2.3", title: "Uncountable sets and the diagonal argument" },
+        { id: "L2.3.2.4", title: "Power sets and the Schröder–Bernstein theorem" },
+      ],
+    },
+    {
+      id: "U2.3.3",
+      title: "Sequences and their limits",
+      lessons: [
+        { id: "L2.3.3.1", title: "Rearrangements: a warning" },
+        { id: "L2.3.3.2", title: "The limit of a sequence" },
+        { id: "L2.3.3.3", title: "The algebraic and order limit theorems" },
+        { id: "L2.3.3.4", title: "Standard limits and the squeeze theorem" },
+      ],
+    },
+    {
+      id: "U2.3.4",
+      title: "Completeness and sequences",
+      lessons: [
+        { id: "L2.3.4.1", title: "The monotone convergence theorem" },
+        { id: "L2.3.4.2", title: "Subsequences and the Bolzano–Weierstrass theorem" },
+        { id: "L2.3.4.3", title: "Limit superior and limit inferior" },
+        { id: "L2.3.4.4", title: "The Cauchy criterion" },
+        { id: "L2.3.4.5", title: "Contractive and properly divergent sequences" },
+      ],
+    },
+    {
+      id: "U2.3.5",
+      title: "Infinite series",
+      lessons: [
+        { id: "L2.3.5.1", title: "Series, the Cauchy criterion and comparison" },
+        { id: "L2.3.5.2", title: "Tests for absolute convergence" },
+        { id: "L2.3.5.3", title: "Conditional convergence" },
+        { id: "L2.3.5.4", title: "Rearrangements of series" },
+        { id: "L2.3.5.5", title: "Double sums and products of series" },
+      ],
+    },
+    {
+      id: "U2.3.6",
+      title: "The topology of R",
+      lessons: [
+        { id: "L2.3.6.1", title: "The Cantor set" },
+        { id: "L2.3.6.2", title: "Open and closed sets" },
+        { id: "L2.3.6.3", title: "Limit points and closure" },
+        { id: "L2.3.6.4", title: "Compact sets" },
+        { id: "L2.3.6.5", title: "Open covers and the Heine–Borel theorem" },
+        { id: "L2.3.6.6", title: "Perfect sets and connected sets" },
+        { id: "L2.3.6.7", title: "Baire's theorem" },
+      ],
+    },
+    {
+      id: "U2.3.7",
+      title: "Functional limits",
+      lessons: [
+        { id: "L2.3.7.1", title: "The functions of Dirichlet and Thomae" },
+        { id: "L2.3.7.2", title: "The limit of a function" },
+        { id: "L2.3.7.3", title: "Limit theorems for functions" },
+        { id: "L2.3.7.4", title: "One-sided and infinite limits" },
+      ],
+    },
+    {
+      id: "U2.3.8",
+      title: "Continuity",
+      lessons: [
+        { id: "L2.3.8.1", title: "Continuous functions" },
+        { id: "L2.3.8.2", title: "Continuity and compactness" },
+        { id: "L2.3.8.3", title: "Uniform continuity" },
+        { id: "L2.3.8.4", title: "The intermediate value theorem" },
+        { id: "L2.3.8.5", title: "Monotone and inverse functions" },
+        { id: "L2.3.8.6", title: "Sets of discontinuity" },
+      ],
+    },
+    {
+      id: "U2.3.9",
+      title: "The derivative",
+      lessons: [
+        { id: "L2.3.9.1", title: "The derivative and Carathéodory's theorem" },
+        { id: "L2.3.9.2", title: "Darboux's theorem" },
+        { id: "L2.3.9.3", title: "The mean value theorems" },
+        { id: "L2.3.9.4", title: "L'Hôpital's rules" },
+        { id: "L2.3.9.5", title: "Taylor's theorem" },
+        { id: "L2.3.9.6", title: "Convexity and Newton's method" },
+        { id: "L2.3.9.7", title: "A continuous nowhere-differentiable function" },
+      ],
+    },
+    {
+      id: "U2.3.10",
+      title: "The Riemann integral",
+      lessons: [
+        { id: "L2.3.10.1", title: "Upper and lower sums" },
+        { id: "L2.3.10.2", title: "Riemann sums and integrability" },
+        { id: "L2.3.10.3", title: "Integrating functions with discontinuities" },
+        { id: "L2.3.10.4", title: "Properties of the integral" },
+        { id: "L2.3.10.5", title: "The fundamental theorem of calculus" },
+        { id: "L2.3.10.6", title: "Substitution, parts and the integral remainder" },
+        { id: "L2.3.10.7", title: "Lebesgue's criterion for integrability" },
+        { id: "L2.3.10.8", title: "Approximate integration" },
+      ],
+    },
+    {
+      id: "U2.3.11",
+      title: "The generalised Riemann integral",
+      lessons: [
+        { id: "L2.3.11.1", title: "Gauges and Cousin's lemma" },
+        { id: "L2.3.11.2", title: "The generalised Riemann integral" },
+        { id: "L2.3.11.3", title: "Every derivative is integrable" },
+        { id: "L2.3.11.4", title: "Improper integrals and infinite intervals" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.3":
+    "Lessons follow Abbott, Understanding Analysis (second edition), section by section through chapters 1 to 5 and 7 and sections 8.1 and 8.6, and each ends with a choice of Abbott's exercises, numbered as in the book, with exercises from the other two books on the same ideas. Bartle and Sherbert, Introduction to Real Analysis (third edition), runs alongside throughout: its preliminaries, the algebraic and order properties of R, intervals and decimals, the limit theorems, limit superior and inferior, contractive and properly divergent sequences, one-sided and infinite limits, monotone and inverse functions, l'Hospital's rules, Taylor's theorem and its applications, Riemann sums, the integral remainder and approximate integration go into the matching lessons, its tests for absolute and non-absolute convergence (sections 9.1 to 9.3) lead lessons 5.2 and 5.3, and its sections 5.5 and 10.1 to 10.3 lead unit 11, on the generalised Riemann integral. Spivak, Calculus (fourth edition), already taught in C1.3, supplies harder problems for every unit, chiefly from its chapters 1, 2, 5 to 8, 11, 13, 14, 20, 22 and 23. Parts of the books are taught elsewhere: sequences and series of functions, uniform convergence, power series, Taylor series and the Weierstrass approximation theorem (Abbott chapter 6, Bartle and Sherbert chapter 8 and section 9.4), the convergence theorems for the generalised integral (Bartle and Sherbert section 10.4), metric spaces (Abbott section 8.2, Bartle and Sherbert section 11.4), Euler's sum, the factorial function and Fourier series (Abbott sections 8.3 to 8.5) in C2.4.",
   "C2.2":
     "Lessons follow Axler, Linear Algebra Done Right (fourth edition), section by section from chapter 1 to chapter 9, and each ends with a choice of Axler's exercises, numbered as in the book, with exercises from the other two books on the same ideas. The course does again, with full proofs and for operators rather than matrices, much of what C2.1 did with matrices, and then goes past it. Hoffman and Kunze, Linear Algebra (second edition), runs alongside throughout: its fields, Lagrange interpolation, polynomial ideals, direct-sum decompositions and the primary decomposition theorem go into the matching lessons, and it leads unit 11 (its chapter 7: cyclic decompositions, the rational form, invariant factors and semi-simple operators), the lessons on skew-symmetric forms, groups preserving forms and forms on inner product spaces in unit 12 (its chapters 9 and 10), and the lessons on determinants over commutative rings and the Grassman ring in unit 13 (its sections 5.1, 5.5 and 5.7). Halmos, Finite-Dimensional Vector Spaces (second edition), supplies its own short proofs and problems for every unit, and leads unit 15 (its chapter IV: convergence, norms, the minimax principle, the ergodic theorem and power series) and the lesson on tensor products of maps (its section 52). Parts of the books are taught elsewhere: systems of linear equations, row reduction and the computational side of subspaces (Hoffman and Kunze chapter 1 and sections 2.5 and 2.6) in C2.1; Halmos's appendix on Hilbert space in C4.4 Functional analysis.",
   "C2.1":
