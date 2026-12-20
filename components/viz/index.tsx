@@ -230,6 +230,8 @@ import { ContractiveSteps } from "./ContractiveSteps";
 import { IteratedSums } from "./IteratedSums";
 import { CantorSet } from "./CantorSet";
 import { PointTypes } from "./PointTypes";
+import { FiniteSubcover } from "./FiniteSubcover";
+import { ExtremeValue } from "./ExtremeValue";
 import { GapSeating } from "./GapSeating";
 import { OrderedUnordered } from "./OrderedUnordered";
 import { PowerDigits } from "./PowerDigits";
@@ -1005,6 +1007,8 @@ export const visualisations: Record<
   "iterated-sums": IteratedSums,
   "cantor-set": CantorSet,
   "point-types": PointTypes,
+  "finite-subcover": FiniteSubcover,
+  "extreme-value": ExtremeValue,
   "ramsey-six": RamseySix,
   "birthday-bounds": BirthdayBounds,
   "stirling-ratio": StirlingRatio,
