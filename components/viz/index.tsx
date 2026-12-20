@@ -4,6 +4,7 @@ import { ExchangeSteps } from "./ExchangeSteps";
 import { FundamentalTheorem } from "./FundamentalTheorem";
 import { QuotientLines } from "./QuotientLines";
 import { DualBasisGrid } from "./DualBasisGrid";
+import { LagrangeBasis } from "./LagrangeBasis";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1190,4 +1191,5 @@ export const visualisations: Record<
   "fundamental-theorem": FundamentalTheorem,
   "quotient-lines": QuotientLines,
   "dual-basis-grid": DualBasisGrid,
+  "lagrange-basis": LagrangeBasis,
 };
