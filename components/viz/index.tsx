@@ -5,6 +5,7 @@ import { FundamentalTheorem } from "./FundamentalTheorem";
 import { QuotientLines } from "./QuotientLines";
 import { DualBasisGrid } from "./DualBasisGrid";
 import { LagrangeBasis } from "./LagrangeBasis";
+import { KrylovEigen } from "./KrylovEigen";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
 import { DualityGap } from "./DualityGap";
@@ -1192,4 +1193,5 @@ export const visualisations: Record<
   "quotient-lines": QuotientLines,
   "dual-basis-grid": DualBasisGrid,
   "lagrange-basis": LagrangeBasis,
+  "krylov-eigen": KrylovEigen,
 };
