@@ -17,6 +17,7 @@ import { LorentzBoost } from "./LorentzBoost";
 import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
+import { DensityStep } from "./DensityStep";
 import { ErgodicAverages } from "./ErgodicAverages";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
@@ -1218,4 +1219,5 @@ export const visualisations: Record<
   "kronecker-product": KroneckerProduct,
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
+  "density-step": DensityStep,
 };
