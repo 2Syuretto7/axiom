@@ -1241,10 +1241,179 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C2.2": [
+    {
+      id: "U2.2.1",
+      title: "Vector spaces and dimension",
+      lessons: [
+        { id: "L2.2.1.1", title: "Fields and vector spaces" },
+        { id: "L2.2.1.2", title: "Subspaces, sums and direct sums" },
+        { id: "L2.2.1.3", title: "Span and linear independence" },
+        { id: "L2.2.1.4", title: "Bases and dimension" },
+      ],
+    },
+    {
+      id: "U2.2.2",
+      title: "Linear maps",
+      lessons: [
+        { id: "L2.2.2.1", title: "The vector space of linear maps" },
+        { id: "L2.2.2.2", title: "Null spaces, ranges and the fundamental theorem" },
+        { id: "L2.2.2.3", title: "The matrix of a linear map" },
+        { id: "L2.2.2.4", title: "Invertibility and isomorphisms" },
+        { id: "L2.2.2.5", title: "Change of basis and similarity" },
+      ],
+    },
+    {
+      id: "U2.2.3",
+      title: "Products, quotients and duality",
+      lessons: [
+        { id: "L2.2.3.1", title: "Products of vector spaces" },
+        { id: "L2.2.3.2", title: "Quotient spaces" },
+        { id: "L2.2.3.3", title: "Dual spaces and dual bases" },
+        { id: "L2.2.3.4", title: "Annihilators and the double dual" },
+        { id: "L2.2.3.5", title: "The dual map and the transpose" },
+      ],
+    },
+    {
+      id: "U2.2.4",
+      title: "Polynomials",
+      lessons: [
+        { id: "L2.2.4.1", title: "The algebra of polynomials" },
+        { id: "L2.2.4.2", title: "Lagrange interpolation" },
+        { id: "L2.2.4.3", title: "Polynomial ideals and greatest common divisors" },
+        { id: "L2.2.4.4", title: "Factorisation of polynomials" },
+      ],
+    },
+    {
+      id: "U2.2.5",
+      title: "Eigenvalues and the minimal polynomial",
+      lessons: [
+        { id: "L2.2.5.1", title: "Invariant subspaces and eigenvalues" },
+        { id: "L2.2.5.2", title: "Polynomials applied to operators" },
+        { id: "L2.2.5.3", title: "The existence of eigenvalues" },
+        { id: "L2.2.5.4", title: "The minimal polynomial" },
+        { id: "L2.2.5.5", title: "The characteristic polynomial and the Cayley–Hamilton theorem" },
+      ],
+    },
+    {
+      id: "U2.2.6",
+      title: "Triangular and diagonal operators",
+      lessons: [
+        { id: "L2.2.6.1", title: "Upper-triangular matrices" },
+        { id: "L2.2.6.2", title: "Diagonalisable operators" },
+        { id: "L2.2.6.3", title: "Commuting operators and simultaneous triangulation" },
+        { id: "L2.2.6.4", title: "Direct-sum decompositions and projections" },
+        { id: "L2.2.6.5", title: "The primary decomposition theorem" },
+      ],
+    },
+    {
+      id: "U2.2.7",
+      title: "Inner product spaces",
+      lessons: [
+        { id: "L2.2.7.1", title: "Inner products and norms" },
+        { id: "L2.2.7.2", title: "Orthonormal bases and Gram–Schmidt" },
+        { id: "L2.2.7.3", title: "Linear functionals and the Riesz representation theorem" },
+        { id: "L2.2.7.4", title: "Orthogonal complements and minimisation" },
+        { id: "L2.2.7.5", title: "The pseudoinverse" },
+      ],
+    },
+    {
+      id: "U2.2.8",
+      title: "Operators on inner product spaces",
+      lessons: [
+        { id: "L2.2.8.1", title: "Adjoints" },
+        { id: "L2.2.8.2", title: "Self-adjoint and normal operators" },
+        { id: "L2.2.8.3", title: "The spectral theorem" },
+        { id: "L2.2.8.4", title: "Positive operators" },
+        { id: "L2.2.8.5", title: "Isometries and unitary operators" },
+        { id: "L2.2.8.6", title: "QR and Cholesky factorisations" },
+      ],
+    },
+    {
+      id: "U2.2.9",
+      title: "The singular value decomposition",
+      lessons: [
+        { id: "L2.2.9.1", title: "Singular values and the SVD" },
+        { id: "L2.2.9.2", title: "Norms of linear maps and low-rank approximation" },
+        { id: "L2.2.9.3", title: "The polar decomposition" },
+        { id: "L2.2.9.4", title: "Ellipsoids, volume and eigenvalues" },
+      ],
+    },
+    {
+      id: "U2.2.10",
+      title: "Generalised eigenspaces and the Jordan form",
+      lessons: [
+        { id: "L2.2.10.1", title: "Generalised eigenvectors" },
+        { id: "L2.2.10.2", title: "Nilpotent operators" },
+        { id: "L2.2.10.3", title: "The generalised eigenspace decomposition" },
+        { id: "L2.2.10.4", title: "Multiplicity and block diagonal matrices" },
+        { id: "L2.2.10.5", title: "Square roots of operators" },
+        { id: "L2.2.10.6", title: "The Jordan form" },
+        { id: "L2.2.10.7", title: "Trace" },
+      ],
+    },
+    {
+      id: "U2.2.11",
+      title: "Cyclic decomposition and the rational form",
+      lessons: [
+        { id: "L2.2.11.1", title: "Cyclic subspaces and annihilators" },
+        { id: "L2.2.11.2", title: "The cyclic decomposition theorem" },
+        { id: "L2.2.11.3", title: "The rational canonical form" },
+        { id: "L2.2.11.4", title: "Computing invariant factors" },
+        { id: "L2.2.11.5", title: "Semi-simple operators" },
+      ],
+    },
+    {
+      id: "U2.2.12",
+      title: "Bilinear and quadratic forms",
+      lessons: [
+        { id: "L2.2.12.1", title: "Bilinear forms" },
+        { id: "L2.2.12.2", title: "Symmetric bilinear forms" },
+        { id: "L2.2.12.3", title: "Quadratic forms" },
+        { id: "L2.2.12.4", title: "Skew-symmetric bilinear forms" },
+        { id: "L2.2.12.5", title: "Groups preserving bilinear forms" },
+        { id: "L2.2.12.6", title: "Forms on inner product spaces" },
+      ],
+    },
+    {
+      id: "U2.2.13",
+      title: "Multilinear algebra and determinants",
+      lessons: [
+        { id: "L2.2.13.1", title: "Multilinear forms" },
+        { id: "L2.2.13.2", title: "Alternating forms and permutations" },
+        { id: "L2.2.13.3", title: "The determinant of an operator" },
+        { id: "L2.2.13.4", title: "Properties of determinants" },
+        { id: "L2.2.13.5", title: "Determinants over commutative rings" },
+        { id: "L2.2.13.6", title: "The Grassman ring" },
+      ],
+    },
+    {
+      id: "U2.2.14",
+      title: "Tensor products",
+      lessons: [
+        { id: "L2.2.14.1", title: "The tensor product of two vector spaces" },
+        { id: "L2.2.14.2", title: "Tensor products of inner product spaces and of several spaces" },
+        { id: "L2.2.14.3", title: "Tensor products of linear maps" },
+      ],
+    },
+    {
+      id: "U2.2.15",
+      title: "Analysis in finite-dimensional spaces",
+      lessons: [
+        { id: "L2.2.15.1", title: "Convergence and norms" },
+        { id: "L2.2.15.2", title: "The minimax principle" },
+        { id: "L2.2.15.3", title: "The ergodic theorem" },
+        { id: "L2.2.15.4", title: "Power series and functions of operators" },
+        { id: "L2.2.15.5", title: "Spectral theory of normal operators" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.2":
+    "Lessons follow Axler, Linear Algebra Done Right (fourth edition), section by section from chapter 1 to chapter 9, and each ends with a choice of Axler's exercises, numbered as in the book, with exercises from the other two books on the same ideas. The course does again, with full proofs and for operators rather than matrices, much of what C2.1 did with matrices, and then goes past it. Hoffman and Kunze, Linear Algebra (second edition), runs alongside throughout: its fields, Lagrange interpolation, polynomial ideals, direct-sum decompositions and the primary decomposition theorem go into the matching lessons, and it leads unit 11 (its chapter 7: cyclic decompositions, the rational form, invariant factors and semi-simple operators), the lessons on skew-symmetric forms, groups preserving forms and forms on inner product spaces in unit 12 (its chapters 9 and 10), and the lessons on determinants over commutative rings and the Grassman ring in unit 13 (its sections 5.1, 5.5 and 5.7). Halmos, Finite-Dimensional Vector Spaces (second edition), supplies its own short proofs and problems for every unit, and leads unit 15 (its chapter IV: convergence, norms, the minimax principle, the ergodic theorem and power series) and the lesson on tensor products of maps (its section 52). Parts of the books are taught elsewhere: systems of linear equations, row reduction and the computational side of subspaces (Hoffman and Kunze chapter 1 and sections 2.5 and 2.6) in C2.1; Halmos's appendix on Hilbert space in C4.4 Functional analysis.",
   "C2.1":
     "Lessons follow Strang, Linear Algebra and Its Applications (fourth edition), section by section from chapter 1 to chapter 8, and each ends with a choice of Strang's problems, numbered as in the book, with exercises from the other two books on the same ideas. Lay, Lay and McDonald, Linear Algebra and Its Applications (fifth edition), runs alongside throughout: its echelon forms, coordinate systems, change of basis, Markov chains, dynamical systems, quadratic forms and applications of the SVD go into the matching lessons, and its chapter 8, on the geometry of vector spaces, is unit 14. Treil, Linear Algebra Done Wrong, supplies the abstract side: vector spaces in general, linear transformations, the construction of the determinant, adjoints, Schur's theorem and the spectral theorem, the polar decomposition, Sylvester's law of inertia and the minimax principle (its chapters 1 to 7). Strang's appendix A, on sums, intersections and products of spaces, is lesson 3.8. Parts of the books are taught elsewhere: the Jordan form is stated here (Strang 5.6) and proved in C2.2, with Strang's appendix B and Treil's chapters 8 and 9 (dual spaces, tensors, the Cayley–Hamilton theorem, generalised eigenspaces and the Jordan decomposition); Lay's chapters 9 and 10, on optimisation and Markov chains, are published only online and are not in the supplied book, so unit 15 follows Strang's chapter 8 alone.",
   "C1.5":

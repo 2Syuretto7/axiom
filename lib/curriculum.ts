@@ -59,7 +59,7 @@ export const programmes: Programme[] = [
     summary: "Linear algebra, analysis, algebra, ODEs and probability.",
     courses: [
       c("C2.1", "Linear algebra I", ["Strang, Linear Algebra and Its Applications (fourth edition)", "Lay, Lay and McDonald, Linear Algebra and Its Applications (fifth edition)", "Treil, Linear Algebra Done Wrong"], ["C0.4", "C1.1", "C1.3"]),
-      c("C2.2", "Linear algebra II", [], ["C2.1"]),
+      c("C2.2", "Linear algebra II", ["Axler, Linear Algebra Done Right (fourth edition)", "Hoffman and Kunze, Linear Algebra (second edition)", "Halmos, Finite-Dimensional Vector Spaces (second edition)"], ["C2.1"]),
       c("C2.3", "Real analysis I", [], ["C1.3"]),
       c("C2.4", "Real analysis II: metric spaces and series of functions", [], ["C2.3"]),
       c("C2.5", "Abstract algebra I: groups and rings", [], ["C1.4", "C2.1"]),
