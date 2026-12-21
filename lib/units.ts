@@ -2056,7 +2056,7 @@ export const units: Record<string, Unit[]> = {
       lessons: [
         { id: "L2.7.5.1", title: "Planar systems and the linearity principle" },
         { id: "L2.7.5.2", title: "Phase portraits: real, complex and repeated eigenvalues" },
-        { id: "L2.7.5.3", title: "Changing coordinates: the canonical forms" },
+        { id: "L2.7.5.3", title: "Canonical forms by changing coordinates" },
         { id: "L2.7.5.4", title: "The trace–determinant plane" },
         { id: "L2.7.5.5", title: "Conjugacy and the dynamical classification" },
       ],
@@ -2219,8 +2219,9 @@ export const units: Record<string, Unit[]> = {
       id: "U2.7.21",
       title: "Homoclinic phenomena",
       lessons: [
-        { id: "L2.7.21.1", title: "The Shilnikov system and the horseshoe map" },
-        { id: "L2.7.21.2", title: "The double scroll and homoclinic bifurcations" },
+        { id: "L2.7.21.1", title: "The Shilnikov system" },
+        { id: "L2.7.21.2", title: "The horseshoe map" },
+        { id: "L2.7.21.3", title: "The double scroll, homoclinic bifurcations and the Chua circuit" },
       ],
     },
     {
