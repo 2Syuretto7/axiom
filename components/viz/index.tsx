@@ -27,6 +27,9 @@ import { PermutationCrossings } from "./PermutationCrossings";
 import { OneFormField } from "./OneFormField";
 import { CubeBoundary } from "./CubeBoundary";
 import { StokesCube } from "./StokesCube";
+import { PlaneFlow } from "./PlaneFlow";
+import { GreenFunction } from "./GreenFunction";
+import { DilationSymmetry } from "./DilationSymmetry";
 import { PhaseLine } from "./PhaseLine";
 import { PoincareHarvest } from "./PoincareHarvest";
 import { TakeOff } from "./TakeOff";
@@ -1416,4 +1419,7 @@ export const visualisations: Record<
   "poincare-harvest": PoincareHarvest,
   "take-off": TakeOff,
   "step-methods": StepMethods,
+  "plane-flow": PlaneFlow,
+  "green-function": GreenFunction,
+  "dilation-symmetry": DilationSymmetry,
 };
