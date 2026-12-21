@@ -42,6 +42,14 @@ import { PicardApproximations } from "./PicardApproximations";
 import { BlowUp } from "./BlowUp";
 import { VariationalPrediction } from "./VariationalPrediction";
 import { RectifyFlow } from "./RectifyFlow";
+import { LieDerivative } from "./LieDerivative";
+import { BurgersCharacteristics } from "./BurgersCharacteristics";
+import { PotentialPortrait } from "./PotentialPortrait";
+import { LinearisationZoom } from "./LinearisationZoom";
+import { InwardCircles } from "./InwardCircles";
+import { StableCurve } from "./StableCurve";
+import { CompetitionPortrait } from "./CompetitionPortrait";
+import { PlaneBifurcation } from "./PlaneBifurcation";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1454,4 +1462,12 @@ export const visualisations: Record<
   "blow-up": BlowUp,
   "variational-prediction": VariationalPrediction,
   "rectify-flow": RectifyFlow,
+  "lie-derivative": LieDerivative,
+  "burgers-characteristics": BurgersCharacteristics,
+  "potential-portrait": PotentialPortrait,
+  "linearisation-zoom": LinearisationZoom,
+  "inward-circles": InwardCircles,
+  "stable-curve": StableCurve,
+  "competition-portrait": CompetitionPortrait,
+  "plane-bifurcation": PlaneBifurcation,
 };
