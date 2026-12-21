@@ -1,0 +1,97 @@
+/** Numerical helpers shared by the C2.7 visualisations: Runge–Kutta steps for equations on the line and in the plane, and the fixed points of a function of one variable. */
+
+export type Pt = [number, number];
+
+/** Classical fourth-order Runge–Kutta for x′ = f(t, x) from (t0, x0), n steps of size h (h may be negative). Stops early once |x| exceeds `limit`. Returns the points (t, x). */
+export function rk1(f: (t: number, x: number) => number, t0: number, x0: number, h: number, n: number, limit = 1e6): Pt[] {
+  const out: Pt[] = [[t0, x0]];
+  let t = t0;
+  let x = x0;
+  for (let i = 0; i < n; i++) {
+    const k1 = f(t, x);
+    const k2 = f(t + h / 2, x + (h / 2) * k1);
+    const k3 = f(t + h / 2, x + (h / 2) * k2);
+    const k4 = f(t + h, x + h * k3);
+    x += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+    t += h;
+    if (!Number.isFinite(x) || Math.abs(x) > limit) break;
+    out.push([t, x]);
+  }
+  return out;
+}
+
+/** Fourth-order Runge–Kutta for the planar system (x, y)′ = F(x, y). Stops once the point leaves the box |x|, |y| ≤ `box`. */
+export function rk2(F: (p: Pt) => Pt, p0: Pt, h: number, n: number, box = 1e3): Pt[] {
+  const out: Pt[] = [p0];
+  let p = p0;
+  for (let i = 0; i < n; i++) {
+    const k1 = F(p);
+    const k2 = F([p[0] + (h / 2) * k1[0], p[1] + (h / 2) * k1[1]]);
+    const k3 = F([p[0] + (h / 2) * k2[0], p[1] + (h / 2) * k2[1]]);
+    const k4 = F([p[0] + h * k3[0], p[1] + h * k3[1]]);
+    p = [p[0] + (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), p[1] + (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+    if (!Number.isFinite(p[0]) || !Number.isFinite(p[1]) || Math.abs(p[0]) > box || Math.abs(p[1]) > box) break;
+    out.push(p);
+  }
+  return out;
+}
+
+/** The zeros of f on [a, b]: sign changes refined by bisection, and touching zeros (local minima of |f| below `tol`). */
+export function zeros(f: (x: number) => number, a: number, b: number, n = 2000, tol = 1e-6): number[] {
+  const out: number[] = [];
+  const step = (b - a) / n;
+  let x0 = a;
+  let f0 = f(a);
+  if (Math.abs(f0) < tol) out.push(a);
+  for (let i = 1; i <= n; i++) {
+    const x1 = a + i * step;
+    const f1 = f(x1);
+    if (f0 * f1 < 0) {
+      let lo = x0;
+      let hi = x1;
+      for (let k = 0; k < 60; k++) {
+        const m = (lo + hi) / 2;
+        if (f(lo) * f(m) <= 0) hi = m;
+        else lo = m;
+      }
+      out.push((lo + hi) / 2);
+    } else if (Math.abs(f1) < tol && !(out.length && Math.abs(out[out.length - 1] - x1) < 3 * step)) {
+      out.push(x1);
+    }
+    x0 = x1;
+    f0 = f1;
+  }
+  // A touching zero, such as the double root of x(1 − x) − 1/4, shows as a small minimum of |f| with no sign change.
+  for (let i = 1; i < n; i++) {
+    const xm = a + i * step;
+    const v = Math.abs(f(xm));
+    if (v < 1e-3 && v <= Math.abs(f(xm - step)) && v <= Math.abs(f(xm + step)) && !out.some((z) => Math.abs(z - xm) < 5 * step)) {
+      // refine by golden-section search on |f|
+      let lo = xm - step;
+      let hi = xm + step;
+      for (let k = 0; k < 60; k++) {
+        const m1 = lo + (hi - lo) / 3;
+        const m2 = hi - (hi - lo) / 3;
+        if (Math.abs(f(m1)) < Math.abs(f(m2))) hi = m2;
+        else lo = m1;
+      }
+      const z = (lo + hi) / 2;
+      if (Math.abs(f(z)) < tol) out.push(z);
+    }
+  }
+  return out.sort((p, q) => p - q);
+}
+
+/** The kind of a fixed point x* of x′ = f(x), read from the sign of f just either side. */
+export function lineKind(f: (x: number) => number, z: number, d = 1e-4): "stable" | "unstable" | "half-stable" {
+  const left = f(z - d);
+  const right = f(z + d);
+  if (left > 0 && right < 0) return "stable";
+  if (left < 0 && right > 0) return "unstable";
+  return "half-stable";
+}
+
+/** An SVG points list for a polyline through the given points. */
+export function pts(list: Pt[], s: { x: (v: number) => number; y: (v: number) => number }): string {
+  return list.map(([a, b]) => `${s.x(a).toFixed(1)},${s.y(b).toFixed(1)}`).join(" ");
+}
