@@ -151,3 +151,27 @@ export function contour(f: (x: number, y: number) => number, [x0, x1, y0, y1]: [
     }
   return segs;
 }
+
+export type P3 = [number, number, number];
+
+/** Fourth-order Runge–Kutta for a system in space, (x, y, z)′ = F(x, y, z), n steps of size h. Stops once a coordinate exceeds `box` in size. */
+export function rk3(F: (p: P3) => P3, p0: P3, h: number, n: number, box = 1e4): P3[] {
+  const out: P3[] = [p0];
+  let p = p0;
+  const add = (a: P3, b: P3, s: number): P3 => [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]];
+  for (let i = 0; i < n; i++) {
+    const k1 = F(p);
+    const k2 = F(add(p, k1, h / 2));
+    const k3 = F(add(p, k2, h / 2));
+    const k4 = F(add(p, k3, h));
+    p = [0, 1, 2].map((j) => p[j] + (h / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])) as P3;
+    if (!p.every((v) => Number.isFinite(v) && Math.abs(v) < box)) break;
+    out.push(p);
+  }
+  return out;
+}
+
+/** The Lorenz field x′ = σ(y − x), y′ = rx − y − xz, z′ = xy − bz. */
+export function lorenz(sigma: number, r: number, b: number): (p: P3) => P3 {
+  return ([x, y, z]) => [sigma * (y - x), r * x - y - x * z, x * y - b * z];
+}
