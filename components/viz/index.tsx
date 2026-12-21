@@ -30,6 +30,11 @@ import { StokesCube } from "./StokesCube";
 import { PlaneFlow } from "./PlaneFlow";
 import { GreenFunction } from "./GreenFunction";
 import { DilationSymmetry } from "./DilationSymmetry";
+import { CoupledOscillators } from "./CoupledOscillators";
+import { ForcedResonance } from "./ForcedResonance";
+import { LyapunovLevels } from "./LyapunovLevels";
+import { TorusWinding } from "./TorusWinding";
+import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
 import { BifurcationLine } from "./BifurcationLine";
@@ -1428,4 +1433,9 @@ export const visualisations: Record<
   "bifurcation-line": BifurcationLine,
   "circle-flow": CircleFlow,
   "linear-portrait": LinearPortrait,
+  "matrix-exp": MatrixExp,
+  "coupled-oscillators": CoupledOscillators,
+  "forced-resonance": ForcedResonance,
+  "lyapunov-levels": LyapunovLevels,
+  "torus-winding": TorusWinding,
 };
