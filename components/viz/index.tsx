@@ -18,6 +18,14 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { FtaDescent } from "./FtaDescent";
+import { CircleFromSeries } from "./CircleFromSeries";
+import { ExpTwoLimits } from "./ExpTwoLimits";
+import { BinomialRadius } from "./BinomialRadius";
+import { FlatFunction } from "./FlatFunction";
+import { ReexpansionChain } from "./ReexpansionChain";
+import { AbelLimit } from "./AbelLimit";
+import { PowerPartialSums } from "./PowerPartialSums";
 import { SawtoothPerturb } from "./SawtoothPerturb";
 import { EulerPolygons } from "./EulerPolygons";
 import { PicardIterates } from "./PicardIterates";
@@ -1269,6 +1277,14 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "fta-descent": FtaDescent,
+  "circle-from-series": CircleFromSeries,
+  "exp-two-limits": ExpTwoLimits,
+  "binomial-radius": BinomialRadius,
+  "flat-function": FlatFunction,
+  "reexpansion-chain": ReexpansionChain,
+  "abel-limit": AbelLimit,
+  "power-partial-sums": PowerPartialSums,
   "sawtooth-perturb": SawtoothPerturb,
   "euler-polygons": EulerPolygons,
   "picard-iterates": PicardIterates,
