@@ -61,6 +61,7 @@ import { AntipodalPoints } from "./AntipodalPoints";
 import { LebesgueNumber } from "./LebesgueNumber";
 import { MetricBalls } from "./MetricBalls";
 import { DihedralMoves } from "./DihedralMoves";
+import { SubgroupLattice } from "./SubgroupLattice";
 import { ErgodicAverages } from "./ErgodicAverages";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
@@ -1328,4 +1329,5 @@ export const visualisations: Record<
   "lebesgue-number": LebesgueNumber,
   "metric-balls": MetricBalls,
   "dihedral-moves": DihedralMoves,
+  "subgroup-lattice": SubgroupLattice,
 };
