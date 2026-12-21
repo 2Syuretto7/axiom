@@ -34,6 +34,10 @@ import { CoupledOscillators } from "./CoupledOscillators";
 import { ForcedResonance } from "./ForcedResonance";
 import { LyapunovLevels } from "./LyapunovLevels";
 import { TorusWinding } from "./TorusWinding";
+import { SturmZeros } from "./SturmZeros";
+import { ParametricResonance } from "./ParametricResonance";
+import { WronskianArea } from "./WronskianArea";
+import { DuhamelKicks } from "./DuhamelKicks";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1438,4 +1442,8 @@ export const visualisations: Record<
   "forced-resonance": ForcedResonance,
   "lyapunov-levels": LyapunovLevels,
   "torus-winding": TorusWinding,
+  "sturm-zeros": SturmZeros,
+  "parametric-resonance": ParametricResonance,
+  "wronskian-area": WronskianArea,
+  "duhamel-kicks": DuhamelKicks,
 };
