@@ -76,6 +76,15 @@ import { CompetitionBasins } from "./CompetitionBasins";
 import { CentralOrbit } from "./CentralOrbit";
 import { TwoBody } from "./TwoBody";
 import { CollisionSurface } from "./CollisionSurface";
+import { Waterwheel } from "./Waterwheel";
+import { LorenzPortrait } from "./LorenzPortrait";
+import { LorenzDivergence } from "./LorenzDivergence";
+import { LorenzMap } from "./LorenzMap";
+import { MapCobweb } from "./MapCobweb";
+import { OrbitDiagram } from "./OrbitDiagram";
+import { ItineraryCantor } from "./ItineraryCantor";
+import { LiapunovExponent } from "./LiapunovExponent";
+import { PeriodDoublingScaling } from "./PeriodDoublingScaling";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1522,4 +1531,13 @@ export const visualisations: Record<
   "central-orbit": CentralOrbit,
   "two-body": TwoBody,
   "collision-surface": CollisionSurface,
+  waterwheel: Waterwheel,
+  "lorenz-portrait": LorenzPortrait,
+  "lorenz-divergence": LorenzDivergence,
+  "lorenz-map": LorenzMap,
+  "map-cobweb": MapCobweb,
+  "orbit-diagram": OrbitDiagram,
+  "itinerary-cantor": ItineraryCantor,
+  "liapunov-exponent": LiapunovExponent,
+  "period-doubling-scaling": PeriodDoublingScaling,
 };
