@@ -24,6 +24,9 @@ import { FigureEightPatch } from "./FigureEightPatch";
 import { BoundaryChart } from "./BoundaryChart";
 import { BilinearSplit } from "./BilinearSplit";
 import { PermutationCrossings } from "./PermutationCrossings";
+import { OneFormField } from "./OneFormField";
+import { CubeBoundary } from "./CubeBoundary";
+import { StokesCube } from "./StokesCube";
 import { NewtonDigits } from "./NewtonDigits";
 import { KantorovichBalls } from "./KantorovichBalls";
 import { TaylorRay } from "./TaylorRay";
@@ -1321,6 +1324,9 @@ export const visualisations: Record<
   "boundary-chart": BoundaryChart,
   "bilinear-split": BilinearSplit,
   "permutation-crossings": PermutationCrossings,
+  "one-form-field": OneFormField,
+  "cube-boundary": CubeBoundary,
+  "stokes-cube": StokesCube,
   "newton-digits": NewtonDigits,
   "kantorovich-balls": KantorovichBalls,
   "taylor-ray": TaylorRay,
