@@ -60,6 +60,10 @@ import { LimitSets } from "./LimitSets";
 import { PoincareReturn } from "./PoincareReturn";
 import { TrappingRegion } from "./TrappingRegion";
 import { DulacTest } from "./DulacTest";
+import { LienardPlane } from "./LienardPlane";
+import { HalfReturn } from "./HalfReturn";
+import { RelaxationCycle } from "./RelaxationCycle";
+import { TwoTiming } from "./TwoTiming";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1490,4 +1494,8 @@ export const visualisations: Record<
   "poincare-return": PoincareReturn,
   "trapping-region": TrappingRegion,
   "dulac-test": DulacTest,
+  "lienard-plane": LienardPlane,
+  "half-return": HalfReturn,
+  "relaxation-cycle": RelaxationCycle,
+  "two-timing": TwoTiming,
 };
