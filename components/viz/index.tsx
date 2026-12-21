@@ -42,6 +42,9 @@ import { PicardApproximations } from "./PicardApproximations";
 import { BlowUp } from "./BlowUp";
 import { VariationalPrediction } from "./VariationalPrediction";
 import { RectifyFlow } from "./RectifyFlow";
+import { LieDerivative } from "./LieDerivative";
+import { BurgersCharacteristics } from "./BurgersCharacteristics";
+import { PotentialPortrait } from "./PotentialPortrait";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1454,4 +1457,7 @@ export const visualisations: Record<
   "blow-up": BlowUp,
   "variational-prediction": VariationalPrediction,
   "rectify-flow": RectifyFlow,
+  "lie-derivative": LieDerivative,
+  "burgers-characteristics": BurgersCharacteristics,
+  "potential-portrait": PotentialPortrait,
 };
