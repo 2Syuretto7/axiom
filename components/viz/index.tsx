@@ -30,6 +30,7 @@ import { StokesCube } from "./StokesCube";
 import { PlaneFlow } from "./PlaneFlow";
 import { GreenFunction } from "./GreenFunction";
 import { DilationSymmetry } from "./DilationSymmetry";
+import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
 import { BifurcationLine } from "./BifurcationLine";
@@ -1428,4 +1429,5 @@ export const visualisations: Record<
   "bifurcation-line": BifurcationLine,
   "circle-flow": CircleFlow,
   "linear-portrait": LinearPortrait,
+  "matrix-exp": MatrixExp,
 };
