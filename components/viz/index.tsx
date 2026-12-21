@@ -85,6 +85,12 @@ import { OrbitDiagram } from "./OrbitDiagram";
 import { ItineraryCantor } from "./ItineraryCantor";
 import { LiapunovExponent } from "./LiapunovExponent";
 import { PeriodDoublingScaling } from "./PeriodDoublingScaling";
+import { SelfSimilarFractal } from "./SelfSimilarFractal";
+import { BoxCounting } from "./BoxCounting";
+import { HenonMap } from "./HenonMap";
+import { BakerMap } from "./BakerMap";
+import { RosslerAttractor } from "./RosslerAttractor";
+import { DoubleWellSection } from "./DoubleWellSection";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -767,6 +773,9 @@ import { ApproxQuality } from "./ApproxQuality";
 import { PollardRho } from "./PollardRho";
 import { CoinFlip } from "./CoinFlip";
 import { PrimeCounting } from "./PrimeCounting";
+import { ShilnikovMap } from "./ShilnikovMap";
+import { HorseshoeMap } from "./HorseshoeMap";
+import { ChuaCircuit } from "./ChuaCircuit";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1540,4 +1549,13 @@ export const visualisations: Record<
   "itinerary-cantor": ItineraryCantor,
   "liapunov-exponent": LiapunovExponent,
   "period-doubling-scaling": PeriodDoublingScaling,
+  "self-similar-fractal": SelfSimilarFractal,
+  "box-counting": BoxCounting,
+  "henon-map": HenonMap,
+  "baker-map": BakerMap,
+  "rossler-attractor": RosslerAttractor,
+  "double-well-section": DoubleWellSection,
+  "shilnikov-map": ShilnikovMap,
+  "horseshoe-map": HorseshoeMap,
+  "chua-circuit": ChuaCircuit,
 };
