@@ -18,6 +18,7 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { LebesgueNumber } from "./LebesgueNumber";
 import { MetricBalls } from "./MetricBalls";
 import { ErgodicAverages } from "./ErgodicAverages";
 import { MarriageMatch } from "./MarriageMatch";
@@ -1243,5 +1244,6 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "lebesgue-number": LebesgueNumber,
   "metric-balls": MetricBalls,
 };
