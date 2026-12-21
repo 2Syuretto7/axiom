@@ -18,6 +18,8 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { ContractionPlane } from "./ContractionPlane";
+import { AntipodalPoints } from "./AntipodalPoints";
 import { LebesgueNumber } from "./LebesgueNumber";
 import { MetricBalls } from "./MetricBalls";
 import { ErgodicAverages } from "./ErgodicAverages";
@@ -1244,6 +1246,8 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "contraction-plane": ContractionPlane,
+  "antipodal-points": AntipodalPoints,
   "lebesgue-number": LebesgueNumber,
   "metric-balls": MetricBalls,
 };
