@@ -32,6 +32,7 @@ import { InducedOrientation } from "./InducedOrientation";
 import { RayPotential } from "./RayPotential";
 import { MayerVietorisBump } from "./MayerVietorisBump";
 import { BrouwerDisc } from "./BrouwerDisc";
+import { StereographicCharts } from "./StereographicCharts";
 import { NewtonDigits } from "./NewtonDigits";
 import { KantorovichBalls } from "./KantorovichBalls";
 import { TaylorRay } from "./TaylorRay";
@@ -1337,6 +1338,7 @@ export const visualisations: Record<
   "ray-potential": RayPotential,
   "mayer-vietoris-bump": MayerVietorisBump,
   "brouwer-disc": BrouwerDisc,
+  "stereographic-charts": StereographicCharts,
   "newton-digits": NewtonDigits,
   "kantorovich-balls": KantorovichBalls,
   "taylor-ray": TaylorRay,
