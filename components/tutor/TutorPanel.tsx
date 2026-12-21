@@ -58,6 +58,15 @@ function modeLine(active: Active, solved: boolean) {
   return `${where}Hints only, never the answer, until you solve it.`;
 }
 
+// A coarse pointer means a phone or tablet, whose keyboard is on screen.
+const COARSE = "(pointer: coarse)";
+const isCoarse = () => window.matchMedia(COARSE).matches;
+const subscribeCoarse = (onChange: () => void) => {
+  const mq = window.matchMedia(COARSE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+
 const ownId = () => `own-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
 
 export function TutorPanel({ active }: { active: Active }) {
@@ -272,6 +281,7 @@ export function TutorPanel({ active }: { active: Active }) {
     );
   };
 
+  const touchKeyboard = useSyncExternalStore(subscribeCoarse, isCoarse, () => false);
   const canAsk = !state.busy && (text.trim().length > 0 || tray.length > 0);
   const empty = hintMode ? "Say where you are stuck, or ask whether you are close." : "Ask a question.";
 
@@ -372,8 +382,10 @@ export function TutorPanel({ active }: { active: Active }) {
             setText(e.target.value);
             if (state.notice) conv.clearNotice();
           }}
+          enterKeyHint={touchKeyboard ? "enter" : "send"}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            // On a phone or tablet's on-screen keyboard Enter adds a new line; Ask sends.
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !touchKeyboard) {
               e.preventDefault();
               if (canAsk) ask();
             }
