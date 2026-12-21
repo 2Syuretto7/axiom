@@ -2010,10 +2010,235 @@ export const units: Record<string, Unit[]> = {
       lessons: [{ id: "L2.6.16.1", title: "Abstract manifolds and Riemannian manifolds" }],
     },
   ],
+  "C2.7": [
+    {
+      id: "U2.7.1",
+      title: "First-order equations",
+      lessons: [
+        { id: "L2.7.1.1", title: "Evolution, phase space and the simplest equation" },
+        { id: "L2.7.1.2", title: "Flows on the line: fixed points and stability" },
+        { id: "L2.7.1.3", title: "Existence, uniqueness and why a line flow cannot oscillate" },
+        { id: "L2.7.1.4", title: "The logistic model and harvesting" },
+        { id: "L2.7.1.5", title: "Periodic harvesting and the Poincaré map" },
+        { id: "L2.7.1.6", title: "Solving equations on the computer" },
+      ],
+    },
+    {
+      id: "U2.7.2",
+      title: "Integrating equations by hand",
+      lessons: [
+        { id: "L2.7.2.1", title: "Direct products and separable variables" },
+        { id: "L2.7.2.2", title: "First-order linear equations and the influence function" },
+        { id: "L2.7.2.3", title: "Phase flows and changes of variables" },
+        { id: "L2.7.2.4", title: "Symmetries, homogeneous and quasi-homogeneous equations" },
+      ],
+    },
+    {
+      id: "U2.7.3",
+      title: "Bifurcations on the line",
+      lessons: [
+        { id: "L2.7.3.1", title: "The saddle-node bifurcation" },
+        { id: "L2.7.3.2", title: "Transcritical and pitchfork bifurcations" },
+        { id: "L2.7.3.3", title: "Imperfect bifurcations, catastrophes and insect outbreaks" },
+      ],
+    },
+    {
+      id: "U2.7.4",
+      title: "Flows on the circle",
+      lessons: [
+        { id: "L2.7.4.1", title: "Uniform and nonuniform oscillators" },
+        { id: "L2.7.4.2", title: "Phase locking: the overdamped pendulum and fireflies" },
+      ],
+    },
+    {
+      id: "U2.7.5",
+      title: "Planar linear systems",
+      lessons: [
+        { id: "L2.7.5.1", title: "Planar systems and the linearity principle" },
+        { id: "L2.7.5.2", title: "Phase portraits: real, complex and repeated eigenvalues" },
+        { id: "L2.7.5.3", title: "Changing coordinates: the canonical forms" },
+        { id: "L2.7.5.4", title: "The trace–determinant plane" },
+        { id: "L2.7.5.5", title: "Conjugacy and the dynamical classification" },
+      ],
+    },
+    {
+      id: "U2.7.6",
+      title: "The exponential of an operator",
+      lessons: [
+        { id: "L2.7.6.1", title: "Operator norms and the exponential series" },
+        { id: "L2.7.6.2", title: "One-parameter groups and the fundamental theorem" },
+        { id: "L2.7.6.3", title: "The determinant of an exponential" },
+        { id: "L2.7.6.4", title: "Complexification and computing the exponential" },
+      ],
+    },
+    {
+      id: "U2.7.7",
+      title: "Higher-dimensional linear systems",
+      lessons: [
+        { id: "L2.7.7.1", title: "Distinct eigenvalues, harmonic oscillators and genericity" },
+        { id: "L2.7.7.2", title: "Repeated eigenvalues, quasi-polynomials and resonance" },
+        { id: "L2.7.7.3", title: "Stability and the topological classification of linear flows" },
+        { id: "L2.7.7.4", title: "Purely imaginary eigenvalues and flows on tori" },
+      ],
+    },
+    {
+      id: "U2.7.8",
+      title: "Nonautonomous linear equations",
+      lessons: [
+        { id: "L2.7.8.1", title: "The space of solutions, the Wronskian and Liouville's theorem" },
+        { id: "L2.7.8.2", title: "Sturm's theorems on zeros" },
+        { id: "L2.7.8.3", title: "Periodic coefficients and parametric resonance" },
+        { id: "L2.7.8.4", title: "Variation of constants" },
+      ],
+    },
+    {
+      id: "U2.7.9",
+      title: "Existence, uniqueness and the flow",
+      lessons: [
+        { id: "L2.7.9.1", title: "Dynamical systems and the existence theorem" },
+        { id: "L2.7.9.2", title: "Contraction mappings and Picard's proof" },
+        { id: "L2.7.9.3", title: "Continuous dependence and extending solutions" },
+        { id: "L2.7.9.4", title: "The variational equation and the smoothness of the flow" },
+        { id: "L2.7.9.5", title: "The rectification theorem and equations of higher order" },
+      ],
+    },
+    {
+      id: "U2.7.10",
+      title: "Phase curves and first integrals",
+      lessons: [
+        { id: "L2.7.10.1", title: "Phase curves of autonomous systems" },
+        { id: "L2.7.10.2", title: "Derivatives along a vector field and first integrals" },
+        { id: "L2.7.10.3", title: "First-order partial differential equations" },
+        { id: "L2.7.10.4", title: "Conservative systems with one degree of freedom" },
+      ],
+    },
+    {
+      id: "U2.7.11",
+      title: "Equilibria of nonlinear systems",
+      lessons: [
+        { id: "L2.7.11.1", title: "Phase portraits and linearisation" },
+        { id: "L2.7.11.2", title: "Nonlinear sinks and sources" },
+        { id: "L2.7.11.3", title: "Saddles and the stable manifold theorem" },
+        { id: "L2.7.11.4", title: "Stability, and rabbits versus sheep" },
+        { id: "L2.7.11.5", title: "Bifurcations of equilibria in the plane" },
+      ],
+    },
+    {
+      id: "U2.7.12",
+      title: "Global techniques",
+      lessons: [
+        { id: "L2.7.12.1", title: "Nullclines" },
+        { id: "L2.7.12.2", title: "Lyapunov functions" },
+        { id: "L2.7.12.3", title: "Gradient systems" },
+        { id: "L2.7.12.4", title: "Hamiltonian, conservative and reversible systems" },
+        { id: "L2.7.12.5", title: "The pendulum" },
+        { id: "L2.7.12.6", title: "Index theory" },
+      ],
+    },
+    {
+      id: "U2.7.13",
+      title: "Closed orbits and limit sets",
+      lessons: [
+        { id: "L2.7.13.1", title: "Limit sets" },
+        { id: "L2.7.13.2", title: "Local sections and flow boxes" },
+        { id: "L2.7.13.3", title: "The Poincaré–Bendixson theorem" },
+        { id: "L2.7.13.4", title: "Ruling out closed orbits, and finding them" },
+      ],
+    },
+    {
+      id: "U2.7.14",
+      title: "Oscillators",
+      lessons: [
+        { id: "L2.7.14.1", title: "Circuits and Liénard systems" },
+        { id: "L2.7.14.2", title: "The van der Pol equation" },
+        { id: "L2.7.14.3", title: "Relaxation oscillations" },
+        { id: "L2.7.14.4", title: "Weakly nonlinear oscillators and two-timing" },
+      ],
+    },
+    {
+      id: "U2.7.15",
+      title: "Bifurcations in the plane",
+      lessons: [
+        { id: "L2.7.15.1", title: "Hopf bifurcations" },
+        { id: "L2.7.15.2", title: "Oscillating chemical reactions" },
+        { id: "L2.7.15.3", title: "Global bifurcations of cycles and hysteresis" },
+        { id: "L2.7.15.4", title: "Coupled oscillators and quasiperiodicity" },
+        { id: "L2.7.15.5", title: "Poincaré maps" },
+      ],
+    },
+    {
+      id: "U2.7.16",
+      title: "Models from biology",
+      lessons: [
+        { id: "L2.7.16.1", title: "Infectious diseases" },
+        { id: "L2.7.16.2", title: "Predators and prey" },
+        { id: "L2.7.16.3", title: "Competing species" },
+      ],
+    },
+    {
+      id: "U2.7.17",
+      title: "Mechanics",
+      lessons: [
+        { id: "L2.7.17.1", title: "Newton's second law and central forces" },
+        { id: "L2.7.17.2", title: "Kepler's first law and the two-body problem" },
+        { id: "L2.7.17.3", title: "Blowing up the singularity" },
+      ],
+    },
+    {
+      id: "U2.7.18",
+      title: "The Lorenz system",
+      lessons: [
+        { id: "L2.7.18.1", title: "A chaotic waterwheel" },
+        { id: "L2.7.18.2", title: "Simple properties of the Lorenz equations" },
+        { id: "L2.7.18.3", title: "Chaos on a strange attractor" },
+        { id: "L2.7.18.4", title: "The Lorenz map and a geometric model" },
+      ],
+    },
+    {
+      id: "U2.7.19",
+      title: "One-dimensional maps",
+      lessons: [
+        { id: "L2.7.19.1", title: "Fixed points, cobwebs and bifurcations of maps" },
+        { id: "L2.7.19.2", title: "The logistic map" },
+        { id: "L2.7.19.3", title: "Symbolic dynamics, the shift and the Cantor set" },
+        { id: "L2.7.19.4", title: "Liapunov exponents" },
+        { id: "L2.7.19.5", title: "Universality and renormalisation" },
+      ],
+    },
+    {
+      id: "U2.7.20",
+      title: "Fractals and strange attractors",
+      lessons: [
+        { id: "L2.7.20.1", title: "Self-similar fractals and their dimension" },
+        { id: "L2.7.20.2", title: "Box, pointwise and correlation dimensions" },
+        { id: "L2.7.20.3", title: "The baker's map and the Hénon map" },
+        { id: "L2.7.20.4", title: "The Rössler system, chemical chaos and the forced double well" },
+      ],
+    },
+    {
+      id: "U2.7.21",
+      title: "Homoclinic phenomena",
+      lessons: [
+        { id: "L2.7.21.1", title: "The Shilnikov system and the horseshoe map" },
+        { id: "L2.7.21.2", title: "The double scroll and homoclinic bifurcations" },
+      ],
+    },
+    {
+      id: "U2.7.22",
+      title: "Differential equations on manifolds",
+      lessons: [
+        { id: "L2.7.22.1", title: "Manifolds, tangent bundles and vector fields" },
+        { id: "L2.7.22.2", title: "The phase flow on a compact manifold" },
+        { id: "L2.7.22.3", title: "The sum of the indices on a sphere" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.7":
+    "Lessons follow Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (third edition), section by section through chapters 1 to 17, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their chapter 17, the proofs of existence, uniqueness and smooth dependence, is taught in unit 9 beside chapter 7, where the theorems are first stated, and their Explorations become stretch problems. Strogatz, Nonlinear Dynamics and Chaos (second edition), runs alongside throughout and leads the parts of the course on one-dimensional flows and on oscillations: units 1, 3 and 4 (his chapters 2 to 4, on flows on the line, bifurcations and flows on the circle), the lessons on conservative and reversible systems, the pendulum and index theory in unit 12 (his sections 6.5 to 6.8), relaxation oscillations and two-timing in unit 14 (his sections 7.5 and 7.6), unit 15, on Hopf and global bifurcations, quasiperiodicity and Poincaré maps (his chapter 8), the waterwheel and the Lorenz map in unit 18, Liapunov exponents and universality in unit 19 (his sections 10.5 to 10.7), and unit 20, on fractals and strange attractors (his chapters 11 and 12). Arnold, Ordinary Differential Equations (third edition, translated by Cooke), runs alongside throughout and leads the parts of the course that are geometric or proved in full: unit 2 (his sections 2 to 6, on direct products, linear equations, phase flows, diffeomorphisms and symmetries), unit 6 (his sections 13 to 20, on the exponential of an operator), the lessons on the topological classification of linear flows and flows on tori in unit 7 (his sections 21 to 24), unit 8 (his sections 27 to 29, on nonautonomous linear equations, Sturm's theorems, periodic coefficients and variation of constants), the proofs by contraction mappings and the rectification theorem in unit 9 (his sections 7, 8 and 30 to 32), unit 10 (his sections 9 to 12, on phase curves, first integrals, first-order partial differential equations and conservative systems), the index of a singular point in unit 12, and unit 22, on differential equations on manifolds (his chapter 5). Apostol's chapters on differential equations (Calculus Volume 1, chapter 8, and Volume 2, chapters 6 and 7), which C1.3 left to this course, are drawn on for exercises on linear equations and systems in units 5 to 8. Parts of the books are taught elsewhere: the separable, first-order linear and constant-coefficient second-order equations of a first course (Hirsch sections 1.1 and 2.1) were met in C1.2 and are recalled; eigenvalues, the exponential of a matrix and the Jordan form (Hirsch chapters 2, 3 and 5, Arnold section 25.1) are recalled from C2.1 and C2.2; the contraction mapping principle and Picard's theorem were also met in C2.4, which this course does not assume; first-order partial differential equations beyond Arnold's section 11 are in C3.9; numerical methods beyond Strogatz's section 2.8 and Hirsch's Explorations on numerical methods are in C3.10.",
   "C2.6":
     "Lessons follow Munkres, Analysis on Manifolds, section by section through chapters 2 to 8 and the epilogue of chapter 9, and each ends with a choice of Munkres's exercises, numbered as in the book, with exercises from the other two books on the same ideas. His chapter 1 (linear algebra, determinants and the topology of R^n) is recalled in unit 1 from C2.1, C2.2 and C2.4, keeping only what later units use: the sup norm, the matrix norm, Cramer's rule and the epsilon-neighbourhood of a compact set. Spivak, Calculus on Manifolds, runs alongside throughout, with his own proofs where they are shorter (the inverse function theorem, Fubini's theorem, partitions of unity), and leads unit 12, on cubes, chains and Stokes' theorem for chains (his chapter 4, sections 3 and 4), and the lessons on winding numbers. Hubbard and Hubbard, Vector Calculus, Linear Algebra, and Differential Forms (first edition), runs alongside throughout and leads the parts of the course that compute: unit 3 (Taylor polynomials, quadratic forms and critical points, their sections 3.3 to 3.6), unit 4's lessons on Newton's method, Kantorovich's theorem and superconvergence (their sections 2.7 to 2.9), unit 5 (curves, surfaces and manifolds as level sets, Lagrange multipliers and curvature, their sections 3.1, 3.2, 3.7 and 3.8), the lesson on probability and numerical integration (their sections 4.2 and 4.6), and the language of vector calculus in units 11 and 14. Parts of the books are taught elsewhere: row reduction, vector spaces and determinants (Hubbard chapter 2 and sections 4.8 to 4.9, Munkres sections 1 and 2) in C2.1 and C2.2; real numbers and the topology of R^n (Hubbard chapter 0 and sections 1.5 and 1.6, Munkres sections 3 and 4, Spivak chapter 1) in C2.3 and C2.4; Lebesgue's dominated convergence theorem (Hubbard section 4.11 and appendix A.18) in C3.4; abstract manifolds and Riemannian metrics beyond the single closing lesson in C4.6.",
   "C2.5":

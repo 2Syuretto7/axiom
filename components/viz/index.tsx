@@ -27,6 +27,10 @@ import { PermutationCrossings } from "./PermutationCrossings";
 import { OneFormField } from "./OneFormField";
 import { CubeBoundary } from "./CubeBoundary";
 import { StokesCube } from "./StokesCube";
+import { PhaseLine } from "./PhaseLine";
+import { PoincareHarvest } from "./PoincareHarvest";
+import { TakeOff } from "./TakeOff";
+import { StepMethods } from "./StepMethods";
 import { MobiusNormal } from "./MobiusNormal";
 import { InducedOrientation } from "./InducedOrientation";
 import { RayPotential } from "./RayPotential";
@@ -1408,4 +1412,8 @@ export const visualisations: Record<
   "metric-balls": MetricBalls,
   "dihedral-moves": DihedralMoves,
   "subgroup-lattice": SubgroupLattice,
+  "phase-line": PhaseLine,
+  "poincare-harvest": PoincareHarvest,
+  "take-off": TakeOff,
+  "step-methods": StepMethods,
 };
