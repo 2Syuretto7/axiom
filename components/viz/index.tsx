@@ -70,6 +70,12 @@ import { CycleBifurcations } from "./CycleBifurcations";
 import { PendulumHysteresis } from "./PendulumHysteresis";
 import { LockingTorus } from "./LockingTorus";
 import { StrobeMap } from "./StrobeMap";
+import { EpidemicPortrait } from "./EpidemicPortrait";
+import { PredatorPrey } from "./PredatorPrey";
+import { CompetitionBasins } from "./CompetitionBasins";
+import { CentralOrbit } from "./CentralOrbit";
+import { TwoBody } from "./TwoBody";
+import { CollisionSurface } from "./CollisionSurface";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1510,4 +1516,10 @@ export const visualisations: Record<
   "pendulum-hysteresis": PendulumHysteresis,
   "locking-torus": LockingTorus,
   "strobe-map": StrobeMap,
+  "epidemic-portrait": EpidemicPortrait,
+  "predator-prey": PredatorPrey,
+  "competition-basins": CompetitionBasins,
+  "central-orbit": CentralOrbit,
+  "two-body": TwoBody,
+  "collision-surface": CollisionSurface,
 };
