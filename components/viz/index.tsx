@@ -56,6 +56,10 @@ import { GradientFlow } from "./GradientFlow";
 import { ReversibleMirror } from "./ReversibleMirror";
 import { DampedPendulum } from "./DampedPendulum";
 import { IndexLoop } from "./IndexLoop";
+import { LimitSets } from "./LimitSets";
+import { PoincareReturn } from "./PoincareReturn";
+import { TrappingRegion } from "./TrappingRegion";
+import { DulacTest } from "./DulacTest";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1482,4 +1486,8 @@ export const visualisations: Record<
   "reversible-mirror": ReversibleMirror,
   "damped-pendulum": DampedPendulum,
   "index-loop": IndexLoop,
+  "limit-sets": LimitSets,
+  "poincare-return": PoincareReturn,
+  "trapping-region": TrappingRegion,
+  "dulac-test": DulacTest,
 };
