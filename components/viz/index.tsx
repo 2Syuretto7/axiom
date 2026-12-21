@@ -18,6 +18,12 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { JordanSplit } from "./JordanSplit";
+import { VariationSums } from "./VariationSums";
+import { EulerProduct } from "./EulerProduct";
+import { CesaroMeans } from "./CesaroMeans";
+import { DoubleLimits } from "./DoubleLimits";
+import { CirclePartialSums } from "./CirclePartialSums";
 import { ContractionPlane } from "./ContractionPlane";
 import { AntipodalPoints } from "./AntipodalPoints";
 import { LebesgueNumber } from "./LebesgueNumber";
@@ -1246,6 +1252,12 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "jordan-split": JordanSplit,
+  "variation-sums": VariationSums,
+  "euler-product": EulerProduct,
+  "cesaro-means": CesaroMeans,
+  "double-limits": DoubleLimits,
+  "circle-partial-sums": CirclePartialSums,
   "contraction-plane": ContractionPlane,
   "antipodal-points": AntipodalPoints,
   "lebesgue-number": LebesgueNumber,
