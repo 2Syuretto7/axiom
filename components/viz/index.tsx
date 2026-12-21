@@ -50,6 +50,12 @@ import { InwardCircles } from "./InwardCircles";
 import { StableCurve } from "./StableCurve";
 import { CompetitionPortrait } from "./CompetitionPortrait";
 import { PlaneBifurcation } from "./PlaneBifurcation";
+import { NullclineRegions } from "./NullclineRegions";
+import { LyapunovBasin } from "./LyapunovBasin";
+import { GradientFlow } from "./GradientFlow";
+import { ReversibleMirror } from "./ReversibleMirror";
+import { DampedPendulum } from "./DampedPendulum";
+import { IndexLoop } from "./IndexLoop";
 import { MatrixExp } from "./MatrixExp";
 import { LinearPortrait } from "./LinearPortrait";
 import { CircleFlow } from "./CircleFlow";
@@ -1470,4 +1476,10 @@ export const visualisations: Record<
   "stable-curve": StableCurve,
   "competition-portrait": CompetitionPortrait,
   "plane-bifurcation": PlaneBifurcation,
+  "nullcline-regions": NullclineRegions,
+  "lyapunov-basin": LyapunovBasin,
+  "gradient-flow": GradientFlow,
+  "reversible-mirror": ReversibleMirror,
+  "damped-pendulum": DampedPendulum,
+  "index-loop": IndexLoop,
 };
