@@ -18,6 +18,18 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { SawtoothPerturb } from "./SawtoothPerturb";
+import { EulerPolygons } from "./EulerPolygons";
+import { PicardIterates } from "./PicardIterates";
+import { LatticeApprox } from "./LatticeApprox";
+import { PolynomialApprox } from "./PolynomialApprox";
+import { AscoliDiagonal } from "./AscoliDiagonal";
+import { EquicontinuityDelta } from "./EquicontinuityDelta";
+import { SchoenbergCurve } from "./SchoenbergCurve";
+import { NowhereDifferentiable } from "./NowhereDifferentiable";
+import { DiniSets } from "./DiniSets";
+import { UniformBand } from "./UniformBand";
+import { PointwiseFailures } from "./PointwiseFailures";
 import { VectorIntegral } from "./VectorIntegral";
 import { PartsSymmetry } from "./PartsSymmetry";
 import { EulerSummation } from "./EulerSummation";
@@ -1257,6 +1269,18 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "sawtooth-perturb": SawtoothPerturb,
+  "euler-polygons": EulerPolygons,
+  "picard-iterates": PicardIterates,
+  "lattice-approx": LatticeApprox,
+  "polynomial-approx": PolynomialApprox,
+  "ascoli-diagonal": AscoliDiagonal,
+  "equicontinuity-delta": EquicontinuityDelta,
+  "schoenberg-curve": SchoenbergCurve,
+  "nowhere-differentiable": NowhereDifferentiable,
+  "dini-sets": DiniSets,
+  "uniform-band": UniformBand,
+  "pointwise-failures": PointwiseFailures,
   "vector-integral": VectorIntegral,
   "parts-symmetry": PartsSymmetry,
   "euler-summation": EulerSummation,
