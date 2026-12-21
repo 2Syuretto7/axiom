@@ -18,6 +18,11 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { VectorIntegral } from "./VectorIntegral";
+import { PartsSymmetry } from "./PartsSymmetry";
+import { EulerSummation } from "./EulerSummation";
+import { StieltjesSums } from "./StieltjesSums";
+import { InscribedPolygon } from "./InscribedPolygon";
 import { JordanSplit } from "./JordanSplit";
 import { VariationSums } from "./VariationSums";
 import { EulerProduct } from "./EulerProduct";
@@ -1252,6 +1257,11 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "vector-integral": VectorIntegral,
+  "parts-symmetry": PartsSymmetry,
+  "euler-summation": EulerSummation,
+  "stieltjes-sums": StieltjesSums,
+  "inscribed-polygon": InscribedPolygon,
   "jordan-split": JordanSplit,
   "variation-sums": VariationSums,
   "euler-product": EulerProduct,
