@@ -1854,10 +1854,168 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C2.6": [
+    {
+      id: "U2.6.1",
+      title: "Euclidean space",
+      lessons: [
+        { id: "L2.6.1.1", title: "Vectors, matrices and the sup norm" },
+        { id: "L2.6.1.2", title: "Matrix inversion and determinants" },
+        { id: "L2.6.1.3", title: "Topology of Euclidean space" },
+      ],
+    },
+    {
+      id: "U2.6.2",
+      title: "The derivative",
+      lessons: [
+        { id: "L2.6.2.1", title: "The derivative as a linear map" },
+        { id: "L2.6.2.2", title: "Partial derivatives and the Jacobian matrix" },
+        { id: "L2.6.2.3", title: "Continuously differentiable functions" },
+        { id: "L2.6.2.4", title: "The chain rule" },
+        { id: "L2.6.2.5", title: "The mean value theorem in several variables" },
+      ],
+    },
+    {
+      id: "U2.6.3",
+      title: "Higher derivatives and Taylor's theorem",
+      lessons: [
+        { id: "L2.6.3.1", title: "Higher derivatives and mixed partials" },
+        { id: "L2.6.3.2", title: "Taylor polynomials in several variables" },
+        { id: "L2.6.3.3", title: "Quadratic forms" },
+        { id: "L2.6.3.4", title: "Classifying critical points" },
+      ],
+    },
+    {
+      id: "U2.6.4",
+      title: "Solving nonlinear equations",
+      lessons: [
+        { id: "L2.6.4.1", title: "Newton's method and Kantorovich's theorem" },
+        { id: "L2.6.4.2", title: "Superconvergence" },
+        { id: "L2.6.4.3", title: "The inverse function theorem" },
+        { id: "L2.6.4.4", title: "The implicit function theorem" },
+        { id: "L2.6.4.5", title: "Inverse functions with bounds, and the rank theorem" },
+      ],
+    },
+    {
+      id: "U2.6.5",
+      title: "Manifolds and constrained extrema",
+      lessons: [
+        { id: "L2.6.5.1", title: "Smooth curves and surfaces" },
+        { id: "L2.6.5.2", title: "Manifolds as graphs, level sets and images" },
+        { id: "L2.6.5.3", title: "Lagrange multipliers" },
+        { id: "L2.6.5.4", title: "Curvature of curves and surfaces" },
+      ],
+    },
+    {
+      id: "U2.6.6",
+      title: "The integral over a rectangle",
+      lessons: [
+        { id: "L2.6.6.1", title: "Partitions and the integral over a rectangle" },
+        { id: "L2.6.6.2", title: "Sets of measure zero" },
+        { id: "L2.6.6.3", title: "Lebesgue's criterion for integrability" },
+        { id: "L2.6.6.4", title: "Fubini's theorem" },
+      ],
+    },
+    {
+      id: "U2.6.7",
+      title: "Integrals over bounded sets",
+      lessons: [
+        { id: "L2.6.7.1", title: "Integrating over a bounded set" },
+        { id: "L2.6.7.2", title: "Rectifiable sets and volume" },
+        { id: "L2.6.7.3", title: "Improper integrals" },
+        { id: "L2.6.7.4", title: "Probability and numerical integration" },
+      ],
+    },
+    {
+      id: "U2.6.8",
+      title: "Change of variables",
+      lessons: [
+        { id: "L2.6.8.1", title: "Partitions of unity" },
+        { id: "L2.6.8.2", title: "The change of variables theorem" },
+        { id: "L2.6.8.3", title: "Diffeomorphisms built from primitive ones" },
+        { id: "L2.6.8.4", title: "Proof of the change of variables theorem" },
+        { id: "L2.6.8.5", title: "Applications of change of variables" },
+      ],
+    },
+    {
+      id: "U2.6.9",
+      title: "Volume and manifolds",
+      lessons: [
+        { id: "L2.6.9.1", title: "The volume of a parallelepiped" },
+        { id: "L2.6.9.2", title: "The volume of a parametrised manifold" },
+        { id: "L2.6.9.3", title: "Manifolds in Euclidean space" },
+        { id: "L2.6.9.4", title: "The boundary of a manifold" },
+        { id: "L2.6.9.5", title: "Integrating a scalar function over a manifold" },
+      ],
+    },
+    {
+      id: "U2.6.10",
+      title: "Multilinear algebra",
+      lessons: [
+        { id: "L2.6.10.1", title: "Tensors" },
+        { id: "L2.6.10.2", title: "Alternating tensors" },
+        { id: "L2.6.10.3", title: "The wedge product" },
+      ],
+    },
+    {
+      id: "U2.6.11",
+      title: "Differential forms",
+      lessons: [
+        { id: "L2.6.11.1", title: "Tangent vectors and differential forms" },
+        { id: "L2.6.11.2", title: "The exterior derivative" },
+        { id: "L2.6.11.3", title: "Forms and vector fields" },
+        { id: "L2.6.11.4", title: "Pullbacks" },
+      ],
+    },
+    {
+      id: "U2.6.12",
+      title: "Integrating forms",
+      lessons: [
+        { id: "L2.6.12.1", title: "Integrating forms over parametrised manifolds" },
+        { id: "L2.6.12.2", title: "Cubes, chains and boundaries" },
+        { id: "L2.6.12.3", title: "Stokes' theorem for chains" },
+      ],
+    },
+    {
+      id: "U2.6.13",
+      title: "Orientation",
+      lessons: [
+        { id: "L2.6.13.1", title: "Orientable manifolds" },
+        { id: "L2.6.13.2", title: "The induced orientation of a boundary" },
+        { id: "L2.6.13.3", title: "Integrating forms over oriented manifolds" },
+        { id: "L2.6.13.4", title: "What forms and their integrals measure" },
+      ],
+    },
+    {
+      id: "U2.6.14",
+      title: "Stokes' theorem",
+      lessons: [
+        { id: "L2.6.14.1", title: "The generalised Stokes theorem" },
+        { id: "L2.6.14.2", title: "Green, Gauss and Stokes" },
+      ],
+    },
+    {
+      id: "U2.6.15",
+      title: "Closed forms and exact forms",
+      lessons: [
+        { id: "L2.6.15.1", title: "Closed forms, exact forms and potentials" },
+        { id: "L2.6.15.2", title: "The Poincaré lemma" },
+        { id: "L2.6.15.3", title: "The de Rham groups of punctured Euclidean space" },
+        { id: "L2.6.15.4", title: "Winding numbers, retractions and Brouwer's fixed point theorem" },
+      ],
+    },
+    {
+      id: "U2.6.16",
+      title: "Beyond Euclidean space",
+      lessons: [{ id: "L2.6.16.1", title: "Abstract manifolds and Riemannian manifolds" }],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.6":
+    "Lessons follow Munkres, Analysis on Manifolds, section by section through chapters 2 to 8 and the epilogue of chapter 9, and each ends with a choice of Munkres's exercises, numbered as in the book, with exercises from the other two books on the same ideas. His chapter 1 (linear algebra, determinants and the topology of R^n) is recalled in unit 1 from C2.1, C2.2 and C2.4, keeping only what later units use: the sup norm, the matrix norm, Cramer's rule and the epsilon-neighbourhood of a compact set. Spivak, Calculus on Manifolds, runs alongside throughout, with his own proofs where they are shorter (the inverse function theorem, Fubini's theorem, partitions of unity), and leads unit 12, on cubes, chains and Stokes' theorem for chains (his chapter 4, sections 3 and 4), and the lessons on winding numbers. Hubbard and Hubbard, Vector Calculus, Linear Algebra, and Differential Forms (first edition), runs alongside throughout and leads the parts of the course that compute: unit 3 (Taylor polynomials, quadratic forms and critical points, their sections 3.3 to 3.6), unit 4's lessons on Newton's method, Kantorovich's theorem and superconvergence (their sections 2.7 to 2.9), unit 5 (curves, surfaces and manifolds as level sets, Lagrange multipliers and curvature, their sections 3.1, 3.2, 3.7 and 3.8), the lesson on probability and numerical integration (their sections 4.2 and 4.6), and the language of vector calculus in units 11 and 14. Parts of the books are taught elsewhere: row reduction, vector spaces and determinants (Hubbard chapter 2 and sections 4.8 to 4.9, Munkres sections 1 and 2) in C2.1 and C2.2; real numbers and the topology of R^n (Hubbard chapter 0 and sections 1.5 and 1.6, Munkres sections 3 and 4, Spivak chapter 1) in C2.3 and C2.4; Lebesgue's dominated convergence theorem (Hubbard section 4.11 and appendix A.18) in C3.4; abstract manifolds and Riemannian metrics beyond the single closing lesson in C4.6.",
   "C2.5":
     "Lessons follow Dummit and Foote, Abstract Algebra (third edition), section by section through chapters 1 to 9, and each ends with a choice of Dummit and Foote's exercises, numbered as in the book, with exercises from the other two books on the same ideas. Its preliminary chapter 0 (sets, the integers, the integers modulo n) is recalled from C1.1 and C1.4 where it is needed. Artin, Algebra (second edition), runs alongside throughout, from its chapters 2, 6, 7, 11 and 12: it leads unit 7, on symmetry (its sections 6.1 to 6.6 and 6.12, read with the orthogonal matrices of C2.1), the lessons on counting orbits and on the class equation of the icosahedral group, the groups of order 12 (its section 7.8), the Todd–Coxeter algorithm (its section 7.11), adjoining elements (its section 11.5) and ideals and points (its section 11.9). Herstein, Topics in Algebra (second edition), runs alongside from its chapters 2 and 3, supplies harder problems for every unit, chiefly his starred ones, and leads unit 18, on Wedderburn's theorem and the four-square theorem (his sections 7.2 and 7.4). Parts of the books are taught elsewhere: vector spaces, linear maps, determinants, bilinear forms and canonical forms (Artin chapters 1, 3 to 5 and 8, Herstein chapters 4 and 6) in C2.1 and C2.2; modules, tensor products and modules over a principal ideal domain (Dummit and Foote chapters 10 to 12, Artin chapter 14, Herstein section 4.5) in C4.1; fields and Galois theory (Dummit and Foote chapters 13 and 14, Artin chapters 15 and 16, Herstein chapter 5 and sections 7.1 and 7.3) in C3.1; quadratic number fields and ideal classes (Artin chapter 13) in C3.7; representations of groups (Artin chapter 10, Dummit and Foote chapters 18 and 19) in C4.9; the classical groups (Artin chapter 9) in C5.4; commutative rings and algebraic geometry (Dummit and Foote chapters 15 to 17) in C4.2 and C5.1.",
   "C2.4":

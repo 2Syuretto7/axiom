@@ -1,6 +1,9 @@
 import { MatrixGame } from "./MatrixGame";
 import { DirectSumLines } from "./DirectSumLines";
 import { ExchangeSteps } from "./ExchangeSteps";
+import { MatrixStretch } from "./MatrixStretch";
+import { InverseEntries } from "./InverseEntries";
+import { EpsNeighbourhood } from "./EpsNeighbourhood";
 import { FundamentalTheorem } from "./FundamentalTheorem";
 import { QuotientLines } from "./QuotientLines";
 import { DualBasisGrid } from "./DualBasisGrid";
@@ -1268,6 +1271,9 @@ export const visualisations: Record<
   "matrix-game": MatrixGame,
   "direct-sum-lines": DirectSumLines,
   "exchange-steps": ExchangeSteps,
+  "matrix-stretch": MatrixStretch,
+  "inverse-entries": InverseEntries,
+  "eps-neighbourhood": EpsNeighbourhood,
   "fundamental-theorem": FundamentalTheorem,
   "quotient-lines": QuotientLines,
   "dual-basis-grid": DualBasisGrid,
