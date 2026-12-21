@@ -1537,10 +1537,148 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C2.4": [
+    {
+      id: "U2.4.1",
+      title: "Metric spaces",
+      lessons: [
+        { id: "L2.4.1.1", title: "Distance in general: metric spaces" },
+        { id: "L2.4.1.2", title: "Normed spaces and Euclidean space" },
+        { id: "L2.4.1.3", title: "Sequences in a metric space" },
+        { id: "L2.4.1.4", title: "Open sets, closed sets and limit points" },
+        { id: "L2.4.1.5", title: "Closure, interior, boundary and density" },
+        { id: "L2.4.1.6", title: "Subspaces and products" },
+      ],
+    },
+    {
+      id: "U2.4.2",
+      title: "Compactness",
+      lessons: [
+        { id: "L2.4.2.1", title: "Open covers and compact sets" },
+        { id: "L2.4.2.2", title: "The Heine–Borel theorem in Euclidean space" },
+        { id: "L2.4.2.3", title: "Sequential compactness" },
+        { id: "L2.4.2.4", title: "Total boundedness and the Lebesgue number" },
+        { id: "L2.4.2.5", title: "Perfect sets and Cantor sets" },
+      ],
+    },
+    {
+      id: "U2.4.3",
+      title: "Completeness and connectedness",
+      lessons: [
+        { id: "L2.4.3.1", title: "Cauchy sequences and complete spaces" },
+        { id: "L2.4.3.2", title: "The completion of a metric space" },
+        { id: "L2.4.3.3", title: "The Baire category theorem" },
+        { id: "L2.4.3.4", title: "Connected sets" },
+        { id: "L2.4.3.5", title: "Path-connected sets" },
+      ],
+    },
+    {
+      id: "U2.4.4",
+      title: "Continuity on metric spaces",
+      lessons: [
+        { id: "L2.4.4.1", title: "Limits and continuity between metric spaces" },
+        { id: "L2.4.4.2", title: "Continuity, open sets and homeomorphisms" },
+        { id: "L2.4.4.3", title: "Continuity and compactness" },
+        { id: "L2.4.4.4", title: "Continuity and connectedness" },
+        { id: "L2.4.4.5", title: "The contraction mapping principle" },
+      ],
+    },
+    {
+      id: "U2.4.5",
+      title: "Series, products and summability",
+      lessons: [
+        { id: "L2.4.5.1", title: "Complex series on the unit circle" },
+        { id: "L2.4.5.2", title: "Double sequences and double series" },
+        { id: "L2.4.5.3", title: "Cesàro summability" },
+        { id: "L2.4.5.4", title: "Infinite products and Euler's product" },
+      ],
+    },
+    {
+      id: "U2.4.6",
+      title: "Bounded variation and arc length",
+      lessons: [
+        { id: "L2.4.6.1", title: "Functions of bounded variation" },
+        { id: "L2.4.6.2", title: "Total variation and the Jordan decomposition" },
+        { id: "L2.4.6.3", title: "Rectifiable curves and arc length" },
+      ],
+    },
+    {
+      id: "U2.4.7",
+      title: "The Riemann–Stieltjes integral",
+      lessons: [
+        { id: "L2.4.7.1", title: "Integrating against an integrator" },
+        { id: "L2.4.7.2", title: "Which functions are integrable" },
+        { id: "L2.4.7.3", title: "Properties, step integrators and sums" },
+        { id: "L2.4.7.4", title: "Euler's summation formula" },
+        { id: "L2.4.7.5", title: "Integration, differentiation and integration by parts" },
+        { id: "L2.4.7.6", title: "Vector-valued integrals and integrals with a parameter" },
+      ],
+    },
+    {
+      id: "U2.4.8",
+      title: "Uniform convergence",
+      lessons: [
+        { id: "L2.4.8.1", title: "Pointwise limits: what goes wrong" },
+        { id: "L2.4.8.2", title: "Uniform convergence and the Weierstrass M-test" },
+        { id: "L2.4.8.3", title: "Uniform convergence and continuity" },
+        { id: "L2.4.8.4", title: "Uniform convergence and integration" },
+        { id: "L2.4.8.5", title: "Uniform convergence and differentiation" },
+        { id: "L2.4.8.6", title: "A space-filling curve" },
+      ],
+    },
+    {
+      id: "U2.4.9",
+      title: "Compactness and approximation in function spaces",
+      lessons: [
+        { id: "L2.4.9.1", title: "Equicontinuous families" },
+        { id: "L2.4.9.2", title: "The Arzelà–Ascoli theorem" },
+        { id: "L2.4.9.3", title: "The Weierstrass approximation theorem" },
+        { id: "L2.4.9.4", title: "The Stone–Weierstrass theorem" },
+        { id: "L2.4.9.5", title: "Picard's theorem: contractions and differential equations" },
+        { id: "L2.4.9.6", title: "Peano's existence theorem" },
+        { id: "L2.4.9.7", title: "The typical continuous function" },
+      ],
+    },
+    {
+      id: "U2.4.10",
+      title: "Power series and the elementary functions",
+      lessons: [
+        { id: "L2.4.10.1", title: "Power series and uniform convergence" },
+        { id: "L2.4.10.2", title: "Abel's theorem and Tauber's theorem" },
+        { id: "L2.4.10.3", title: "Analytic functions and the identity theorem" },
+        { id: "L2.4.10.4", title: "Taylor series, Bernstein's theorem and the binomial series" },
+        { id: "L2.4.10.5", title: "The exponential and the logarithm" },
+        { id: "L2.4.10.6", title: "The trigonometric functions and π" },
+        { id: "L2.4.10.7", title: "The fundamental theorem of algebra" },
+      ],
+    },
+    {
+      id: "U2.4.11",
+      title: "Fourier series",
+      lessons: [
+        { id: "L2.4.11.1", title: "Orthonormal systems and Bessel's inequality" },
+        { id: "L2.4.11.2", title: "The Dirichlet kernel and localisation" },
+        { id: "L2.4.11.3", title: "Pointwise convergence of Fourier series" },
+        { id: "L2.4.11.4", title: "Fejér's theorem" },
+        { id: "L2.4.11.5", title: "Parseval's theorem and Euler's sums" },
+        { id: "L2.4.11.6", title: "The Fourier integral and Poisson summation" },
+      ],
+    },
+    {
+      id: "U2.4.12",
+      title: "The gamma function",
+      lessons: [
+        { id: "L2.4.12.1", title: "The gamma function and the Bohr–Mollerup theorem" },
+        { id: "L2.4.12.2", title: "The beta function and Stirling's formula" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.4":
+    "Lessons follow Rudin, Principles of Mathematical Analysis (third edition), through chapter 2, the metric-space parts of chapters 3 and 4, chapters 6, 7 and 8, and the contraction principle of section 9.23, and each ends with a choice of Rudin's exercises, numbered as in the book, with exercises from the other two books on the same ideas. Pugh, Real Mathematical Analysis (second edition), runs alongside throughout: its chapter 2 (metric spaces, compactness by sequences and by coverings, the Lebesgue number, Cantor sets, completion) goes into units 1 to 4, and its chapter 4 (function spaces) leads the lessons on Picard's and Peano's theorems, analytic functions and the typical continuous function in units 9 and 10. Apostol, Mathematical Analysis (second edition), leads unit 5 (its sections 8.15 to 8.27: complex series, double series, Cesàro summability and infinite products), unit 6 (its chapter 6: bounded variation and rectifiable paths), the lessons on Euler's summation formula and integrals with a parameter in unit 7 (its chapter 7), the space-filling curve and Arzelà's bounded convergence theorem in unit 8 (its chapter 9), Tauber's and Bernstein's theorems in unit 10, and the Fourier integral and Poisson summation in unit 11 (its chapter 11, read with the Riemann integral in place of the Lebesgue integral). Parts of the books are taught elsewhere: the real number system, cardinality and the topology of the real line (Rudin chapters 1 to 5 on R, Pugh chapter 1 and chapter 3) in C2.3; functions of several variables, differential forms and the inverse and implicit function theorems (Rudin chapters 9 and 10, Pugh chapter 5, Apostol chapters 12 to 15) in C2.6; Lebesgue measure and integration (Rudin chapter 11, Pugh chapter 6, Apostol chapter 10) in C3.4; Apostol's chapter 16 on Cauchy's theorem in C3.2.",
   "C2.3":
     "Lessons follow Abbott, Understanding Analysis (second edition), section by section through chapters 1 to 5 and 7 and sections 8.1 and 8.6, and each ends with a choice of Abbott's exercises, numbered as in the book, with exercises from the other two books on the same ideas. Bartle and Sherbert, Introduction to Real Analysis (third edition), runs alongside throughout: its preliminaries, the algebraic and order properties of R, intervals and decimals, the limit theorems, limit superior and inferior, contractive and properly divergent sequences, one-sided and infinite limits, monotone and inverse functions, l'Hospital's rules, Taylor's theorem and its applications, Riemann sums, the integral remainder and approximate integration go into the matching lessons, its tests for absolute and non-absolute convergence (sections 9.1 to 9.3) lead lessons 5.2 and 5.3, and its sections 5.5 and 10.1 to 10.3 lead unit 11, on the generalised Riemann integral. Spivak, Calculus (fourth edition), already taught in C1.3, supplies harder problems for every unit, chiefly from its chapters 1, 2, 5 to 8, 11, 13, 14, 20, 22 and 23. Parts of the books are taught elsewhere: sequences and series of functions, uniform convergence, power series, Taylor series and the Weierstrass approximation theorem (Abbott chapter 6, Bartle and Sherbert chapter 8 and section 9.4), the convergence theorems for the generalised integral (Bartle and Sherbert section 10.4), metric spaces (Abbott section 8.2, Bartle and Sherbert section 11.4), Euler's sum, the factorial function and Fourier series (Abbott sections 8.3 to 8.5) in C2.4.",
   "C2.2":
