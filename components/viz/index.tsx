@@ -7,6 +7,17 @@ import { InverseBounds } from "./InverseBounds";
 import { LevelFamily } from "./LevelFamily";
 import { ParamSurface } from "./ParamSurface";
 import { NormalCurvature } from "./NormalCurvature";
+import { UpperLowerSquare } from "./UpperLowerSquare";
+import { GraphCover } from "./GraphCover";
+import { OscillationCover } from "./OscillationCover";
+import { FubiniSlices } from "./FubiniSlices";
+import { SimpleRegion } from "./SimpleRegion";
+import { InnerOuterSquares } from "./InnerOuterSquares";
+import { Exhaustion } from "./Exhaustion";
+import { MonteCarloSquare } from "./MonteCarloSquare";
+import { PartitionUnity } from "./PartitionUnity";
+import { PrimitiveFactor } from "./PrimitiveFactor";
+import { SliceSubstitution } from "./SliceSubstitution";
 import { NewtonDigits } from "./NewtonDigits";
 import { KantorovichBalls } from "./KantorovichBalls";
 import { TaylorRay } from "./TaylorRay";
@@ -1287,6 +1298,17 @@ export const visualisations: Record<
   "level-family": LevelFamily,
   "param-surface": ParamSurface,
   "normal-curvature": NormalCurvature,
+  "upper-lower-square": UpperLowerSquare,
+  "graph-cover": GraphCover,
+  "oscillation-cover": OscillationCover,
+  "fubini-slices": FubiniSlices,
+  "simple-region": SimpleRegion,
+  "inner-outer-squares": InnerOuterSquares,
+  "exhaustion": Exhaustion,
+  "monte-carlo-square": MonteCarloSquare,
+  "partition-unity": PartitionUnity,
+  "primitive-factor": PrimitiveFactor,
+  "slice-substitution": SliceSubstitution,
   "newton-digits": NewtonDigits,
   "kantorovich-balls": KantorovichBalls,
   "taylor-ray": TaylorRay,
