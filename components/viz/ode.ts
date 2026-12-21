@@ -118,3 +118,36 @@ export function classify(F: (p: Pt) => Pt, p: Pt): string {
   if (disc < -eps) return tr < 0 ? "spiral sink" : "spiral source";
   return tr < 0 ? "sink" : "source";
 }
+
+/** Segments of the level curve f = c inside the window [x0, x1] × [y0, y1], by marching squares on an N × N grid. Cells where f is not finite, or jumps by more than `jump` across an edge, are skipped. */
+export function contour(f: (x: number, y: number) => number, [x0, x1, y0, y1]: [number, number, number, number], c: number, N = 90, jump = Infinity): [number, number, number, number][] {
+  const segs: [number, number, number, number][] = [];
+  const val = (i: number, j: number) => f(x0 + ((x1 - x0) * i) / N, y0 + ((y1 - y0) * j) / N) - c;
+  const grid = Array.from({ length: N + 1 }, (_, i) => Array.from({ length: N + 1 }, (_, j) => val(i, j)));
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) {
+      const xa = x0 + ((x1 - x0) * i) / N;
+      const xb = x0 + ((x1 - x0) * (i + 1)) / N;
+      const ya = y0 + ((y1 - y0) * j) / N;
+      const yb = y0 + ((y1 - y0) * (j + 1)) / N;
+      const corners: [number, number, number][] = [
+        [xa, ya, grid[i][j]],
+        [xb, ya, grid[i + 1][j]],
+        [xb, yb, grid[i + 1][j + 1]],
+        [xa, yb, grid[i][j + 1]],
+      ];
+      if (corners.some((q) => !Number.isFinite(q[2]))) continue;
+      const cross: [number, number][] = [];
+      for (let k = 0; k < 4; k++) {
+        const [px, py, pv] = corners[k];
+        const [qx, qy, qv] = corners[(k + 1) % 4];
+        if (((pv < 0 && qv >= 0) || (pv >= 0 && qv < 0)) && Math.abs(pv - qv) < jump) {
+          const u = pv / (pv - qv);
+          cross.push([px + u * (qx - px), py + u * (qy - py)]);
+        }
+      }
+      if (cross.length === 2) segs.push([cross[0][0], cross[0][1], cross[1][0], cross[1][1]]);
+      if (cross.length === 4) segs.push([cross[0][0], cross[0][1], cross[1][0], cross[1][1]], [cross[2][0], cross[2][1], cross[3][0], cross[3][1]]);
+    }
+  return segs;
+}
