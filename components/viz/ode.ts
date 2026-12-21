@@ -95,3 +95,26 @@ export function lineKind(f: (x: number) => number, z: number, d = 1e-4): "stable
 export function pts(list: Pt[], s: { x: (v: number) => number; y: (v: number) => number }): string {
   return list.map(([a, b]) => `${s.x(a).toFixed(1)},${s.y(b).toFixed(1)}`).join(" ");
 }
+
+/** The Jacobian of a planar field at p, by central differences, as [a, b, c, d] for the matrix [[a, b], [c, d]]. */
+export function jacobian(F: (p: Pt) => Pt, p: Pt, h = 1e-6): [number, number, number, number] {
+  const fx1 = F([p[0] + h, p[1]]);
+  const fx0 = F([p[0] - h, p[1]]);
+  const fy1 = F([p[0], p[1] + h]);
+  const fy0 = F([p[0], p[1] - h]);
+  return [(fx1[0] - fx0[0]) / (2 * h), (fy1[0] - fy0[0]) / (2 * h), (fx1[1] - fx0[1]) / (2 * h), (fy1[1] - fy0[1]) / (2 * h)];
+}
+
+/** The type of the linearisation at an equilibrium, from the trace and determinant of the Jacobian. */
+export function classify(F: (p: Pt) => Pt, p: Pt): string {
+  const [a, b, c, d] = jacobian(F, p);
+  const tr = a + d;
+  const det = a * d - b * c;
+  const disc = tr * tr - 4 * det;
+  const eps = 1e-6;
+  if (Math.abs(det) < eps) return "nonhyperbolic (zero eigenvalue)";
+  if (det < 0) return "saddle";
+  if (Math.abs(tr) < eps) return "linear centre (nonhyperbolic)";
+  if (disc < -eps) return tr < 0 ? "spiral sink" : "spiral source";
+  return tr < 0 ? "sink" : "source";
+}
