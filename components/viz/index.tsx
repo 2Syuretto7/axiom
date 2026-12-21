@@ -27,6 +27,11 @@ import { PermutationCrossings } from "./PermutationCrossings";
 import { OneFormField } from "./OneFormField";
 import { CubeBoundary } from "./CubeBoundary";
 import { StokesCube } from "./StokesCube";
+import { MobiusNormal } from "./MobiusNormal";
+import { InducedOrientation } from "./InducedOrientation";
+import { RayPotential } from "./RayPotential";
+import { MayerVietorisBump } from "./MayerVietorisBump";
+import { BrouwerDisc } from "./BrouwerDisc";
 import { NewtonDigits } from "./NewtonDigits";
 import { KantorovichBalls } from "./KantorovichBalls";
 import { TaylorRay } from "./TaylorRay";
@@ -1327,6 +1332,11 @@ export const visualisations: Record<
   "one-form-field": OneFormField,
   "cube-boundary": CubeBoundary,
   "stokes-cube": StokesCube,
+  "mobius-normal": MobiusNormal,
+  "induced-orientation": InducedOrientation,
+  "ray-potential": RayPotential,
+  "mayer-vietoris-bump": MayerVietorisBump,
+  "brouwer-disc": BrouwerDisc,
   "newton-digits": NewtonDigits,
   "kantorovich-balls": KantorovichBalls,
   "taylor-ray": TaylorRay,
