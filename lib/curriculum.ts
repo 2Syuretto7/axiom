@@ -62,7 +62,7 @@ export const programmes: Programme[] = [
       c("C2.2", "Linear algebra II", ["Axler, Linear Algebra Done Right (fourth edition)", "Hoffman and Kunze, Linear Algebra (second edition)", "Halmos, Finite-Dimensional Vector Spaces (second edition)"], ["C2.1"]),
       c("C2.3", "Real analysis I", ["Abbott, Understanding Analysis (second edition)", "Bartle and Sherbert, Introduction to Real Analysis (third edition)", "Spivak, Calculus (fourth edition)"], ["C1.3"]),
       c("C2.4", "Real analysis II: metric spaces and series of functions", ["Rudin, Principles of Mathematical Analysis (third edition)", "Pugh, Real Mathematical Analysis (second edition)", "Apostol, Mathematical Analysis (second edition)"], ["C2.3"]),
-      c("C2.5", "Abstract algebra I: groups and rings", [], ["C1.4", "C2.1"]),
+      c("C2.5", "Abstract algebra I: groups and rings", ["Dummit and Foote, Abstract Algebra (third edition)", "Artin, Algebra (second edition)", "Herstein, Topics in Algebra (second edition)"], ["C1.4", "C2.1"]),
       c("C2.6", "Multivariable analysis", [], ["C2.2", "C2.4"]),
       c("C2.7", "Ordinary differential equations", [], ["C2.2", "C2.3"]),
       c("C2.8", "Probability", [], ["C1.3", "C1.5"]),

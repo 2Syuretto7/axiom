@@ -60,6 +60,7 @@ import { ContractionPlane } from "./ContractionPlane";
 import { AntipodalPoints } from "./AntipodalPoints";
 import { LebesgueNumber } from "./LebesgueNumber";
 import { MetricBalls } from "./MetricBalls";
+import { DihedralMoves } from "./DihedralMoves";
 import { ErgodicAverages } from "./ErgodicAverages";
 import { MarriageMatch } from "./MarriageMatch";
 import { MaxFlow } from "./MaxFlow";
@@ -1326,4 +1327,5 @@ export const visualisations: Record<
   "antipodal-points": AntipodalPoints,
   "lebesgue-number": LebesgueNumber,
   "metric-balls": MetricBalls,
+  "dihedral-moves": DihedralMoves,
 };
