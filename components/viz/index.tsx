@@ -18,6 +18,12 @@ import { MonteCarloSquare } from "./MonteCarloSquare";
 import { PartitionUnity } from "./PartitionUnity";
 import { PrimitiveFactor } from "./PrimitiveFactor";
 import { SliceSubstitution } from "./SliceSubstitution";
+import { ParallelogramShadows } from "./ParallelogramShadows";
+import { SchwarzLantern } from "./SchwarzLantern";
+import { FigureEightPatch } from "./FigureEightPatch";
+import { BoundaryChart } from "./BoundaryChart";
+import { BilinearSplit } from "./BilinearSplit";
+import { PermutationCrossings } from "./PermutationCrossings";
 import { NewtonDigits } from "./NewtonDigits";
 import { KantorovichBalls } from "./KantorovichBalls";
 import { TaylorRay } from "./TaylorRay";
@@ -1309,6 +1315,12 @@ export const visualisations: Record<
   "partition-unity": PartitionUnity,
   "primitive-factor": PrimitiveFactor,
   "slice-substitution": SliceSubstitution,
+  "parallelogram-shadows": ParallelogramShadows,
+  "schwarz-lantern": SchwarzLantern,
+  "figure-eight-patch": FigureEightPatch,
+  "boundary-chart": BoundaryChart,
+  "bilinear-split": BilinearSplit,
+  "permutation-crossings": PermutationCrossings,
   "newton-digits": NewtonDigits,
   "kantorovich-balls": KantorovichBalls,
   "taylor-ray": TaylorRay,
