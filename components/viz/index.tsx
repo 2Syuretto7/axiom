@@ -2,6 +2,9 @@ import { MatrixGame } from "./MatrixGame";
 import { DirectSumLines } from "./DirectSumLines";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { MatrixStretch } from "./MatrixStretch";
+import { TaylorRay } from "./TaylorRay";
+import { DerivativeRemainder } from "./DerivativeRemainder";
+import { VectorMvt } from "./VectorMvt";
 import { InverseEntries } from "./InverseEntries";
 import { EpsNeighbourhood } from "./EpsNeighbourhood";
 import { FundamentalTheorem } from "./FundamentalTheorem";
@@ -1272,6 +1275,9 @@ export const visualisations: Record<
   "direct-sum-lines": DirectSumLines,
   "exchange-steps": ExchangeSteps,
   "matrix-stretch": MatrixStretch,
+  "taylor-ray": TaylorRay,
+  "derivative-remainder": DerivativeRemainder,
+  "vector-mvt": VectorMvt,
   "inverse-entries": InverseEntries,
   "eps-neighbourhood": EpsNeighbourhood,
   "fundamental-theorem": FundamentalTheorem,
