@@ -2,6 +2,13 @@ import { MatrixGame } from "./MatrixGame";
 import { DirectSumLines } from "./DirectSumLines";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { MatrixStretch } from "./MatrixStretch";
+import { LocalInverse } from "./LocalInverse";
+import { InverseBounds } from "./InverseBounds";
+import { LevelFamily } from "./LevelFamily";
+import { ParamSurface } from "./ParamSurface";
+import { NormalCurvature } from "./NormalCurvature";
+import { NewtonDigits } from "./NewtonDigits";
+import { KantorovichBalls } from "./KantorovichBalls";
 import { TaylorRay } from "./TaylorRay";
 import { DerivativeRemainder } from "./DerivativeRemainder";
 import { VectorMvt } from "./VectorMvt";
@@ -1275,6 +1282,13 @@ export const visualisations: Record<
   "direct-sum-lines": DirectSumLines,
   "exchange-steps": ExchangeSteps,
   "matrix-stretch": MatrixStretch,
+  "local-inverse": LocalInverse,
+  "inverse-bounds": InverseBounds,
+  "level-family": LevelFamily,
+  "param-surface": ParamSurface,
+  "normal-curvature": NormalCurvature,
+  "newton-digits": NewtonDigits,
+  "kantorovich-balls": KantorovichBalls,
   "taylor-ray": TaylorRay,
   "derivative-remainder": DerivativeRemainder,
   "vector-mvt": VectorMvt,
