@@ -18,6 +18,13 @@ import { PermutationSign } from "./PermutationSign";
 import { KroneckerProduct } from "./KroneckerProduct";
 import { NormBalls } from "./NormBalls";
 import { DensityStep } from "./DensityStep";
+import { StirlingIntegrand } from "./StirlingIntegrand";
+import { GaussProduct } from "./GaussProduct";
+import { PoissonTheta } from "./PoissonTheta";
+import { ParsevalSums } from "./ParsevalSums";
+import { GibbsFejer } from "./GibbsFejer";
+import { SummabilityKernels } from "./SummabilityKernels";
+import { FourierBestApprox } from "./FourierBestApprox";
 import { FtaDescent } from "./FtaDescent";
 import { CircleFromSeries } from "./CircleFromSeries";
 import { ExpTwoLimits } from "./ExpTwoLimits";
@@ -1277,6 +1284,13 @@ export const visualisations: Record<
   "norm-balls": NormBalls,
   "ergodic-averages": ErgodicAverages,
   "density-step": DensityStep,
+  "stirling-integrand": StirlingIntegrand,
+  "gauss-product": GaussProduct,
+  "poisson-theta": PoissonTheta,
+  "parseval-sums": ParsevalSums,
+  "gibbs-fejer": GibbsFejer,
+  "summability-kernels": SummabilityKernels,
+  "fourier-best-approx": FourierBestApprox,
   "fta-descent": FtaDescent,
   "circle-from-series": CircleFromSeries,
   "exp-two-limits": ExpTwoLimits,
