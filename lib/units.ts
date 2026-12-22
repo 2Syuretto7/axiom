@@ -2510,7 +2510,7 @@ export const units: Record<string, Unit[]> = {
       id: "U3.1.7",
       title: "Finite fields",
       lessons: [
-        { id: "L3.1.7.1", title: "The structure of finite fields" },
+        { id: "L3.1.7.1", title: "The Galois theory of finite fields" },
         { id: "L3.1.7.2", title: "Irreducible polynomials over finite fields" },
         { id: "L3.1.7.3", title: "Berlekamp's algorithm" },
       ],
@@ -2531,8 +2531,8 @@ export const units: Record<string, Unit[]> = {
       lessons: [
         { id: "L3.1.9.1", title: "Symmetric functions and the general polynomial" },
         { id: "L3.1.9.2", title: "Discriminants and resultants" },
-        { id: "L3.1.9.3", title: "Cubic polynomials" },
-        { id: "L3.1.9.4", title: "Quartic polynomials" },
+        { id: "L3.1.9.3", title: "The Galois group of a cubic" },
+        { id: "L3.1.9.4", title: "The Galois group of a quartic" },
       ],
     },
     {
@@ -2553,7 +2553,7 @@ export const units: Record<string, Unit[]> = {
       lessons: [
         { id: "L3.1.11.1", title: "Radical extensions and solvable groups" },
         { id: "L3.1.11.2", title: "The insolvability of the quintic" },
-        { id: "L3.1.11.3", title: "The formulas of Cardano and Ferrari" },
+        { id: "L3.1.11.3", title: "Cubics and quartics: Cardano and Ferrari" },
         { id: "L3.1.11.4", title: "Real roots and real radicals" },
         { id: "L3.1.11.5", title: "Equations of prime degree" },
       ],
@@ -2597,9 +2597,11 @@ export const units: Record<string, Unit[]> = {
       id: "U3.1.16",
       title: "Function fields and varieties",
       lessons: [
-        { id: "L3.1.16.1", title: "Varieties and their function fields" },
-        { id: "L3.1.16.2", title: "Rational curves" },
-        { id: "L3.1.16.3", title: "Derivations and differentials" },
+        { id: "L3.1.16.1", title: "Varieties and the Nullstellensatz" },
+        { id: "L3.1.16.2", title: "Function fields and dimension" },
+        { id: "L3.1.16.3", title: "Rational curves" },
+        { id: "L3.1.16.4", title: "Derivations and differentials" },
+        { id: "L3.1.16.5", title: "Tangent spaces and singular points" },
       ],
     },
   ],
@@ -2608,7 +2610,7 @@ export const units: Record<string, Unit[]> = {
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
   "C3.1":
-    "Lessons follow Dummit and Foote, Abstract Algebra (third edition), section by section through chapters 13 and 14, which are units 1 to 9, 11 and 12, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their section 14.9, a survey without proofs, is taught in full in units 4, 14 and 15. Morandi, Field and Galois Theory, runs alongside throughout and leads the lessons on normal, separable and purely inseparable extensions in units 3 and 4 (its sections 3 and 4), unit 10, on norms and traces, cyclic extensions, Hilbert's Theorem 90, group cohomology and Kummer extensions (its sections 8 to 11), unit 13, on the transcendence of e and π (its section 14), unit 14, on infinite Galois extensions (its sections 17 and 18), and units 15 and 16, on transcendence bases, linear disjointness, varieties, function fields and derivations (its sections 19 to 23). Garling, A Course in Galois Theory, runs alongside throughout, with its own short proofs, and leads the lessons on natural irrationalities, primitive elements, the normal basis theorem, equations of prime degree and Lüroth's theorem (its sections 11.5, 13, 19.2, 17 and 20, and 18.5). Two lessons take up what C2.5 left to this course from Herstein, Topics in Algebra: the finite fields of his section 7.1, in unit 7, and Frobenius's theorem of his section 7.3, in unit 10. Parts of the books are taught elsewhere: groups, rings, ideals and irreducibility (Garling chapters 1, 3 and 5, Morandi appendices A and C) in C2.5; vector spaces and tensor products (Morandi appendix D) in C2.2; Zorn's lemma (Garling chapter 2, Morandi appendix B) in C1.1; topological spaces in general (Morandi appendix E) in C3.3, with the little that unit 14 needs built there; the general theory of cohomology in C4.1 and C5.10; rings of algebraic integers (Morandi's problems 12.5 to 12.8) in C3.7.",
+    "Lessons follow Dummit and Foote, Abstract Algebra (third edition), section by section through chapters 13 and 14, which are units 1 to 9, 11 and 12, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their section 14.9, a survey without proofs, is taught in full in units 4, 14 and 15. Morandi, Field and Galois Theory, runs alongside throughout and leads the lessons on normal, separable and purely inseparable extensions in units 3 and 4 (its sections 3 and 4), unit 10, on norms and traces, cyclic extensions, Hilbert's Theorem 90, group cohomology and Kummer extensions (its sections 8 to 11), unit 13, on the transcendence of e and π (its section 14), unit 14, on infinite Galois extensions (its sections 17 and 18), and units 15 and 16, on transcendence bases, linear disjointness, varieties, function fields and derivations (its sections 19 to 23), where the Nullstellensatz and the theorem that the dimension of a variety is a transcendence degree, which Morandi quotes, are proved. Garling, A Course in Galois Theory, runs alongside throughout, with its own short proofs, and leads the lessons on natural irrationalities, primitive elements, the normal basis theorem, equations of prime degree and Lüroth's theorem (its sections 11.5, 13, 19.2, 17 and 20, and 18.5). Two lessons take up what C2.5 left to this course from Herstein, Topics in Algebra: the finite fields of his section 7.1, in unit 7, and Frobenius's theorem of his section 7.3, in unit 10. Parts of the books are taught elsewhere: groups, rings, ideals and irreducibility (Garling chapters 1, 3 and 5, Morandi appendices A and C) in C2.5; vector spaces and tensor products (Morandi appendix D) in C2.2; Zorn's lemma (Garling chapter 2, Morandi appendix B) in C1.1; topological spaces in general (Morandi appendix E) in C3.3, with the little that unit 14 needs built there; the general theory of cohomology in C4.1 and C5.10; rings of algebraic integers (Morandi's problems 12.5 to 12.8) in C3.7.",
   "C2.8":
     "Lessons follow Blitzstein and Hwang, Introduction to Probability (first edition), section by section through chapters 1 to 13, which are units 1 to 10 and 12 to 14, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their sections on the language R are left out; the visualisations take the place of its simulations. Ross, A First Course in Probability (eighth edition), runs alongside throughout, with its many worked examples: its continuity of probability, inclusion–exclusion bounds, hazard rates, moments of the number of events, exchangeable variables, prediction and the strong law go into the matching lessons, its sections 9.3 and 9.4 are unit 11, on entropy and coding, and its chapter 10 leads the first half of unit 13, on simulation. Ross and Peköz, A Second Course in Probability (second edition), leads units 15 to 20 (its chapters 1 to 4, 6 and 7): measure-theoretic foundations, coupling and Stein's method, martingales, bounds, renewal theory and Brownian motion, with its chapter 5 read beside unit 12, on Markov chains. The counting in the first chapters of Blitzstein and Ross was taught in C1.5, so unit 1 recalls it and spends its time on probability. The course also takes up what earlier courses left to it: probability generating functions, coin flipping and hashing (Graham, Knuth and Patashnik, Concrete Mathematics, sections 8.3 to 8.5) in unit 6, and the probability in Apostol, Calculus Volume 2 (chapters 13 and 14), in units 1 to 10.",
   "C2.7":

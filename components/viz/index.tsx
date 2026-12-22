@@ -23,6 +23,17 @@ import { KummerRank } from "./KummerRank";
 import { NormalElement } from "./NormalElement";
 import { GroupExtension } from "./GroupExtension";
 import { QuaternionAlgebra } from "./QuaternionAlgebra";
+import { CardanoRoots } from "./CardanoRoots";
+import { AffineGroup } from "./AffineGroup";
+import { QuinticLoops } from "./QuinticLoops";
+import { CycleTypeTally } from "./CycleTypeTally";
+import { QuinticDecider } from "./QuinticDecider";
+import { HermiteSqueeze } from "./HermiteSqueeze";
+import { KrullTree } from "./KrullTree";
+import { ZhatResidues } from "./ZhatResidues";
+import { RationalFibre } from "./RationalFibre";
+import { TurningLine } from "./TurningLine";
+import { CubicCurve } from "./CubicCurve";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { MatrixStretch } from "./MatrixStretch";
 import { LocalInverse } from "./LocalInverse";
@@ -1790,4 +1801,15 @@ export const visualisations: Record<
   "normal-element": NormalElement,
   "group-extension": GroupExtension,
   "quaternion-algebra": QuaternionAlgebra,
+  "cardano-roots": CardanoRoots,
+  "affine-group": AffineGroup,
+  "quintic-loops": QuinticLoops,
+  "cycle-type-tally": CycleTypeTally,
+  "quintic-decider": QuinticDecider,
+  "hermite-squeeze": HermiteSqueeze,
+  "krull-tree": KrullTree,
+  "zhat-residues": ZhatResidues,
+  "rational-fibre": RationalFibre,
+  "turning-line": TurningLine,
+  "cubic-curve": CubicCurve,
 };
