@@ -2234,10 +2234,216 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C2.8": [
+    {
+      id: "U2.8.1",
+      title: "Probability and counting",
+      lessons: [
+        { id: "L2.8.1.1", title: "Sample spaces, events and equally likely outcomes" },
+        { id: "L2.8.1.2", title: "Counting for probability" },
+        { id: "L2.8.1.3", title: "The axioms of probability" },
+        { id: "L2.8.1.4", title: "Infinite sample spaces and continuity" },
+      ],
+    },
+    {
+      id: "U2.8.2",
+      title: "Conditional probability",
+      lessons: [
+        { id: "L2.8.2.1", title: "Conditional probability and the multiplication rule" },
+        { id: "L2.8.2.2", title: "Bayes' rule and the law of total probability" },
+        { id: "L2.8.2.3", title: "Independence and conditional independence" },
+        { id: "L2.8.2.4", title: "Conditioning as a strategy: the gambler's ruin" },
+        { id: "L2.8.2.5", title: "Pitfalls and paradoxes" },
+      ],
+    },
+    {
+      id: "U2.8.3",
+      title: "Random variables and their distributions",
+      lessons: [
+        { id: "L2.8.3.1", title: "Random variables and probability mass functions" },
+        { id: "L2.8.3.2", title: "Bernoulli, binomial and hypergeometric" },
+        { id: "L2.8.3.3", title: "Distribution functions and functions of random variables" },
+        { id: "L2.8.3.4", title: "Independent random variables" },
+      ],
+    },
+    {
+      id: "U2.8.4",
+      title: "Expectation",
+      lessons: [
+        { id: "L2.8.4.1", title: "Expectation and its linearity" },
+        { id: "L2.8.4.2", title: "Geometric and negative binomial" },
+        { id: "L2.8.4.3", title: "Indicators and the fundamental bridge" },
+        { id: "L2.8.4.4", title: "Functions of random variables, and variance" },
+        { id: "L2.8.4.5", title: "The Poisson distribution" },
+        { id: "L2.8.4.6", title: "Probability as a tool for proving existence" },
+      ],
+    },
+    {
+      id: "U2.8.5",
+      title: "Continuous random variables",
+      lessons: [
+        { id: "L2.8.5.1", title: "Densities" },
+        { id: "L2.8.5.2", title: "The uniform distribution and its universality" },
+        { id: "L2.8.5.3", title: "The normal distribution" },
+        { id: "L2.8.5.4", title: "The exponential distribution and hazard rates" },
+        { id: "L2.8.5.5", title: "Poisson arrivals, and symmetry among continuous variables" },
+      ],
+    },
+    {
+      id: "U2.8.6",
+      title: "Moments",
+      lessons: [
+        { id: "L2.8.6.1", title: "Summaries of a distribution" },
+        { id: "L2.8.6.2", title: "Moment generating functions" },
+        { id: "L2.8.6.3", title: "Probability generating functions, coin patterns and hashing" },
+      ],
+    },
+    {
+      id: "U2.8.7",
+      title: "Joint distributions",
+      lessons: [
+        { id: "L2.8.7.1", title: "Joint, marginal and conditional: the discrete case" },
+        { id: "L2.8.7.2", title: "Joint densities" },
+        { id: "L2.8.7.3", title: "Covariance and correlation" },
+        { id: "L2.8.7.4", title: "The multinomial distribution" },
+        { id: "L2.8.7.5", title: "The multivariate normal distribution" },
+      ],
+    },
+    {
+      id: "U2.8.8",
+      title: "Transformations",
+      lessons: [
+        { id: "L2.8.8.1", title: "Change of variables" },
+        { id: "L2.8.8.2", title: "Convolutions" },
+        { id: "L2.8.8.3", title: "The beta distribution" },
+        { id: "L2.8.8.4", title: "The gamma distribution and the bank–post office story" },
+        { id: "L2.8.8.5", title: "Order statistics and exchangeable variables" },
+      ],
+    },
+    {
+      id: "U2.8.9",
+      title: "Conditional expectation",
+      lessons: [
+        { id: "L2.8.9.1", title: "Conditional expectation given an event" },
+        { id: "L2.8.9.2", title: "Conditional expectation given a random variable" },
+        { id: "L2.8.9.3", title: "Conditional variance and Eve's law" },
+        { id: "L2.8.9.4", title: "Projection and prediction" },
+      ],
+    },
+    {
+      id: "U2.8.10",
+      title: "Inequalities and limit theorems",
+      lessons: [
+        { id: "L2.8.10.1", title: "Inequalities" },
+        { id: "L2.8.10.2", title: "The laws of large numbers" },
+        { id: "L2.8.10.3", title: "The central limit theorem" },
+        { id: "L2.8.10.4", title: "Chi-square and Student's t" },
+      ],
+    },
+    {
+      id: "U2.8.11",
+      title: "Entropy and coding",
+      lessons: [
+        { id: "L2.8.11.1", title: "Surprise and entropy" },
+        { id: "L2.8.11.2", title: "Coding and noisy channels" },
+      ],
+    },
+    {
+      id: "U2.8.12",
+      title: "Markov chains",
+      lessons: [
+        { id: "L2.8.12.1", title: "The Markov property and the transition matrix" },
+        { id: "L2.8.12.2", title: "Classifying states" },
+        { id: "L2.8.12.3", title: "Recurrence and random walks" },
+        { id: "L2.8.12.4", title: "Stationary distributions and convergence" },
+        { id: "L2.8.12.5", title: "Reversibility" },
+      ],
+    },
+    {
+      id: "U2.8.13",
+      title: "Simulation and Markov chain Monte Carlo",
+      lessons: [
+        { id: "L2.8.13.1", title: "Simulating random variables" },
+        { id: "L2.8.13.2", title: "Reducing the variance" },
+        { id: "L2.8.13.3", title: "The Metropolis–Hastings algorithm" },
+        { id: "L2.8.13.4", title: "Gibbs sampling" },
+      ],
+    },
+    {
+      id: "U2.8.14",
+      title: "Poisson processes",
+      lessons: [
+        { id: "L2.8.14.1", title: "Poisson processes in one dimension" },
+        { id: "L2.8.14.2", title: "Conditioning, superposition and thinning" },
+        { id: "L2.8.14.3", title: "Poisson processes in the plane" },
+      ],
+    },
+    {
+      id: "U2.8.15",
+      title: "The measure behind probability",
+      lessons: [
+        { id: "L2.8.15.1", title: "Events that cannot be measured, and probability spaces" },
+        { id: "L2.8.15.2", title: "Random variables and expected value" },
+        { id: "L2.8.15.3", title: "Almost sure convergence" },
+        { id: "L2.8.15.4", title: "Convergence in probability and in distribution" },
+        { id: "L2.8.15.5", title: "The strong law and the ergodic theorem" },
+      ],
+    },
+    {
+      id: "U2.8.16",
+      title: "Coupling and Stein's method",
+      lessons: [
+        { id: "L2.8.16.1", title: "Coupling and Le Cam's theorem" },
+        { id: "L2.8.16.2", title: "The Stein–Chen method" },
+        { id: "L2.8.16.3", title: "Stein's method for the geometric and exponential" },
+        { id: "L2.8.16.4", title: "Stein's method for the normal" },
+      ],
+    },
+    {
+      id: "U2.8.17",
+      title: "Martingales",
+      lessons: [
+        { id: "L2.8.17.1", title: "Conditional expectation given a sigma-field" },
+        { id: "L2.8.17.2", title: "Martingales and the stopping theorem" },
+        { id: "L2.8.17.3", title: "Patterns, ruin and other applications of stopping" },
+        { id: "L2.8.17.4", title: "The Hoeffding–Azuma inequality" },
+        { id: "L2.8.17.5", title: "Submartingales and the convergence theorem" },
+      ],
+    },
+    {
+      id: "U2.8.18",
+      title: "Bounding probabilities and expectations",
+      lessons: [
+        { id: "L2.8.18.1", title: "Importance sampling and Chernoff bounds" },
+        { id: "L2.8.18.2", title: "Second moments and the maximum" },
+        { id: "L2.8.18.3", title: "Stochastic orderings" },
+      ],
+    },
+    {
+      id: "U2.8.19",
+      title: "Renewal theory",
+      lessons: [
+        { id: "L2.8.19.1", title: "Renewal processes and Wald's equation" },
+        { id: "L2.8.19.2", title: "Renewal rewards and the inspection paradox" },
+        { id: "L2.8.19.3", title: "Queues and Blackwell's theorem" },
+      ],
+    },
+    {
+      id: "U2.8.20",
+      title: "Brownian motion",
+      lessons: [
+        { id: "L2.8.20.1", title: "Brownian motion and its martingales" },
+        { id: "L2.8.20.2", title: "Constructing Brownian motion" },
+        { id: "L2.8.20.3", title: "Embedding, and the central limit theorem again" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C2.8":
+    "Lessons follow Blitzstein and Hwang, Introduction to Probability (first edition), section by section through chapters 1 to 13, which are units 1 to 10 and 12 to 14, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their sections on the language R are left out; the visualisations take the place of its simulations. Ross, A First Course in Probability (eighth edition), runs alongside throughout, with its many worked examples: its continuity of probability, inclusion–exclusion bounds, hazard rates, moments of the number of events, exchangeable variables, prediction and the strong law go into the matching lessons, its sections 9.3 and 9.4 are unit 11, on entropy and coding, and its chapter 10 leads the first half of unit 13, on simulation. Ross and Peköz, A Second Course in Probability (second edition), leads units 15 to 20 (its chapters 1 to 4, 6 and 7): measure-theoretic foundations, coupling and Stein's method, martingales, bounds, renewal theory and Brownian motion, with its chapter 5 read beside unit 12, on Markov chains. The counting in the first chapters of Blitzstein and Ross was taught in C1.5, so unit 1 recalls it and spends its time on probability. The course also takes up what earlier courses left to it: probability generating functions, coin flipping and hashing (Graham, Knuth and Patashnik, Concrete Mathematics, sections 8.3 to 8.5) in unit 6, and the probability in Apostol, Calculus Volume 2 (chapters 13 and 14), in units 1 to 10.",
   "C2.7":
     "Lessons follow Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (third edition), section by section through chapters 1 to 17, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their chapter 17, the proofs of existence, uniqueness and smooth dependence, is taught in unit 9 beside chapter 7, where the theorems are first stated, and their Explorations become stretch problems. Strogatz, Nonlinear Dynamics and Chaos (second edition), runs alongside throughout and leads the parts of the course on one-dimensional flows and on oscillations: units 1, 3 and 4 (his chapters 2 to 4, on flows on the line, bifurcations and flows on the circle), the lessons on conservative and reversible systems, the pendulum and index theory in unit 12 (his sections 6.5 to 6.8), relaxation oscillations and two-timing in unit 14 (his sections 7.5 and 7.6), unit 15, on Hopf and global bifurcations, quasiperiodicity and Poincaré maps (his chapter 8), the waterwheel and the Lorenz map in unit 18, Liapunov exponents and universality in unit 19 (his sections 10.5 to 10.7), and unit 20, on fractals and strange attractors (his chapters 11 and 12). Arnold, Ordinary Differential Equations (third edition, translated by Cooke), runs alongside throughout and leads the parts of the course that are geometric or proved in full: unit 2 (his sections 2 to 6, on direct products, linear equations, phase flows, diffeomorphisms and symmetries), unit 6 (his sections 13 to 20, on the exponential of an operator), the lessons on the topological classification of linear flows and flows on tori in unit 7 (his sections 21 to 24), unit 8 (his sections 27 to 29, on nonautonomous linear equations, Sturm's theorems, periodic coefficients and variation of constants), the proofs by contraction mappings and the rectification theorem in unit 9 (his sections 7, 8 and 30 to 32), unit 10 (his sections 9 to 12, on phase curves, first integrals, first-order partial differential equations and conservative systems), the index of a singular point in unit 12, and unit 22, on differential equations on manifolds (his chapter 5). Apostol's chapters on differential equations (Calculus Volume 1, chapter 8, and Volume 2, chapters 6 and 7), which C1.3 left to this course, are drawn on for exercises on linear equations and systems in units 5 to 8. Parts of the books are taught elsewhere: the separable, first-order linear and constant-coefficient second-order equations of a first course (Hirsch sections 1.1 and 2.1) were met in C1.2 and are recalled; eigenvalues, the exponential of a matrix and the Jordan form (Hirsch chapters 2, 3 and 5, Arnold section 25.1) are recalled from C2.1 and C2.2; the contraction mapping principle and Picard's theorem were also met in C2.4, which this course does not assume; first-order partial differential equations beyond Arnold's section 11 are in C3.9; numerical methods beyond Strogatz's section 2.8 and Hirsch's Explorations on numerical methods are in C3.10.",
   "C2.6":
