@@ -776,6 +776,9 @@ import { PrimeCounting } from "./PrimeCounting";
 import { ShilnikovMap } from "./ShilnikovMap";
 import { HorseshoeMap } from "./HorseshoeMap";
 import { ChuaCircuit } from "./ChuaCircuit";
+import { SphereFieldCharts } from "./SphereFieldCharts";
+import { ProjectiveLine } from "./ProjectiveLine";
+import { IslandCriticalPoints } from "./IslandCriticalPoints";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1558,4 +1561,7 @@ export const visualisations: Record<
   "shilnikov-map": ShilnikovMap,
   "horseshoe-map": HorseshoeMap,
   "chua-circuit": ChuaCircuit,
+  "sphere-field-charts": SphereFieldCharts,
+  "projective-line": ProjectiveLine,
+  "island-critical-points": IslandCriticalPoints,
 };
