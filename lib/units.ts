@@ -648,6 +648,8 @@ export const units: Record<string, Unit[]> = {
         { id: "L1.3.19.2", title: "Directional derivatives and the total derivative" },
         { id: "L1.3.19.3", title: "The chain rule and the Jacobian matrix" },
         { id: "L1.3.19.4", title: "Conditions for differentiability and mixed partials" },
+        { id: "L1.3.19.5", title: "First-order partial differential equations" },
+        { id: "L1.3.19.6", title: "The wave equation and the Laplacian" },
       ],
     },
     {
@@ -686,6 +688,7 @@ export const units: Record<string, Unit[]> = {
         { id: "L1.3.23.2", title: "Surface integrals" },
         { id: "L1.3.23.3", title: "Stokes' theorem" },
         { id: "L1.3.23.4", title: "The divergence theorem" },
+        { id: "L1.3.23.5", title: "Fields that are curls, and extensions of Stokes' theorem" },
       ],
     },
   ],
@@ -959,6 +962,8 @@ export const units: Record<string, Unit[]> = {
         { id: "L1.5.11.4", title: "Solving recurrences" },
         { id: "L1.5.11.5", title: "Special generating functions and convolutions" },
         { id: "L1.5.11.6", title: "Exponential generating functions" },
+        { id: "L1.5.11.7", title: "Binomial identities and generalised series" },
+        { id: "L1.5.11.8", title: "Dirichlet generating functions" },
       ],
     },
     {
@@ -2192,6 +2197,7 @@ export const units: Record<string, Unit[]> = {
         { id: "L2.7.18.2", title: "Simple properties of the Lorenz equations" },
         { id: "L2.7.18.3", title: "Chaos on a strange attractor" },
         { id: "L2.7.18.4", title: "The Lorenz map and a geometric model" },
+        { id: "L2.7.18.5", title: "Exploring parameter space, and synchronised chaos" },
       ],
     },
     {
@@ -2628,7 +2634,7 @@ export const courseNotes: Record<string, string> = {
   "C1.2":
     "Lessons follow Strang and Herman's Calculus (OpenStax), Volumes 1 to 3, section by section, and each ends with a choice of exercises from its section, numbered as in the book. Where the volumes overlap, each section is taught once: Volume 1 chapters 5 and 6 are the same as Volume 2 chapters 1 and 2 (units 5 and 6 here), and Volume 2 chapter 7 is the same as Volume 3 chapter 1 (unit 11). Exercise numbers in those units are Volume 1's and Volume 2's. Unit 1 reviews C0.4 at the book's pace, so it moves quickly.",
   "C1.1":
-    "Lessons follow Velleman, How to Prove It (second edition), section by section from the Introduction to section 7.3, and each ends with every exercise of its Velleman section. Hammack, Book of Proof (third edition), adds a choice of its exercises on the same ideas. Two of Hammack's chapters belong to later courses: chapter 3, on counting, to C1.5, and chapter 13, on proofs in calculus, to C1.3.",
+    "Lessons follow Velleman, How to Prove It (second edition), section by section from the Introduction to section 7.3, and each ends with a choice of the exercises of its Velleman section, numbered as in the book. Hammack, Book of Proof (third edition), adds a choice of its exercises on the same ideas. Two of Hammack's chapters belong to later courses: chapter 3, on counting, to C1.5, and chapter 13, on proofs in calculus, to C1.3.",
 };
 
 export function findLesson(course: string, lessonId: string) {

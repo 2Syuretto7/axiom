@@ -11,6 +11,7 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import { rehypeBlocks } from "./blocks";
+import { rehypeReferences } from "./references";
 
 const root = path.join(process.cwd(), "content", "lessons");
 
@@ -93,6 +94,7 @@ export async function loadLesson(course: string, id: string) {
       .use(rehypeRaw)
       .use(rehypeKatex)
       .use(rehypeBlocks)
+      .use(rehypeReferences, { course, lesson: id, written: lessonExists })
       .use(rehypeStringify)
       .process(parts),
   );
