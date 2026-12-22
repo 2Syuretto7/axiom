@@ -819,6 +819,10 @@ import { StopRolling } from "./StopRolling";
 import { ConditionalMean } from "./ConditionalMean";
 import { EveLaw } from "./EveLaw";
 import { BestPrediction } from "./BestPrediction";
+import { TailBounds } from "./TailBounds";
+import { AveragePaths } from "./AveragePaths";
+import { BellFromSums } from "./BellFromSums";
+import { StudentCurve } from "./StudentCurve";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1644,4 +1648,8 @@ export const visualisations: Record<
   "conditional-mean": ConditionalMean,
   "eve-law": EveLaw,
   "best-prediction": BestPrediction,
+  "tail-bounds": TailBounds,
+  "average-paths": AveragePaths,
+  "bell-from-sums": BellFromSums,
+  "student-curve": StudentCurve,
 };
