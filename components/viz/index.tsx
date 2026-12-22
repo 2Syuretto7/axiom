@@ -796,6 +796,29 @@ import { CouponCollector } from "./CouponCollector";
 import { StPetersburg } from "./StPetersburg";
 import { PoissonLimit } from "./PoissonLimit";
 import { RandomColouring } from "./RandomColouring";
+import { DensityArea } from "./DensityArea";
+import { QuantileTransform } from "./QuantileTransform";
+import { NormalCurve } from "./NormalCurve";
+import { HazardRate } from "./HazardRate";
+import { PoissonArrivals } from "./PoissonArrivals";
+import { DistributionShape } from "./DistributionShape";
+import { MgfSums } from "./MgfSums";
+import { PatternRace } from "./PatternRace";
+import { HashTable } from "./HashTable";
+import { JointTable } from "./JointTable";
+import { JointSlices } from "./JointSlices";
+import { CorrelationScatter } from "./CorrelationScatter";
+import { MultinomialCounts } from "./MultinomialCounts";
+import { BivariateNormal } from "./BivariateNormal";
+import { DensityStretch } from "./DensityStretch";
+import { SlidingConvolution } from "./SlidingConvolution";
+import { BetaCoin } from "./BetaCoin";
+import { BankPostOffice } from "./BankPostOffice";
+import { OrderStatistics } from "./OrderStatistics";
+import { StopRolling } from "./StopRolling";
+import { ConditionalMean } from "./ConditionalMean";
+import { EveLaw } from "./EveLaw";
+import { BestPrediction } from "./BestPrediction";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1598,4 +1621,27 @@ export const visualisations: Record<
   "st-petersburg": StPetersburg,
   "poisson-limit": PoissonLimit,
   "random-colouring": RandomColouring,
+  "density-area": DensityArea,
+  "quantile-transform": QuantileTransform,
+  "normal-curve": NormalCurve,
+  "hazard-rate": HazardRate,
+  "poisson-arrivals": PoissonArrivals,
+  "distribution-shape": DistributionShape,
+  "mgf-sums": MgfSums,
+  "pattern-race": PatternRace,
+  "hash-table": HashTable,
+  "joint-table": JointTable,
+  "joint-slices": JointSlices,
+  "correlation-scatter": CorrelationScatter,
+  "multinomial-counts": MultinomialCounts,
+  "bivariate-normal": BivariateNormal,
+  "density-stretch": DensityStretch,
+  "sliding-convolution": SlidingConvolution,
+  "beta-coin": BetaCoin,
+  "bank-post-office": BankPostOffice,
+  "order-statistics": OrderStatistics,
+  "stop-rolling": StopRolling,
+  "conditional-mean": ConditionalMean,
+  "eve-law": EveLaw,
+  "best-prediction": BestPrediction,
 };
