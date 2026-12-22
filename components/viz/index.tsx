@@ -851,6 +851,10 @@ import { StoppingRules } from "./StoppingRules";
 import { PatternGamblers } from "./PatternGamblers";
 import { Concentration } from "./Concentration";
 import { MartingaleLimits } from "./MartingaleLimits";
+import { TiltedBound } from "./TiltedBound";
+import { GraphThreshold } from "./GraphThreshold";
+import { ExcessBound } from "./ExcessBound";
+import { ThreeOrders } from "./ThreeOrders";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1708,4 +1712,8 @@ export const visualisations: Record<
   "pattern-gamblers": PatternGamblers,
   "concentration": Concentration,
   "martingale-limits": MartingaleLimits,
+  "tilted-bound": TiltedBound,
+  "graph-threshold": GraphThreshold,
+  "excess-bound": ExcessBound,
+  "three-orders": ThreeOrders,
 };
