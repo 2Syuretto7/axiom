@@ -2863,10 +2863,268 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C3.3": [
+    {
+      id: "U3.3.1",
+      title: "What topology is about",
+      lessons: [
+        { id: "L3.3.1.1", title: "Euler's formula and rubber geometry" },
+        { id: "L3.3.1.2", title: "Surfaces and the search for invariants" },
+      ],
+    },
+    {
+      id: "U3.3.2",
+      title: "Set theory for topology",
+      lessons: [
+        { id: "L3.3.2.1", title: "Infinite products and recursive definitions" },
+        { id: "L3.3.2.2", title: "The axiom of choice and the sizes of sets" },
+        { id: "L3.3.2.3", title: "Well-ordered sets and the first uncountable ordinal" },
+        { id: "L3.3.2.4", title: "Zorn's lemma and the maximum principle" },
+      ],
+    },
+    {
+      id: "U3.3.3",
+      title: "Topological spaces",
+      lessons: [
+        { id: "L3.3.3.1", title: "Topologies and open sets" },
+        { id: "L3.3.3.2", title: "Neighbourhoods" },
+        { id: "L3.3.3.3", title: "Closure, interior and boundary" },
+        { id: "L3.3.3.4", title: "Bases and subbases" },
+        { id: "L3.3.3.5", title: "Order topologies" },
+        { id: "L3.3.3.6", title: "Subspaces" },
+        { id: "L3.3.3.7", title: "Limit points, T₁ spaces and Hausdorff spaces" },
+      ],
+    },
+    {
+      id: "U3.3.4",
+      title: "Continuous maps and products",
+      lessons: [
+        { id: "L3.3.4.1", title: "Continuous maps" },
+        { id: "L3.3.4.2", title: "Homeomorphisms and embeddings" },
+        { id: "L3.3.4.3", title: "The product topology" },
+        { id: "L3.3.4.4", title: "Weak topologies and the embedding lemma" },
+        { id: "L3.3.4.5", title: "Metrizable spaces" },
+        { id: "L3.3.4.6", title: "Sequences, and where they fail" },
+      ],
+    },
+    {
+      id: "U3.3.5",
+      title: "Quotient spaces and topological groups",
+      lessons: [
+        { id: "L3.3.5.1", title: "The quotient topology" },
+        { id: "L3.3.5.2", title: "Gluing: cones, surfaces and attached spaces" },
+        { id: "L3.3.5.3", title: "Decompositions and closed maps" },
+        { id: "L3.3.5.4", title: "Topological groups" },
+        { id: "L3.3.5.5", title: "Group actions and orbit spaces" },
+      ],
+    },
+    {
+      id: "U3.3.6",
+      title: "Connectedness",
+      lessons: [
+        { id: "L3.3.6.1", title: "Connected spaces" },
+        { id: "L3.3.6.2", title: "Connected sets in ordered spaces" },
+        { id: "L3.3.6.3", title: "Paths" },
+        { id: "L3.3.6.4", title: "Components and local connectedness" },
+      ],
+    },
+    {
+      id: "U3.3.7",
+      title: "Compactness",
+      lessons: [
+        { id: "L3.3.7.1", title: "Compact spaces" },
+        { id: "L3.3.7.2", title: "The tube lemma and finite products" },
+        { id: "L3.3.7.3", title: "Compact sets in ordered and metric spaces" },
+        { id: "L3.3.7.4", title: "Compactness by points and sequences" },
+        { id: "L3.3.7.5", title: "Local compactness and the point at infinity" },
+      ],
+    },
+    {
+      id: "U3.3.8",
+      title: "Convergence in general spaces",
+      lessons: [
+        { id: "L3.3.8.1", title: "Nets" },
+        { id: "L3.3.8.2", title: "Filters and ultrafilters" },
+      ],
+    },
+    {
+      id: "U3.3.9",
+      title: "Countability and separation",
+      lessons: [
+        { id: "L3.3.9.1", title: "The countability axioms" },
+        { id: "L3.3.9.2", title: "Hausdorff and regular spaces" },
+        { id: "L3.3.9.3", title: "Normal spaces" },
+        { id: "L3.3.9.4", title: "Urysohn's lemma" },
+        { id: "L3.3.9.5", title: "Completely regular spaces" },
+        { id: "L3.3.9.6", title: "Urysohn's metrization theorem" },
+        { id: "L3.3.9.7", title: "Tietze's extension theorem" },
+        { id: "L3.3.9.8", title: "Partitions of unity and manifolds" },
+      ],
+    },
+    {
+      id: "U3.3.10",
+      title: "Tychonoff's theorem and compactification",
+      lessons: [
+        { id: "L3.3.10.1", title: "Tychonoff's theorem" },
+        { id: "L3.3.10.2", title: "Compactifications" },
+        { id: "L3.3.10.3", title: "The Stone–Čech compactification" },
+        { id: "L3.3.10.4", title: "Relatives of compactness" },
+      ],
+    },
+    {
+      id: "U3.3.11",
+      title: "Paracompactness and metrization",
+      lessons: [
+        { id: "L3.3.11.1", title: "Locally finite families" },
+        { id: "L3.3.11.2", title: "The Nagata–Smirnov metrization theorem" },
+        { id: "L3.3.11.3", title: "Paracompact spaces" },
+        { id: "L3.3.11.4", title: "Star refinements, developments and Smirnov's theorem" },
+        { id: "L3.3.11.5", title: "Products of normal spaces" },
+      ],
+    },
+    {
+      id: "U3.3.12",
+      title: "Complete spaces and function spaces",
+      lessons: [
+        { id: "L3.3.12.1", title: "Completeness in function spaces" },
+        { id: "L3.3.12.2", title: "Completely metrizable spaces" },
+        { id: "L3.3.12.3", title: "A curve that fills the square" },
+        { id: "L3.3.12.4", title: "Compactness in metric spaces and Ascoli's theorem" },
+        { id: "L3.3.12.5", title: "Pointwise and compact convergence" },
+        { id: "L3.3.12.6", title: "The compact-open topology" },
+        { id: "L3.3.12.7", title: "Ascoli's theorem in general" },
+        { id: "L3.3.12.8", title: "The Stone–Weierstrass theorem on compact spaces" },
+      ],
+    },
+    {
+      id: "U3.3.13",
+      title: "Baire spaces and dimension",
+      lessons: [
+        { id: "L3.3.13.1", title: "Baire spaces" },
+        { id: "L3.3.13.2", title: "Covering dimension" },
+        { id: "L3.3.13.3", title: "Embedding in Euclidean space" },
+      ],
+    },
+    {
+      id: "U3.3.14",
+      title: "Continua, Cantor sets and Peano spaces",
+      lessons: [
+        { id: "L3.3.14.1", title: "Continua and cut points" },
+        { id: "L3.3.14.2", title: "The arc and the circle characterised" },
+        { id: "L3.3.14.3", title: "Totally disconnected and zero-dimensional spaces" },
+        { id: "L3.3.14.4", title: "Inverse limits" },
+        { id: "L3.3.14.5", title: "The Cantor set characterised" },
+        { id: "L3.3.14.6", title: "Peano spaces" },
+      ],
+    },
+    {
+      id: "U3.3.15",
+      title: "Uniform spaces and proximities",
+      lessons: [
+        { id: "L3.3.15.1", title: "Uniformities" },
+        { id: "L3.3.15.2", title: "Uniform covers" },
+        { id: "L3.3.15.3", title: "Uniformizable and metrizable uniform spaces" },
+        { id: "L3.3.15.4", title: "Complete uniform spaces" },
+        { id: "L3.3.15.5", title: "Proximity spaces" },
+        { id: "L3.3.15.6", title: "Proximities and compactifications" },
+      ],
+    },
+    {
+      id: "U3.3.16",
+      title: "The fundamental group",
+      lessons: [
+        { id: "L3.3.16.1", title: "Homotopy" },
+        { id: "L3.3.16.2", title: "The fundamental group" },
+        { id: "L3.3.16.3", title: "Covering spaces" },
+        { id: "L3.3.16.4", title: "The fundamental group of the circle" },
+        { id: "L3.3.16.5", title: "Retractions and fixed points" },
+        { id: "L3.3.16.6", title: "Roots of polynomials and antipodal points" },
+        { id: "L3.3.16.7", title: "Homotopy type" },
+        { id: "L3.3.16.8", title: "Spheres, projective planes and products" },
+        { id: "L3.3.16.9", title: "Loops of loops: topological groups and higher homotopy groups" },
+      ],
+    },
+    {
+      id: "U3.3.17",
+      title: "Separation in the plane",
+      lessons: [
+        { id: "L3.3.17.1", title: "The Jordan separation theorem" },
+        { id: "L3.3.17.2", title: "Invariance of domain" },
+        { id: "L3.3.17.3", title: "The Jordan curve theorem" },
+        { id: "L3.3.17.4", title: "Graphs in the plane" },
+        { id: "L3.3.17.5", title: "The winding number of a simple closed curve" },
+      ],
+    },
+    {
+      id: "U3.3.18",
+      title: "The Seifert–van Kampen theorem",
+      lessons: [
+        { id: "L3.3.18.1", title: "Direct sums and free abelian groups" },
+        { id: "L3.3.18.2", title: "Free products of groups" },
+        { id: "L3.3.18.3", title: "Free groups, generators and relations" },
+        { id: "L3.3.18.4", title: "The theorem of Seifert and van Kampen" },
+        { id: "L3.3.18.5", title: "Wedges of circles" },
+        { id: "L3.3.18.6", title: "Attaching a disc" },
+      ],
+    },
+    {
+      id: "U3.3.19",
+      title: "Triangulations",
+      lessons: [
+        { id: "L3.3.19.1", title: "Simplicial complexes" },
+        { id: "L3.3.19.2", title: "Simplicial approximation" },
+        { id: "L3.3.19.3", title: "The edge group" },
+        { id: "L3.3.19.4", title: "Orbit spaces and infinite complexes" },
+      ],
+    },
+    {
+      id: "U3.3.20",
+      title: "The classification of surfaces",
+      lessons: [
+        { id: "L3.3.20.1", title: "Surfaces from polygons" },
+        { id: "L3.3.20.2", title: "Telling surfaces apart" },
+        { id: "L3.3.20.3", title: "Cutting and pasting" },
+        { id: "L3.3.20.4", title: "The classification theorem" },
+        { id: "L3.3.20.5", title: "From triangles to polygons" },
+        { id: "L3.3.20.6", title: "Orientation and Euler characteristic" },
+        { id: "L3.3.20.7", title: "Surgery" },
+      ],
+    },
+    {
+      id: "U3.3.21",
+      title: "The classification of covering spaces",
+      lessons: [
+        { id: "L3.3.21.1", title: "Lifting maps" },
+        { id: "L3.3.21.2", title: "The universal covering space" },
+        { id: "L3.3.21.3", title: "Covering transformations" },
+        { id: "L3.3.21.4", title: "Which covering spaces exist" },
+      ],
+    },
+    {
+      id: "U3.3.22",
+      title: "Graphs and free groups",
+      lessons: [
+        { id: "L3.3.22.1", title: "Coverings of graphs" },
+        { id: "L3.3.22.2", title: "The fundamental group of a graph" },
+        { id: "L3.3.22.3", title: "Subgroups of free groups" },
+      ],
+    },
+    {
+      id: "U3.3.23",
+      title: "Knots",
+      lessons: [
+        { id: "L3.3.23.1", title: "Knots and their projections" },
+        { id: "L3.3.23.2", title: "The knot group" },
+        { id: "L3.3.23.3", title: "Seifert surfaces and genus" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C3.3":
+    "Lessons weave three books together. Munkres, Topology (second edition), gives the backbone, and all fourteen of its chapters are taught in full: chapter 1 in unit 2, chapter 2 in units 3 to 5, chapters 3 and 4 in units 6, 7 and 9, chapters 5 to 8 in units 10 to 13, and its second half, on the fundamental group, in units 16 to 18 and 20 to 22. Willard, General Topology, runs alongside through all of its forty-four sections. It supplies the neighbourhood spaces and the many example spaces of units 3 and 4, weak topologies, decomposition spaces, nets and filters (unit 8), compactification (unit 10), metrization (unit 11), continua, Cantor sets and Peano spaces (unit 14), and uniform and proximity spaces (unit 15). Armstrong, Basic Topology, opens the course with the theorem of Euler in unit 1 and leads the geometric lessons: identification spaces, topological groups and orbit spaces (unit 5), homotopy and its first applications (unit 16), triangulations (unit 19), the classification of surfaces (unit 20) and knots (unit 23). Every lesson ends with exercises and full solutions, drawn from the ideas of the exercises in all three books and written in Axiom's own words; the source is named after each one. Parts of the books are taught elsewhere: metric spaces, completion, the Stone–Weierstrass theorem and a first space-filling curve in C2.4, recalled here and then extended to general spaces; free groups by reduced words and group actions in C2.5; and simplicial homology, the degree of a map and the Lefschetz number (Armstrong chapters 8 and 9), with the Alexander polynomial (his section 10.5), in C4.7.",
   "C3.2":
     "Lessons weave three books together. Stein and Shakarchi, Complex Analysis, gives the backbone: its chapters 1 to 3 (units 1 to 11), 4 (unit 14), 5 (unit 15), 6 and 7 (units 16 and 17), 8 (units 18, 20 and 21), 9 and 10 (units 22 and 23) and both appendices (units 11 and 24). Needham, Visual Complex Analysis, supplies the geometry: mappings, the amplitwist, Möbius transformations and winding numbers (its chapters 1 to 5 and 7 to 9, in units 1 to 10), non-Euclidean geometry (chapter 6, unit 19), and vector fields, flows and harmonic functions (chapters 10 to 12, units 12, 13, 18 and 20). Bak and Newman, Complex Analysis (third edition), adds the uniqueness theorem and modulus principles, simple connectivity, Newton's method, contour techniques, maximum modulus theorems for unbounded regions, the Dirichlet problem, infinite products, analytic continuation and the applications of its chapter 19 (units 6 to 12, 14 to 18, 20, 21 and 25). Every lesson ends with exercises and full solutions, drawn from the ideas of the exercises in all three books and written in Axiom's own words; the source is named after each one.",
   "C3.1":

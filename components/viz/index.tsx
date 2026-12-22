@@ -1,3 +1,26 @@
+import { PlaneOrbits } from "./PlaneOrbits";
+import { CircleSubgroup } from "./CircleSubgroup";
+import { DecompositionUsc } from "./DecompositionUsc";
+import { ConeBuilder } from "./ConeBuilder";
+import { SaturatedSets } from "./SaturatedSets";
+import { BoxDiagonal } from "./BoxDiagonal";
+import { CoordinateBars } from "./CoordinateBars";
+import { EvaluationMap } from "./EvaluationMap";
+import { FunctionGates } from "./FunctionGates";
+import { WrapInterval } from "./WrapInterval";
+import { PreimageOpen } from "./PreimageOpen";
+import { ConvergeIn } from "./ConvergeIn";
+import { SubspaceTrace } from "./SubspaceTrace";
+import { OrderedSquare } from "./OrderedSquare";
+import { BaseLine } from "./BaseLine";
+import { KuratowskiFourteen } from "./KuratowskiFourteen";
+import { NeighbourhoodPlanes } from "./NeighbourhoodPlanes";
+import { FiniteTopology } from "./FiniteTopology";
+import { ChainBuilder } from "./ChainBuilder";
+import { OrdinalLine } from "./OrdinalLine";
+import { ProductPoint } from "./ProductPoint";
+import { GlueSquare } from "./GlueSquare";
+import { TreeCotree } from "./TreeCotree";
 import { CoinPoles } from "./CoinPoles";
 import { QuarterDisc } from "./QuarterDisc";
 import { PartitionGrowth } from "./PartitionGrowth";
@@ -2170,4 +2193,27 @@ export const visualisations: Record<
   "partition-growth": PartitionGrowth,
   "quarter-disc": QuarterDisc,
   "coin-poles": CoinPoles,
+  "tree-cotree": TreeCotree,
+  "glue-square": GlueSquare,
+  "product-point": ProductPoint,
+  "ordinal-line": OrdinalLine,
+  "chain-builder": ChainBuilder,
+  "finite-topology": FiniteTopology,
+  "neighbourhood-planes": NeighbourhoodPlanes,
+  "kuratowski-fourteen": KuratowskiFourteen,
+  "base-line": BaseLine,
+  "ordered-square": OrderedSquare,
+  "subspace-trace": SubspaceTrace,
+  "converge-in": ConvergeIn,
+  "preimage-open": PreimageOpen,
+  "wrap-interval": WrapInterval,
+  "function-gates": FunctionGates,
+  "evaluation-map": EvaluationMap,
+  "coordinate-bars": CoordinateBars,
+  "box-diagonal": BoxDiagonal,
+  "saturated-sets": SaturatedSets,
+  "cone-builder": ConeBuilder,
+  "decomposition-usc": DecompositionUsc,
+  "circle-subgroup": CircleSubgroup,
+  "plane-orbits": PlaneOrbits,
 };
