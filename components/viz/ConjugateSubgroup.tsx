@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, all, conj, conjSub, group, isNormal, same, subName, subgroups } from "./groups";
-import { Elements, PickGroup, Row } from "./gparts";
+import { Elements, PickGroup, Row, Pick } from "./gparts";
 
 const KEYS: GroupKey[] = ["s3", "d8", "q8", "a4"];
 
@@ -30,7 +30,7 @@ export function ConjugateSubgroup() {
             setG(1);
           }}
         />
-        <Choice label="Subgroup H" value={String(h)} onChange={(v) => setH(Number(v))} options={S.map((A, i) => ({ value: String(i), label: A.length === G.n ? G.label : subName(G, A) }))} />
+        <Pick label="Subgroup H" value={String(h)} onChange={(v) => setH(Number(v))} options={S.map((A, i) => ({ value: String(i), label: A.length === G.n ? G.label : subName(G, A) }))} />
       </Controls>
       <Row label="Choose g; the elements that move H are tinted red">
         <Elements G={G} label="g" pick={setG} on={(x) => x === g} colour={(x) => (movers.includes(x) ? "color-mix(in oklab, var(--error) 24%, transparent)" : undefined)} />

@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { gcd } from "./groups";
 import { polyString } from "./poly";
-import { tint } from "./gparts";
-import { Choice, Controls, Readout, Stepper, Viz } from "./parts";
+import { signed } from "./quadratic";
+import { tint, Pick } from "./gparts";
+import { Controls, Readout, Stepper, Viz } from "./parts";
 
 const content = (f: number[]) => f.reduce((s, x) => gcd(s, x), 0);
 
@@ -36,26 +37,26 @@ export function ContentProduct() {
       {edit(f, setF, "f")}
       {edit(g, setG, "g")}
       <Controls>
-        <Choice label="Look modulo p" value={p} onChange={setP} options={["2", "3", "5", "7"].map((value) => ({ value, label: value }))} />
+        <Pick label="Look modulo p" value={p} onChange={setP} options={["2", "3", "5", "7"].map((value) => ({ value, label: value }))} />
       </Controls>
       <table className="gp-table" style={{ margin: "8px auto" }}>
         <thead>
           <tr>
             <th></th>
             {[2, 1, 0].map((j) => (
-              <th key={j}>{g[j]}{["", "x", "x²"][j]}</th>
+              <th key={j}>{signed(g[j])}{["", "x", "x²"][j]}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {[2, 1, 0].map((i) => (
             <tr key={i}>
-              <th>{f[i]}{["", "x", "x²"][i]}</th>
+              <th>{signed(f[i])}{["", "x", "x²"][i]}</th>
               {[2, 1, 0].map((j) => {
                 const v = f[i] * g[j];
                 return (
                   <td key={j} className={i === i0 && j === j0 ? "gp-hit" : undefined} style={{ background: v % q ? tint(i + j, 5, 0.35) : undefined, opacity: v % q ? 1 : 0.4, padding: "6px 14px" }}>
-                    {v}
+                    {signed(v)}
                     {["", "x", "x²", "x³", "x⁴"][i + j]}
                   </td>
                 );
@@ -65,7 +66,7 @@ export function ContentProduct() {
         </tbody>
       </table>
       <Readout>
-        fg = {polyString(h)}. Contents: c(f) = {cf}, c(g) = {cg}, c(fg) = {ch}{cf && cg ? ` = ${cf} · ${cg}` : ""}. Faded cells are 0 modulo {q}. {i0 < 0 || j0 < 0 ? `${q} divides every coefficient of ${i0 < 0 ? "f" : "g"}, so it divides the whole product.` : `The outlined cell pairs the highest coefficients that ${q} does not divide, ${f[i0]} and ${g[j0]}. All others in the same power of x are 0 modulo ${q}, so the coefficient of ${["1", "x", "x²", "x³", "x⁴"][i0 + j0]} in fg, ${h[i0 + j0]}, is not divisible by ${q}. So ${q} does not divide c(fg).`}
+        fg = {polyString(h)}. Contents: c(f) = {cf}, c(g) = {cg}, c(fg) = {ch}{cf && cg ? ` = ${cf} · ${cg}` : ""}. Faded cells are 0 modulo {q}. {i0 < 0 || j0 < 0 ? `${q} divides every coefficient of ${i0 < 0 ? "f" : "g"}, so it divides the whole product.` : `The outlined cell pairs the highest coefficients that ${q} does not divide, ${signed(f[i0])} and ${signed(g[j0])}. All others in the same power of x are 0 modulo ${q}, so the coefficient of ${["1", "x", "x²", "x³", "x⁴"][i0 + j0]} in fg, ${signed(h[i0 + j0])}, is not divisible by ${q}. So ${q} does not divide c(fg).`}
       </Readout>
     </Viz>
   );

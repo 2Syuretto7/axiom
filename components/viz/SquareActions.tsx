@@ -83,7 +83,7 @@ export function SquareActions() {
         </svg>
       )}
       <Readout>
-        σ_g for g = {G.names[g]} is {cyclesOf(perm).some((c) => c.length > 1) ? cycleString(perm, names) : "the identity: g moves nothing"}. It sends {names(a)} to {names(perm[a])}. The orbit of {names(a)} is {`{${orbit.map(names).join(", ")}}`} and its stabiliser is {setName(G, stab)}: {orbit.length} · {stab.length} = 8. The kernel is {setName(G, kernel)}, so the action is {kernel.length === 1 ? "faithful" : "not faithful"}{orbits.length === 1 ? " and transitive" : `, with ${orbits.length} orbits`}.
+        σ<sub>g</sub> for g = {G.names[g]} is {cyclesOf(perm).some((c) => c.length > 1) ? cycleString(perm, names) : "the identity: g moves nothing"}. It sends {names(a)} to {names(perm[a])}. The orbit of {names(a)} is {`{${orbit.map(names).join(", ")}}`} and its stabiliser is {setName(G, stab)}: {orbit.length} · {stab.length} = 8. The kernel is {setName(G, kernel)}, so the action is {kernel.length === 1 ? "faithful" : "not faithful"}{orbits.length === 1 ? " and transitive" : `, with ${orbits.length} orbits`}.
       </Readout>
     </Viz>
   );

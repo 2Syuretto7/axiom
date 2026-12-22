@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, NumberField, Readout, Viz } from "./parts";
+import { Controls, NumberField, Readout, Viz } from "./parts";
+import { Pick } from "./gparts";
 import { up } from "./groups";
 
 type Mode = "sum" | "meet" | "product" | "radical";
@@ -31,9 +32,9 @@ export function IdealBars() {
   return (
     <Viz label="ideals of ℤ, prime by prime">
       <Controls>
-        <NumberField label="I = (m), m" value={m} min={1} max={5000} onChange={setM} />
-        <NumberField label="J = (n), n" value={n} min={1} max={5000} onChange={setN} />
-        <Choice label="Show" value={mode} onChange={setMode} options={[{ value: "sum", label: "I + J" }, { value: "meet", label: "I ∩ J" }, { value: "product", label: "IJ" }, { value: "radical", label: "rad I" }]} />
+        <NumberField label="m" value={m} min={1} max={5000} onChange={setM} />
+        <NumberField label="n" value={n} min={1} max={5000} onChange={setN} />
+        <Pick label="Show" value={mode} onChange={setMode} options={[{ value: "sum", label: "I + J" }, { value: "meet", label: "I ∩ J" }, { value: "product", label: "IJ" }, { value: "radical", label: "rad I" }]} />
       </Controls>
       <svg viewBox="0 0 400 216" width={400} height={216} role="img" aria-label={`Exponents of the primes in ${m}, ${n} and the result ${value}`}>
         <line x1={10} x2={390} y1={180} y2={180} stroke="currentColor" strokeOpacity={0.5} />
@@ -55,7 +56,7 @@ export function IdealBars() {
         })}
       </svg>
       <Readout>
-        Above each prime: its power in m, {mode === "radical" ? "" : "in n, "}and in the answer (bright). {mode === "sum" ? `A sum takes the smaller power, so I + J = (${text}) = (${value}), the gcd. ${value === 1 ? "I and J are comaximal." : ""}` : mode === "meet" ? `An intersection takes the larger power, so I ∩ J = (${text}) = (${value}), the lcm.` : mode === "product" ? `A product adds the powers, so IJ = (${text}) = (${value}). ${coprime ? "No prime is shared, so this is also I ∩ J." : "A shared prime makes IJ smaller than I ∩ J."}` : `A radical cuts each power down to 1, so rad I = (${text}) = (${value}).`} A bigger number means a smaller ideal.
+        I = ({m}) and J = ({n}). Above each prime: its power in m, {mode === "radical" ? "" : "in n, "}and in the answer (bright). {mode === "sum" ? `A sum takes the smaller power, so I + J = (${text}) = (${value}), the gcd. ${value === 1 ? "I and J are comaximal." : ""}` : mode === "meet" ? `An intersection takes the larger power, so I ∩ J = (${text}) = (${value}), the lcm.` : mode === "product" ? `A product adds the powers, so IJ = (${text}) = (${value}). ${coprime ? "No prime is shared, so this is also I ∩ J." : "A shared prime makes IJ smaller than I ∩ J."}` : `A radical cuts each power down to 1, so rad I = (${text}) = (${value}).`} A bigger number means a smaller ideal.
       </Readout>
     </Viz>
   );

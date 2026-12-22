@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { add, factorSmall, mul, red, rem, show } from "./gfp";
 import { up } from "./groups";
-import { r1 } from "./gparts";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { r1, Pick } from "./gparts";
+import { Controls, Readout, Viz } from "./parts";
 
 const F: Record<string, { p: number; f: number[] }> = {
   "𝔽₂, x³ + x + 1": { p: 2, f: [1, 1, 0, 1] },
@@ -50,8 +50,8 @@ export function QuotientPowers() {
   return (
     <Viz label="powers in F[x]/(f)">
       <Controls>
-        <Choice label="F and f" value={key} onChange={setKey} options={Object.keys(F).map((value) => ({ value, label: value }))} />
-        <Choice label="Powers of" value={base} onChange={setBase} options={Object.keys(BASE).filter((k) => p > 2 || k !== "α + 2").map((value) => ({ value, label: value }))} />
+        <Pick label="F and f" value={key} onChange={setKey} options={Object.keys(F).map((value) => ({ value, label: value }))} />
+        <Pick label="Powers of" value={base} onChange={setBase} options={Object.keys(BASE).filter((k) => p > 2 || k !== "α + 2").map((value) => ({ value, label: value }))} />
       </Controls>
       <svg viewBox="0 0 360 330" width={360} height={330} role="img" aria-label={`The powers of ${base}: ${powers.map(name).join(", ")}`}>
         {powers.map((_, i) => {
@@ -74,7 +74,7 @@ export function QuotientPowers() {
         })}
       </svg>
       <Readout>
-        K = F[x]/({show(f)}) has {p}{up(f.length - 1)} = {size} elements. {field ? `f is irreducible, so K is a field and its ${size - 1} non-zero elements form a cyclic group. ${base} has order ${n}${n === size - 1 ? ": it reaches every non-zero element, so it generates." : `, which divides ${size - 1}: it is not a generator. Try another.`}` : `f = ${fs.map((x) => `(${show(x.f)})${x.e > 1 ? up(x.e) : ""}`).join("")} is reducible, so K is not a field: (${name(g)})(${name(h)}) = 0 with neither factor 0. ${zero ? `The powers of ${base} run into 0: it is nilpotent.` : loop > 0 ? `The powers of ${base} never come back to 1, so ${base} is not a unit.` : `${base} is a unit of order ${n}, but the ${size - 1} non-zero elements are not all units.`}`} The rule is {base === "α" ? "" : `powers of ${base}, `}reduced by α{up(f.length - 1)} = {name(red(add([], f.slice(0, -1).map((x) => -x), p), p))}.
+        K = F[x]/({show(f)}) has {p}{up(f.length - 1)} = {size} elements. {field ? `f is irreducible, so K is a field and its ${size - 1} non-zero elements form a cyclic group. ${base} has order ${n}${n === size - 1 ? ": it reaches every non-zero element, so it generates." : `, which divides ${size - 1}: it is not a generator. Try another.`}` : `f = ${fs.map((x) => `(${show(x.f)})${x.e > 1 ? up(x.e) : ""}`).join("")} is reducible, so K is not a field: (${name(g)})(${name(h)}) = 0 with neither factor 0. ${zero ? `The powers of ${base} run into 0: it is nilpotent.` : loop > 0 ? `The powers of ${base} never come back to 1, so ${base} is not a unit.` : `${base} is a unit of order ${n}, but the ${size - 1} non-zero elements are not all units.`}`} Every power is worked out with one rule, α{up(f.length - 1)} = {name(red(add([], f.slice(0, -1).map((x) => -x), p), p))}.
       </Readout>
     </Viz>
   );

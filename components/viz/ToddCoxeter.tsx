@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { cycleString } from "./groups";
 import { enumerate, invert, trace } from "./cosetenum";
-import { Act } from "./gparts";
+import { Act, Pick } from "./gparts";
 
 const SETS: Record<string, { label: string; gens: string; rel: string[]; sub: string[]; end: string }> = {
   s3: { label: "x³, y², z², xyz; H = ⟨z⟩", gens: "xyz", rel: ["xxx", "yy", "zz", "xyz"], sub: ["z"], end: "z moves a coset, so |H| = 2 and |G| = 6: this is S₃." },
@@ -42,7 +42,7 @@ export function ToddCoxeter() {
   return (
     <Viz label="Todd–Coxeter, one step at a time">
       <Controls>
-        <Choice label="Relators and H" value={key} onChange={(v) => {
+        <Pick label="Relators and H" value={key} onChange={(v) => {
           setKey(v);
           setK(0);
         }} options={Object.entries(SETS).map(([value, s]) => ({ value, label: s.label }))} />
@@ -56,9 +56,9 @@ export function ToddCoxeter() {
           To the end
         </Act>
       </Controls>
+      <p className="gp-label">Where each generator sends each coset</p>
       <div className="gp-scroll">
         <table className="gp-table">
-          <caption className="gp-label">Where each generator sends each coset</caption>
           <thead>
             <tr>
               <th>coset</th>

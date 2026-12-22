@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type Group, type GroupKey, group, span } from "./groups";
-import { Elements, PickGroup, Row } from "./gparts";
+import { Elements, PickGroup, Row, Pick } from "./gparts";
 
 /** Relators as strings: capital letters are inverses. */
 const PRES: Record<string, { show: string; rel: string[]; text: string[]; name: string; order: number }> = {
@@ -38,7 +38,7 @@ export function RelationChecker() {
   return (
     <Viz label="which choices satisfy the relations?">
       <Controls>
-        <Choice label="Presentation" value={pres} onChange={setPres} options={Object.entries(PRES).map(([v, p]) => ({ value: v, label: p.show }))} />
+        <Pick label="Presentation" value={pres} onChange={setPres} options={Object.entries(PRES).map(([v, p]) => ({ value: v, label: p.show }))} />
         <PickGroup label="Target H" keys={KEYS} value={key} onChange={(k) => {
           setKey(k);
           setA(1);

@@ -80,7 +80,7 @@ export function PoleOrbits() {
         )}
       </svg>
       <Readout>
-        With r₁ = 2: 1/2 + 1/{a} + 1/{b} = {sum} must equal 1 + 2/N. {N ? `So N = ${N}, and the orbits of poles have ${N}/2 = ${N / 2}, ${N}/${a} = ${N / a} and ${N}/${b} = ${N / b} points. This is ${name}. ${solid ? `The orbits are the ${solid}.` : b === 2 ? "Its poles lie on three perpendicular axes." : `Two orbits lie round the equator, at the corners and edges of a regular ${b}-gon, and the third is the two ends of its axis.`}` : `It is not more than 1, so no N works. ${a === 3 && b === 6 || a === 4 && b === 4 ? "The sum is exactly 1: these are the rotations of a flat tiling, an infinite group." : ""}`}
+        With r₁ = 2: 1/2 + 1/{a} + 1/{b} = {sum} must equal 1 + 2/N. {N ? `So N = ${N}, and the orbits of poles have ${N}/2 = ${N / 2}, ${N}/${a} = ${N / a} and ${N}/${b} = ${N / b} points. This is ${name}. ${solid ? `The orbits are the ${solid}.` : b === 2 ? "Its poles lie on three perpendicular axes." : `Two orbits lie round the equator, at the corners and edge midpoints of a regular ${b}-gon, and the third is the two ends of its axis.`}` : `It is not more than 1, so no N works. ${a === 3 && b === 6 || a === 4 && b === 4 ? "The sum is exactly 1: these are the rotations of a flat tiling, an infinite group." : ""}`}
       </Readout>
     </Viz>
   );

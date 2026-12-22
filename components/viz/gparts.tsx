@@ -26,7 +26,8 @@ export const tap = (label: string, on: () => void, pressed?: boolean) => ({
 export const tint = (i: number, n: number, strength = 0.32) => `hsl(${Math.round(205 + (360 * i) / Math.max(n, 1)) % 360} 65% 52% / ${strength})`;
 
 export function PickGroup({ keys, value, onChange, label = "Group" }: { keys: GroupKey[]; value: GroupKey; onChange: (k: GroupKey) => void; label?: string }) {
-  return <Choice<GroupKey> label={label} value={value} onChange={onChange} options={keys.map((k) => ({ value: k, label: group(k).label }))} />;
+  const options = keys.map((k) => ({ value: k, label: group(k).label }));
+  return label === "Group" ? <Choice<GroupKey> label={label} value={value} onChange={onChange} options={options} /> : <Pick<GroupKey> label={label} value={value} onChange={onChange} options={options} />;
 }
 
 export function Act({ children, onClick, disabled, pressed, label }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; pressed?: boolean; label?: string }) {
@@ -34,6 +35,18 @@ export function Act({ children, onClick, disabled, pressed, label }: { children:
     <button type="button" className="viz-button" onClick={onClick} disabled={disabled} aria-pressed={pressed} aria-label={label}>
       {children}
     </button>
+  );
+}
+
+/** A choice with its name above it, for figures where the options do not say what they are for. */
+export function Pick<T extends string>(props: { label: string; options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="gp-row">
+      <p className="gp-label" aria-hidden>
+        {props.label}
+      </p>
+      <Choice {...props} />
+    </div>
   );
 }
 

@@ -71,7 +71,7 @@ export function SylowExplorer() {
         ))}
       </div>
       <Readout>
-        |{G.label}| = {G.n} = {G.n / m} · {m}, so a Sylow {p}-subgroup has order {G.n / m}; here it is a copy of {identify(asGroup(G, P))}. The theorem allows n{"₀₁₂₃₄₅₆₇"[p]} to be {allowed.join(" or ")}, and it is {S.length} = |G : N(P)| = {G.n}/{N.length}. {S.length === 1 ? `Being alone, P = ${P.length < 6 ? setName(G, P) : "P₁"} is normal.` : `Conjugating by x = ${G.names[x]}, from the selected P, permutes them as ${cycleString(perm)}: only P itself is sure to stay when x runs through P, and the rest move in packets of ${p}-power size, so n ≡ 1 modulo ${p}.`} Together they cover {covered} of the {G.n} elements.
+        |{G.label}| = {G.n} = {G.n / m} · {m}, so a Sylow {p}-subgroup has order {G.n / m}; here it is a copy of {identify(asGroup(G, P))}. The theorem allows n{"₀₁₂₃₄₅₆₇"[p]} to be {allowed.join(" or ")}, and it is {S.length} = |G : N(P)| = {G.n}/{N.length}. {S.length === 1 ? `Being alone, P = ${P.length < 6 ? setName(G, P) : "P₁"} is normal.` : `Conjugating by x = ${G.names[x]}, from the selected P, ${cycleString(perm) === "1" ? "leaves them all in place" : `permutes them as ${cycleString(perm)}`}: only P itself is sure to stay when x runs through P, and the rest move in packets of ${p}-power size, so n ≡ 1 modulo ${p}.`} Together they cover {covered} of the {G.n} elements.
       </Readout>
     </Viz>
   );

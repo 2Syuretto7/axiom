@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, cosets, group, same, setName, subName, subgroups } from "./groups";
-import { Elements, PickGroup, Row, tint } from "./gparts";
+import { Elements, PickGroup, Row, tint, Pick } from "./gparts";
 
 const KEYS: GroupKey[] = ["s3", "z12", "d8", "a4"];
 const first = (k: GroupKey) => subgroups(group(k)).findIndex((H) => H.length > 1);
@@ -48,7 +48,7 @@ export function CosetPartition() {
             setG(1);
           }}
         />
-        <Choice label="Subgroup H" value={String(h)} onChange={(v) => setH(Number(v))} options={S.map((K, i) => ({ value: String(i), label: K.length === G.n ? G.label : subName(G, K) }))} />
+        <Pick label="Subgroup H" value={String(h)} onChange={(v) => setH(Number(v))} options={S.map((K, i) => ({ value: String(i), label: K.length === G.n ? G.label : subName(G, K) }))} />
       </Controls>
       <Row label="G, coloured by left coset; tap g">
         <Elements G={G} label="G" pick={setG} on={(x) => x === g} colour={(x) => tint(left.findIndex((c) => c.includes(x)), left.length)} />

@@ -31,11 +31,14 @@ export function GaussianDivision() {
   return (
     <Viz label="dividing Gaussian integers">
       <Controls>
-        <Stepper label="α, real" value={a[0]} min={-15} max={15} onChange={(x) => set(0, 0, x)} />
-        <Stepper label="α, i" value={a[1]} min={-15} max={15} onChange={(x) => set(0, 1, x)} />
-        <Stepper label="β, real" value={b[0]} min={-15} max={15} onChange={(x) => set(1, 0, x)} />
-        <Stepper label="β, i" value={b[1]} min={-15} max={15} onChange={(x) => set(1, 1, x)} />
+        <Stepper label="a" value={a[0]} min={-15} max={15} onChange={(x) => set(0, 0, x)} />
+        <Stepper label="b" value={a[1]} min={-15} max={15} onChange={(x) => set(0, 1, x)} />
+        <Stepper label="c" value={b[0]} min={-15} max={15} onChange={(x) => set(1, 0, x)} />
+        <Stepper label="d" value={b[1]} min={-15} max={15} onChange={(x) => set(1, 1, x)} />
       </Controls>
+      <p className="mono-line">
+        α = a + bi = {i(a)}, β = c + di = {i(b)}
+      </p>
       <svg viewBox="0 0 360 340" width={360} height={340} role="img" aria-label={`Multiples of ${i(b)} round ${i(a)}`}>
         {N > 0 &&
           Array.from({ length: 81 }, (_, k) => {

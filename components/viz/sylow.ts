@@ -1,3 +1,5 @@
+import { low } from "./groups";
+
 /** Arithmetic of Sylow's theorems for a hypothetical simple group of order n. */
 export type Prime = { p: number; a: number; m: number; options: number[] };
 export function sylowData(n: number): Prime[] {
@@ -32,13 +34,13 @@ export function verdict(n: number): Verdict {
     return a === 1 ? { tool: "prime", text: `${n} is prime, so the group is cyclic, and it is simple.`, left: data } : { tool: "power", text: `${n} is a power of ${p}, so the centre is a non-trivial normal subgroup.`, left: data };
   }
   const alone = data.find((d) => d.options.length === 1);
-  if (alone) return { tool: "alone", text: `n for p = ${alone.p} can only be 1, so the Sylow ${alone.p}-subgroup is normal.`, left: data };
+  if (alone) return { tool: "alone", text: `n${low(alone.p)} can only be 1, so the Sylow ${alone.p}-subgroup is normal.`, left: data };
   if (n % 4 === 2) return { tool: "odd", text: `${n} is twice an odd number, so there is a normal subgroup of index 2.`, left: data };
   const left = data.map((d) => ({ ...d, options: d.options.filter((k) => k > 1 && fits(n, k)) }));
   const stuck = left.find((d) => !d.options.length);
   if (stuck) {
     const tried = data.find((d) => d.p === stuck.p)!.options.filter((k) => k > 1);
-    return { tool: "index", text: `A simple group would have ${tried.join(" or ")} Sylow ${stuck.p}-subgroups and so embed in A${tried.length > 1 ? " of that degree" : ` of degree ${tried[0]}`}, but ${n} does not divide ${tried.length > 1 ? "k!/2 for those k" : `${tried[0]}!/2`}.`, left };
+    return { tool: "index", text: `A simple group would have ${tried.join(" or ")} Sylow ${stuck.p}-subgroups and so embed in A${tried.length > 1 ? "ₖ for one of those k" : low(tried[0])}, but ${n} does not divide ${tried.length > 1 ? "k!/2 for those k" : `${tried[0]}!/2`}.`, left };
   }
   const primes = left.filter((d) => d.a === 1);
   const used = primes.map((d) => ({ p: d.p, k: Math.min(...d.options) }));

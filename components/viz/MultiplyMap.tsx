@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type RingKey, ring } from "./rings";
-import { r1, tap } from "./gparts";
+import { r1, tap, Pick } from "./gparts";
 
 const KEYS: RingKey[] = ["z7", "z6", "z8", "z9", "f4", "dual", "f9"];
 
@@ -25,11 +25,11 @@ export function MultiplyMap() {
   return (
     <Viz label="multiplying the whole ring by a">
       <Controls>
-        <Choice label="Ring" value={key} onChange={(k) => {
+        <Pick label="Ring" value={key} onChange={(k) => {
           setKey(k);
           setSel(3);
         }} options={KEYS.map((k) => ({ value: k, label: ring(k).label }))} />
-        <Choice label="a" value={String(a)} onChange={(v) => setSel(Number(v))} options={R.names.slice(1).map((n, i) => ({ value: String(i + 1), label: n }))} />
+        <Pick label="a" value={String(a)} onChange={(v) => setSel(Number(v))} options={R.names.slice(1).map((n, i) => ({ value: String(i + 1), label: n }))} />
       </Controls>
       <svg viewBox="0 0 480 230" width={480} height={230} role="img" aria-label={`The map x to ${R.names[a]}x on ${R.label}`}>
         {f.map((y, x) => (

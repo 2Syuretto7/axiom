@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { centre, gcd, semidirect } from "./groups";
-import { tint } from "./gparts";
+import { tint, Pick } from "./gparts";
 
 const CASES: Record<string, [number, number]> = { "15 and 2": [15, 2], "7 and 3": [7, 3], "13 and 4": [13, 4], "3 and 4": [3, 4], "5 and 3": [5, 3], "8 and 2": [8, 2] };
 const NAME: Record<string, Record<number, string>> = {
@@ -32,7 +32,7 @@ export function TwistTable() {
   return (
     <Viz label="all the ways to twist">
       <Controls>
-        <Choice label="n and m" value={key} onChange={setKey} options={Object.keys(CASES).map((value) => ({ value, label: value }))} />
+        <Pick label="n and m" value={key} onChange={setKey} options={Object.keys(CASES).map((value) => ({ value, label: value }))} />
       </Controls>
       <div className="gp-chips" role="group" aria-label={`The units modulo ${n}`}>
         {units.map((x) => (
@@ -64,7 +64,7 @@ export function TwistTable() {
         </table>
       </div>
       <Readout>
-        In Z/{n} ⋊ Z/{m} the generator y must act as x ↦ ax with a a unit and aᵐ = 1, so {good.length} of the {units.length} units modulo {n} will do. {a === 1 ? "a = 1 is the trivial action, the direct product." : `For a = ${a} the centre has order ${Z}.`} {twins.length ? `a = ${twins.join(" and ")} has the same image {${image(a).join(", ")}}, so it gives an isomorphic group: only the choice of generator y changes.` : ""} {images.length === good.length ? `The ${good.length === 1 ? "one choice gives one group" : `${good.length} images are all different`}${good.length === 1 ? "" : ", and the groups are too"}.` : `Same colour, same group: ${images.length} groups in all.`}
+        In Z/{n} ⋊ Z/{m} the generator y must act as multiplication by a unit a, and yᵐ = 1 makes aᵐ = 1, so {good.length} of the {units.length} units modulo {n} will do. {a === 1 ? "a = 1 is the trivial action, the direct product." : `For a = ${a} the centre has order ${Z}.`} {twins.length ? `a = ${twins.join(" and ")} has the same image {${image(a).join(", ")}}, so it gives an isomorphic group: only the choice of generator y changes.` : ""} {images.length === good.length ? `The ${good.length === 1 ? "one choice gives one group" : `${good.length} images are all different`}${good.length === 1 ? "" : ", and the groups are too"}.` : `Same colour, same group: ${images.length} groups in all.`}
       </Readout>
     </Viz>
   );

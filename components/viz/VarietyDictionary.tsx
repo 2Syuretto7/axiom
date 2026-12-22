@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { signed } from "./quadratic";
-import { r1 } from "./gparts";
-import { Choice, Controls, Readout, Stepper, Viz } from "./parts";
+import { r1, Pick } from "./gparts";
+import { Controls, Readout, Stepper, Viz } from "./parts";
 
 const C: Record<string, { label: string; at: (x: number, y: number) => number }> = {
   par: { label: "y − x²", at: (x, y) => y - x * x },
@@ -51,8 +51,8 @@ export function VarietyDictionary() {
   return (
     <Viz label="ideals and the points where they vanish">
       <Controls>
-        <Choice label="f" value={f} onChange={setF} options={opts} />
-        <Choice label="g" value={g} onChange={setG} options={opts} />
+        <Pick label="f" value={f} onChange={setF} options={opts} />
+        <Pick label="g" value={g} onChange={setG} options={opts} />
       </Controls>
       <svg viewBox="0 0 350 350" width={350} height={350} role="img" aria-label={`The real points of ${C[f].label} = 0 and ${C[g].label} = 0`}>
         <path d="M0 175H350M175 0V350" stroke="currentColor" strokeOpacity={0.3} />
@@ -65,7 +65,7 @@ export function VarietyDictionary() {
         <Stepper label="a₂" value={b} min={-3} max={3} step={0.5} onChange={setB} format={num} />
       </Controls>
       <Readout>
-        At the point a = ({num(a)}, {num(b)}): f = {num(u)}, g = {num(v)}, fg = {num(u * v)}. {near(u) && near(v) ? "Both vanish, so a is in V(f) ∩ V(g) = V((f) + (g)): M_a contains both f and g." : near(u) || near(v) ? "One vanishes, so fg does, and a is in V(f) ∪ V(g) = V(fg). It is not in V(f, g), as the other is not 0 there." : "Neither vanishes, so fg does not either: a is outside V(fg)."} {f === "none" || g === "none" ? "x² + 1 has no real points at all, so it draws nothing. Over ℂ its variety is the two lines x = ±i: that is why the dictionary needs ℂ." : `The picture shows only the real points; ${(f === "par" && g === "hyp") || (f === "hyp" && g === "par") ? "over ℂ these curves meet at three points, x³ = 1." : "the theorems are about points over ℂ."}`}
+        At the point a = ({num(a)}, {num(b)}): f = {num(u)}, g = {num(v)}, fg = {num(u * v)}. {near(u) && near(v) ? "Both vanish, so a is in V(f) ∩ V(g) = V((f) + (g)): the maximal ideal of a contains both f and g." : near(u) || near(v) ? "One vanishes, so fg does, and a is in V(f) ∪ V(g) = V(fg). It is not in V(f, g), as the other is not 0 there." : "Neither vanishes, so fg does not either: a is outside V(fg)."} {f === "none" || g === "none" ? "x² + 1 has no real points at all, so it draws nothing. Over ℂ its variety is the two lines x = ±i: that is why the dictionary needs ℂ." : `The picture shows only the real points; ${(f === "par" && g === "hyp") || (f === "hyp" && g === "par") ? "over ℂ these curves meet at three points, x³ = 1." : "the theorems are about points over ℂ."}`}
       </Readout>
     </Viz>
   );

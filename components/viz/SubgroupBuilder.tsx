@@ -43,7 +43,7 @@ export function SubgroupBuilder() {
           ? "H is empty, so it fails condition 1 at once."
           : bad
             ? `Not a subgroup. Take x = ${G.names[bad[0]]} and y = ${G.names[bad[1]]}: then ${key === "z12" ? "x − y" : "xy⁻¹"} = ${G.names[missing!]} (red) is not in H.`
-            : `H = ${setName(G, H)} passes: all ${H.length * H.length} of the ${key === "z12" ? "differences x − y" : "products xy⁻¹"} stay inside. It is a subgroup of order ${H.length}, and ${H.length} divides ${G.n}.`}{" "}
+            : `H = ${setName(G, H)} passes: ${H.length === 1 ? "the only" : `all ${H.length * H.length} of the`} ${key === "z12" ? "difference" : "product"}${H.length === 1 ? "" : "s"} ${key === "z12" ? "x − y" : "xy⁻¹"} ${H.length === 1 ? "stays" : "stay"} inside. It is a subgroup of order ${H.length}, and ${H.length} divides ${G.n}.`}{" "}
         Challenge: how few elements can you tap before “Close it up” gives the whole group?
       </Readout>
     </Viz>

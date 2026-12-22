@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { type Z2, show, times } from "./quadratic";
-import { r1, tint } from "./gparts";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { r1, tint, Pick } from "./gparts";
+import { Controls, Readout, Viz } from "./parts";
 
 /** Subgroups of ℤ[i] by a basis, with a function that numbers their cosets. */
 const S: Record<string, { label: string; basis: Z2[]; ideal: boolean; coset: (z: Z2) => number }> = {
@@ -34,9 +34,9 @@ export function CosetProduct() {
   return (
     <Viz label="does the product of cosets make sense?">
       <Controls>
-        <Choice label="I" value={key} onChange={setKey} options={Object.entries(S).map(([value, s]) => ({ value, label: s.label }))} />
-        <Choice label="a" value={i} onChange={setI} options={names} />
-        <Choice label="b" value={j} onChange={setJ} options={names} />
+        <Pick label="I" value={key} onChange={setKey} options={Object.entries(S).map(([value, s]) => ({ value, label: s.label }))} />
+        <Pick label="a" value={i} onChange={setI} options={names} />
+        <Pick label="b" value={j} onChange={setJ} options={names} />
       </Controls>
       <svg viewBox="0 0 340 340" width={340} height={340} role="img" aria-label="The Gaussian integers coloured by coset, with the products marked">
         {Array.from({ length: 169 }, (_, k) => {

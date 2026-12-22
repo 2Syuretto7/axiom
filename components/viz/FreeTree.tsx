@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, cycleString, group, up } from "./groups";
-import { Act, r1 } from "./gparts";
+import { Act, r1, Pick } from "./gparts";
 
 type L = "x" | "X" | "y" | "Y";
 const DIR: Record<L, [number, number]> = { x: [1, 0], X: [-1, 0], y: [0, -1], Y: [0, 1] };
@@ -75,7 +75,7 @@ export function FreeTree() {
         </Act>
       </Controls>
       <Controls>
-        <Choice label="Send x and y to" value={to} onChange={setTo} options={[{ value: "s3", label: "(1 2 3) and (1 2) in S₃" }, { value: "z2", label: "(1, 0) and (0, 1) in ℤ²" }]} />
+        <Pick label="Send x and y to" value={to} onChange={setTo} options={[{ value: "s3", label: "(1 2 3) and (1 2) in S₃" }, { value: "z2", label: "(1, 0) and (0, 1) in ℤ²" }]} />
       </Controls>
       <svg viewBox="0 0 360 360" width={360} height={360} role="img" aria-label={`The tree of reduced words, with the walker at ${show(r)}`}>
         {BRANCHES.map(({ d, line: [x1, y1, x2, y2] }, i) => (

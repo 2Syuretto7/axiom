@@ -7,7 +7,7 @@ import { Act, r1, tap } from "./gparts";
 
 const KIND: Record<string, { n: number; m: number; a: number; name: string }> = {
   d10: { n: 5, m: 2, a: 4, name: "D₁₀" },
-  f21: { n: 7, m: 3, a: 2, name: "the non-abelian group of order 21" },
+  f21: { n: 7, m: 3, a: 2, name: "Z₇ ⋊ Z₃, which is not abelian" },
   dic: { n: 3, m: 4, a: 2, name: "Z₃ ⋊ Z₄" },
   hol: { n: 5, m: 4, a: 2, name: "Hol(Z₅), all maps t ↦ ut + b" },
   pro: { n: 7, m: 3, a: 1, name: "Z₇ × Z₃" },
@@ -74,7 +74,7 @@ export function TwistWalk() {
         })}
       </svg>
       <Readout>
-        You are at {mark(h, k)}. Ring k holds the elements xʰyᵏ, k = 0 being the inside one, and y moves out one ring (dashed, and from the last ring back to the first). Since yx = x{a === 1 ? "" : a === 2 ? "²" : "⁴"}y, multiplying by x on ring k moves round by {a}ᵏ: here {speed(k)} at a time. {a === 1 ? "All rings turn alike, so x and y commute: this is the direct product." : `So y then x lands at ${mark(a % n, 1)}, while x then y lands at ${mark(1, 1)}.`} The group is {name}, of order {n * m}{gcd(a, n) === 1 && a > 1 ? `, and it needs ${a}${m > 1 ? ["", "", "²", "³", "⁴"][m] : ""} ≡ 1 mod ${n} so that the rings close up` : ""}.
+        You are at {mark(h, k)}. Ring k holds the elements xʰyᵏ, k = 0 being the inside one, and y moves out one ring (dashed, and from the last ring back to the first). Since yx = x{a === 1 ? "" : a === 2 ? "²" : "⁴"}y, multiplying by x on ring k moves round by {a}ᵏ: here {speed(k)} at a time. {a === 1 ? "All rings turn alike, so x and y commute: this is the direct product." : `So y then x lands at ${mark(a % n, 1)}, while x then y lands at ${mark(1, 1)}.`} This is {name}, with {n * m} elements{gcd(a, n) === 1 && a > 1 ? `, and we need ${a}${m > 1 ? ["", "", "²", "³", "⁴"][m] : ""} ≡ 1 mod ${n} so that the rings close up` : ""}.
       </Readout>
     </Viz>
   );

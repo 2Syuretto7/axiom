@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const lessons = path.join(process.cwd(), "content", "lessons");
 const registry = readFileSync(path.join(process.cwd(), "components", "viz", "index.tsx"), "utf8");
-const known = new Set([...registry.matchAll(/^ {2}"?([a-z-]+)"?: \w+,$/gm)].map((m) => m[1]));
+const known = new Set([...registry.matchAll(/^ {2}"?([a-z0-9-]+)"?: \w+,$/gm)].map((m) => m[1]));
 
 describe("visualisations in lessons", () => {
   it("are all registered, so that none is left out of a page", () => {

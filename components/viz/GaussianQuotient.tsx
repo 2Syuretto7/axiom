@@ -68,7 +68,7 @@ export function GaussianQuotient() {
           ? "Killing 0 changes nothing: the quotient is ℤ[i]."
           : `The multiples of ${show([a, b], "i")} are the corners of a square tiling, and a tile has area ${a}² + ${b < 0 ? `(${show([b, 0], "i")})` : b}² = ${N}. So ℤ[i]/(${show([a, b], "i")}) has ${N} ${N === 1 ? "element" : "elements"}. ${
               N === 1 ? "The generator is a unit, so the quotient is the zero ring." : r !== undefined ? `Here a and b are coprime, and i becomes ${r}, since ${r}² ≡ −1 mod ${N}. The label x + ${r}y mod ${N} is an isomorphism with ℤ/${N}${prime ? ", a field" : ""}.` : inert === 3 ? "The quotient is a field with 9 elements: 3 stays prime in ℤ[i]." : `Here a and b have the common factor ${g}, and the quotient is not ℤ/${N}: adding any element ${N / g} times already gives 0.`
-            } The dark points are the class of ${show(sel, "i")}.`}
+            } The ringed points are the class of ${show(sel, "i")}.`}
       </Readout>
     </Viz>
   );

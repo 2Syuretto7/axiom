@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { gcd } from "./groups";
+import { gcd, up } from "./groups";
 import { evalPoly, polyString } from "./poly";
 import { r1 } from "./gparts";
 import { Controls, Readout, Stepper, Viz } from "./parts";
@@ -34,8 +34,8 @@ export function WedderburnCircle() {
   return (
     <Viz label="why n must be 1">
       <Controls>
-        <Stepper label="q, the size of the centre" value={q} min={2} max={9} onChange={setQ} />
-        <Stepper label="n, the dimension" value={n} min={1} max={12} onChange={setN} />
+        <Stepper label="q" value={q} min={2} max={9} onChange={setQ} />
+        <Stepper label="n" value={n} min={1} max={12} onChange={setN} />
       </Controls>
       <svg viewBox="0 0 290 260" width={290} height={260} role="img" aria-label={`The primitive roots of order ${n} on the unit circle, and the point ${q}`}>
         <line x1={0} x2={290} y1={cy} y2={cy} stroke="currentColor" strokeOpacity={0.3} />
@@ -56,7 +56,8 @@ export function WedderburnCircle() {
         </text>
       </svg>
       <Readout>
-        Φ<sub>{n}</sub>(x) = {polyString(PHI[n])}, so Φ<sub>{n}</sub>({q}) = {value}, the product of the {roots.length === 1 ? "one distance" : `${roots.length} distances`} drawn from {q}. {n === 1 ? "With n = 1 the division ring is its own centre, and there is no contradiction: it is a field." : `The class equation of a division ring with ${q}${n > 1 ? `^${n}` : ""} elements would be ${q ** n - 1} = ${q - 1} + terms (${q}^${n} − 1)/(${q}^d − 1) with d in {${ds.join(", ")}}, each term being one of ${ds.map((d) => (q ** n - 1) / (q ** d - 1)).join(", ")}. All of them are multiples of ${value}, so ${value} would divide ${q - 1}. But each blue line is longer than the red one, of length ${q - 1}, so ${value} > ${q - 1}. No such ring exists.`}
+        The centre has {q} elements, and the ring has dimension {n} over it.{" "}
+        Φ<sub>{n}</sub>(x) = {polyString(PHI[n])}, so Φ<sub>{n}</sub>({q}) = {value}, the product of the {roots.length === 1 ? "one distance" : `${roots.length} distances`} drawn from {q}. {n === 1 ? "With n = 1 the division ring is its own centre, and there is no contradiction: it is a field." : `The class equation of a division ring with ${q}${up(n)} elements would be ${q ** n - 1} = ${q - 1} + terms (${q}${up(n)} − 1)/(${q}ᵈ − 1) with d in {${ds.join(", ")}}, each term being one of ${ds.map((d) => (q ** n - 1) / (q ** d - 1)).join(", ")}. All of them are multiples of ${value}, so ${value} would divide ${q - 1}. But each blue line is longer than the red one, of length ${q - 1}, so ${value} > ${q - 1}. No such ring exists.`}
       </Readout>
     </Viz>
   );

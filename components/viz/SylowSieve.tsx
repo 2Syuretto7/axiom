@@ -15,7 +15,7 @@ export function SylowSieve({ start = "30" }: Record<string, string>) {
   return (
     <Viz label="could a group of this order be simple?">
       <Controls>
-        <NumberField label="order n" value={n} min={2} max={2000} onChange={setN} />
+        <NumberField label="order" value={n} min={2} max={2000} onChange={setN} />
         <div className="gp-chips">
           {TRY.map((x) => (
             <Act key={x} onClick={() => setN(x)} pressed={x === n}>

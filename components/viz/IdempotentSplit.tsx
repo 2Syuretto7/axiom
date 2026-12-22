@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { gcd } from "./groups";
-import { tint } from "./gparts";
+import { tint, Pick } from "./gparts";
 
 /** Artin 11.6.2: an idempotent e cuts ℤ/n into Re × Re′. */
 export function IdempotentSplit() {
@@ -21,8 +21,8 @@ export function IdempotentSplit() {
   return (
     <Viz label="cutting a ring with an idempotent">
       <Controls>
-        <Choice label="Ring ℤ/n, n" value={n} onChange={setN} options={["6", "8", "12", "15", "30"].map((value) => ({ value, label: value }))} />
-        <Choice label="Idempotent e" value={String(e)} onChange={(v) => setSel(Number(v))} options={E.map((v) => ({ value: String(v), label: String(v) }))} />
+        <Pick label="Ring ℤ/n, n" value={n} onChange={setN} options={["6", "8", "12", "15", "30"].map((value) => ({ value, label: value }))} />
+        <Pick label="Idempotent e" value={String(e)} onChange={(v) => setSel(Number(v))} options={E.map((v) => ({ value: String(v), label: String(v) }))} />
       </Controls>
       <div className="gp-scroll">
         <table className="gp-table">
@@ -56,7 +56,7 @@ export function IdempotentSplit() {
         </table>
       </div>
       <Readout>
-        e = {e}: e² = {e * e} ≡ {e}, and e′ = 1 − e = {f}. The columns are Re = {`{${A.join(", ")}}`} and the rows Re′ = {`{${B.join(", ")}}`}. Every r is in exactly one cell: {x} = {x}e + {x}e′ = {(x * e) % m} + {(x * f) % m}. {e === 0 || e === 1 ? "This e is trivial, so one factor is 0 and nothing is cut." : `So ℤ/${m} ≅ ℤ/${p} × ℤ/${q}, and e plays the part of (1, 0).`} {E.length === 2 ? `ℤ/${m} has no idempotents but 0 and 1, so it cannot be cut: ${m} is a power of one prime.` : `There are ${E.length} idempotents, 2 for each of the ${Math.log2(E.length)} primes dividing ${m}, multiplied together.`}
+        e = {e}: e² = {e * e} ≡ {e}, and e′ = 1 − e = {f}. The columns are Re = {`{${A.join(", ")}}`} and the rows Re′ = {`{${B.join(", ")}}`}. Every r is in exactly one cell: {x} = {x}e + {x}e′ = {(x * e) % m} + {(x * f) % m}. {e === 0 || e === 1 ? "This e is trivial, so one factor is 0 and nothing is cut." : `So ℤ/${m} ≅ ℤ/${p} × ℤ/${q}, and e plays the part of (1, 0).`} {E.length === 2 ? `ℤ/${m} has no idempotents but 0 and 1, so it cannot be cut: ${m} is a power of one prime.` : `There are ${E.length} idempotents: a choice of 0 or 1 at each of the ${Math.log2(E.length)} primes dividing ${m}.`}
       </Readout>
     </Viz>
   );

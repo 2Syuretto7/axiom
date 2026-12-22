@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Stepper, Viz, gcd } from "./parts";
+import { Controls, Readout, Stepper, Viz, gcd } from "./parts";
+import { Pick } from "./gparts";
 
 
 const INK = ["var(--canvas)", "var(--link)", "var(--error)"];
@@ -46,9 +47,9 @@ export function NecklaceCount() {
   return (
     <Viz label="necklaces up to symmetry">
       <Controls>
-        <Stepper label="beads n" value={n} min={3} max={7} onChange={setN} />
-        <Choice label="Colours" value={kk} onChange={setK} options={[{ value: "2", label: "2" }, { value: "3", label: "3" }]} />
-        <Choice label="Turning over" value={flips} onChange={setFlips} options={[{ value: "no", label: "not allowed" }, { value: "yes", label: "allowed" }]} />
+        <Stepper label="beads" value={n} min={3} max={7} onChange={setN} />
+        <Pick label="Colours" value={kk} onChange={setK} options={[{ value: "2", label: "2" }, { value: "3", label: "3" }]} />
+        <Pick label="Turning over" value={flips} onChange={setFlips} options={[{ value: "no", label: "not allowed" }, { value: "yes", label: "allowed" }]} />
       </Controls>
       <div className="gp-chips" role="group" aria-label="The symmetries and how many colourings each fixes">
         {elements.map((h) => (

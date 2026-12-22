@@ -69,7 +69,7 @@ export function McKayTuples() {
       </div>
       <Readout>
         {alone ? `This tuple is constant: ${G.names[t[0]]}, multiplied by itself ${P} times, is ${G.names[0]}. It is a family on its own.` : `Turning gives ${P} different tuples, and each has product ${G.names[0]}.`} There are {G.n}
-        {P === 3 ? "²" : ""} = {tuples.length} tuples in all, and {tuples.length} = {single.length} + {P} · {full}. {divides ? `${P} divides ${G.n}, so ${P} divides ${single.length}. The constant tuple of the identity is one, so there must be more: ${single.length - 1} ${single.length === 2 ? "element" : "elements"} of order ${P}.` : `${P} does not divide ${G.n}, so the argument says nothing, and indeed there is no element of order ${P}.`}
+        {P === 3 ? `² = ${tuples.length}` : ""} tuples in all, and {tuples.length} = {single.length} + {P} · {full}. {divides ? `${P} divides ${G.n}, so ${P} divides ${single.length}. The constant tuple of the identity is one, so there must be more: ${single.length - 1} ${single.length === 2 ? "element" : "elements"} of order ${P}.` : `${P} does not divide ${G.n}, so the argument says nothing, and indeed there is no element of order ${P}.`}
       </Readout>
     </Viz>
   );

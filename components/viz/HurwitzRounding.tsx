@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import { Act } from "./gparts";
-import { Controls, Readout, Stepper, Viz } from "./parts";
+import { Controls, Readout, Stepper, Viz, gcd } from "./parts";
 
 const eighth = (v: number) => {
   const s = v < 0 ? "−" : "";
   const [n, m] = [Math.floor(Math.abs(v) / 8), Math.abs(v) % 8];
   return `${s}${n || !m ? n : ""}${["", "⅛", "¼", "⅜", "½", "⅝", "¾", "⅞"][m]}`;
+};
+/** k/64 in lowest terms. */
+const part = (x: number) => {
+  const k = Math.round(x * 64);
+  const g = gcd(k, 64);
+  return k % 64 ? `${k / g}/${64 / g}` : String(k / 64);
 };
 const sum = (v: number[]) => v.reduce((s, x) => s + x * x, 0);
 
@@ -23,7 +29,7 @@ export function HurwitzRounding() {
   const bar = (y: number, v: number[], total: number, name: string, tone: string) => (
     <g>
       <text x={8} y={y - 8} fontSize={13} fill="currentColor">
-        {name}: ({v.map(eighth).join(", ")}), N = {total}
+        {name}: ({v.map(eighth).join(", ")}), N = {part(total)}
       </text>
       {d(v).map((t, i, all) => {
         const before = all.slice(0, i).reduce((s, w) => s + w * w, 0) / 64;
@@ -45,7 +51,7 @@ export function HurwitzRounding() {
         <Act onClick={() => setX([3, 11, -6, 9])}>Another</Act>
       </Controls>
       <svg viewBox="0 0 360 150" width={360} height={150} role="img" aria-label={`Squared distances ${a} and ${b}`}>
-        <line x1={168} x2={168} y1={14} y2={138} stroke="currentColor" strokeOpacity={0.5} strokeDasharray="4 4" />
+        <path d="M168 34V64M168 96V138" stroke="currentColor" strokeOpacity={0.6} strokeDasharray="4 4" />
         <line x1={328} x2={328} y1={14} y2={138} stroke="var(--error)" strokeWidth={2} />
         {bar(36, whole, a, "nearest integers", a <= b ? "var(--link)" : "currentColor")}
         {bar(98, half, b, "nearest halves", b < a ? "var(--link)" : "currentColor")}
@@ -57,7 +63,7 @@ export function HurwitzRounding() {
         </text>
       </svg>
       <Readout>
-        Each bar adds up four squares, one for each coordinate, to give the norm of the error. Rounding to whole numbers leaves {a}{a === 1 ? ": not less than 1, so division with remainder fails there" : ""}. Rounding to halves leaves {b}. The Hurwitz ring has both, and takes the better: {best}. {best === 0.5 ? "This is as bad as it gets." : "It never exceeds ½."} In each coordinate the two errors add up to ½, so their squares add up to at most ¼, and the two bars together never pass 1.
+        Each bar adds up four squares, one for each coordinate, to give the norm of the error. Rounding to whole numbers leaves {part(a)}{a === 1 ? ": not less than 1, so division with remainder fails there" : ""}. Rounding to halves leaves {part(b)}. The Hurwitz ring has both, and takes the better: {part(best)}. {best === 0.5 ? "This is as bad as it gets." : "It never exceeds ½."} In each coordinate the two errors add up to ½, so their squares add up to at most ¼, and the two bars together never pass 1.
       </Readout>
     </Viz>
   );

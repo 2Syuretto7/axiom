@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type Perm, compose, cycleString, cyclesOf, inverse } from "./groups";
-import { Act } from "./gparts";
+import { Act, Pick } from "./gparts";
 
 const N = 7;
 const perm = (...cs: number[][]): Perm => {
@@ -32,7 +32,7 @@ export function ThreeCycleHunt() {
   return (
     <Viz label="hunt the 3-cycle">
       <Controls>
-        <Choice label="σ in the normal subgroup N of A₇" value={key} onChange={(k) => {
+        <Pick label="σ in the normal subgroup N of A₇" value={key} onChange={(k) => {
           setKey(k);
           setLine([]);
         }} options={Object.keys(START).map((value) => ({ value, label: value }))} />

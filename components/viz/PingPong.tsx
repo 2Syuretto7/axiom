@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Controls, Readout, Viz } from "./parts";
 import { up } from "./groups";
+import { signed } from "./quadratic";
 import { Act, r1 } from "./gparts";
 
 type M = [number, number, number, number];
@@ -60,7 +61,7 @@ export function PingPong() {
         <circle cx={dir([x, y])[0]} cy={dir([x, y])[1]} r={8} fill={inX ? "var(--link)" : "var(--error)"} />
       </svg>
       <Readout>
-        The word {word} is the matrix with rows ({M[0]}, {M[1]}) and ({M[2]}, {M[3]}), and it sends (1, 3) to ({x}, {y}), in {inX ? "X, where |x| > |y|" : "Y, where |x| < |y|"}. The picture shows only the direction of the point. {w.length ? (last[0] === "A" ? "The last letter was a power of A, so the point must be in X." : "The last letter was a power of B, so the point must be in Y.") : "Press A first: it throws the point from Y into X."} {w.length && M.join() !== "1,0,0,1" ? "This reduced word is not the identity, and no reduced word but the empty one ever is." : ""}
+        The word {word} is the matrix with rows ({signed(M[0])}, {signed(M[1])}) and ({signed(M[2])}, {signed(M[3])}), and it sends (1, 3) to ({signed(x)}, {signed(y)}), in {inX ? "X, where |x| > |y|" : "Y, where |x| < |y|"}. The picture shows only the direction of the point. {w.length ? (last[0] === "A" ? "The last letter was a power of A, so the point must be in X." : "The last letter was a power of B, so the point must be in Y.") : "Press A first: it throws the point from Y into X."} {w.length && M.join() !== "1,0,0,1" ? "This reduced word is not the identity, and no reduced word but the empty one ever is." : ""}
       </Readout>
     </Viz>
   );

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Stepper, Viz } from "./parts";
+import { Controls, Readout, Stepper, Viz } from "./parts";
 import { type M3, type V3, apply, index, look, near, rotation, rotationGroup } from "./spin";
-import { Act, r1, tap } from "./gparts";
+import { Act, r1, tap, Pick } from "./gparts";
 
 const Q = Math.PI / 2;
 const CUBE: M3[] = rotationGroup([rotation([0, 0, 1], Q), rotation([1, 0, 0], Q)]);
@@ -46,7 +46,7 @@ export function CubeOrbits() {
   return (
     <Viz label="orbit times stabiliser on a cube">
       <Controls>
-        <Choice<Kind> label="The rotations act on the" value={kind} onChange={(k) => {
+        <Pick<Kind> label="The rotations act on the" value={kind} onChange={(k) => {
           setKind(k);
           setSel(0);
           setStep(0);

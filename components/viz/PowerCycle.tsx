@@ -31,7 +31,7 @@ export function PowerCycle() {
             setX(1);
           }}
         />
-        <Stepper label="exponent m" value={m} min={-24} max={24} onChange={setM} />
+        <Stepper label="exponent" value={m} min={-24} max={24} onChange={setM} />
       </Controls>
       <Row label={`Choose x in ${G.label}`}>
         <Elements G={G} label="x" pick={setX} on={(g) => g === x} />
@@ -58,7 +58,7 @@ export function PowerCycle() {
         </text>
       </svg>
       <Readout>
-        x = {G.names[x]} has order {n}. {key === "z12" ? "The operation is +, so the m-th power means m copies added. " : ""}Divide: {m} = {laps} · {n} + {at}, so x{up(m)} = {at === 0 ? `${G.names[0]}, after whole laps only` : `x${up(at)} = ${G.names[powers[at]]}`}. {at === 0 ? `That happens exactly when ${n} divides m.` : `It is ${G.names[0]} only when ${n} divides m.`}
+        x = {G.names[x]} has order {n}. {key === "z12" ? "The operation is +, so the m-th power means m copies added. " : ""}Divide: {m} = {laps} · {n} + {at}, so x{up(m)} = {at === 0 ? `${G.names[0]}, after whole laps only` : `x${up(at)} = ${G.names[powers[at]]}`}. {at === 0 ? `That happens exactly when ${n} divides the exponent.` : `It is ${G.names[0]} only when ${n} divides the exponent.`}
       </Readout>
     </Viz>
   );

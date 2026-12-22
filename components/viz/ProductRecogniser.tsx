@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, asGroup, group, identify, isNormal, meet, setProduct, subName, subgroups } from "./groups";
-import { PickGroup } from "./gparts";
+import { PickGroup, Pick } from "./gparts";
 
 const KEYS: GroupKey[] = ["d12", "z12", "s3", "d8", "a4", "z6z2"];
 
@@ -29,16 +29,16 @@ export function ProductRecogniser() {
     <Viz label="does the group split as a product?">
       <Controls>
         <PickGroup keys={KEYS} value={key} onChange={setKey} />
-        <Choice label="H" value={String(i)} onChange={(v) => setH(Number(v))} options={options} />
-        <Choice label="K" value={String(j)} onChange={(v) => setK(Number(v))} options={options} />
+        <Pick label="H" value={String(i)} onChange={(v) => setH(Number(v))} options={options} />
+        <Pick label="K" value={String(j)} onChange={(v) => setK(Number(v))} options={options} />
       </Controls>
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, fontSize: 16, lineHeight: 1.9 }}>
+      <div className="gp-row" role="list">
         {tests.map((t, x) => (
-          <li key={t} style={{ color: ok[x] ? "var(--success)" : "var(--error)" }}>
+          <span key={t} role="listitem" style={{ color: ok[x] ? "var(--success)" : "var(--error)" }}>
             {ok[x] ? "✓" : "✗"} {t}
-          </li>
+          </span>
         ))}
-      </ul>
+      </div>
       <Readout>
         |H| = {H.length}, |K| = {K.length}, |H ∩ K| = {m.length}, so HK has {H.length} · {K.length}/{m.length} = {P.length} elements.{" "}
         {ok.every(Boolean)

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Choice, Controls, Readout, Viz } from "./parts";
 import { type GroupKey, cosets, group, identify, isNormal, quotient, subName, subgroups } from "./groups";
-import { PickGroup, tint } from "./gparts";
+import { PickGroup, tint, Pick } from "./gparts";
 
 const KEYS: GroupKey[] = ["z6", "s3", "d8", "q8", "a4"];
 const FIRST: Partial<Record<GroupKey, string>> = { z6: "⟨3⟩", s3: "⟨(1 2 3)⟩", d8: "⟨r²⟩", q8: "⟨−1⟩" };
@@ -39,7 +39,7 @@ export function QuotientTable() {
             setZoom("all");
           }}
         />
-        <Choice label="Subgroup H" value={String(h)} onChange={(v) => {
+        <Pick label="Subgroup H" value={String(h)} onChange={(v) => {
           setH(Number(v));
           setZoom("all");
         }} options={S.map((A, i) => ({ value: String(i), label: A.length === G.n ? G.label : subName(G, A) }))} />

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, conjSub, cosets, cycleString, cyclesOf, group, meet, setName, subName, subgroups } from "./groups";
-import { Elements, PickGroup, Row, r1, tint } from "./gparts";
+import { Elements, PickGroup, Row, r1, tint, Pick } from "./gparts";
 
 const KEYS: GroupKey[] = ["s3", "d8", "q8", "a4", "v4"];
 
@@ -31,7 +31,7 @@ export function CosetAction() {
           setH(0);
           setG(1);
         }} />
-        <Choice label="Subgroup H" value={String(h)} onChange={(v) => setH(Number(v))} options={S.slice(0, -1).map((A, i) => ({ value: String(i), label: subName(G, A) }))} />
+        <Pick label="Subgroup H" value={String(h)} onChange={(v) => setH(Number(v))} options={S.slice(0, -1).map((A, i) => ({ value: String(i), label: subName(G, A) }))} />
       </Controls>
       <Row label="Choose g; the elements that move nothing are tinted">
         <Elements G={G} label="g" pick={setG} on={(x) => x === g} colour={(x) => (core.includes(x) ? "color-mix(in oklab, var(--link) 22%, transparent)" : undefined)} />

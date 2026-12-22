@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Stepper, Viz } from "./parts";
-import { r1 } from "./gparts";
+import { Controls, Readout, Stepper, Viz } from "./parts";
+import { r1, Pick } from "./gparts";
 
 type P = [number, number];
 const F: P[] = [[0, 0], [0, 2], [1.2, 2], [1.2, 1.6], [0.4, 1.6], [0.4, 1.2], [1, 1.2], [1, 0.8], [0.4, 0.8], [0.4, 0]];
@@ -50,7 +50,7 @@ export function IsometrySorter() {
     <Viz label="which kind of isometry?">
       <Controls>
         <Stepper label="θ" value={deg} min={0} max={345} step={15} onChange={setDeg} format={(d) => `${d}°`} />
-        <Choice label="Reflect first" value={flip} onChange={setFlip} options={[{ value: "no", label: "no" }, { value: "yes", label: "yes" }]} />
+        <Pick label="Reflect first" value={flip} onChange={setFlip} options={[{ value: "no", label: "no" }, { value: "yes", label: "yes" }]} />
         <Stepper label="v across" value={vx} min={-4} max={4} onChange={setVx} />
         <Stepper label="v up" value={vy} min={-4} max={4} onChange={setVy} />
       </Controls>
@@ -70,7 +70,7 @@ export function IsometrySorter() {
         <polygon points={poly(shape.map(f))} fill="var(--link)" fillOpacity={0.8} />
       </svg>
       <Readout>
-        f = t_v ρ_θ{flip === "yes" ? " r" : ""} is {text}. {flip === "yes" ? "The F has turned into its mirror image: orientation is reversed, and only reflections and glides do that." : "The F still reads as an F: orientation is preserved."}
+        f = t<sub>v</sub>ρ<sub>θ</sub>{flip === "yes" ? " r" : ""} is {text}. {flip === "yes" ? "The F has turned into its mirror image: orientation is reversed, and only reflections and glides do that." : "The F still reads as an F: orientation is preserved."}
       </Readout>
     </Viz>
   );

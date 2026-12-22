@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, asGroup, cosets, group, identify, isNormal, meet, quotient, same, setProduct, subName, subgroups, within } from "./groups";
-import { PickGroup } from "./gparts";
+import { PickGroup, Pick } from "./gparts";
 import { Lattice } from "./lattice";
 
 const KEYS: GroupKey[] = ["z12", "d8", "q8", "a4", "d12"];
@@ -39,7 +39,7 @@ export function Correspondence() {
           setN(small(k));
           setA(null);
         }} />
-        <Choice label="Normal subgroup N" value={String(n)} onChange={(v) => {
+        <Pick label="Normal subgroup N" value={String(n)} onChange={(v) => {
           setN(Number(v));
           setA(null);
         }} options={S.map((H, i) => ({ value: String(i), label: name(H) })).filter((_, i) => isNormal(G, S[i]))} />

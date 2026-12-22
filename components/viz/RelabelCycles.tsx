@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type Perm, compose, cycleString, cyclesOf, inverse } from "./groups";
-import { Act, r1, tap } from "./gparts";
+import { Act, r1, tap, Pick } from "./gparts";
 
 const SIGMA: Record<string, { p: Perm; type: number[] }> = {
   "3+2": { p: [1, 2, 0, 4, 3, 5], type: [3, 2, 1] },
@@ -64,7 +64,7 @@ export function RelabelCycles() {
   return (
     <Viz label="conjugation only changes the labels">
       <Controls>
-        <Choice label="Cycle type of σ in S₆" value={type} onChange={(v) => {
+        <Pick label="Cycle type of σ in S₆" value={type} onChange={(v) => {
           setType(v);
           setHeld(null);
         }} options={Object.keys(SIGMA).map((value) => ({ value, label: value.replace("+", " + ") }))} />

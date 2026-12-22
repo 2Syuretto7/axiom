@@ -45,7 +45,7 @@ export function DegreeDrop() {
         ))}
       </div>
       <Controls>
-        <Stepper label="modulus n" value={n} min={2} max={12} onChange={setN} />
+        <Stepper label="modulus" value={n} min={2} max={12} onChange={setN} />
       </Controls>
       {poly(p, setP, "p")}
       {poly(q, setQ, "q")}
@@ -57,8 +57,8 @@ export function DegreeDrop() {
                 const [raw, v] = [(p[i] % n) * (q[j] % n), ((p[i] % n) * (q[j] % n)) % n];
                 return (
                   <td key={j} className={raw && !v ? "gp-bad" : undefined} style={{ background: v ? tint(i + j, 5, 0.3) : undefined, padding: "6px 12px" }}>
-                    {v}
-                    {["", "x", "x²", "x³", "x⁴"][i + j]}
+                    {v || "0"}
+                    {v ? ["", "x", "x²", "x³", "x⁴"][i + j] : ""}
                   </td>
                 );
               })}

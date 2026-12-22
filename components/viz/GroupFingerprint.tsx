@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, centre, classes, group, isAbelian, subgroups } from "./groups";
-import { PickGroup } from "./gparts";
+import { PickGroup, Pick } from "./gparts";
 
 const BY: Record<string, GroupKey[]> = { "8": ["z8", "z4z2", "z2z2z2", "d8", "q8"], "12": ["z12", "z6z2", "a4", "d12", "dic12"], "9": ["z9", "z3z3"], "10": ["z10", "d10"], "6": ["z6", "s3"], "4": ["z4", "v4"], "14": ["z14", "d14"] };
 
@@ -26,7 +26,7 @@ export function GroupFingerprint() {
   return (
     <Viz label="fingerprints of small groups">
       <Controls>
-        <Choice label="Order" value={n} onChange={setN} options={["4", "6", "8", "9", "10", "12", "14"].map((value) => ({ value, label: value }))} />
+        <Pick label="Order" value={n} onChange={setN} options={["4", "6", "8", "9", "10", "12", "14"].map((value) => ({ value, label: value }))} />
         <PickGroup label="First group" keys={keys} value={keys.includes(a) ? a : keys[0]} onChange={setA} />
         <PickGroup label="Second group" keys={keys} value={keys.includes(b) ? b : keys[1]} onChange={setB} />
       </Controls>

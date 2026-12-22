@@ -65,7 +65,7 @@ export function WordGrowth() {
       ))}
       <Readout>
         {gens.length ? `A = {${gens.map((g) => G.names[g]).join(", ")}}. ` : "A is empty, so ⟨A⟩ is trivial. "}
-        Words of up to {now} {now === 1 ? "letter" : "letters"} reach {reached} {reached === 1 ? "element" : "elements"}. {now > 0 ? `For example ${G.names[last]} = ${length.get(last)!.w.map((g) => G.names[g]).join(" · ")}. ` : ""}
+        Words of up to {now} {now === 1 ? "letter" : "letters"} reach {reached} {reached === 1 ? "element" : "elements"}. {now > 0 && length.get(last)!.w.length > 1 ? `For example ${G.names[last]} = ${length.get(last)!.w.map((g) => G.names[g]).join(" · ")}. ` : ""}
         {now >= longest ? `Nothing new appears after that, so |⟨A⟩| = ${length.size}${length.size === G.n ? `: A generates ${G.label}.` : `, and ${length.size} divides ${G.n}.`}` : "Keep going: there is more."}
       </Readout>
     </Viz>

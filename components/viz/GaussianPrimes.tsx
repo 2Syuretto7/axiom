@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { isPrime } from "./gfp";
 import { type Z2, factorisations, norm, show } from "./quadratic";
-import { r1 } from "./gparts";
-import { Choice, Controls, Readout, Stepper, Viz } from "./parts";
+import { r1, Pick } from "./gparts";
+import { Controls, Readout, Stepper, Viz } from "./parts";
 
 const kind = ([a, b]: Z2): "ramified" | "split" | "inert" | null => {
   const N = a * a + b * b;
@@ -32,7 +32,7 @@ export function GaussianPrimes() {
   return (
     <Viz label="the Gaussian primes">
       <Controls>
-        <Choice label="Out to" value={size} onChange={setSize} options={["8", "12", "20", "30"].map((value) => ({ value, label: value }))} />
+        <Pick label="Out to" value={size} onChange={setSize} options={["8", "12", "20", "30"].map((value) => ({ value, label: value }))} />
         <Stepper label="a" value={a} min={-12} max={12} onChange={setA} />
         <Stepper label="b" value={b} min={-12} max={12} onChange={setB} />
       </Controls>

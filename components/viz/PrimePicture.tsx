@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { deg, factorSmall, red, show } from "./gfp";
 import { up } from "./groups";
-import { tap } from "./gparts";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { tap, Pick } from "./gparts";
+import { Controls, Readout, Viz } from "./parts";
 
 const F: Record<string, { c: number[]; ring: string }> = { "x² + 1": { c: [1, 0, 1], ring: "ℤ[i]" }, "x² − 2": { c: [-2, 0, 1], ring: "ℤ[√2]" }, "x² + 5": { c: [5, 0, 1], ring: "ℤ[√−5]" }, x: { c: [0, 1], ring: "ℤ" }, "x³ − 2": { c: [-2, 0, 0, 1], ring: "ℤ[∛2]" } };
 const P = [2, 3, 5, 7, 11, 13];
@@ -24,7 +24,7 @@ export function PrimePicture() {
   return (
     <Viz label="prime ideals of ℤ[x] as a picture">
       <Controls>
-        <Choice label="f" value={key} onChange={setKey} options={Object.keys(F).map((value) => ({ value, label: value }))} />
+        <Pick label="f" value={key} onChange={setKey} options={Object.keys(F).map((value) => ({ value, label: value }))} />
       </Controls>
       <svg viewBox="0 0 430 262" width={430} height={262} role="group" aria-label={`The curve ${key} = 0 over the primes`}>
         {P.map((p, k) => {
@@ -61,7 +61,7 @@ export function PrimePicture() {
       <Readout>
         {sel.kind === "line" && `(${sel.p}) is prime, because ℤ[x]/(${sel.p}) = 𝔽${"₀₁₂₃₄₅₆₇₈₉"[sel.p] ?? `₁${"₀₁₂₃"[sel.p - 10]}`}[x] is an integral domain. That ring is not a field, so (${sel.p}) is not maximal: the points on its line are larger ideals.`}
         {sel.kind === "curve" && `(${key}) is prime, because ℤ[x]/(${key}) ≅ ${ring} is an integral domain. It is not maximal: ${ring} is not a field.`}
-        {point && sel.kind === "point" && `Modulo ${sel.p}, f = ${pts[col].map((h) => `(${show(h.f)})${h.e > 1 ? up(h.e) : ""}`).join("")}. The point is the ideal (${sel.p}, ${show(point.f)}). Its quotient is a field with ${sel.p}${deg(point.f) > 1 ? `${up(deg(point.f))} = ${sel.p ** deg(point.f)}` : ""} elements, so it is maximal. ${point.e > 1 ? "Here two branches of the curve touch: a repeated factor." : ""}`}{" "}
+        {point && sel.kind === "point" && `Modulo ${sel.p}, f = ${pts[col].length === 1 && point.e === 1 ? `${show(point.f)} is irreducible` : pts[col].map((h) => `(${show(h.f)})${h.e > 1 ? up(h.e) : ""}`).join("")}. The point is the ideal (${sel.p}, ${show(point.f)}). Its quotient is a field with ${sel.p}${deg(point.f) > 1 ? `${up(deg(point.f))} = ${sel.p ** deg(point.f)}` : ""} elements, so it is maximal. ${point.e > 1 ? "Here two branches of the curve touch: a repeated factor." : ""}`}{" "}
         Bigger dots are bigger residue fields. Tap a line, the curve or a dot.
       </Readout>
     </Viz>

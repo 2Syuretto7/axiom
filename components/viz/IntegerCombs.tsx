@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Controls, Readout, Stepper, Viz, gcd } from "./parts";
+import { signed } from "./quadratic";
 import { r1 } from "./gparts";
 
 /** Artin 2.3: aℤ + bℤ = dℤ and aℤ ∩ bℤ = mℤ, drawn as combs on the number line. */
@@ -55,7 +56,7 @@ export function IntegerCombs() {
         })}
       </svg>
       <Readout>
-        ua + vb = {u} · {a} + ({v}) · {b} = {c}, {c === d ? `the least positive value there is: d = ${d} = gcd(${a}, ${b}).` : `${c === 0 ? 0 : c / d} · ${d}.`} Whatever u and v you choose you land on a multiple of {d}, so {a}ℤ + {b}ℤ = {d}ℤ. {c === d ? "" : `Can you make ${d} itself? `}The combs share only the multiples of {m} = lcm({a}, {b}), and {d} · {m} = {a} · {b}.
+        ua + vb = {signed(u)} · {a} {v < 0 ? "−" : "+"} {Math.abs(v)} · {b} = {signed(c)}, {c === d ? `the least positive value there is: d = ${d} = gcd(${a}, ${b}).` : `which is ${signed(c === 0 ? 0 : c / d)} · ${d}.`} Whatever u and v you choose you land on a multiple of {d}, so {a}ℤ + {b}ℤ = {d === 1 ? "" : d}ℤ. {c === d ? "" : `Can you make ${d} itself? `}The combs share only the multiples of {m} = lcm({a}, {b}), and {d} · {m} = {a} · {b}.
       </Readout>
     </Viz>
   );

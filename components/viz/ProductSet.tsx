@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { type GroupKey, group, meet, same, setName, setProduct, span, subName, subgroups } from "./groups";
-import { PickGroup, tint } from "./gparts";
+import { PickGroup, tint, Pick } from "./gparts";
 
 const KEYS: GroupKey[] = ["s3", "d8", "a4", "z12"];
 const pairFor = (k: GroupKey): [number, number] => (k === "s3" ? [1, 2] : k === "d8" ? [1, 2] : k === "a4" ? [1, 4] : [2, 3]);
@@ -29,8 +29,8 @@ export function ProductSet() {
             setHK(pairFor(x));
           }}
         />
-        <Choice label="H" value={String(h)} onChange={(v) => setHK([Number(v), k])} options={options} />
-        <Choice label="K" value={String(k)} onChange={(v) => setHK([h, Number(v)])} options={options} />
+        <Pick label="H" value={String(h)} onChange={(v) => setHK([Number(v), k])} options={options} />
+        <Pick label="K" value={String(k)} onChange={(v) => setHK([h, Number(v)])} options={options} />
       </Controls>
       <div className="gp-scroll">
         <table className="gp-table" aria-label="Products hk, with h down the side and k along the top">

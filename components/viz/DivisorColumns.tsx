@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, Controls, Readout, Viz } from "./parts";
+import { Controls, Readout, Viz } from "./parts";
 import { up } from "./groups";
-import { tint } from "./gparts";
+import { tint, Pick } from "./gparts";
 
 /** The partitions of k, largest parts first. */
 export function partitions(k: number, most = k): number[][] {
@@ -28,12 +28,12 @@ export function DivisorColumns() {
   return (
     <Viz label="from elementary divisors to invariant factors">
       <Controls>
-        <Choice label="Order n" value={n} onChange={(v) => {
+        <Pick label="Order n" value={n} onChange={(v) => {
           setN(v);
           setPick([1, 1, 0]);
         }} options={Object.keys(N).map((value) => ({ value, label: value }))} />
         {rows.map((r, i) => (
-          <Choice key={r.p} label={`${r.p}-part: a partition of ${N[n][i][1]}`} value={String(r.at)} onChange={(v) => setPick(rows.map((x, j) => (j === i ? Number(v) : x.at)))} options={r.all.map((q, k) => ({ value: String(k), label: q.join(" + ") }))} />
+          <Pick key={r.p} label={`${r.p}-part: a partition of ${N[n][i][1]}`} value={String(r.at)} onChange={(v) => setPick(rows.map((x, j) => (j === i ? Number(v) : x.at)))} options={r.all.map((q, k) => ({ value: String(k), label: q.join(" + ") }))} />
         ))}
       </Controls>
       <div className="gp-scroll">
