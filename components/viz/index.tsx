@@ -842,6 +842,10 @@ import { EscapingMass } from "./EscapingMass";
 import { InfinitelyOften } from "./InfinitelyOften";
 import { WanderingBlocks } from "./WanderingBlocks";
 import { TimeAverages } from "./TimeAverages";
+import { CouplingOverlap } from "./CouplingOverlap";
+import { PoissonError } from "./PoissonError";
+import { LongWaits } from "./LongWaits";
+import { SteinEquation } from "./SteinEquation";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1690,4 +1694,8 @@ export const visualisations: Record<
   "infinitely-often": InfinitelyOften,
   "wandering-blocks": WanderingBlocks,
   "time-averages": TimeAverages,
+  "coupling-overlap": CouplingOverlap,
+  "poisson-error": PoissonError,
+  "long-waits": LongWaits,
+  "stein-equation": SteinEquation,
 };
