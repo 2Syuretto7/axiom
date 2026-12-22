@@ -6,6 +6,11 @@ import { ConstructArithmetic } from "./ConstructArithmetic";
 import { MarkedRuler } from "./MarkedRuler";
 import { RadicalRoots } from "./RadicalRoots";
 import { RootPermuter } from "./RootPermuter";
+import { RepeatedRoots } from "./RepeatedRoots";
+import { FrobeniusOrbits } from "./FrobeniusOrbits";
+import { CyclotomicRoots } from "./CyclotomicRoots";
+import { GaloisLattice } from "./GaloisLattice";
+import { PrimitiveElement } from "./PrimitiveElement";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { MatrixStretch } from "./MatrixStretch";
 import { LocalInverse } from "./LocalInverse";
@@ -1744,4 +1749,9 @@ export const visualisations: Record<
   "marked-ruler": MarkedRuler,
   "radical-roots": RadicalRoots,
   "root-permuter": RootPermuter,
+  "repeated-roots": RepeatedRoots,
+  "frobenius-orbits": FrobeniusOrbits,
+  "cyclotomic-roots": CyclotomicRoots,
+  "galois-lattice": GaloisLattice,
+  "primitive-element": PrimitiveElement,
 };
