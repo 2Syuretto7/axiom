@@ -214,6 +214,19 @@ export function FullLine({ a, b, s, cls = "", width = 1.5, dash }: { a: Pt; b: P
   return <Seg a={sub(a, u)} b={add(a, u)} s={s} cls={cls} width={width} dash={dash} />;
 }
 
+/** Points of the graph of f over [a, b], for drawing with Trace. */
+export function sampled(f: (x: number) => number, a: number, b: number, n = 240): Pt[] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const x = a + ((b - a) * i) / n;
+    return { x, y: f(x) };
+  });
+}
+
+/** An open path through points. */
+export function Trace({ pts, s, cls = "", width = 2 }: { pts: Pt[]; s: GeoScale; cls?: string; width?: number }) {
+  return <polyline points={pts.map((p) => `${s.x(p.x)},${s.y(p.y)}`).join(" ")} fill="none" stroke="currentColor" strokeWidth={width} strokeLinejoin="round" className={cls} />;
+}
+
 export function Poly({ pts, s, cls = "", fill = "none", opacity = 1, width = 2 }: { pts: Pt[]; s: GeoScale; cls?: string; fill?: string; opacity?: number; width?: number }) {
   return (
     <polygon

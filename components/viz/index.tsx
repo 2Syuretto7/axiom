@@ -1,3 +1,32 @@
+import { MichaelLine } from "./MichaelLine";
+import { StarCover } from "./StarCover";
+import { UnderTheSteps } from "./UnderTheSteps";
+import { Hedgehog } from "./Hedgehog";
+import { StoneShells } from "./StoneShells";
+import { LocallyFinite } from "./LocallyFinite";
+import { CompactRelatives } from "./CompactRelatives";
+import { UltraLimit } from "./UltraLimit";
+import { WhichCompactification } from "./WhichCompactification";
+import { BadCoordinates } from "./BadCoordinates";
+import { ShrinkCover } from "./ShrinkCover";
+import { TietzeSteps } from "./TietzeSteps";
+import { UrysohnCoordinates } from "./UrysohnCoordinates";
+import { ThreadSpace } from "./ThreadSpace";
+import { UrysohnStairs } from "./UrysohnStairs";
+import { NearerSet } from "./NearerSet";
+import { SeparationLadder } from "./SeparationLadder";
+import { AntiDiagonal } from "./AntiDiagonal";
+import { FilterBuilder } from "./FilterBuilder";
+import { FiniteSetNet } from "./FiniteSetNet";
+import { OnePointCompact } from "./OnePointCompact";
+import { DigitFunctions } from "./DigitFunctions";
+import { DistanceMoat } from "./DistanceMoat";
+import { TubeLemma } from "./TubeLemma";
+import { CoverGame } from "./CoverGame";
+import { CombZoom } from "./CombZoom";
+import { SineWalk } from "./SineWalk";
+import { CutPoints } from "./CutPoints";
+import { TwoPaints } from "./TwoPaints";
 import { PlaneOrbits } from "./PlaneOrbits";
 import { CircleSubgroup } from "./CircleSubgroup";
 import { DecompositionUsc } from "./DecompositionUsc";
@@ -2216,4 +2245,33 @@ export const visualisations: Record<
   "decomposition-usc": DecompositionUsc,
   "circle-subgroup": CircleSubgroup,
   "plane-orbits": PlaneOrbits,
+  "two-paints": TwoPaints,
+  "cut-points": CutPoints,
+  "sine-walk": SineWalk,
+  "comb-zoom": CombZoom,
+  "cover-game": CoverGame,
+  "tube-lemma": TubeLemma,
+  "distance-moat": DistanceMoat,
+  "digit-functions": DigitFunctions,
+  "one-point-compact": OnePointCompact,
+  "finite-set-net": FiniteSetNet,
+  "filter-builder": FilterBuilder,
+  "anti-diagonal": AntiDiagonal,
+  "separation-ladder": SeparationLadder,
+  "nearer-set": NearerSet,
+  "urysohn-stairs": UrysohnStairs,
+  "thread-space": ThreadSpace,
+  "urysohn-coordinates": UrysohnCoordinates,
+  "tietze-steps": TietzeSteps,
+  "shrink-cover": ShrinkCover,
+  "bad-coordinates": BadCoordinates,
+  "which-compactification": WhichCompactification,
+  "ultra-limit": UltraLimit,
+  "compact-relatives": CompactRelatives,
+  "locally-finite": LocallyFinite,
+  "stone-shells": StoneShells,
+  "hedgehog": Hedgehog,
+  "under-the-steps": UnderTheSteps,
+  "star-cover": StarCover,
+  "michael-line": MichaelLine,
 };
