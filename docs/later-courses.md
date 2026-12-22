@@ -1,6 +1,6 @@
 # What the later courses must teach
 
-Every result in the textbooks of C1.1 to C2.8 and of C3.2 is either taught in its own course or listed here, under the course that will teach it. Whoever writes a course below starts with its list, teaches each item, and then removes it from this file. If an item turns out to fit another course better, move it there. Do not delete an item that nobody teaches.
+Every result in the textbooks of C1.1 to C2.8, C3.2 and C3.3 is either taught in its own course or listed here, under the course that will teach it. Whoever writes a course below starts with its list, teaches each item, and then removes it from this file. If an item turns out to fit another course better, move it there. Do not delete an item that nobody teaches.
 
 The source is named so that the passage can be found. The lessons themselves are in Axiom's own words.
 
@@ -99,6 +99,7 @@ The source is named so that the passage can be found. The lessons themselves are
 - De Rham groups and de Rham's theorem beyond L2.6.15.3: Munkres, chapter 8.
 - Linked sets in space, such as Antoine's necklace (L2.4.2.5), and the fundamental group of the Hawaiian earring (L2.4.3.5).
 - From Armstrong, Basic Topology, which C3.3 follows up to chapter 7 and in sections 10.1 to 10.4: simplicial homology (chapter 8: cycles and boundaries, homology groups, their computation, simplicial maps, stellar subdivision, invariance), degree and Lefschetz number (chapter 9: maps of spheres, the Euler-Poincaré formula, the Borsuk-Ulam theorem in all dimensions, the Lefschetz fixed-point theorem, dimension), and the Alexander polynomial (section 10.5).
+- Facts on knots that C3.3 states without proof: a homeomorphism of space that preserves orientation is isotopic to the identity, the two trefoils cannot be moved into each other (L3.3.23.1), the granny and the square knot are not equivalent, a tame knot with the group $\mathbb Z$ is trivial (L3.3.23.2), and the decomposition of a knot into prime knots is unique (L3.3.23.3).
 
 ## C4.8 Probability theory
 

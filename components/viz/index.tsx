@@ -1,3 +1,13 @@
+import { SeifertCircles } from "./SeifertCircles";
+import { KnotColours } from "./KnotColours";
+import { KnotProjection } from "./KnotProjection";
+import { SubgroupFolder } from "./SubgroupFolder";
+import { LoopToWord } from "./LoopToWord";
+import { GraphCoverings } from "./GraphCoverings";
+import { TorusCoverings } from "./TorusCoverings";
+import { CoveringSymmetries } from "./CoveringSymmetries";
+import { BeltTrick } from "./BeltTrick";
+import { LiftOnTorus } from "./LiftOnTorus";
 import { KleinSurgery } from "./KleinSurgery";
 import { TreeAndDual } from "./TreeAndDual";
 import { UnfoldTorus } from "./UnfoldTorus";
@@ -2382,4 +2392,14 @@ export const visualisations: Record<
   "unfold-torus": UnfoldTorus,
   "tree-and-dual": TreeAndDual,
   "klein-surgery": KleinSurgery,
+  "lift-on-torus": LiftOnTorus,
+  "belt-trick": BeltTrick,
+  "covering-symmetries": CoveringSymmetries,
+  "torus-coverings": TorusCoverings,
+  "graph-coverings": GraphCoverings,
+  "loop-to-word": LoopToWord,
+  "subgroup-folder": SubgroupFolder,
+  "knot-projection": KnotProjection,
+  "knot-colours": KnotColours,
+  "seifert-circles": SeifertCircles,
 };
