@@ -2605,10 +2605,270 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C3.2": [
+    {
+      id: "U3.2.1",
+      title: "The complex plane",
+      lessons: [
+        { id: "L3.2.1.1", title: "Complex numbers, from the cubic to Euler" },
+        { id: "L3.2.1.2", title: "Geometry by complex algebra" },
+        { id: "L3.2.1.3", title: "Motions and similarities of the plane" },
+        { id: "L3.2.1.4", title: "Limits, compact sets and regions" },
+        { id: "L3.2.1.5", title: "The Riemann sphere" },
+      ],
+    },
+    {
+      id: "U3.2.2",
+      title: "Complex functions as mappings",
+      lessons: [
+        { id: "L3.2.2.1", title: "Powers, polynomials and Cassinian curves" },
+        { id: "L3.2.2.2", title: "Power series and the disc of convergence" },
+        { id: "L3.2.2.3", title: "The exponential, sine and cosine as mappings" },
+        { id: "L3.2.2.4", title: "Multifunctions and branch points" },
+        { id: "L3.2.2.5", title: "Averages over circles" },
+      ],
+    },
+    {
+      id: "U3.2.3",
+      title: "The complex derivative",
+      lessons: [
+        { id: "L3.2.3.1", title: "Holomorphic functions" },
+        { id: "L3.2.3.2", title: "The Cauchy–Riemann equations" },
+        { id: "L3.2.3.3", title: "The amplitwist and conformality" },
+        { id: "L3.2.3.4", title: "Differentiating by pictures" },
+        { id: "L3.2.3.5", title: "Curvature and planetary orbits" },
+      ],
+    },
+    {
+      id: "U3.2.4",
+      title: "Inversion and Möbius transformations",
+      lessons: [
+        { id: "L3.2.4.1", title: "Inversion in a circle" },
+        { id: "L3.2.4.2", title: "Inversion at work" },
+        { id: "L3.2.4.3", title: "Möbius transformations and the cross-ratio" },
+        { id: "L3.2.4.4", title: "Fixed points, matrices and classification" },
+        { id: "L3.2.4.5", title: "Reflections, and the maps of the disc and the half-plane" },
+      ],
+    },
+    {
+      id: "U3.2.5",
+      title: "Integration along curves",
+      lessons: [
+        { id: "L3.2.5.1", title: "The integral along a curve" },
+        { id: "L3.2.5.2", title: "Integrals as sums: a geometric view" },
+        { id: "L3.2.5.3", title: "Primitives" },
+      ],
+    },
+    {
+      id: "U3.2.6",
+      title: "Cauchy's theorem and Cauchy's formula",
+      lessons: [
+        { id: "L3.2.6.1", title: "Goursat's theorem" },
+        { id: "L3.2.6.2", title: "Cauchy's theorem in a disc and for toy contours" },
+        { id: "L3.2.6.3", title: "Evaluating some real integrals" },
+        { id: "L3.2.6.4", title: "Cauchy's integral formula" },
+        { id: "L3.2.6.5", title: "Taylor series and Cauchy's inequalities" },
+        { id: "L3.2.6.6", title: "Liouville's theorem and the roots of polynomials" },
+        { id: "L3.2.6.7", title: "Newton's method in the complex plane" },
+      ],
+    },
+    {
+      id: "U3.2.7",
+      title: "The rigidity of holomorphic functions",
+      lessons: [
+        { id: "L3.2.7.1", title: "The uniqueness theorem and analytic continuation" },
+        { id: "L3.2.7.2", title: "Morera's theorem, limits and integrals of holomorphic functions" },
+        { id: "L3.2.7.3", title: "The maximum modulus principle and saddle points" },
+        { id: "L3.2.7.4", title: "The reflection principle" },
+        { id: "L3.2.7.5", title: "Runge's theorem" },
+      ],
+    },
+    {
+      id: "U3.2.8",
+      title: "Singularities and residues",
+      lessons: [
+        { id: "L3.2.8.1", title: "Zeros and poles" },
+        { id: "L3.2.8.2", title: "Laurent series" },
+        { id: "L3.2.8.3", title: "The residue formula" },
+        { id: "L3.2.8.4", title: "Removable and essential singularities" },
+        { id: "L3.2.8.5", title: "Meromorphic functions and partial fractions" },
+      ],
+    },
+    {
+      id: "U3.2.9",
+      title: "Residues at work",
+      lessons: [
+        { id: "L3.2.9.1", title: "Real integrals by residues" },
+        { id: "L3.2.9.2", title: "Branch cuts and keyhole contours" },
+        { id: "L3.2.9.3", title: "Sums of series by residues" },
+        { id: "L3.2.9.4", title: "Moving the contour" },
+      ],
+    },
+    {
+      id: "U3.2.10",
+      title: "Winding numbers and the argument principle",
+      lessons: [
+        { id: "L3.2.10.1", title: "Winding numbers" },
+        { id: "L3.2.10.2", title: "The argument principle and Rouché's theorem" },
+        { id: "L3.2.10.3", title: "Open mappings and Hurwitz's theorem" },
+        { id: "L3.2.10.4", title: "The topology of mappings" },
+      ],
+    },
+    {
+      id: "U3.2.11",
+      title: "Simple connectivity and the logarithm",
+      lessons: [
+        { id: "L3.2.11.1", title: "Homotopy and simply connected regions" },
+        { id: "L3.2.11.2", title: "The complex logarithm" },
+        { id: "L3.2.11.3", title: "Three descriptions of simple connectivity" },
+        { id: "L3.2.11.4", title: "The Jordan curve theorem" },
+      ],
+    },
+    {
+      id: "U3.2.12",
+      title: "Harmonic functions",
+      lessons: [
+        { id: "L3.2.12.1", title: "Harmonic functions and Fourier series" },
+        { id: "L3.2.12.2", title: "Poisson's formula and the Dirichlet problem" },
+        { id: "L3.2.12.3", title: "Real parts of entire functions" },
+      ],
+    },
+    {
+      id: "U3.2.13",
+      title: "Vector fields and flows",
+      lessons: [
+        { id: "L3.2.13.1", title: "Complex functions as vector fields" },
+        { id: "L3.2.13.2", title: "Flux, work and the Pólya vector field" },
+        { id: "L3.2.13.3", title: "The complex potential" },
+      ],
+    },
+    {
+      id: "U3.2.14",
+      title: "The Fourier transform",
+      lessons: [
+        { id: "L3.2.14.1", title: "Fourier inversion by contour integration" },
+        { id: "L3.2.14.2", title: "The Poisson summation formula" },
+        { id: "L3.2.14.3", title: "The Phragmén–Lindelöf principle" },
+        { id: "L3.2.14.4", title: "The Paley–Wiener theorem" },
+      ],
+    },
+    {
+      id: "U3.2.15",
+      title: "Entire functions",
+      lessons: [
+        { id: "L3.2.15.1", title: "Jensen's formula" },
+        { id: "L3.2.15.2", title: "Functions of finite order" },
+        { id: "L3.2.15.3", title: "Infinite products and the sine" },
+        { id: "L3.2.15.4", title: "Weierstrass products" },
+        { id: "L3.2.15.5", title: "Hadamard's factorisation theorem" },
+      ],
+    },
+    {
+      id: "U3.2.16",
+      title: "The gamma and zeta functions",
+      lessons: [
+        { id: "L3.2.16.1", title: "The gamma function in the complex plane" },
+        { id: "L3.2.16.2", title: "The symmetry and the product of the gamma function" },
+        { id: "L3.2.16.3", title: "The functional equation of the zeta function" },
+        { id: "L3.2.16.4", title: "The growth of the zeta function" },
+        { id: "L3.2.16.5", title: "Analytic continuation and natural boundaries" },
+        { id: "L3.2.16.6", title: "Dirichlet series" },
+      ],
+    },
+    {
+      id: "U3.2.17",
+      title: "The prime number theorem",
+      lessons: [
+        { id: "L3.2.17.1", title: "Zeta has no zeros on the line Re s = 1" },
+        { id: "L3.2.17.2", title: "From zeta to the primes" },
+        { id: "L3.2.17.3", title: "The proof of the prime number theorem" },
+        { id: "L3.2.17.4", title: "Newman's short proof" },
+      ],
+    },
+    {
+      id: "U3.2.18",
+      title: "Conformal mappings",
+      lessons: [
+        { id: "L3.2.18.1", title: "Conformal equivalence" },
+        { id: "L3.2.18.2", title: "A catalogue of conformal maps" },
+        { id: "L3.2.18.3", title: "Schwarz's lemma and automorphisms" },
+        { id: "L3.2.18.4", title: "The Dirichlet problem by conformal mapping" },
+        { id: "L3.2.18.5", title: "Flows round obstacles" },
+      ],
+    },
+    {
+      id: "U3.2.19",
+      title: "Non-Euclidean geometry",
+      lessons: [
+        { id: "L3.2.19.1", title: "Geometry on the sphere" },
+        { id: "L3.2.19.2", title: "The hyperbolic plane" },
+        { id: "L3.2.19.3", title: "Motions of the hyperbolic plane" },
+        { id: "L3.2.19.4", title: "The Poincaré disc and Pick's theorem" },
+      ],
+    },
+    {
+      id: "U3.2.20",
+      title: "The Riemann mapping theorem",
+      lessons: [
+        { id: "L3.2.20.1", title: "Normal families and Montel's theorem" },
+        { id: "L3.2.20.2", title: "The proof of the Riemann mapping theorem" },
+        { id: "L3.2.20.3", title: "Green's function and the physics of the mapping theorem" },
+        { id: "L3.2.20.4", title: "Holomorphic maps on closed regions" },
+      ],
+    },
+    {
+      id: "U3.2.21",
+      title: "Conformal maps onto polygons",
+      lessons: [
+        { id: "L3.2.21.1", title: "The Schwarz–Christoffel integral" },
+        { id: "L3.2.21.2", title: "Conformal maps at the boundary" },
+        { id: "L3.2.21.3", title: "The mapping formula and elliptic integrals" },
+      ],
+    },
+    {
+      id: "U3.2.22",
+      title: "Elliptic functions",
+      lessons: [
+        { id: "L3.2.22.1", title: "Doubly periodic functions" },
+        { id: "L3.2.22.2", title: "The Weierstrass ℘ function" },
+        { id: "L3.2.22.3", title: "Eisenstein series and divisor sums" },
+      ],
+    },
+    {
+      id: "U3.2.23",
+      title: "Theta functions and sums of squares",
+      lessons: [
+        { id: "L3.2.23.1", title: "The product formula for the theta function" },
+        { id: "L3.2.23.2", title: "How theta changes under modular maps" },
+        { id: "L3.2.23.3", title: "Partitions and Euler's pentagonal numbers" },
+        { id: "L3.2.23.4", title: "The two-squares theorem" },
+        { id: "L3.2.23.5", title: "The four-squares theorem" },
+      ],
+    },
+    {
+      id: "U3.2.24",
+      title: "Asymptotics",
+      lessons: [
+        { id: "L3.2.24.1", title: "Laplace's method and Stirling's formula" },
+        { id: "L3.2.24.2", title: "Bessel and Airy functions" },
+        { id: "L3.2.24.3", title: "How many partitions?" },
+      ],
+    },
+    {
+      id: "U3.2.25",
+      title: "Complex analysis at work",
+      lessons: [
+        { id: "L3.2.25.1", title: "Extremal and uniqueness problems" },
+        { id: "L3.2.25.2", title: "Generating functions in number theory" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C3.2":
+    "Lessons weave three books together. Stein and Shakarchi, Complex Analysis, gives the backbone: its chapters 1 to 3 (units 1 to 11), 4 (unit 14), 5 (unit 15), 6 and 7 (units 16 and 17), 8 (units 18, 20 and 21), 9 and 10 (units 22 and 23) and both appendices (units 11 and 24). Needham, Visual Complex Analysis, supplies the geometry: mappings, the amplitwist, Möbius transformations and winding numbers (its chapters 1 to 5 and 7 to 9, in units 1 to 10), non-Euclidean geometry (chapter 6, unit 19), and vector fields, flows and harmonic functions (chapters 10 to 12, units 12, 13, 18 and 20). Bak and Newman, Complex Analysis (third edition), adds the uniqueness theorem and modulus principles, simple connectivity, Newton's method, contour techniques, maximum modulus theorems for unbounded regions, the Dirichlet problem, infinite products, analytic continuation and the applications of its chapter 19 (units 6 to 12, 14 to 18, 20, 21 and 25). Every lesson ends with exercises and full solutions, drawn from the ideas of the exercises in all three books and written in Axiom's own words; the source is named after each one.",
   "C3.1":
     "Lessons follow Dummit and Foote, Abstract Algebra (third edition), section by section through chapters 13 and 14, which are units 1 to 9, 11 and 12, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their section 14.9, a survey without proofs, is taught in full in units 4, 14 and 15. Morandi, Field and Galois Theory, runs alongside throughout and leads the lessons on normal, separable and purely inseparable extensions in units 3 and 4 (its sections 3 and 4), unit 10, on norms and traces, cyclic extensions, Hilbert's Theorem 90, group cohomology and Kummer extensions (its sections 8 to 11), unit 13, on the transcendence of e and π (its section 14), unit 14, on infinite Galois extensions (its sections 17 and 18), and units 15 and 16, on transcendence bases, linear disjointness, varieties, function fields and derivations (its sections 19 to 23), where the Nullstellensatz and the theorem that the dimension of a variety is a transcendence degree, which Morandi quotes, are proved. Garling, A Course in Galois Theory, runs alongside throughout, with its own short proofs, and leads the lessons on natural irrationalities, primitive elements, the normal basis theorem, equations of prime degree and Lüroth's theorem (its sections 11.5, 13, 19.2, 17 and 20, and 18.5). Two lessons take up what C2.5 left to this course from Herstein, Topics in Algebra: the finite fields of his section 7.1, in unit 7, and Frobenius's theorem of his section 7.3, in unit 10. Parts of the books are taught elsewhere: groups, rings, ideals and irreducibility (Garling chapters 1, 3 and 5, Morandi appendices A and C) in C2.5; vector spaces and tensor products (Morandi appendix D) in C2.2; Zorn's lemma (Garling chapter 2, Morandi appendix B) in C1.1; topological spaces in general (Morandi appendix E) in C3.3, with the little that unit 14 needs built there; the general theory of cohomology in C4.1 and C5.10; rings of algebraic integers (Morandi's problems 12.5 to 12.8) in C3.7.",
   "C2.8":
