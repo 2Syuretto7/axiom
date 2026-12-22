@@ -95,7 +95,7 @@ The source is named so that the passage can be found. The lessons themselves are
 
 - De Rham groups and de Rham's theorem beyond L2.6.15.3: Munkres, chapter 8.
 - Linked sets in space, such as Antoine's necklace (L2.4.2.5), and the fundamental group of the Hawaiian earring (L2.4.3.5).
-- The Jordan curve theorem for curves that are only continuous (L3.2.11.4 proves it for piecewise smooth ones): Stein and Shakarchi, Complex Analysis, appendix B.
+- From Armstrong, Basic Topology, which C3.3 follows up to chapter 7 and in sections 10.1 to 10.4: simplicial homology (chapter 8: cycles and boundaries, homology groups, their computation, simplicial maps, stellar subdivision, invariance), degree and Lefschetz number (chapter 9: maps of spheres, the Euler-Poincaré formula, the Borsuk-Ulam theorem in all dimensions, the Lefschetz fixed-point theorem, dimension), and the Alexander polynomial (section 10.5).
 
 ## C4.8 Probability theory
 
