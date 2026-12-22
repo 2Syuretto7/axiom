@@ -836,6 +836,12 @@ import { MetropolisTrace } from "./MetropolisTrace";
 import { PixelGibbs } from "./PixelGibbs";
 import { ThinAndMerge } from "./ThinAndMerge";
 import { PoissonPlane } from "./PoissonPlane";
+import { FamilyHeads } from "./FamilyHeads";
+import { StaircaseMean } from "./StaircaseMean";
+import { EscapingMass } from "./EscapingMass";
+import { InfinitelyOften } from "./InfinitelyOften";
+import { WanderingBlocks } from "./WanderingBlocks";
+import { TimeAverages } from "./TimeAverages";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1678,4 +1684,10 @@ export const visualisations: Record<
   "pixel-gibbs": PixelGibbs,
   "thin-and-merge": ThinAndMerge,
   "poisson-plane": PoissonPlane,
+  "family-heads": FamilyHeads,
+  "staircase-mean": StaircaseMean,
+  "escaping-mass": EscapingMass,
+  "infinitely-often": InfinitelyOften,
+  "wandering-blocks": WanderingBlocks,
+  "time-averages": TimeAverages,
 };
