@@ -179,6 +179,7 @@ allow, interleaves them, and varies the order. It also checks that each course's
 - **Visualisations are always interactive.** Never a static picture. Place one with
   `<div data-viz="name" data-key="value"></div>` on its own line; `name` is a client component
   registered in `components/viz/index.tsx`, and each `data-` attribute arrives as a string prop.
+  `tests/visualisations.test.ts` checks that every name used in a lesson is registered.
   Every visualisation works from the keyboard, says what changed in an `aria-live` line, and keeps
   its motion behind `prefers-reduced-motion`.
 - **Exercises are natural in number.** As many as the material asks for, neither padded nor cut.

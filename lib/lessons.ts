@@ -31,7 +31,7 @@ export type LessonPart =
   | { kind: "html"; html: string }
   | { kind: "viz"; name: string; props: Record<string, string> };
 
-const vizTag = /<div data-viz="([a-z-]+)"([^>]*)><\/div>/g;
+const vizTag = /<div data-viz="([a-z0-9-]+)"([^>]*)><\/div>/g;
 
 function splitParts(html: string): LessonPart[] {
   const parts: LessonPart[] = [];

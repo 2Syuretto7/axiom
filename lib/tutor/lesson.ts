@@ -145,7 +145,7 @@ export function parseLessonSource(source: string): { markdown: string; questions
   let markdown = out.join("\n");
   markdown = markdown.replace(/\n## Solutions\b[\s\S]*?(?=\n## |$)/, "\n");
   markdown = markdown.replace(/<details>[\s\S]*?<\/details>/g, "");
-  markdown = markdown.replace(/<div data-viz="([a-z-]+)"[^>]*><\/div>/g, "[An interactive visualisation, $1, sits here.]");
+  markdown = markdown.replace(/<div data-viz="([a-z0-9-]+)"[^>]*><\/div>/g, "[An interactive visualisation, $1, sits here.]");
   markdown = markdown.replace(/\n{3,}/g, "\n\n").trim();
   if (markdown.length > LESSON_LIMIT) markdown = `${markdown.slice(0, LESSON_LIMIT)}\n[…]`;
   return { markdown, questions };

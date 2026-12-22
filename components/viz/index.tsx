@@ -932,6 +932,80 @@ import { GluedStrips } from "./GluedStrips";
 import { GeneralisedBinomial } from "./GeneralisedBinomial";
 import { PrimeProduct } from "./PrimeProduct";
 import { LorenzSync } from "./LorenzSync";
+import { AbsorbTest } from "./AbsorbTest";
+import { AutomorphismFinder } from "./AutomorphismFinder";
+import { AxiomChecker } from "./AxiomChecker";
+import { ClassEquation } from "./ClassEquation";
+import { CommuterMap } from "./CommuterMap";
+import { CompositionBuilder } from "./CompositionBuilder";
+import { ConjugateSubgroup } from "./ConjugateSubgroup";
+import { ContentProduct } from "./ContentProduct";
+import { Correspondence } from "./Correspondence";
+import { CosetAction } from "./CosetAction";
+import { CosetPartition } from "./CosetPartition";
+import { CosetProduct } from "./CosetProduct";
+import { CrystalRestriction } from "./CrystalRestriction";
+import { CubeOrbits } from "./CubeOrbits";
+import { CycleComposer } from "./CycleComposer";
+import { CyclicStar } from "./CyclicStar";
+import { DegreeDrop } from "./DegreeDrop";
+import { DivisorColumns } from "./DivisorColumns";
+import { EquationTable } from "./EquationTable";
+import { FactorHunt } from "./FactorHunt";
+import { FibreMap } from "./FibreMap";
+import { FractionRays } from "./FractionRays";
+import { FreeTree } from "./FreeTree";
+import { GaussianDivision } from "./GaussianDivision";
+import { GaussianPrimes } from "./GaussianPrimes";
+import { GaussianQuotient } from "./GaussianQuotient";
+import { GroupFingerprint } from "./GroupFingerprint";
+import { GroupRingProduct } from "./GroupRingProduct";
+import { GroupSeries } from "./GroupSeries";
+import { HomArrows } from "./HomArrows";
+import { HurwitzRounding } from "./HurwitzRounding";
+import { IdealBars } from "./IdealBars";
+import { IdealShapes } from "./IdealShapes";
+import { IdempotentSplit } from "./IdempotentSplit";
+import { IntegerCombs } from "./IntegerCombs";
+import { IrreducibilityLab } from "./IrreducibilityLab";
+import { IsometrySorter } from "./IsometrySorter";
+import { MatrixCount } from "./MatrixCount";
+import { McKayTuples } from "./McKayTuples";
+import { MonomialStaircase } from "./MonomialStaircase";
+import { MultiplyMap } from "./MultiplyMap";
+import { NecklaceCount } from "./NecklaceCount";
+import { NormaliserClimb } from "./NormaliserClimb";
+import { OrderTwelve } from "./OrderTwelve";
+import { PingPong } from "./PingPong";
+import { PoleOrbits } from "./PoleOrbits";
+import { PowerCycle } from "./PowerCycle";
+import { PrimePicture } from "./PrimePicture";
+import { ProductRecogniser } from "./ProductRecogniser";
+import { ProductSet } from "./ProductSet";
+import { ProductWalk } from "./ProductWalk";
+import { QuaternionWalk } from "./QuaternionWalk";
+import { QuotientPowers } from "./QuotientPowers";
+import { QuotientTable } from "./QuotientTable";
+import { RelabelCycles } from "./RelabelCycles";
+import { RelationChecker } from "./RelationChecker";
+import { RingTable } from "./RingTable";
+import { RootCounter } from "./RootCounter";
+import { RosetteMaker } from "./RosetteMaker";
+import { SimpleOrders } from "./SimpleOrders";
+import { SmithReduction } from "./SmithReduction";
+import { SquareActions } from "./SquareActions";
+import { SubgroupBuilder } from "./SubgroupBuilder";
+import { SwapParity } from "./SwapParity";
+import { SylowExplorer } from "./SylowExplorer";
+import { SylowSieve } from "./SylowSieve";
+import { ThreeCycleHunt } from "./ThreeCycleHunt";
+import { ToddCoxeter } from "./ToddCoxeter";
+import { TwistTable } from "./TwistTable";
+import { TwistWalk } from "./TwistWalk";
+import { VarietyDictionary } from "./VarietyDictionary";
+import { WallpaperMaker } from "./WallpaperMaker";
+import { WedderburnCircle } from "./WedderburnCircle";
+import { WordGrowth } from "./WordGrowth";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1841,6 +1915,80 @@ export const visualisations: Record<
   "rational-fibre": RationalFibre,
   "turning-line": TurningLine,
   "cubic-curve": CubicCurve,
+  "absorb-test": AbsorbTest,
+  "automorphism-finder": AutomorphismFinder,
+  "axiom-checker": AxiomChecker,
+  "class-equation": ClassEquation,
+  "commuter-map": CommuterMap,
+  "composition-builder": CompositionBuilder,
+  "conjugate-subgroup": ConjugateSubgroup,
+  "content-product": ContentProduct,
+  "correspondence": Correspondence,
+  "coset-action": CosetAction,
+  "coset-partition": CosetPartition,
+  "coset-product": CosetProduct,
+  "crystal-restriction": CrystalRestriction,
+  "cube-orbits": CubeOrbits,
+  "cycle-composer": CycleComposer,
+  "cyclic-star": CyclicStar,
+  "degree-drop": DegreeDrop,
+  "divisor-columns": DivisorColumns,
+  "equation-table": EquationTable,
+  "factor-hunt": FactorHunt,
+  "fibre-map": FibreMap,
+  "fraction-rays": FractionRays,
+  "free-tree": FreeTree,
+  "gaussian-division": GaussianDivision,
+  "gaussian-primes": GaussianPrimes,
+  "gaussian-quotient": GaussianQuotient,
+  "group-fingerprint": GroupFingerprint,
+  "group-ring-product": GroupRingProduct,
+  "group-series": GroupSeries,
+  "hom-arrows": HomArrows,
+  "hurwitz-rounding": HurwitzRounding,
+  "ideal-bars": IdealBars,
+  "ideal-shapes": IdealShapes,
+  "idempotent-split": IdempotentSplit,
+  "integer-combs": IntegerCombs,
+  "irreducibility-lab": IrreducibilityLab,
+  "isometry-sorter": IsometrySorter,
+  "matrix-count": MatrixCount,
+  "mckay-tuples": McKayTuples,
+  "monomial-staircase": MonomialStaircase,
+  "multiply-map": MultiplyMap,
+  "necklace-count": NecklaceCount,
+  "normaliser-climb": NormaliserClimb,
+  "order-twelve": OrderTwelve,
+  "ping-pong": PingPong,
+  "pole-orbits": PoleOrbits,
+  "power-cycle": PowerCycle,
+  "prime-picture": PrimePicture,
+  "product-recogniser": ProductRecogniser,
+  "product-set": ProductSet,
+  "product-walk": ProductWalk,
+  "quaternion-walk": QuaternionWalk,
+  "quotient-powers": QuotientPowers,
+  "quotient-table": QuotientTable,
+  "relabel-cycles": RelabelCycles,
+  "relation-checker": RelationChecker,
+  "ring-table": RingTable,
+  "root-counter": RootCounter,
+  "rosette-maker": RosetteMaker,
+  "simple-orders": SimpleOrders,
+  "smith-reduction": SmithReduction,
+  "square-actions": SquareActions,
+  "subgroup-builder": SubgroupBuilder,
+  "swap-parity": SwapParity,
+  "sylow-explorer": SylowExplorer,
+  "sylow-sieve": SylowSieve,
+  "three-cycle-hunt": ThreeCycleHunt,
+  "todd-coxeter": ToddCoxeter,
+  "twist-table": TwistTable,
+  "twist-walk": TwistWalk,
+  "variety-dictionary": VarietyDictionary,
+  "wallpaper-maker": WallpaperMaker,
+  "wedderburn-circle": WedderburnCircle,
+  "word-growth": WordGrowth,
   "complex-product": ComplexProduct,
   "quad-squares": QuadSquares,
   "rotation-compose": RotationCompose,
