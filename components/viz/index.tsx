@@ -825,6 +825,11 @@ import { BellFromSums } from "./BellFromSums";
 import { StudentCurve } from "./StudentCurve";
 import { EntropySliders } from "./EntropySliders";
 import { NoisyChannel } from "./NoisyChannel";
+import { ChainWalker } from "./ChainWalker";
+import { StateClasses } from "./StateClasses";
+import { LatticeWalk } from "./LatticeWalk";
+import { RankPages } from "./RankPages";
+import { EhrenfestUrn } from "./EhrenfestUrn";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1656,4 +1661,9 @@ export const visualisations: Record<
   "student-curve": StudentCurve,
   "entropy-sliders": EntropySliders,
   "noisy-channel": NoisyChannel,
+  "chain-walker": ChainWalker,
+  "state-classes": StateClasses,
+  "lattice-walk": LatticeWalk,
+  "rank-pages": RankPages,
+  "ehrenfest-urn": EhrenfestUrn,
 };
