@@ -316,7 +316,7 @@ This question is about vector fields on the sphere $S^2$, with stereographic cha
 
 (b) In the $u$-chart, $f = iu$ vanishes only at $u = 0$, where it is the rotation field, a centre of index $1$. In the $v$-chart the field is $-v^2\cdot\frac{i}{v} = -iv$, again a centre at $v = 0$, of index $1$. There are no other zeros, and $1 + 1 = 2$.
 
-(c) $f(u) = \bar u$ is the saddle $(x, -y)$, index $-1$ at $u = 0$. Near the pole, $v' = -v^2\overline{(1/v)} = -\frac{v^2}{\bar v}$. On $v = \epsilon e^{i\theta}$ this is $-\epsilon e^{3i\theta}$, which turns $3$ times, so the pole is a zero of index $3$. Again $-1 + 3 = 2$.
+(c) $f(u) = \bar u$ is the saddle $(x, -y)$, index $-1$ at $u = 0$. Near the pole, $v' = -v^2\overline{(1/v)} = -\frac{v^2}{\bar v}$. On $v = \varepsilon e^{i\theta}$ this is $-\varepsilon e^{3i\theta}$, which turns $3$ times, so the pole is a zero of index $3$. Again $-1 + 3 = 2$.
 
 (d) By the theorem on the sum of the indices, every field on $S^2$ with isolated zeros has indices adding up to $\chi(S^2) = 2 \ne 0$, so it has a zero; a field with non-isolated zeros has zeros anyway. For a function $f$ with nondegenerate critical points, the gradient field has zeros exactly at the critical points, with index $+1$ at maxima and minima and $-1$ at saddles, so $m_0 - m_1 + m_2 = 2$; in particular $m_0 + m_2 \ge 2$. (Directly: $f$ attains a maximum and a minimum on the compact sphere, and they are distinct unless $f$ is constant, which has degenerate critical points.)
 
