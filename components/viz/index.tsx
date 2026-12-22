@@ -819,6 +819,33 @@ import { StopRolling } from "./StopRolling";
 import { ConditionalMean } from "./ConditionalMean";
 import { EveLaw } from "./EveLaw";
 import { BestPrediction } from "./BestPrediction";
+import { TailBounds } from "./TailBounds";
+import { AveragePaths } from "./AveragePaths";
+import { BellFromSums } from "./BellFromSums";
+import { StudentCurve } from "./StudentCurve";
+import { EntropySliders } from "./EntropySliders";
+import { NoisyChannel } from "./NoisyChannel";
+import { ChainWalker } from "./ChainWalker";
+import { StateClasses } from "./StateClasses";
+import { LatticeWalk } from "./LatticeWalk";
+import { RankPages } from "./RankPages";
+import { EhrenfestUrn } from "./EhrenfestUrn";
+import { RejectionSampler } from "./RejectionSampler";
+import { SteadierAverages } from "./SteadierAverages";
+import { MetropolisTrace } from "./MetropolisTrace";
+import { PixelGibbs } from "./PixelGibbs";
+import { ThinAndMerge } from "./ThinAndMerge";
+import { PoissonPlane } from "./PoissonPlane";
+import { FamilyHeads } from "./FamilyHeads";
+import { StaircaseMean } from "./StaircaseMean";
+import { EscapingMass } from "./EscapingMass";
+import { InfinitelyOften } from "./InfinitelyOften";
+import { WanderingBlocks } from "./WanderingBlocks";
+import { TimeAverages } from "./TimeAverages";
+import { CouplingOverlap } from "./CouplingOverlap";
+import { PoissonError } from "./PoissonError";
+import { LongWaits } from "./LongWaits";
+import { SteinEquation } from "./SteinEquation";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1644,4 +1671,31 @@ export const visualisations: Record<
   "conditional-mean": ConditionalMean,
   "eve-law": EveLaw,
   "best-prediction": BestPrediction,
+  "tail-bounds": TailBounds,
+  "average-paths": AveragePaths,
+  "bell-from-sums": BellFromSums,
+  "student-curve": StudentCurve,
+  "entropy-sliders": EntropySliders,
+  "noisy-channel": NoisyChannel,
+  "chain-walker": ChainWalker,
+  "state-classes": StateClasses,
+  "lattice-walk": LatticeWalk,
+  "rank-pages": RankPages,
+  "ehrenfest-urn": EhrenfestUrn,
+  "rejection-sampler": RejectionSampler,
+  "steadier-averages": SteadierAverages,
+  "metropolis-trace": MetropolisTrace,
+  "pixel-gibbs": PixelGibbs,
+  "thin-and-merge": ThinAndMerge,
+  "poisson-plane": PoissonPlane,
+  "family-heads": FamilyHeads,
+  "staircase-mean": StaircaseMean,
+  "escaping-mass": EscapingMass,
+  "infinitely-often": InfinitelyOften,
+  "wandering-blocks": WanderingBlocks,
+  "time-averages": TimeAverages,
+  "coupling-overlap": CouplingOverlap,
+  "poisson-error": PoissonError,
+  "long-waits": LongWaits,
+  "stein-equation": SteinEquation,
 };
