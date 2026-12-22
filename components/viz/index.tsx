@@ -1,3 +1,23 @@
+import { EdgeWord } from "./EdgeWord";
+import { AllTheRings } from "./AllTheRings";
+import { BrickByBrick } from "./BrickByBrick";
+import { CayleyRings } from "./CayleyRings";
+import { WordReducer } from "./WordReducer";
+import { BasisOfLattice } from "./BasisOfLattice";
+import { FourPointsOnCurve } from "./FourPointsOnCurve";
+import { CrossCount } from "./CrossCount";
+import { StaircaseOfPieces } from "./StaircaseOfPieces";
+import { ImageOfDisc } from "./ImageOfDisc";
+import { PullAway } from "./PullAway";
+import { LoopsCommute } from "./LoopsCommute";
+import { WordWalk } from "./WordWalk";
+import { ShrinkToGraph } from "./ShrinkToGraph";
+import { TwoHalves } from "./TwoHalves";
+import { BrouwerRay } from "./BrouwerRay";
+import { LiftByHand } from "./LiftByHand";
+import { StackOfSlices } from "./StackOfSlices";
+import { PathSquare } from "./PathSquare";
+import { StraightHomotopy } from "./StraightHomotopy";
 import { MeetingAtInfinity } from "./MeetingAtInfinity";
 import { NearOrFar } from "./NearOrFar";
 import { CauchyOrNot } from "./CauchyOrNot";
@@ -2320,4 +2340,24 @@ export const visualisations: Record<
   "cauchy-or-not": CauchyOrNot,
   "near-or-far": NearOrFar,
   "meeting-at-infinity": MeetingAtInfinity,
+  "straight-homotopy": StraightHomotopy,
+  "path-square": PathSquare,
+  "stack-of-slices": StackOfSlices,
+  "lift-by-hand": LiftByHand,
+  "brouwer-ray": BrouwerRay,
+  "two-halves": TwoHalves,
+  "shrink-to-graph": ShrinkToGraph,
+  "word-walk": WordWalk,
+  "loops-commute": LoopsCommute,
+  "pull-away": PullAway,
+  "image-of-disc": ImageOfDisc,
+  "staircase-of-pieces": StaircaseOfPieces,
+  "cross-count": CrossCount,
+  "four-points-on-curve": FourPointsOnCurve,
+  "basis-of-lattice": BasisOfLattice,
+  "word-reducer": WordReducer,
+  "cayley-rings": CayleyRings,
+  "brick-by-brick": BrickByBrick,
+  "all-the-rings": AllTheRings,
+  "edge-word": EdgeWord,
 };

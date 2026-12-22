@@ -75,7 +75,7 @@ export const programmes: Programme[] = [
     courses: [
       c("C3.1", "Abstract algebra II: fields and Galois theory", ["Dummit and Foote, Abstract Algebra (third edition)", "Morandi, Field and Galois Theory", "Garling, A Course in Galois Theory"], ["C2.2", "C2.4", "C2.5"]),
       c("C3.2", "Complex analysis", ["Stein and Shakarchi, Complex Analysis", "Needham, Visual Complex Analysis", "Bak and Newman, Complex Analysis (third edition)"], ["C1.5", "C2.4", "C2.6", "C2.7", "C3.1"]),
-      c("C3.3", "Topology", ["Munkres, Topology (second edition)", "Willard, General Topology", "Armstrong, Basic Topology"], ["C1.5", "C2.4", "C2.5", "C2.6"]),
+      c("C3.3", "Topology", ["Munkres, Topology (second edition)", "Willard, General Topology", "Armstrong, Basic Topology"], ["C1.5", "C2.4", "C2.5", "C2.6", "C3.2"]),
       c("C3.4", "Measure and integration", [], ["C2.4"]),
       c("C3.5", "Fourier analysis", [], ["C2.4", "C3.2"]),
       c("C3.6", "Differential geometry of curves and surfaces", [], ["C2.6"]),
