@@ -1,3 +1,26 @@
+import { MeetingAtInfinity } from "./MeetingAtInfinity";
+import { NearOrFar } from "./NearOrFar";
+import { CauchyOrNot } from "./CauchyOrNot";
+import { FunctionNearness } from "./FunctionNearness";
+import { UniformStars } from "./UniformStars";
+import { SurroundingStrips } from "./SurroundingStrips";
+import { ChainArc } from "./ChainArc";
+import { MatchCantor } from "./MatchCantor";
+import { SolenoidThreads } from "./SolenoidThreads";
+import { KuratowskiFan } from "./KuratowskiFan";
+import { CuttingOrder } from "./CuttingOrder";
+import { BucketHandle } from "./BucketHandle";
+import { MomentGraph } from "./MomentGraph";
+import { BrickCover } from "./BrickCover";
+import { ZigzagNear } from "./ZigzagNear";
+import { SameFibre } from "./SameFibre";
+import { PinnedFunctions } from "./PinnedFunctions";
+import { CompactOpen } from "./CompactOpen";
+import { ThreeTopologies } from "./ThreeTopologies";
+import { FunctionTables } from "./FunctionTables";
+import { PeanoSteps } from "./PeanoSteps";
+import { EscapeGraph } from "./EscapeGraph";
+import { DistanceFunctions } from "./DistanceFunctions";
 import { MichaelLine } from "./MichaelLine";
 import { StarCover } from "./StarCover";
 import { UnderTheSteps } from "./UnderTheSteps";
@@ -2274,4 +2297,27 @@ export const visualisations: Record<
   "under-the-steps": UnderTheSteps,
   "star-cover": StarCover,
   "michael-line": MichaelLine,
+  "distance-functions": DistanceFunctions,
+  "escape-graph": EscapeGraph,
+  "peano-steps": PeanoSteps,
+  "function-tables": FunctionTables,
+  "three-topologies": ThreeTopologies,
+  "compact-open": CompactOpen,
+  "pinned-functions": PinnedFunctions,
+  "same-fibre": SameFibre,
+  "zigzag-near": ZigzagNear,
+  "brick-cover": BrickCover,
+  "moment-graph": MomentGraph,
+  "bucket-handle": BucketHandle,
+  "cutting-order": CuttingOrder,
+  "kuratowski-fan": KuratowskiFan,
+  "solenoid-threads": SolenoidThreads,
+  "match-cantor": MatchCantor,
+  "chain-arc": ChainArc,
+  "surrounding-strips": SurroundingStrips,
+  "uniform-stars": UniformStars,
+  "function-nearness": FunctionNearness,
+  "cauchy-or-not": CauchyOrNot,
+  "near-or-far": NearOrFar,
+  "meeting-at-infinity": MeetingAtInfinity,
 };
