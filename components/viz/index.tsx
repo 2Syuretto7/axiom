@@ -1,3 +1,28 @@
+import { FourSquares } from "./FourSquares";
+import { TwoSquares } from "./TwoSquares";
+import { PartitionTable } from "./PartitionTable";
+import { FundamentalDomain } from "./FundamentalDomain";
+import { TripleProduct } from "./TripleProduct";
+import { EisensteinPlane } from "./EisensteinPlane";
+import { WpCurve } from "./WpCurve";
+import { LatticeCell } from "./LatticeCell";
+import { SnRectangles } from "./SnRectangles";
+import { BoundarySqueeze } from "./BoundarySqueeze";
+import { SchwarzChristoffel } from "./SchwarzChristoffel";
+import { RectangleBend } from "./RectangleBend";
+import { NeedleHeat } from "./NeedleHeat";
+import { KoebeSteps } from "./KoebeSteps";
+import { NormalFamily } from "./NormalFamily";
+import { PickContraction } from "./PickContraction";
+import { HyperbolicTiling } from "./HyperbolicTiling";
+import { HyperbolicMotions } from "./HyperbolicMotions";
+import { HLines } from "./HLines";
+import { SphereTriangle } from "./SphereTriangle";
+import { ObstacleFlow } from "./ObstacleFlow";
+import { EccentricPipes } from "./EccentricPipes";
+import { SchwarzLemma } from "./SchwarzLemma";
+import { MapCatalogue } from "./MapCatalogue";
+import { HalfPlaneMaps } from "./HalfPlaneMaps";
 import { ComplexField } from "./ComplexField";
 import { NewmanContour } from "./NewmanContour";
 import { PrimeWaves } from "./PrimeWaves";
@@ -2110,4 +2135,29 @@ export const visualisations: Record<
   "prime-waves": PrimeWaves,
   "newman-contour": NewmanContour,
   "complex-field": ComplexField,
+  "half-plane-maps": HalfPlaneMaps,
+  "map-catalogue": MapCatalogue,
+  "schwarz-lemma": SchwarzLemma,
+  "eccentric-pipes": EccentricPipes,
+  "obstacle-flow": ObstacleFlow,
+  "sphere-triangle": SphereTriangle,
+  "h-lines": HLines,
+  "hyperbolic-motions": HyperbolicMotions,
+  "hyperbolic-tiling": HyperbolicTiling,
+  "pick-contraction": PickContraction,
+  "normal-family": NormalFamily,
+  "koebe-steps": KoebeSteps,
+  "needle-heat": NeedleHeat,
+  "rectangle-bend": RectangleBend,
+  "schwarz-christoffel": SchwarzChristoffel,
+  "boundary-squeeze": BoundarySqueeze,
+  "sn-rectangles": SnRectangles,
+  "lattice-cell": LatticeCell,
+  "wp-curve": WpCurve,
+  "eisenstein": EisensteinPlane,
+  "triple-product": TripleProduct,
+  "fundamental-domain": FundamentalDomain,
+  "partition-table": PartitionTable,
+  "two-squares": TwoSquares,
+  "four-squares": FourSquares,
 };
