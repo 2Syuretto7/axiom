@@ -15,11 +15,13 @@ The source is named so that the passage can be found. The lessons themselves are
 - Cauchy's theorem, residues, Laurent series, the maximum modulus principle, Schwarz's lemma and Möbius maps: Apostol, Mathematical Analysis, chapter 16.
 - The radius of convergence as the distance to the nearest singularity (promised in L1.2.10.1).
 - Winding numbers and the residue theorem as a continuation of Green's theorem (L1.3.22.3), and simply connected sets (L1.3.21.3).
+- The complex derivative and the Cauchy–Riemann equations: Apostol, Mathematical Analysis, sections 5.22, 5.23, 12.6 and 13.1.
 
 ## C3.4 Measure and integration
 
 - Lebesgue measure and the Lebesgue integral: Rudin, chapter 11; Pugh, chapter 6; Apostol, Mathematical Analysis, chapter 10 and his Lebesgue material on Fourier series and multiple integrals.
 - Monotone and dominated convergence, and Fatou's lemma: also Bartle and Sherbert, section 10.4; Hubbard, section 4.11 and appendix A.18.
+- The space $L[a, b]$ built from the gauge integral of C2.3, unit 11: its seminorm and completeness, equi-integrable sequences and measurable functions: Bartle and Sherbert, 10.2.5 to 10.2.12 and section 10.4.
 - Existence of Lebesgue measure on the line (promised in L2.8.15.1), and sets that are not measurable.
 - Vitali coverings, density points, Lebesgue's differentiation theorem, monotone functions are differentiable almost everywhere, Lusin's and Egorov's theorems, Steinhaus's theorem on differences: Pugh, chapter 6, and its exercises. The rising sun lemma (L1.3.4.4) is ready for use.
 - $L^2$, completeness, and the Riesz–Fischer theorem: Rudin, chapter 11.
@@ -28,6 +30,7 @@ The source is named so that the passage can be found. The lessons themselves are
 ## C3.5 Fourier analysis
 
 - Fourier series and integrals of Lebesgue integrable functions: Apostol, Mathematical Analysis, chapter 11, in so far as it uses the Lebesgue integral.
+- Convolution of functions and its Fourier transform: Apostol, Mathematical Analysis, chapter 11.
 
 ## C3.6 Differential geometry of curves and surfaces
 
@@ -42,6 +45,8 @@ The source is named so that the passage can be found. The lessons themselves are
 - Farey series, the Stern–Brocot tree, approximation of irrationals, Kronecker's theorem and the geometry of numbers: Hardy and Wright, chapters 3, 10, 11, 23 and 24; Concrete Mathematics, the parts of chapter 4 not in C1.4.
 - Decimals of irrational numbers, normal numbers and density of sequences: Hardy and Wright, chapter 9; Niven, chapter 11.
 - Representation by two, four and more squares, and by cubes and higher powers, beyond C1.4: Hardy and Wright, chapters 20 and 21.
+- Congruences to prime-power moduli in depth: Hensel's lemma when the derivative is divisible by $p$ (Niven, section 2.6), and the theorems of von Staudt, Bauer and Leudesdorf (Hardy and Wright, sections 7.9 to 8.8).
+- Sums over roots of unity: the sums of Gauss, Ramanujan and Kloosterman (Hardy and Wright, section 5.6 and chapter 16).
 
 ## C3.8 Combinatorics
 
@@ -68,6 +73,7 @@ The source is named so that the passage can be found. The lessons themselves are
 
 - Modules, tensor products of modules, and modules over a principal ideal domain: Dummit and Foote, chapters 10 to 12; Artin, chapter 14; Herstein, section 4.5; Hoffman and Kunze, the parts of chapters 5 and 7 on modules.
 - Exact sequences, projective and injective modules, and the first ideas of cohomology: Dummit and Foote, chapters 10 and 17.
+- The outer automorphism of $S_6$: Dummit and Foote, exercises 18 and 19 of section 4.4 and exercise 10 of section 6.3 (the outer automorphism group is defined in L2.5.6.5).
 
 ## C4.2 Commutative algebra
 
