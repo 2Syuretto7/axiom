@@ -2444,10 +2444,171 @@ export const units: Record<string, Unit[]> = {
       ],
     },
   ],
+  "C3.1": [
+    {
+      id: "U3.1.1",
+      title: "Field extensions",
+      lessons: [
+        { id: "L3.1.1.1", title: "Fields, characteristic and prime subfields" },
+        { id: "L3.1.1.2", title: "Extensions and adjoining a root" },
+        { id: "L3.1.1.3", title: "Algebraic elements and minimal polynomials" },
+        { id: "L3.1.1.4", title: "The tower law" },
+        { id: "L3.1.1.5", title: "Algebraic extensions and composites" },
+      ],
+    },
+    {
+      id: "U3.1.2",
+      title: "Ruler and compass",
+      lessons: [
+        { id: "L3.1.2.1", title: "Constructible numbers" },
+        { id: "L3.1.2.2", title: "Three impossible constructions" },
+      ],
+    },
+    {
+      id: "U3.1.3",
+      title: "Splitting fields and algebraic closure",
+      lessons: [
+        { id: "L3.1.3.1", title: "Splitting fields" },
+        { id: "L3.1.3.2", title: "Extending isomorphisms" },
+        { id: "L3.1.3.3", title: "Algebraic closures" },
+        { id: "L3.1.3.4", title: "Normal extensions" },
+      ],
+    },
+    {
+      id: "U3.1.4",
+      title: "Separability",
+      lessons: [
+        { id: "L3.1.4.1", title: "Repeated roots and the derivative" },
+        { id: "L3.1.4.2", title: "The Frobenius map, perfect fields and finite fields" },
+        { id: "L3.1.4.3", title: "Separable extensions and the separable degree" },
+        { id: "L3.1.4.4", title: "Purely inseparable extensions" },
+      ],
+    },
+    {
+      id: "U3.1.5",
+      title: "Cyclotomic polynomials",
+      lessons: [
+        { id: "L3.1.5.1", title: "Roots of unity and cyclotomic polynomials" },
+        { id: "L3.1.5.2", title: "The irreducibility of the cyclotomic polynomials" },
+      ],
+    },
+    {
+      id: "U3.1.6",
+      title: "The fundamental theorem of Galois theory",
+      lessons: [
+        { id: "L3.1.6.1", title: "Automorphisms and fixed fields" },
+        { id: "L3.1.6.2", title: "Characters and Artin's theorem" },
+        { id: "L3.1.6.3", title: "Galois extensions" },
+        { id: "L3.1.6.4", title: "The fundamental theorem" },
+        { id: "L3.1.6.5", title: "Lattices of fields: worked examples" },
+        { id: "L3.1.6.6", title: "Composites and natural irrationalities" },
+        { id: "L3.1.6.7", title: "Primitive elements" },
+        { id: "L3.1.6.8", title: "The fundamental theorem of algebra" },
+      ],
+    },
+    {
+      id: "U3.1.7",
+      title: "Finite fields",
+      lessons: [
+        { id: "L3.1.7.1", title: "The structure of finite fields" },
+        { id: "L3.1.7.2", title: "Irreducible polynomials over finite fields" },
+        { id: "L3.1.7.3", title: "Berlekamp's algorithm" },
+      ],
+    },
+    {
+      id: "U3.1.8",
+      title: "Cyclotomic fields",
+      lessons: [
+        { id: "L3.1.8.1", title: "The Galois group of a cyclotomic field" },
+        { id: "L3.1.8.2", title: "Gaussian periods and regular polygons" },
+        { id: "L3.1.8.3", title: "Gauss sums and quadratic reciprocity" },
+        { id: "L3.1.8.4", title: "Abelian extensions of the rationals" },
+      ],
+    },
+    {
+      id: "U3.1.9",
+      title: "Galois groups of polynomials",
+      lessons: [
+        { id: "L3.1.9.1", title: "Symmetric functions and the general polynomial" },
+        { id: "L3.1.9.2", title: "Discriminants and resultants" },
+        { id: "L3.1.9.3", title: "Cubic polynomials" },
+        { id: "L3.1.9.4", title: "Quartic polynomials" },
+      ],
+    },
+    {
+      id: "U3.1.10",
+      title: "Norms, traces and cohomology",
+      lessons: [
+        { id: "L3.1.10.1", title: "Norm and trace" },
+        { id: "L3.1.10.2", title: "Cyclic extensions and Hilbert's Theorem 90" },
+        { id: "L3.1.10.3", title: "Kummer theory" },
+        { id: "L3.1.10.4", title: "The normal basis theorem" },
+        { id: "L3.1.10.5", title: "Factor sets and crossed products" },
+        { id: "L3.1.10.6", title: "Frobenius's theorem on real division algebras" },
+      ],
+    },
+    {
+      id: "U3.1.11",
+      title: "Solving equations by radicals",
+      lessons: [
+        { id: "L3.1.11.1", title: "Radical extensions and solvable groups" },
+        { id: "L3.1.11.2", title: "The insolvability of the quintic" },
+        { id: "L3.1.11.3", title: "The formulas of Cardano and Ferrari" },
+        { id: "L3.1.11.4", title: "Real roots and real radicals" },
+        { id: "L3.1.11.5", title: "Equations of prime degree" },
+      ],
+    },
+    {
+      id: "U3.1.12",
+      title: "Computing Galois groups",
+      lessons: [
+        { id: "L3.1.12.1", title: "Reduction modulo a prime" },
+        { id: "L3.1.12.2", title: "Resolvents and the quintic" },
+        { id: "L3.1.12.3", title: "The inverse problem" },
+      ],
+    },
+    {
+      id: "U3.1.13",
+      title: "The transcendence of e and π",
+      lessons: [
+        { id: "L3.1.13.1", title: "The transcendence of e and π" },
+        { id: "L3.1.13.2", title: "The Lindemann–Weierstrass theorem" },
+      ],
+    },
+    {
+      id: "U3.1.14",
+      title: "Infinite Galois theory",
+      lessons: [
+        { id: "L3.1.14.1", title: "The Krull topology" },
+        { id: "L3.1.14.2", title: "The fundamental theorem for infinite extensions" },
+        { id: "L3.1.14.3", title: "Some infinite Galois extensions" },
+      ],
+    },
+    {
+      id: "U3.1.15",
+      title: "Transcendental extensions",
+      lessons: [
+        { id: "L3.1.15.1", title: "Algebraic independence and transcendence bases" },
+        { id: "L3.1.15.2", title: "Rational function fields and Lüroth's theorem" },
+        { id: "L3.1.15.3", title: "Linear disjointness and separability" },
+      ],
+    },
+    {
+      id: "U3.1.16",
+      title: "Function fields and varieties",
+      lessons: [
+        { id: "L3.1.16.1", title: "Varieties and their function fields" },
+        { id: "L3.1.16.2", title: "Rational curves" },
+        { id: "L3.1.16.3", title: "Derivations and differentials" },
+      ],
+    },
+  ],
 };
 
 /** How a course uses its textbooks: what it follows, and anything left to other courses. */
 export const courseNotes: Record<string, string> = {
+  "C3.1":
+    "Lessons follow Dummit and Foote, Abstract Algebra (third edition), section by section through chapters 13 and 14, which are units 1 to 9, 11 and 12, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their section 14.9, a survey without proofs, is taught in full in units 4, 14 and 15. Morandi, Field and Galois Theory, runs alongside throughout and leads the lessons on normal, separable and purely inseparable extensions in units 3 and 4 (its sections 3 and 4), unit 10, on norms and traces, cyclic extensions, Hilbert's Theorem 90, group cohomology and Kummer extensions (its sections 8 to 11), unit 13, on the transcendence of e and π (its section 14), unit 14, on infinite Galois extensions (its sections 17 and 18), and units 15 and 16, on transcendence bases, linear disjointness, varieties, function fields and derivations (its sections 19 to 23). Garling, A Course in Galois Theory, runs alongside throughout, with its own short proofs, and leads the lessons on natural irrationalities, primitive elements, the normal basis theorem, equations of prime degree and Lüroth's theorem (its sections 11.5, 13, 19.2, 17 and 20, and 18.5). Two lessons take up what C2.5 left to this course from Herstein, Topics in Algebra: the finite fields of his section 7.1, in unit 7, and Frobenius's theorem of his section 7.3, in unit 10. Parts of the books are taught elsewhere: groups, rings, ideals and irreducibility (Garling chapters 1, 3 and 5, Morandi appendices A and C) in C2.5; vector spaces and tensor products (Morandi appendix D) in C2.2; Zorn's lemma (Garling chapter 2, Morandi appendix B) in C1.1; topological spaces in general (Morandi appendix E) in C3.3, with the little that unit 14 needs built there; the general theory of cohomology in C4.1 and C5.10; rings of algebraic integers (Morandi's problems 12.5 to 12.8) in C3.7.",
   "C2.8":
     "Lessons follow Blitzstein and Hwang, Introduction to Probability (first edition), section by section through chapters 1 to 13, which are units 1 to 10 and 12 to 14, and each ends with a choice of their exercises, numbered as in the book, with exercises from the other two books on the same ideas. Their sections on the language R are left out; the visualisations take the place of its simulations. Ross, A First Course in Probability (eighth edition), runs alongside throughout, with its many worked examples: its continuity of probability, inclusion–exclusion bounds, hazard rates, moments of the number of events, exchangeable variables, prediction and the strong law go into the matching lessons, its sections 9.3 and 9.4 are unit 11, on entropy and coding, and its chapter 10 leads the first half of unit 13, on simulation. Ross and Peköz, A Second Course in Probability (second edition), leads units 15 to 20 (its chapters 1 to 4, 6 and 7): measure-theoretic foundations, coupling and Stein's method, martingales, bounds, renewal theory and Brownian motion, with its chapter 5 read beside unit 12, on Markov chains. The counting in the first chapters of Blitzstein and Ross was taught in C1.5, so unit 1 recalls it and spends its time on probability. The course also takes up what earlier courses left to it: probability generating functions, coin flipping and hashing (Graham, Knuth and Patashnik, Concrete Mathematics, sections 8.3 to 8.5) in unit 6, and the probability in Apostol, Calculus Volume 2 (chapters 13 and 14), in units 1 to 10.",
   "C2.7":

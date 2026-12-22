@@ -1,5 +1,11 @@
 import { MatrixGame } from "./MatrixGame";
 import { DirectSumLines } from "./DirectSumLines";
+import { AdjoinRoot } from "./AdjoinRoot";
+import { ConjugatePolynomial } from "./ConjugatePolynomial";
+import { ConstructArithmetic } from "./ConstructArithmetic";
+import { MarkedRuler } from "./MarkedRuler";
+import { RadicalRoots } from "./RadicalRoots";
+import { RootPermuter } from "./RootPermuter";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { MatrixStretch } from "./MatrixStretch";
 import { LocalInverse } from "./LocalInverse";
@@ -1744,4 +1750,10 @@ export const visualisations: Record<
   "generalised-binomial": GeneralisedBinomial,
   "prime-product": PrimeProduct,
   "lorenz-sync": LorenzSync,
+  "adjoin-root": AdjoinRoot,
+  "conjugate-polynomial": ConjugatePolynomial,
+  "construct-arithmetic": ConstructArithmetic,
+  "marked-ruler": MarkedRuler,
+  "radical-roots": RadicalRoots,
+  "root-permuter": RootPermuter,
 };

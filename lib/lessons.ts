@@ -94,7 +94,7 @@ export async function loadLesson(course: string, id: string) {
       .use(rehypeRaw)
       .use(rehypeKatex)
       .use(rehypeBlocks)
-      .use(rehypeReferences, { course, lesson: id })
+      .use(rehypeReferences, { course, lesson: id, written: lessonExists })
       .use(rehypeStringify)
       .process(parts),
   );

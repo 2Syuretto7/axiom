@@ -15,18 +15,20 @@ function skipped(node: Element) {
   return Array.isArray(c) && c.some((x) => String(x).startsWith("katex"));
 }
 
-/** Where a number leads, or undefined when it names the page it stands on or nothing at all. */
-export function reference(number: string, from: { course: string; lesson: string }) {
+type Page = { course: string; lesson: string; written: (course: string, lesson: string) => boolean };
+
+/** Where a number leads, or undefined when it names the page it stands on or nothing written yet. */
+function reference(number: string, from: Page) {
   if (number.startsWith("C")) {
     const course = findCourse(number);
     return course && number !== from.course ? { href: `/courses/${number}`, title: course.title } : undefined;
   }
   const course = `C${number.slice(1).split(".").slice(0, 2).join(".")}`;
   const place = findLesson(course, number);
-  return place && number !== from.lesson ? { href: `/courses/${course}/${number}`, title: place.lesson.title } : undefined;
+  return place && number !== from.lesson && from.written(course, number) ? { href: `/courses/${course}/${number}`, title: place.lesson.title } : undefined;
 }
 
-export function rehypeReferences(from: { course: string; lesson: string }) {
+export function rehypeReferences(from: Page) {
   function link(children: ElementContent[]): ElementContent[] {
     return children.flatMap((node): ElementContent[] => {
       if (node.type === "element") {

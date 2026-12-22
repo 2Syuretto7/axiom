@@ -199,7 +199,10 @@ allow, interleaves them, and varies the order. It also checks that each course's
   Bridge stand apart.
 - **A simple header.** Course, title, and lesson number with time.
 - **Connections in prose.** A lesson's links to earlier and later work are written into its Recall
-  and Bridge sections, as a textbook would, not listed. The page ends with the next lesson.
+  and Bridge sections, as a textbook would, not listed. The page ends with the next lesson. A lesson
+  or course number in the text (`L1.3.2.1`, `C2.4`) becomes a link by itself (`lib/references.ts`).
+  `needs` names every earlier lesson the lesson relies on, `usedBy` is its exact reverse, and
+  `npm test` checks both, along with every number named in the text (`tests/connections.test.ts`).
 - No explain-it-back or teach-it-back exercises.
 - **Sources at the end.** An exercise taken from a textbook names its source at the end of the
   question, in brackets: "... find two more perfect numbers. (Velleman, Introduction, exercise 5)".
