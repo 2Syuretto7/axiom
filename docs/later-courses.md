@@ -25,6 +25,7 @@ The source is named so that the passage can be found. The lessons themselves are
 
 - Fourier series and integrals of Lebesgue integrable functions: Apostol, Mathematical Analysis, chapter 11, in so far as it uses the Lebesgue integral.
 - Convolution of functions and its Fourier transform: Apostol, Mathematical Analysis, chapter 11.
+- Character groups of locally compact abelian groups and Pontryagin duality: Willard, exercise 18F (topological groups are in L3.3.5.4).
 
 ## C3.6 Differential geometry of curves and surfaces
 
@@ -79,6 +80,8 @@ The source is named so that the passage can be found. The lessons themselves are
 
 - Hilbert space: Halmos, appendix. Partial isometries, the numerical range and the Cartesian decomposition return here for operators on infinite-dimensional spaces (L2.2.8.2, L2.2.9.3).
 - The open mapping, closed graph and uniform boundedness theorems (the closed graph theorem is promised in L2.2.3.1).
+- The Hahn–Banach theorem and its proof by extending functionals (Willard, exercise 15H; linear topological spaces are defined in L3.3.11.3).
+- Hilbert space as a topological space, and every separable metric space inside it: Willard, exercise 18B (generalised Hilbert spaces are mentioned in L3.3.11.2).
 
 ## C4.5 Graduate complex analysis
 
