@@ -1,3 +1,14 @@
+import { KleinSurgery } from "./KleinSurgery";
+import { TreeAndDual } from "./TreeAndDual";
+import { UnfoldTorus } from "./UnfoldTorus";
+import { SchemeReducer } from "./SchemeReducer";
+import { CutAndPaste } from "./CutAndPaste";
+import { TorsionLattice } from "./TorsionLattice";
+import { PolygonScheme } from "./PolygonScheme";
+import { TelevisionAerial } from "./TelevisionAerial";
+import { EdgeGroup } from "./EdgeGroup";
+import { StarCondition } from "./StarCondition";
+import { GluedGrid } from "./GluedGrid";
 import { EdgeWord } from "./EdgeWord";
 import { AllTheRings } from "./AllTheRings";
 import { BrickByBrick } from "./BrickByBrick";
@@ -2360,4 +2371,15 @@ export const visualisations: Record<
   "brick-by-brick": BrickByBrick,
   "all-the-rings": AllTheRings,
   "edge-word": EdgeWord,
+  "glued-grid": GluedGrid,
+  "star-condition": StarCondition,
+  "edge-group": EdgeGroup,
+  "television-aerial": TelevisionAerial,
+  "polygon-scheme": PolygonScheme,
+  "torsion-lattice": TorsionLattice,
+  "cut-and-paste": CutAndPaste,
+  "scheme-reducer": SchemeReducer,
+  "unfold-torus": UnfoldTorus,
+  "tree-and-dual": TreeAndDual,
+  "klein-surgery": KleinSurgery,
 };
