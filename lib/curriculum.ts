@@ -73,7 +73,7 @@ export const programmes: Programme[] = [
     title: "Undergraduate advanced",
     summary: "Galois theory, complex analysis, topology, measure, geometry and more.",
     courses: [
-      c("C3.1", "Abstract algebra II: fields and Galois theory", [], ["C2.5"]),
+      c("C3.1", "Abstract algebra II: fields and Galois theory", ["Dummit and Foote, Abstract Algebra (third edition)", "Morandi, Field and Galois Theory", "Garling, A Course in Galois Theory"], ["C2.2", "C2.4", "C2.5"]),
       c("C3.2", "Complex analysis", [], ["C2.4", "C2.6"]),
       c("C3.3", "Point-set topology", [], ["C2.4"]),
       c("C3.4", "Measure and integration", [], ["C2.4"]),
