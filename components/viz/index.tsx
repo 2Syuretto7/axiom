@@ -823,6 +823,8 @@ import { TailBounds } from "./TailBounds";
 import { AveragePaths } from "./AveragePaths";
 import { BellFromSums } from "./BellFromSums";
 import { StudentCurve } from "./StudentCurve";
+import { EntropySliders } from "./EntropySliders";
+import { NoisyChannel } from "./NoisyChannel";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1652,4 +1654,6 @@ export const visualisations: Record<
   "average-paths": AveragePaths,
   "bell-from-sums": BellFromSums,
   "student-curve": StudentCurve,
+  "entropy-sliders": EntropySliders,
+  "noisy-channel": NoisyChannel,
 };
