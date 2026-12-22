@@ -863,6 +863,12 @@ import { BrownianZoom } from "./BrownianZoom";
 import { BrownianMirror } from "./BrownianMirror";
 import { MidpointPath } from "./MidpointPath";
 import { EmbedWalk } from "./EmbedWalk";
+import { TransportLines } from "./TransportLines";
+import { DalembertString } from "./DalembertString";
+import { GluedStrips } from "./GluedStrips";
+import { GeneralisedBinomial } from "./GeneralisedBinomial";
+import { PrimeProduct } from "./PrimeProduct";
+import { LorenzSync } from "./LorenzSync";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1732,4 +1738,10 @@ export const visualisations: Record<
   "brownian-mirror": BrownianMirror,
   "midpoint-path": MidpointPath,
   "embed-walk": EmbedWalk,
+  "transport-lines": TransportLines,
+  "dalembert-string": DalembertString,
+  "glued-strips": GluedStrips,
+  "generalised-binomial": GeneralisedBinomial,
+  "prime-product": PrimeProduct,
+  "lorenz-sync": LorenzSync,
 };
