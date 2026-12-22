@@ -1,3 +1,24 @@
+import { JordanRay } from "./JordanRay";
+import { LogSheets } from "./LogSheets";
+import { Homotopy } from "./Homotopy";
+import { FoldMap } from "./FoldMap";
+import { Rouche } from "./Rouche";
+import { ArgumentImage } from "./ArgumentImage";
+import { Hopf } from "./Hopf";
+import { WindingDraw } from "./WindingDraw";
+import { ContourShift } from "./ContourShift";
+import { Keyhole } from "./Keyhole";
+import { ResidueSemicircle } from "./ResidueSemicircle";
+import { CotSum } from "./CotSum";
+import { Essential } from "./Essential";
+import { ResidueLoop } from "./ResidueLoop";
+import { LaurentAnnulus } from "./LaurentAnnulus";
+import { PoleOrder } from "./PoleOrder";
+import { Runge } from "./Runge";
+import { Reflection } from "./Reflection";
+import { ModulusSaddle } from "./ModulusSaddle";
+import { ZetaSum } from "./ZetaSum";
+import { ContinuationDiscs } from "./ContinuationDiscs";
 import { NewtonBasins } from "./NewtonBasins";
 import { GaussLucas } from "./GaussLucas";
 import { TaylorDisc } from "./TaylorDisc";
@@ -2018,4 +2039,25 @@ export const visualisations: Record<
   "taylor-disc": TaylorDisc,
   "gauss-lucas": GaussLucas,
   "newton-basins": NewtonBasins,
+  "continuation-discs": ContinuationDiscs,
+  "zeta-sum": ZetaSum,
+  "modulus-saddle": ModulusSaddle,
+  "reflection": Reflection,
+  "runge": Runge,
+  "pole-order": PoleOrder,
+  "laurent-annulus": LaurentAnnulus,
+  "residue-loop": ResidueLoop,
+  "essential": Essential,
+  "cot-sum": CotSum,
+  "residue-semicircle": ResidueSemicircle,
+  "keyhole": Keyhole,
+  "contour-shift": ContourShift,
+  "winding-draw": WindingDraw,
+  "hopf": Hopf,
+  "argument-image": ArgumentImage,
+  "rouche": Rouche,
+  "fold-map": FoldMap,
+  "homotopy": Homotopy,
+  "log-sheets": LogSheets,
+  "jordan-ray": JordanRay,
 };
