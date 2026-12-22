@@ -830,6 +830,12 @@ import { StateClasses } from "./StateClasses";
 import { LatticeWalk } from "./LatticeWalk";
 import { RankPages } from "./RankPages";
 import { EhrenfestUrn } from "./EhrenfestUrn";
+import { RejectionSampler } from "./RejectionSampler";
+import { SteadierAverages } from "./SteadierAverages";
+import { MetropolisTrace } from "./MetropolisTrace";
+import { PixelGibbs } from "./PixelGibbs";
+import { ThinAndMerge } from "./ThinAndMerge";
+import { PoissonPlane } from "./PoissonPlane";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1666,4 +1672,10 @@ export const visualisations: Record<
   "lattice-walk": LatticeWalk,
   "rank-pages": RankPages,
   "ehrenfest-urn": EhrenfestUrn,
+  "rejection-sampler": RejectionSampler,
+  "steadier-averages": SteadierAverages,
+  "metropolis-trace": MetropolisTrace,
+  "pixel-gibbs": PixelGibbs,
+  "thin-and-merge": ThinAndMerge,
+  "poisson-plane": PoissonPlane,
 };
