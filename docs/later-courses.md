@@ -1,6 +1,6 @@
 # What the later courses must teach
 
-Every result in the textbooks of C1.1 to C2.8 is either taught in its own course or listed here, under the course that will teach it. Whoever writes a course below starts with its list, teaches each item, and then removes it from this file. If an item turns out to fit another course better, move it there. Do not delete an item that nobody teaches.
+Every result in the textbooks of C1.1 to C2.8 and of C3.2 is either taught in its own course or listed here, under the course that will teach it. Whoever writes a course below starts with its list, teaches each item, and then removes it from this file. If an item turns out to fit another course better, move it there. Do not delete an item that nobody teaches.
 
 The source is named so that the passage can be found. The lessons themselves are in Axiom's own words.
 
@@ -9,13 +9,6 @@ The source is named so that the passage can be found. The lessons themselves are
 - Fields, extensions, splitting fields, Galois theory: Dummit and Foote, chapters 13 and 14; Artin, chapters 15 and 16; Herstein, chapter 5 and sections 7.1 and 7.3.
 - Uniqueness of the finite field with $p^n$ elements (promised in L2.5.17.4).
 - The three classical constructions with ruler and compass (Hardy and Wright, chapter 5, on the 17-gon).
-
-## C3.2 Complex analysis
-
-- Cauchy's theorem, residues, Laurent series, the maximum modulus principle, Schwarz's lemma and Möbius maps: Apostol, Mathematical Analysis, chapter 16.
-- The radius of convergence as the distance to the nearest singularity (promised in L1.2.10.1).
-- Winding numbers and the residue theorem as a continuation of Green's theorem (L1.3.22.3), and simply connected sets (L1.3.21.3).
-- The complex derivative and the Cauchy–Riemann equations: Apostol, Mathematical Analysis, sections 5.22, 5.23, 12.6 and 13.1.
 
 ## C3.4 Measure and integration
 
@@ -26,6 +19,7 @@ The source is named so that the passage can be found. The lessons themselves are
 - Vitali coverings, density points, Lebesgue's differentiation theorem, monotone functions are differentiable almost everywhere, Lusin's and Egorov's theorems, Steinhaus's theorem on differences: Pugh, chapter 6, and its exercises. The rising sun lemma (L1.3.4.4) is ready for use.
 - $L^2$, completeness, and the Riesz–Fischer theorem: Rudin, chapter 11.
 - The theorems of Fubini and Tonelli.
+- Uniqueness of the Fourier transform for every Lebesgue integrable function, by the complex method of L3.2.25.1 (Bak and Newman, section 18.2).
 
 ## C3.5 Fourier analysis
 
@@ -35,6 +29,8 @@ The source is named so that the passage can be found. The lessons themselves are
 ## C3.6 Differential geometry of curves and surfaces
 
 - The tractrix as profile of the pseudosphere (promised in L2.7.2.1), minimal surfaces, and Gaussian and mean curvature beyond L2.6.5.4: Hubbard, section 3.9.
+- Gauss's *Theorema Egregium* and the angle sum of a geodesic triangle, stated in L3.2.19.1: Needham, Visual Complex Analysis, chapter 6.
+- Hopf's theorem on the turning tangent of a simple closed curve, used in L3.2.10.4: Needham, Visual Complex Analysis, chapter 7.
 
 ## C3.7 Number theory
 
@@ -84,6 +80,12 @@ The source is named so that the passage can be found. The lessons themselves are
 - Hilbert space: Halmos, appendix. Partial isometries, the numerical range and the Cartesian decomposition return here for operators on infinite-dimensional spaces (L2.2.8.2, L2.2.9.3).
 - The open mapping, closed graph and uniform boundedness theorems (the closed graph theorem is promised in L2.2.3.1).
 
+## C4.5 Graduate complex analysis
+
+- Picard's great theorem, and Picard's little theorem from the modular function (L3.2.8.4, L3.2.12.3): Stein and Shakarchi, Complex Analysis, chapter 5, remarks on Hadamard's theorem.
+- Extension of a Riemann map to the boundary for every region bounded by a continuous simple closed curve (L3.2.21.2 proves it for piecewise smooth ones): Stein and Shakarchi, Complex Analysis, chapter 8, problem 6.
+- Riemann surfaces of many-valued functions as spaces (L3.2.11.2): Needham, Visual Complex Analysis, chapter 2.
+
 ## C4.6 Smooth manifolds
 
 - Abstract manifolds, tangent bundles, fibre bundles and vector fields beyond L2.6.16.1 and C2.7, unit 22: Munkres, section 41; Spivak, chapter 5; Arnold, chapter 5.
@@ -93,6 +95,7 @@ The source is named so that the passage can be found. The lessons themselves are
 
 - De Rham groups and de Rham's theorem beyond L2.6.15.3: Munkres, chapter 8.
 - Linked sets in space, such as Antoine's necklace (L2.4.2.5), and the fundamental group of the Hawaiian earring (L2.4.3.5).
+- The Jordan curve theorem for curves that are only continuous (L3.2.11.4 proves it for piecewise smooth ones): Stein and Shakarchi, Complex Analysis, appendix B.
 
 ## C4.8 Probability theory
 
