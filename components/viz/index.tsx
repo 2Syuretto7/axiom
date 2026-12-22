@@ -855,6 +855,14 @@ import { TiltedBound } from "./TiltedBound";
 import { GraphThreshold } from "./GraphThreshold";
 import { ExcessBound } from "./ExcessBound";
 import { ThreeOrders } from "./ThreeOrders";
+import { RenewalCount } from "./RenewalCount";
+import { BusStop } from "./BusStop";
+import { OneServer } from "./OneServer";
+import { TotalHits } from "./TotalHits";
+import { BrownianZoom } from "./BrownianZoom";
+import { BrownianMirror } from "./BrownianMirror";
+import { MidpointPath } from "./MidpointPath";
+import { EmbedWalk } from "./EmbedWalk";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1716,4 +1724,12 @@ export const visualisations: Record<
   "graph-threshold": GraphThreshold,
   "excess-bound": ExcessBound,
   "three-orders": ThreeOrders,
+  "renewal-count": RenewalCount,
+  "bus-stop": BusStop,
+  "one-server": OneServer,
+  "total-hits": TotalHits,
+  "brownian-zoom": BrownianZoom,
+  "brownian-mirror": BrownianMirror,
+  "midpoint-path": MidpointPath,
+  "embed-walk": EmbedWalk,
 };
