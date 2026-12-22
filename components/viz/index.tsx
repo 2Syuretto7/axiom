@@ -846,6 +846,11 @@ import { CouplingOverlap } from "./CouplingOverlap";
 import { PoissonError } from "./PoissonError";
 import { LongWaits } from "./LongWaits";
 import { SteinEquation } from "./SteinEquation";
+import { DoobStairs } from "./DoobStairs";
+import { StoppingRules } from "./StoppingRules";
+import { PatternGamblers } from "./PatternGamblers";
+import { Concentration } from "./Concentration";
+import { MartingaleLimits } from "./MartingaleLimits";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1698,4 +1703,9 @@ export const visualisations: Record<
   "poisson-error": PoissonError,
   "long-waits": LongWaits,
   "stein-equation": SteinEquation,
+  "doob-stairs": DoobStairs,
+  "stopping-rules": StoppingRules,
+  "pattern-gamblers": PatternGamblers,
+  "concentration": Concentration,
+  "martingale-limits": MartingaleLimits,
 };
