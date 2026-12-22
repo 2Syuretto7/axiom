@@ -1,3 +1,8 @@
+import { CoinPoles } from "./CoinPoles";
+import { QuarterDisc } from "./QuarterDisc";
+import { PartitionGrowth } from "./PartitionGrowth";
+import { AiryPath } from "./AiryPath";
+import { LaplacePeak } from "./LaplacePeak";
 import { FourSquares } from "./FourSquares";
 import { TwoSquares } from "./TwoSquares";
 import { PartitionTable } from "./PartitionTable";
@@ -2160,4 +2165,9 @@ export const visualisations: Record<
   "partition-table": PartitionTable,
   "two-squares": TwoSquares,
   "four-squares": FourSquares,
+  "laplace-peak": LaplacePeak,
+  "airy-path": AiryPath,
+  "partition-growth": PartitionGrowth,
+  "quarter-disc": QuarterDisc,
+  "coin-poles": CoinPoles,
 };
