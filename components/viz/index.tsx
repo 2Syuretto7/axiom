@@ -11,6 +11,18 @@ import { FrobeniusOrbits } from "./FrobeniusOrbits";
 import { CyclotomicRoots } from "./CyclotomicRoots";
 import { GaloisLattice } from "./GaloisLattice";
 import { PrimitiveElement } from "./PrimitiveElement";
+import { Berlekamp } from "./Berlekamp";
+import { GaussianPeriods } from "./GaussianPeriods";
+import { GaussSum } from "./GaussSum";
+import { SymmetricReduction } from "./SymmetricReduction";
+import { CubicGroup } from "./CubicGroup";
+import { QuarticGroup } from "./QuarticGroup";
+import { NormArea } from "./NormArea";
+import { HilbertCircle } from "./HilbertCircle";
+import { KummerRank } from "./KummerRank";
+import { NormalElement } from "./NormalElement";
+import { GroupExtension } from "./GroupExtension";
+import { QuaternionAlgebra } from "./QuaternionAlgebra";
 import { ExchangeSteps } from "./ExchangeSteps";
 import { MatrixStretch } from "./MatrixStretch";
 import { LocalInverse } from "./LocalInverse";
@@ -1754,4 +1766,16 @@ export const visualisations: Record<
   "cyclotomic-roots": CyclotomicRoots,
   "galois-lattice": GaloisLattice,
   "primitive-element": PrimitiveElement,
+  "berlekamp": Berlekamp,
+  "gaussian-periods": GaussianPeriods,
+  "gauss-sum": GaussSum,
+  "symmetric-reduction": SymmetricReduction,
+  "cubic-group": CubicGroup,
+  "quartic-group": QuarticGroup,
+  "norm-area": NormArea,
+  "hilbert-circle": HilbertCircle,
+  "kummer-rank": KummerRank,
+  "normal-element": NormalElement,
+  "group-extension": GroupExtension,
+  "quaternion-algebra": QuaternionAlgebra,
 };

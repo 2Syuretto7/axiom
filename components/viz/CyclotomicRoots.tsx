@@ -47,7 +47,7 @@ export function CyclotomicRoots() {
         />
         <Stepper label="order d" value={at} min={0} max={divisors.length - 1} onChange={setI} format={(v) => String(divisors[v])} />
       </Controls>
-      <div style={{ display: "flex", justifyContent: "center" }}>
+      <div style={{ display: "grid", justifyItems: "center" }}>
         <Plot xmin={-1.35} xmax={1.35} ymin={-1.35} ymax={1.35} width={340} height={340} label="the roots of unity in the complex plane">
           {(s) => (
             <>
