@@ -815,6 +815,10 @@ import { SlidingConvolution } from "./SlidingConvolution";
 import { BetaCoin } from "./BetaCoin";
 import { BankPostOffice } from "./BankPostOffice";
 import { OrderStatistics } from "./OrderStatistics";
+import { StopRolling } from "./StopRolling";
+import { ConditionalMean } from "./ConditionalMean";
+import { EveLaw } from "./EveLaw";
+import { BestPrediction } from "./BestPrediction";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1636,4 +1640,8 @@ export const visualisations: Record<
   "beta-coin": BetaCoin,
   "bank-post-office": BankPostOffice,
   "order-statistics": OrderStatistics,
+  "stop-rolling": StopRolling,
+  "conditional-mean": ConditionalMean,
+  "eve-law": EveLaw,
+  "best-prediction": BestPrediction,
 };
