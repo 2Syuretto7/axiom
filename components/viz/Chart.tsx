@@ -32,7 +32,7 @@ export function Chart({
 }) {
   const id = useId();
   const L = 40;
-  const R = 10;
+  const R = 18;
   const T = 10;
   const B = 22;
   const x = (v: number) => L + ((v - x0) / (x1 - x0)) * (width - L - R);

@@ -787,6 +787,15 @@ import { DiceCondition } from "./DiceCondition";
 import { MysteryCoin } from "./MysteryCoin";
 import { GamblersRuin } from "./GamblersRuin";
 import { SimpsonParadox } from "./SimpsonParadox";
+import { RvPmf } from "./RvPmf";
+import { HypergeometricBinomial } from "./HypergeometricBinomial";
+import { PmfCdf } from "./PmfCdf";
+import { IndependentGrid } from "./IndependentGrid";
+import { BalancePoint } from "./BalancePoint";
+import { CouponCollector } from "./CouponCollector";
+import { StPetersburg } from "./StPetersburg";
+import { PoissonLimit } from "./PoissonLimit";
+import { RandomColouring } from "./RandomColouring";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1580,4 +1589,13 @@ export const visualisations: Record<
   "mystery-coin": MysteryCoin,
   "gamblers-ruin": GamblersRuin,
   "simpson-paradox": SimpsonParadox,
+  "rv-pmf": RvPmf,
+  "hypergeometric-binomial": HypergeometricBinomial,
+  "pmf-cdf": PmfCdf,
+  "independent-grid": IndependentGrid,
+  "balance-point": BalancePoint,
+  "coupon-collector": CouponCollector,
+  "st-petersburg": StPetersburg,
+  "poisson-limit": PoissonLimit,
+  "random-colouring": RandomColouring,
 };
