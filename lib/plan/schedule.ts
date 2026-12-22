@@ -14,7 +14,8 @@ import type { Catalogue, PlanLesson } from "./catalogue";
 //   chain of work ahead is longest (estimated minutes along the needs) open first. A course can
 //   open as soon as its first lessons' needs are met, before the courses it builds on are finished.
 // - Interleaving. There are no rest days: every day has a session. Sunday to Friday each take the
-//   next piece of the open course that has gone longest without study (counting days before today, so a day's choice holds all day),
+//   next piece of the open course that has gone longest without study (counting days before today, so a day's choice holds all day,
+//   and leaving out review weeks),
 //   with that wait counted up to twice for the course with the longest chain ahead, so the critical
 //   path comes round more often. Stretch problems on Saturday.
 // - Gates. A unit whose lessons are all finished asks for its quiz. A failed quiz is retaken two
@@ -280,6 +281,15 @@ class Planner {
     return last;
   }
 
+  /** Days since the course was last studied, leaving out review weeks, when no course can move on. */
+  waited(course: string): number {
+    const last = this.lastStudied(course);
+    if (last === -Infinity) return Infinity;
+    let days = 1;
+    for (let d = last + 1; d < this.today; d++) if (!weekOf(this.rec, d).consolidation) days++;
+    return days;
+  }
+
   /**
    * The open courses with work available, in the order they take their turns: the longest wait
    * since last studied first, weighted towards the longer chain ahead. New courses open while fewer than
@@ -301,11 +311,11 @@ class Planner {
       chosen.push(s);
       underWay++;
     }
-    // Days since each course was last studied, stretched by up to twice for the course with the
+    // Days each course has waited, stretched by up to twice for the course with the
     // longest chain ahead, so the critical path comes round more often without starving the rest.
     const longest = Math.max(1, ...chosen.map((s) => lead.get(s.course) ?? 0));
     const urgency = (course: string) =>
-      (this.today - this.lastStudied(course)) * (1 + (lead.get(course) ?? 0) / longest);
+      this.waited(course) * (1 + (lead.get(course) ?? 0) / longest);
     const score = new Map(chosen.map((s) => [s.course, urgency(s.course)]));
     const order = (x: number, y: number) => (x === y ? 0 : x > y ? -1 : 1);
     return chosen.sort(
