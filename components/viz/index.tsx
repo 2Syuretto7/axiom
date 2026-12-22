@@ -779,6 +779,10 @@ import { ChuaCircuit } from "./ChuaCircuit";
 import { SphereFieldCharts } from "./SphereFieldCharts";
 import { ProjectiveLine } from "./ProjectiveLine";
 import { IslandCriticalPoints } from "./IslandCriticalPoints";
+import { PebbleWorld } from "./PebbleWorld";
+import { BirthdayMatch } from "./BirthdayMatch";
+import { BonferroniBounds } from "./BonferroniBounds";
+import { NoonUrn } from "./NoonUrn";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1564,4 +1568,8 @@ export const visualisations: Record<
   "sphere-field-charts": SphereFieldCharts,
   "projective-line": ProjectiveLine,
   "island-critical-points": IslandCriticalPoints,
+  "pebble-world": PebbleWorld,
+  "birthday-match": BirthdayMatch,
+  "bonferroni-bounds": BonferroniBounds,
+  "noon-urn": NoonUrn,
 };

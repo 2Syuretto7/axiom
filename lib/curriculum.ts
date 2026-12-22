@@ -65,7 +65,7 @@ export const programmes: Programme[] = [
       c("C2.5", "Abstract algebra I: groups and rings", ["Dummit and Foote, Abstract Algebra (third edition)", "Artin, Algebra (second edition)", "Herstein, Topics in Algebra (second edition)"], ["C1.4", "C2.1"]),
       c("C2.6", "Multivariable analysis", ["Munkres, Analysis on Manifolds", "Spivak, Calculus on Manifolds", "Hubbard and Hubbard, Vector Calculus, Linear Algebra, and Differential Forms (first edition)"], ["C2.2", "C2.4"]),
       c("C2.7", "Ordinary differential equations", ["Hirsch, Smale and Devaney, Differential Equations, Dynamical Systems, and an Introduction to Chaos (third edition)", "Strogatz, Nonlinear Dynamics and Chaos (second edition)", "Arnold, Ordinary Differential Equations (third edition)"], ["C2.2", "C2.3"]),
-      c("C2.8", "Probability", [], ["C1.3", "C1.5"]),
+      c("C2.8", "Probability", ["Blitzstein and Hwang, Introduction to Probability (first edition)", "Ross, A First Course in Probability (eighth edition)", "Ross and Peköz, A Second Course in Probability (second edition)"], ["C1.3", "C1.5", "C2.1", "C2.3"]),
     ],
   },
   {
