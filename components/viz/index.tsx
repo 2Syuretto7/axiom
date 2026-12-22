@@ -783,6 +783,10 @@ import { PebbleWorld } from "./PebbleWorld";
 import { BirthdayMatch } from "./BirthdayMatch";
 import { BonferroniBounds } from "./BonferroniBounds";
 import { NoonUrn } from "./NoonUrn";
+import { DiceCondition } from "./DiceCondition";
+import { MysteryCoin } from "./MysteryCoin";
+import { GamblersRuin } from "./GamblersRuin";
+import { SimpsonParadox } from "./SimpsonParadox";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1572,4 +1576,8 @@ export const visualisations: Record<
   "birthday-match": BirthdayMatch,
   "bonferroni-bounds": BonferroniBounds,
   "noon-urn": NoonUrn,
+  "dice-condition": DiceCondition,
+  "mystery-coin": MysteryCoin,
+  "gamblers-ruin": GamblersRuin,
+  "simpson-paradox": SimpsonParadox,
 };
