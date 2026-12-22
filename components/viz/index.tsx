@@ -1,3 +1,32 @@
+import { NewtonBasins } from "./NewtonBasins";
+import { GaussLucas } from "./GaussLucas";
+import { TaylorDisc } from "./TaylorDisc";
+import { CauchyAverage } from "./CauchyAverage";
+import { IndentedSemicircle } from "./IndentedSemicircle";
+import { ToyContour } from "./ToyContour";
+import { Goursat } from "./Goursat";
+import { PrimitiveLoop } from "./PrimitiveLoop";
+import { ContourSum } from "./ContourSum";
+import { DiscAutomorphism } from "./DiscAutomorphism";
+import { MobiusTypes } from "./MobiusTypes";
+import { CrossRatio } from "./CrossRatio";
+import { SteinerChain } from "./SteinerChain";
+import { Inversion } from "./Inversion";
+import { ComplexOrbits } from "./ComplexOrbits";
+import { VisualDerivative } from "./VisualDerivative";
+import { Amplitwist } from "./Amplitwist";
+import { JacobianEllipse } from "./JacobianEllipse";
+import { DifferenceQuotient } from "./DifferenceQuotient";
+import { PolygonAverage } from "./PolygonAverage";
+import { BranchWalk } from "./BranchWalk";
+import { SeriesWalk } from "./SeriesWalk";
+import { Cassinian } from "./Cassinian";
+import { MapGrid } from "./MapGrid";
+import { RiemannSphere } from "./RiemannSphere";
+import { PowerSpiral } from "./PowerSpiral";
+import { RotationCompose } from "./RotationCompose";
+import { QuadSquares } from "./QuadSquares";
+import { ComplexProduct } from "./ComplexProduct";
 import { MatrixGame } from "./MatrixGame";
 import { DirectSumLines } from "./DirectSumLines";
 import { AdjoinRoot } from "./AdjoinRoot";
@@ -1812,4 +1841,33 @@ export const visualisations: Record<
   "rational-fibre": RationalFibre,
   "turning-line": TurningLine,
   "cubic-curve": CubicCurve,
+  "complex-product": ComplexProduct,
+  "quad-squares": QuadSquares,
+  "rotation-compose": RotationCompose,
+  "power-spiral": PowerSpiral,
+  "riemann-sphere": RiemannSphere,
+  "map-grid": MapGrid,
+  "cassinian": Cassinian,
+  "series-walk": SeriesWalk,
+  "branch-walk": BranchWalk,
+  "polygon-average": PolygonAverage,
+  "difference-quotient": DifferenceQuotient,
+  "jacobian-ellipse": JacobianEllipse,
+  "amplitwist": Amplitwist,
+  "visual-derivative": VisualDerivative,
+  "complex-orbits": ComplexOrbits,
+  "inversion": Inversion,
+  "steiner-chain": SteinerChain,
+  "cross-ratio": CrossRatio,
+  "mobius-types": MobiusTypes,
+  "disc-automorphism": DiscAutomorphism,
+  "contour-sum": ContourSum,
+  "primitive-loop": PrimitiveLoop,
+  "goursat": Goursat,
+  "toy-contour": ToyContour,
+  "indented-semicircle": IndentedSemicircle,
+  "cauchy-average": CauchyAverage,
+  "taylor-disc": TaylorDisc,
+  "gauss-lucas": GaussLucas,
+  "newton-basins": NewtonBasins,
 };
