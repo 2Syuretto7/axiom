@@ -1,3 +1,28 @@
+import { ComplexField } from "./ComplexField";
+import { NewmanContour } from "./NewmanContour";
+import { PrimeWaves } from "./PrimeWaves";
+import { PrimeStaircase } from "./PrimeStaircase";
+import { ThreeFourOne } from "./ThreeFourOne";
+import { DirichletSums } from "./DirichletSums";
+import { NaturalBoundary } from "./NaturalBoundary";
+import { CriticalLine } from "./CriticalLine";
+import { ZetaLandscape } from "./ZetaLandscape";
+import { GammaProduct } from "./GammaProduct";
+import { GammaLandscape } from "./GammaLandscape";
+import { HadamardCircles } from "./HadamardCircles";
+import { WeierstrassFactor } from "./WeierstrassFactor";
+import { SineProduct } from "./SineProduct";
+import { ZeroCount } from "./ZeroCount";
+import { Jensen } from "./Jensen";
+import { BandLimit } from "./BandLimit";
+import { Phragmen } from "./Phragmen";
+import { ThetaPoisson } from "./ThetaPoisson";
+import { FourierShift } from "./FourierShift";
+import { FlowLines } from "./FlowLines";
+import { PolyaField } from "./PolyaField";
+import { EntireZeros } from "./EntireZeros";
+import { PoissonDisc } from "./PoissonDisc";
+import { HarmonicDisc } from "./HarmonicDisc";
 import { JordanRay } from "./JordanRay";
 import { LogSheets } from "./LogSheets";
 import { Homotopy } from "./Homotopy";
@@ -2060,4 +2085,29 @@ export const visualisations: Record<
   "homotopy": Homotopy,
   "log-sheets": LogSheets,
   "jordan-ray": JordanRay,
+  "harmonic-disc": HarmonicDisc,
+  "poisson-disc": PoissonDisc,
+  "entire-zeros": EntireZeros,
+  "polya-field": PolyaField,
+  "flow-lines": FlowLines,
+  "fourier-shift": FourierShift,
+  "theta-poisson": ThetaPoisson,
+  "phragmen": Phragmen,
+  "band-limit": BandLimit,
+  "jensen": Jensen,
+  "zero-count": ZeroCount,
+  "sine-product": SineProduct,
+  "weierstrass-factor": WeierstrassFactor,
+  "hadamard-circles": HadamardCircles,
+  "gamma-landscape": GammaLandscape,
+  "gamma-product": GammaProduct,
+  "zeta-landscape": ZetaLandscape,
+  "critical-line": CriticalLine,
+  "natural-boundary": NaturalBoundary,
+  "dirichlet-sums": DirichletSums,
+  "three-four-one": ThreeFourOne,
+  "prime-staircase": PrimeStaircase,
+  "prime-waves": PrimeWaves,
+  "newman-contour": NewmanContour,
+  "complex-field": ComplexField,
 };
