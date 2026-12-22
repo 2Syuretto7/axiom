@@ -131,7 +131,7 @@ This question is about the completeness of $\mathbb{R}$.
 
 (a) State the axiom of completeness. Use it to prove the Archimedean property: for every $x \in \mathbb{R}$ there is $n \in \mathbb{N}$ with $n > x$.
 
-(b) Prove the nested interval property: if $I_1 \supseteq I_2 \supseteq \cdots$ are closed bounded intervals $I_n = [a_n, b_n]$, then $\bigcap_n I_n \ne \emptyset$.
+(b) Prove the nested interval property: if $I_1 \supseteq I_2 \supseteq \cdots$ are closed bounded intervals $I_n = [a_n, b_n]$, then $\bigcap_n I_n \ne \varnothing$.
 
 (c) Let $S = \{x \in \mathbb{R} : x \ge 0,\ x^2 < 2\}$ and $\alpha = \sup S$. Prove that $\alpha^2 = 2$.
 
