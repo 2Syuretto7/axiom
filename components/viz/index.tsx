@@ -810,6 +810,11 @@ import { JointSlices } from "./JointSlices";
 import { CorrelationScatter } from "./CorrelationScatter";
 import { MultinomialCounts } from "./MultinomialCounts";
 import { BivariateNormal } from "./BivariateNormal";
+import { DensityStretch } from "./DensityStretch";
+import { SlidingConvolution } from "./SlidingConvolution";
+import { BetaCoin } from "./BetaCoin";
+import { BankPostOffice } from "./BankPostOffice";
+import { OrderStatistics } from "./OrderStatistics";
 /** Every visualisation a lesson can place with <div data-viz="name" data-…></div>. */
 export const visualisations: Record<
   string,
@@ -1626,4 +1631,9 @@ export const visualisations: Record<
   "correlation-scatter": CorrelationScatter,
   "multinomial-counts": MultinomialCounts,
   "bivariate-normal": BivariateNormal,
+  "density-stretch": DensityStretch,
+  "sliding-convolution": SlidingConvolution,
+  "beta-coin": BetaCoin,
+  "bank-post-office": BankPostOffice,
+  "order-statistics": OrderStatistics,
 };
